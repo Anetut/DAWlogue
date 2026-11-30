@@ -1,0 +1,18 @@
+[project]
+name = "ableton-vcs"
+version = "0.1.0"
+description = "Local version control for Ableton Live projects: snapshots, history tree, rollback."
+readme = "README.md"
+requires-python = ">=3.12"
+dependencies = ["pywebview>=6.2,<7"]
+
+[tool.ruff]
+line-length = 100
+target-version = "py312"
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "N", "UP", "B", "SIM", "RUF"]
+
+[tool.mypy]
+python_version = "3.12"
+strict = true

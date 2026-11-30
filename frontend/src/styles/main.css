@@ -1,0 +1,57 @@
+:root {
+  --color-background: #1e1f22;
+  --color-surface: #2b2d31;
+  --color-text: #e6e6e6;
+  --color-text-muted: #9a9ca3;
+  --color-accent: #ff9f1c;
+  --font-family: "Segoe UI", system-ui, sans-serif;
+  --spacing-small: 8px;
+  --spacing-medium: 16px;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body,
+#app {
+  height: 100%;
+  margin: 0;
+}
+
+body {
+  background: var(--color-background);
+  color: var(--color-text);
+  font-family: var(--font-family);
+}
+
+#app {
+  display: flex;
+  flex-direction: column;
+}
+
+.app-header {
+  display: flex;
+  align-items: baseline;
+  gap: var(--spacing-small);
+  padding: var(--spacing-small) var(--spacing-medium);
+  background: var(--color-surface);
+}
+
+.app-header h1 {
+  margin: 0;
+  font-size: 1.1rem;
+}
+
+.app-version {
+  color: var(--color-text-muted);
+  font-size: 0.85rem;
+}
+
+.empty-state {
+  flex: 1;
+  display: grid;
+  place-items: center;
+  color: var(--color-text-muted);
+}
