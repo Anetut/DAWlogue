@@ -1,19 +1,14 @@
 import json
-import unittest
 
 from ableton_vcs import __version__
 from ableton_vcs.api.frontend_api import FrontendApi
 
 
-class GetAppInfoTests(unittest.TestCase):
-    def test_returns_name_and_version(self) -> None:
-        app_info = FrontendApi().get_app_info()
-        self.assertEqual(app_info["version"], __version__)
-        self.assertTrue(app_info["name"])
-
-    def test_result_is_json_serializable(self) -> None:
-        json.dumps(FrontendApi().get_app_info())
+def test_app_info_has_name_and_version() -> None:
+    app_info = FrontendApi().get_app_info()
+    assert app_info["version"] == __version__
+    assert app_info["name"]
 
 
-if __name__ == "__main__":
-    unittest.main()
+def test_app_info_is_json_serializable() -> None:
+    json.dumps(FrontendApi().get_app_info())

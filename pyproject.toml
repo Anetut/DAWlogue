@@ -1,10 +1,16 @@
 [project]
 name = "ableton-vcs"
-version = "0.1.0"
+dynamic = ["version"]  # read from ableton_vcs/__init__.py, the single source
 description = "Local version control for Ableton Live projects: snapshots, history tree, rollback."
 readme = "README.md"
 requires-python = ">=3.12"
 dependencies = ["pywebview>=6.2,<7"]
+
+[tool.setuptools.dynamic]
+version = { attr = "ableton_vcs.__version__" }
+
+[tool.setuptools.packages.find]
+include = ["ableton_vcs*"]  # tests/ and frontend/ are not part of the installed app
 
 [tool.ruff]
 line-length = 100
@@ -30,11 +36,18 @@ select = [
     "BLE",      # no blind `except Exception` without an explicit reason
     "TID",      # tidy imports: absolute imports only
     "ERA",      # no commented-out code
+    "PT",       # pytest style: fixtures, parametrize, pytest.raises
     "RUF",      # ruff-specific checks
 ]
 
 [tool.ruff.lint.flake8-tidy-imports]
 ban-relative-imports = "all"
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = ["-ra", "--strict-markers", "--strict-config"]
+xfail_strict = true
+filterwarnings = ["error"]  # a warning in the tests is treated as a failure
 
 [tool.mypy]
 python_version = "3.12"

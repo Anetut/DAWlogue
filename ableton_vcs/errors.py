@@ -17,5 +17,25 @@ class InvalidAbletonSetError(AbletonVcsError):
     """An .als file could not be decompressed or parsed."""
 
 
+class InvalidVersionLabelError(AbletonVcsError):
+    """A version label is empty, too long or already used."""
+
+
+class SnapshotNotFoundError(AbletonVcsError):
+    """No snapshot with the requested id exists."""
+
+
+class ProjectNotOpenError(AbletonVcsError):
+    """An action needs an open project, but none is open."""
+
+
+class RestoreError(AbletonVcsError):
+    """Restoring a snapshot into a folder failed."""
+
+
+class PreviewError(AbletonVcsError):
+    """No exported audio could be found or attached."""
+
+
 class FrontendNotBuiltError(AbletonVcsError):
     """The compiled web frontend is missing; it must be built before running without --dev."""

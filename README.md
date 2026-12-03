@@ -12,7 +12,7 @@ and roll back to any version. Everything stays local; samples are stored only on
 ```
 python -m venv .venv
 .venv\Scripts\activate
-pip install -r requirements.txt
+pip install -r requirements.txt -r requirements-dev.txt
 cd frontend && npm install && npm run build
 ```
 
@@ -27,11 +27,31 @@ cd frontend && npm run dev          # terminal 1
 python -m ableton_vcs --dev         # terminal 2 (also enables the web inspector)
 ```
 
-## Test
+## Test and check
+Python (from the repository root, with the virtual environment active):
 ```
-python -m unittest                  # Python core
-cd frontend && npm run typecheck    # TypeScript
+pytest                              # all tests
+pytest tests/core -v                # one folder, listing every test by name
+pytest -k label                     # only tests whose name contains "label"
+ruff format . && ruff check .       # format and lint
+mypy                                # strict type checking (app code and tests)
 ```
+
+Frontend (inside `frontend/`):
+```
+npm run check                       # type-check + ESLint + Prettier format check
+npm run format                      # fix formatting
+```
+
+Tests live in `tests/`, which mirrors the package: `tests/core/test_version_label.py` tests
+`ableton_vcs/core/version_label.py`. They use pytest with plain `assert` statements; helpers that
+build test data are in `tests/builders/`. Any warning raised during the tests counts as a failure.
+
+## Versioning
+The version follows [semantic versioning](https://semver.org) and lives in one place only:
+`__version__` in `ableton_vcs/__init__.py`. `pyproject.toml` reads it from there, and the app shows it
+in the window header. While below 1.0, each feature raises the minor number (0.2.0 → 0.3.0) and each
+fix the patch number (0.2.0 → 0.2.1).
 
 ## How it works
 Snapshots are kept in a hidden `.ableton-vcs/` folder inside your project. Every file is stored once
@@ -40,7 +60,8 @@ by its content hash, so unchanged samples cost no extra disk space between versi
 ## Project layout
 ```
 ableton_vcs/            Python core
-  domain/               pure data and logic (snapshots, version labels, history graph)
+  core/                 the rules: history graph, version labels, change summaries
+    models/             the data: snapshots, file manifests, project summaries, branches
   als/                  reading Ableton .als files (gzipped XML) into project summaries
   storage/              the on-disk history store
   services/             use cases: snapshot, restore, attach audio preview
@@ -48,5 +69,5 @@ ableton_vcs/            Python core
   desktop/              the native window (pywebview)
   web/                  built frontend (generated, not committed)
 frontend/               UI: plain TypeScript + HTML/CSS, built with Vite
-tests/                  unittest suite, mirrors the package layout
+tests/                  pytest suite, mirrors the package layout
 ```

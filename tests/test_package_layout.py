@@ -1,27 +1,40 @@
 """Smoke tests: every layer imports cleanly and respects the dependency direction."""
 
 import ast
-import unittest
+import importlib
 from pathlib import Path
+
+import pytest
 
 PACKAGE_ROOT = Path(__file__).resolve().parent.parent / "ableton_vcs"
 
 # Each layer may import only from the layers listed here (plus shared constants/errors).
 ALLOWED_LAYER_IMPORTS = {
-    "domain": set(),
-    "als": {"domain"},
-    "storage": {"domain"},
-    "services": {"domain", "als", "storage"},
-    "api": {"domain", "services"},
+    "core": set(),
+    "als": {"core"},
+    "storage": {"core"},
+    "services": {"core", "als", "storage"},
+    "api": {"core", "services"},
     "desktop": {"api"},
 }
 
+LAYERED_MODULES = [
+    pytest.param(layer, module_path, id=module_path.relative_to(PACKAGE_ROOT).as_posix())
+    for layer in ALLOWED_LAYER_IMPORTS
+    for module_path in sorted((PACKAGE_ROOT / layer).rglob("*.py"))
+]
 
-def _imported_layers(module_path: Path) -> set[str]:
+
+def imported_layers(module_path: Path) -> set[str]:
     tree = ast.parse(module_path.read_text(encoding="utf-8"))
     imported_modules = [
         node.module for node in ast.walk(tree) if isinstance(node, ast.ImportFrom) and node.module
-    ] + [alias.name for node in ast.walk(tree) if isinstance(node, ast.Import) for alias in node.names]
+    ] + [
+        alias.name
+        for node in ast.walk(tree)
+        if isinstance(node, ast.Import)
+        for alias in node.names
+    ]
     return {
         name.split(".")[1]
         for name in imported_modules
@@ -29,17 +42,11 @@ def _imported_layers(module_path: Path) -> set[str]:
     }
 
 
-class LayerDependencyTests(unittest.TestCase):
-    def test_layers_only_import_from_lower_layers(self) -> None:
-        for layer, allowed_layers in ALLOWED_LAYER_IMPORTS.items():
-            for module_path in (PACKAGE_ROOT / layer).rglob("*.py"):
-                forbidden = _imported_layers(module_path) - allowed_layers - {layer}
-                with self.subTest(module=str(module_path.relative_to(PACKAGE_ROOT))):
-                    self.assertFalse(forbidden, f"imports forbidden layers: {sorted(forbidden)}")
-
-    def test_entry_point_imports(self) -> None:
-        import ableton_vcs.__main__  # noqa: F401
+@pytest.mark.parametrize(("layer", "module_path"), LAYERED_MODULES)
+def test_module_only_imports_from_lower_layers(layer: str, module_path: Path) -> None:
+    forbidden = imported_layers(module_path) - ALLOWED_LAYER_IMPORTS[layer] - {layer}
+    assert not forbidden, f"imports forbidden layers: {sorted(forbidden)}"
 
 
-if __name__ == "__main__":
-    unittest.main()
+def test_entry_point_imports() -> None:
+    importlib.import_module("ableton_vcs.__main__")

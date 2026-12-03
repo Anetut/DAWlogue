@@ -1,0 +1,69 @@
+"""Version labels like "v1.4": validation and suggesting the next one."""
+
+import re
+from collections.abc import Collection
+
+from ableton_vcs.errors import InvalidVersionLabelError
+
+MAXIMUM_LABEL_LENGTH = 60
+FIRST_VERSION_NUMBERS = (1, 0)
+_NUMBERED_LABEL_PATTERN = re.compile(r"^v(\d+(?:\.\d+)*)$", re.IGNORECASE)
+
+
+def suggest_next_version_label(parent_label: str | None, existing_labels: Collection[str]) -> str:
+    """Suggest a free label following `parent_label`.
+
+    v1.3 → v1.4. If v1.4 already exists (we are branching off v1.3), go one level deeper: v1.3.1.
+    """
+    taken_labels = {label.lower() for label in existing_labels}
+    parent_numbers = _parse_version_numbers(parent_label) if parent_label else None
+    if parent_numbers is None:
+        return _suggest_after_highest_label(taken_labels)
+    successor = _increment_last_number(parent_numbers)
+    if _format_label(successor) not in taken_labels:
+        return _format_label(successor)
+    return _first_free_label((*parent_numbers, 1), taken_labels)
+
+
+def validate_version_label(label: str, existing_labels: Collection[str]) -> str:
+    """Return the cleaned-up label, or raise InvalidVersionLabelError explaining the problem."""
+    cleaned_label = " ".join(label.split())
+    if not cleaned_label:
+        raise InvalidVersionLabelError("Please enter a version name.")
+    if len(cleaned_label) > MAXIMUM_LABEL_LENGTH:
+        raise InvalidVersionLabelError(
+            f"Version names can be at most {MAXIMUM_LABEL_LENGTH} characters long."
+        )
+    if cleaned_label.lower() in {existing.lower() for existing in existing_labels}:
+        raise InvalidVersionLabelError(f"A version named '{cleaned_label}' already exists.")
+    return cleaned_label
+
+
+def _suggest_after_highest_label(taken_labels: set[str]) -> str:
+    numbered_labels = [
+        numbers for label in taken_labels if (numbers := _parse_version_numbers(label)) is not None
+    ]
+    if not numbered_labels:
+        return _first_free_label(FIRST_VERSION_NUMBERS, taken_labels)
+    return _first_free_label(_increment_last_number(max(numbered_labels)), taken_labels)
+
+
+def _first_free_label(numbers: tuple[int, ...], taken_labels: set[str]) -> str:
+    while _format_label(numbers) in taken_labels:
+        numbers = _increment_last_number(numbers)
+    return _format_label(numbers)
+
+
+def _parse_version_numbers(label: str) -> tuple[int, ...] | None:
+    match = _NUMBERED_LABEL_PATTERN.match(label.strip())
+    if match is None:
+        return None
+    return tuple(int(part) for part in match.group(1).split("."))
+
+
+def _increment_last_number(numbers: tuple[int, ...]) -> tuple[int, ...]:
+    return (*numbers[:-1], numbers[-1] + 1)
+
+
+def _format_label(numbers: tuple[int, ...]) -> str:
+    return "v" + ".".join(str(number) for number in numbers)
