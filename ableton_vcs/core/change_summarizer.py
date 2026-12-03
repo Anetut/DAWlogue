@@ -69,6 +69,8 @@ def _describe_single_track_changes(old: TrackSummary, new: TrackSummary) -> list
     lines = []
     if old.name != new.name:
         lines.append(f"Renamed track '{old.name}' → '{new.name}'")
+    if old.is_active != new.is_active:
+        lines.append(f"{'Activated' if new.is_active else 'Deactivated'} track '{new.name}'")
     old_device_names = [device.name for device in old.devices]
     new_device_names = [device.name for device in new.devices]
     for name in _names_missing_from(new_device_names, old_device_names):
@@ -77,9 +79,32 @@ def _describe_single_track_changes(old: TrackSummary, new: TrackSummary) -> list
         lines.append(f"'{new.name}': removed {name}")
     for name in _plugins_with_changed_state(old, new):
         lines.append(f"'{new.name}': {name} settings changed")
+    for name, is_on in _devices_switched(old, new):
+        lines.append(f"'{new.name}': {name} turned {'on' if is_on else 'off'}")
     if old.clip_count != new.clip_count:
         lines.append(f"'{new.name}': clips {old.clip_count} → {new.clip_count}")
+    if old.deactivated_clip_count != new.deactivated_clip_count:
+        lines.append(
+            f"'{new.name}': deactivated clips "
+            f"{old.deactivated_clip_count} → {new.deactivated_clip_count}"
+        )
     return lines
+
+
+def _devices_switched(old: TrackSummary, new: TrackSummary) -> list[tuple[str, bool]]:
+    """(device name, now on?) for devices whose power button changed.
+
+    Devices with the same name are paired in order: the first EQ Eight with the first EQ Eight.
+    """
+    old_states_by_name: dict[str, list[bool]] = {}
+    for device in old.devices:
+        old_states_by_name.setdefault(device.name, []).append(device.is_on)
+    switched = []
+    for device in new.devices:
+        old_states = old_states_by_name.get(device.name)
+        if old_states and old_states.pop(0) != device.is_on:
+            switched.append((device.name, device.is_on))
+    return switched
 
 
 def _plugins_with_changed_state(old: TrackSummary, new: TrackSummary) -> list[str]:

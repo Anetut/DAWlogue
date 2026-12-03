@@ -18,6 +18,7 @@ class DeviceSummary:
 
     name: str
     plugin_state_fingerprint: str | None = None
+    is_on: bool = True  # the device's power button
 
     @property
     def is_plugin(self) -> bool:
@@ -33,6 +34,8 @@ class TrackSummary:
     kind: TrackKind
     devices: tuple[DeviceSummary, ...] = ()
     clip_count: int = 0
+    is_active: bool = True  # the track activator (Live's mute button)
+    deactivated_clip_count: int = 0  # clips switched off with "Deactivate Clip" (0 key)
 
 
 @dataclass(frozen=True, slots=True)
@@ -43,7 +46,11 @@ class ProjectSummary:
     tempo_bpm: float | None
     time_signature: str | None
     tracks: tuple[TrackSummary, ...]
+    # Project samples are project-relative ("Samples/Recorded/take.wav"); others are absolute.
     sample_paths: tuple[str, ...]
+    # Samples neither inside the project nor part of Ableton's own library: they would be missing
+    # if this project were opened on another computer ("Collect All and Save" fixes that).
+    external_sample_paths: tuple[str, ...] = ()
 
     @property
     def track_count(self) -> int:
