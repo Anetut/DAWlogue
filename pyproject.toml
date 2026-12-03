@@ -10,9 +10,40 @@ dependencies = ["pywebview>=6.2,<7"]
 line-length = 100
 target-version = "py312"
 
+[tool.ruff.format]
+docstring-code-format = true
+
 [tool.ruff.lint]
-select = ["E", "F", "W", "I", "N", "UP", "B", "SIM", "RUF"]
+select = [
+    "E", "W",   # pycodestyle: basic style errors and warnings
+    "F",        # pyflakes: unused imports/variables, undefined names
+    "I",        # isort: import order
+    "N",        # pep8-naming
+    "UP",       # pyupgrade: use modern syntax for the target Python version
+    "B",        # bugbear: likely bugs and design problems
+    "A",        # builtins: don't shadow names like `id`, `type`, `format`
+    "C4",       # comprehensions: simpler list/dict/set building
+    "SIM",      # simplify: needlessly complicated conditions and blocks
+    "RET",      # return: inconsistent or unnecessary returns
+    "PIE",      # misc. unnecessary code
+    "PTH",      # use pathlib instead of os.path
+    "BLE",      # no blind `except Exception` without an explicit reason
+    "TID",      # tidy imports: absolute imports only
+    "ERA",      # no commented-out code
+    "RUF",      # ruff-specific checks
+]
+
+[tool.ruff.lint.flake8-tidy-imports]
+ban-relative-imports = "all"
 
 [tool.mypy]
 python_version = "3.12"
+files = ["ableton_vcs", "tests"]
 strict = true
+warn_unreachable = true
+enable_error_code = [
+    "ignore-without-code",  # every `# type: ignore` must name the error it silences
+    "redundant-expr",
+    "truthy-bool",
+    "possibly-undefined",
+]

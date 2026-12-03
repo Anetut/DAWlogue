@@ -1,0 +1,13 @@
+# Store and check out all text files with LF line endings, on every OS.
+# Prettier and ruff both write LF; without this, Windows checkouts would get CRLF.
+* text=auto eol=lf
+
+# Never touch binary content.
+*.als binary
+*.wav binary
+*.mp3 binary
+*.flac binary
+*.aif binary
+*.aiff binary
+*.png binary
+*.ico binary
