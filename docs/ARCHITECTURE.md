@@ -1,16 +1,21 @@
 # Architecture
 
 Ableton VCS keeps the history of an Ableton Live project in a hidden folder next to it. This page
-covers the parts built so far: the rules, reading `.als` files, and the history on disk.
+covers the parts built so far: the rules, reading `.als` files, the history on disk, and the use
+cases that combine them.
 
 ## Layers
 
 ```mermaid
 flowchart TB
+    services["<b>services/</b><br/>use cases: snapshot, restore, status, previews"]
     als["<b>als/</b><br/>reads .als files"]
     storage["<b>storage/</b><br/>the history on disk"]
     core["<b>core/</b><br/>the rules · <b>core/models/</b> the data"]
 
+    services --> als
+    services --> storage
+    services --> core
     als --> core
     storage --> core
 ```
@@ -19,20 +24,54 @@ Each layer may only import the layers below it; `tests/test_package_layout.py` c
 
 | Layer | In one line |
 |---|---|
-| `core/` | Pure rules, no files: history tree and branches, version labels, change summaries. `core/models/` holds the immutable data everything passes around. |
+| `core/` | Pure rules, no files: history tree and branches, version labels, change summaries (`core/changes/`). `core/models/` holds the immutable data everything passes around. |
 | `als/` | Unzips an `.als` (gzipped XML) and reads it into a `ProjectSummary`. One module per piece of a set in `als/parts/`. |
 | `storage/` | The hidden `.ableton-vcs/` folder: file contents, snapshot records, state. |
+| `services/` | One module per thing the user can do; combines core, als and storage. `services/project/` is the open project they all work on: its history and its files. |
 
-## What goes into a snapshot
+## Taking a snapshot
+
+`services/snapshot_service.py`:
 
 ```mermaid
-flowchart LR
-    folder["project folder"] -- "hash each file" --> objects["storage: objects/<br/>new contents only"]
-    folder -- "newest .als" --> als["als: ProjectSummary<br/>tempo, tracks, devices,<br/>automation, samples"]
-    als --> compare["core: compare with<br/>the previous snapshot"]
-    compare --> record["storage: snapshots/&lt;id&gt;.json<br/>file list + summary +<br/>&quot;Tempo 120 → 124 BPM&quot;"]
-    objects --> record
+sequenceDiagram
+    participant S as services
+    participant St as storage
+    participant A as als
+    participant C as core
+
+    Note over S: create_snapshot(label, note)
+    S->>St: scan the project folder
+    St-->>S: files + content hashes (hash cache skips unchanged files)
+    S->>St: store only new contents in objects/
+    S->>A: read the newest .als
+    A-->>S: tempo, tracks, devices, notes, automation, samples
+    S->>C: compare with the current snapshot
+    C-->>S: "Tempo 120 → 124 BPM", "'Keys': notes 12 added", …
+    S->>St: save snapshots/<id>.json, move head to it
 ```
+
+## Restoring a version
+
+`services/restore_service.py`:
+
+```mermaid
+sequenceDiagram
+    participant S as services
+    participant St as storage
+
+    Note over S: restore_into_working_project(v1.0)
+    opt project changed since the last snapshot
+        S->>St: save an automatic snapshot first, so nothing is lost
+    end
+    S->>St: delete files v1.0 does not have
+    S->>St: copy back files whose content differs (from objects/)
+    S->>St: move head to v1.0
+```
+
+Your next snapshot after a restore starts a **new branch** automatically: v1.0 already has a child
+(v1.1), so the new one forks. **Open as copy** (`restore_as_copy`) does the same copying, but into
+a new, empty folder, and leaves your project alone.
 
 ## On disk
 
@@ -52,13 +91,15 @@ flowchart LR
   not reading gigabytes of audio.
 - **Atomic writes.** Every file is written to a temporary name and then swapped in, so a crash
   never leaves a half-written record.
+- **Never lose unsaved work.** Restoring over changes that were not snapshotted saves them as an
+  automatic snapshot first.
 - **Tolerant .als reading.** A missing XML element gives a partial summary, not an error. Plugin
   state is opaque, so it is fingerprinted: we can say *that* Serum changed, not *how*.
 
 ## Where to start reading
 
 1. `core/models/snapshot.py`: what a snapshot is.
-2. `core/history_graph.py`: how the tree and its branches are worked out.
-3. `storage/history_store.py`: how one project's history folder is put together.
+2. `services/snapshot_service.py`: the snapshot flow above, in code.
+3. `core/history_graph.py`: how the tree and its branches are worked out.
 
 Every module starts with a short docstring saying what it does.

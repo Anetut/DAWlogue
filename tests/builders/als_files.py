@@ -124,11 +124,16 @@ def make_automation_envelope_xml(
       </AutomationEnvelope>"""
 
 
-def make_sample_clip_xml(sample_path: str, is_deactivated: bool = False) -> str:
+def make_sample_clip_xml(
+    sample_path: str, is_deactivated: bool = False, relative_path_type: int = 1
+) -> str:
+    """A session clip playing a sample; path type 3: in the project, 5 or 7: Ableton's library."""
     return f"""
       <AudioClip Id="0">
         <Disabled Value="{xml_bool(is_deactivated)}" />
-        <SampleRef><FileRef><Path Value="{sample_path}" /></FileRef></SampleRef>
+        <SampleRef><FileRef>
+          <RelativePathType Value="{relative_path_type}" /><Path Value="{sample_path}" />
+        </FileRef></SampleRef>
       </AudioClip>"""
 
 
