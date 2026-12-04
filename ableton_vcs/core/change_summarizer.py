@@ -88,7 +88,32 @@ def _describe_single_track_changes(old: TrackSummary, new: TrackSummary) -> list
             f"'{new.name}': deactivated clips "
             f"{old.deactivated_clip_count} → {new.deactivated_clip_count}"
         )
+    lines += _describe_automation_changes(old, new)
     return lines
+
+
+def _describe_automation_changes(old: TrackSummary, new: TrackSummary) -> list[str]:
+    """One line per kind of change, listing the parameters: "'Lead': automation changed: Pan"."""
+    old_fingerprints = {
+        lane.parameter_name: lane.breakpoints_fingerprint for lane in old.automations
+    }
+    new_fingerprints = {
+        lane.parameter_name: lane.breakpoints_fingerprint for lane in new.automations
+    }
+    changes = {
+        "added": [name for name in new_fingerprints if name not in old_fingerprints],
+        "removed": [name for name in old_fingerprints if name not in new_fingerprints],
+        "changed": [
+            name
+            for name, fingerprint in new_fingerprints.items()
+            if name in old_fingerprints and old_fingerprints[name] != fingerprint
+        ],
+    }
+    return [
+        f"'{new.name}': automation {change}: {', '.join(names)}"
+        for change, names in changes.items()
+        if names
+    ]
 
 
 def _devices_switched(old: TrackSummary, new: TrackSummary) -> list[tuple[str, bool]]:

@@ -4,7 +4,9 @@ from ableton_vcs.als.summary_extractor import extract_project_summary
 from ableton_vcs.core.models.project_summary import ProjectSummary, TrackKind
 from tests.builders.als_files import (
     make_als_xml,
+    make_automation_envelope_xml,
     make_native_device_xml,
+    make_parameter_xml,
     make_plugin_device_xml,
     make_sample_clip_xml,
     make_track_xml,
@@ -104,3 +106,15 @@ def test_missing_switches_mean_on() -> None:
     [track, _main] = summarize(make_als_xml(tracks_xml=tracks_xml)).tracks
     assert track.is_active
     assert track.devices[0].is_on
+
+
+def test_reads_each_tracks_automation_lanes() -> None:
+    tracks_xml = make_track_xml(
+        "AudioTrack",
+        1,
+        "Vox",
+        mixer_xml=make_parameter_xml("Pan", 100),
+        envelopes_xml=make_automation_envelope_xml(100, ((0.0, -1.0), (8.0, 1.0))),
+    )
+    [track, _main] = summarize(make_als_xml(tracks_xml=tracks_xml)).tracks
+    assert [lane.parameter_name for lane in track.automations] == ["Pan"]

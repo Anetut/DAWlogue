@@ -7,6 +7,7 @@ from ableton_vcs.constants import HISTORY_SCHEMA_VERSION
 from ableton_vcs.core.models.change_summary import ChangeSummary
 from ableton_vcs.core.models.file_manifest import FileEntry, FileManifest
 from ableton_vcs.core.models.project_summary import (
+    AutomationSummary,
     DeviceSummary,
     ProjectSummary,
     TrackKind,
@@ -99,6 +100,10 @@ def _project_summary_to_json(summary: ProjectSummary | None) -> JsonObject | Non
                     }
                     for device in track.devices
                 ],
+                "automations": [
+                    {"parameter": lane.parameter_name, "breakpoints": lane.breakpoints_fingerprint}
+                    for lane in track.automations
+                ],
             }
             for track in summary.tracks
         ],
@@ -129,6 +134,13 @@ def _project_summary_from_json(data: JsonObject | None) -> ProjectSummary | None
                         plugin_state_fingerprint=device["plugin_state"],
                     )
                     for device in track["devices"]
+                ),
+                automations=tuple(
+                    AutomationSummary(
+                        parameter_name=lane["parameter"],
+                        breakpoints_fingerprint=lane["breakpoints"],
+                    )
+                    for lane in track["automations"]
                 ),
             )
             for track in data["tracks"]

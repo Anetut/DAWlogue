@@ -3,6 +3,8 @@
 import gzip
 from pathlib import Path
 
+BEFORE_SONG_START_TIME = "-63072000"  # Live's time for a lane's value before the song starts
+
 
 def make_als_xml(
     tempo: float = 120,
@@ -36,21 +38,27 @@ def make_track_xml(
     devices_xml: str = "",
     clips_xml: str = "",
     is_active: bool = True,
+    mixer_xml: str = "",
+    envelopes_xml: str = "",
 ) -> str:
     return f"""
       <{tag} Id="{track_id}">
         <Name><EffectiveName Value="{name}" /><UserName Value="{name}" /></Name>
+        <AutomationEnvelopes><Envelopes>{envelopes_xml}</Envelopes></AutomationEnvelopes>
         <DeviceChain>
-          <Mixer><Speaker><Manual Value="{xml_bool(is_active)}" /></Speaker></Mixer>
+          <Mixer><Speaker><Manual Value="{xml_bool(is_active)}" /></Speaker>{mixer_xml}</Mixer>
           <MainSequencer><ClipSlotList>{clips_xml}</ClipSlotList></MainSequencer>
           <DeviceChain><Devices>{devices_xml}</Devices></DeviceChain>
         </DeviceChain>
       </{tag}>"""
 
 
-def make_plugin_device_xml(plugin_name: str, state_buffer: str, preset_id: int = 2) -> str:
+def make_plugin_device_xml(
+    plugin_name: str, state_buffer: str, preset_id: int = 2, parameters_xml: str = ""
+) -> str:
     return f"""
       <PluginDevice Id="1">
+        <ParameterList>{parameters_xml}</ParameterList>
         <PluginDesc>
           <VstPluginInfo Id="0">
             <PlugName Value="{plugin_name}" />
@@ -60,8 +68,47 @@ def make_plugin_device_xml(plugin_name: str, state_buffer: str, preset_id: int =
       </PluginDevice>"""
 
 
-def make_native_device_xml(tag: str, is_on: bool = True) -> str:
-    return f'<{tag} Id="1"><On><Manual Value="{xml_bool(is_on)}" /></On></{tag}>'
+def make_native_device_xml(tag: str, is_on: bool = True, parameters_xml: str = "") -> str:
+    return f'<{tag} Id="1"><On><Manual Value="{xml_bool(is_on)}" /></On>{parameters_xml}</{tag}>'
+
+
+def make_parameter_xml(tag: str, target_id: int) -> str:
+    """An automatable parameter of a mixer or built-in device, e.g. <Volume> or <RoomSize>."""
+    return f'<{tag}><Manual Value="0" /><AutomationTarget Id="{target_id}" /></{tag}>'
+
+
+def make_plugin_parameter_xml(name: str, target_id: int) -> str:
+    return f"""
+      <PluginFloatParameter Id="0">
+        <ParameterName Value="{name}" />
+        <ParameterValue><Manual Value="0" /><AutomationTarget Id="{target_id}" /></ParameterValue>
+      </PluginFloatParameter>"""
+
+
+def make_send_parameters_xml(first_target_id: int, send_count: int) -> str:
+    """The mixer's sends, one per return track; their targets are numbered from first_target_id."""
+    holders = "".join(
+        f'<TrackSendHolder Id="{index}">{make_parameter_xml("Send", first_target_id + index)}'
+        "</TrackSendHolder>"
+        for index in range(send_count)
+    )
+    return f"<Sends>{holders}</Sends>"
+
+
+def make_automation_envelope_xml(
+    target_id: int, breakpoints: tuple[tuple[float, float], ...], first_event_id: int = 0
+) -> str:
+    """A lane: Live's value-before-the-song event, then the breakpoints as (beat, value)."""
+    events = f'<FloatEvent Id="{first_event_id}" Time="{BEFORE_SONG_START_TIME}" Value="0" />'
+    events += "".join(
+        f'<FloatEvent Id="{first_event_id + index}" Time="{time}" Value="{value}" />'
+        for index, (time, value) in enumerate(breakpoints, start=1)
+    )
+    return f"""
+      <AutomationEnvelope Id="0">
+        <EnvelopeTarget><PointeeId Value="{target_id}" /></EnvelopeTarget>
+        <Automation><Events>{events}</Events></Automation>
+      </AutomationEnvelope>"""
 
 
 def make_sample_clip_xml(sample_path: str, is_deactivated: bool = False) -> str:

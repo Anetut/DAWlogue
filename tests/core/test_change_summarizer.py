@@ -3,6 +3,7 @@ from dataclasses import replace
 from ableton_vcs.core.change_summarizer import describe_initial_snapshot, summarize_changes
 from ableton_vcs.core.models.file_manifest import FileChanges
 from ableton_vcs.core.models.project_summary import (
+    AutomationSummary,
     DeviceSummary,
     ProjectSummary,
     TrackKind,
@@ -112,3 +113,24 @@ def test_reports_deactivated_clip_count() -> None:
         tracks=(replace(make_track("1", "Lead", clips=5), deactivated_clip_count=2),)
     )
     assert "'Lead': deactivated clips 0 → 2" in summary_lines(older, newer)
+
+
+def test_reports_added_removed_and_changed_automation_per_track() -> None:
+    older_lanes = (
+        AutomationSummary("Volume", "aaa"),
+        AutomationSummary("Pan", "bbb"),
+        AutomationSummary("Reverb: Room Size", "ccc"),
+    )
+    newer_lanes = (
+        AutomationSummary("Volume", "aaa"),
+        AutomationSummary("Reverb: Room Size", "ddd"),
+        AutomationSummary("Send A", "eee"),
+    )
+    older = make_summary(tracks=(replace(make_track("1", "Lead"), automations=older_lanes),))
+    newer = make_summary(tracks=(replace(make_track("1", "Lead"), automations=newer_lanes),))
+    assert summary_lines(older, newer) == (
+        "'Lead': automation added: Send A",
+        "'Lead': automation removed: Pan",
+        "'Lead': automation changed: Reverb: Room Size",
+        "No file changes",
+    )

@@ -4,6 +4,7 @@ from pathlib import Path
 from ableton_vcs.core.models.change_summary import ChangeSummary
 from ableton_vcs.core.models.file_manifest import FileEntry, FileManifest
 from ableton_vcs.core.models.project_summary import (
+    AutomationSummary,
     DeviceSummary,
     ProjectSummary,
     TrackKind,
@@ -36,6 +37,7 @@ def make_full_snapshot() -> Snapshot:
                     clip_count=2,
                     is_active=False,
                     deactivated_clip_count=1,
+                    automations=(AutomationSummary("Serum: Cutoff", "0ff"),),
                 ),
             ),
             sample_paths=("Samples/kick.wav", "D:/Downloads/snare.wav"),

@@ -26,6 +26,14 @@ class DeviceSummary:
 
 
 @dataclass(frozen=True, slots=True)
+class AutomationSummary:
+    """One automated parameter on a track, with a fingerprint of its breakpoints."""
+
+    parameter_name: str  # "Volume", "Send A", "Reverb: Room Size", "Serum: Cutoff"
+    breakpoints_fingerprint: str
+
+
+@dataclass(frozen=True, slots=True)
 class TrackSummary:
     """A track and its top-level devices. `track_id` is Ableton's stable per-set track id."""
 
@@ -36,6 +44,7 @@ class TrackSummary:
     clip_count: int = 0
     is_active: bool = True  # the track activator (Live's mute button)
     deactivated_clip_count: int = 0  # clips switched off with "Deactivate Clip" (0 key)
+    automations: tuple[AutomationSummary, ...] = ()  # arrangement automation lanes
 
 
 @dataclass(frozen=True, slots=True)
