@@ -47,12 +47,8 @@ Tests live in `tests/`, which mirrors the package: `tests/core/test_version_labe
 `ableton_vcs/core/version_label.py`. They use pytest with plain `assert` statements; helpers that
 build test data are in `tests/builders/`. Any warning raised during the tests counts as a failure.
 
-## Versioning
-The version follows [semantic versioning](https://semver.org) and lives in one place only:
-`__version__` in `ableton_vcs/__init__.py`. `pyproject.toml` reads it from there, and the app shows it
-in the window header. While below 1.0, each feature raises the minor number (0.2.0 → 0.3.0) and each
-fix the patch number (0.2.0 → 0.2.1).
-
 ## How it works
 Snapshots are kept in a hidden `.ableton-vcs/` folder inside your project. Every file is stored once
 by its content hash, so unchanged samples cost no extra disk space between versions.
+
+How the code is organised, with diagrams: [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).

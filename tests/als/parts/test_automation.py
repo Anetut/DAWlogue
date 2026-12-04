@@ -2,7 +2,7 @@ import xml.etree.ElementTree as ElementTree
 
 import pytest
 
-from ableton_vcs.als.automation import summarize_track_automation
+from ableton_vcs.als.parts.automation import summarize_track_automation
 from ableton_vcs.core.models.project_summary import AutomationSummary
 from tests.builders.als_files import (
     BEFORE_SONG_START_TIME,

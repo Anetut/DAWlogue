@@ -2,7 +2,7 @@
 
 import xml.etree.ElementTree as ElementTree
 
-from ableton_vcs.als.sample_references import find_external_sample_paths, find_sample_paths
+from ableton_vcs.als.parts.samples import find_external_sample_paths, find_sample_paths
 
 
 def as_data_hex(path: str) -> str:

@@ -12,7 +12,7 @@ tempo, for example), so a lane counts as automation only if it has an event insi
 import hashlib
 import xml.etree.ElementTree as ElementTree
 
-from ableton_vcs.als.device_names import read_device_name, split_camel_case
+from ableton_vcs.als.parts.devices import read_device_name, split_camel_case
 from ableton_vcs.als.xml_values import value_at
 from ableton_vcs.core.models.project_summary import AutomationSummary
 

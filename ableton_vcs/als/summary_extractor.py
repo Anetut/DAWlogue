@@ -1,33 +1,21 @@
 """Turn a parsed Live Set XML tree into a ProjectSummary.
 
-Ableton's XML differs between versions; every lookup here is tolerant of missing elements so an
+Each piece of the set is read by its own module in `als/parts/`; this module puts them together
+and reads the song-wide settings (tempo, time signature) from the main track.
+
+Ableton's XML differs between versions; every lookup is tolerant of missing elements so an
 unusual set yields a partial summary instead of an error.
 """
 
-import hashlib
 import xml.etree.ElementTree as ElementTree
 
-from ableton_vcs.als.automation import summarize_track_automation
-from ableton_vcs.als.device_names import PLUGIN_DEVICE_XML_TAGS, read_device_name
-from ableton_vcs.als.sample_references import find_external_sample_paths, find_sample_paths
-from ableton_vcs.als.xml_values import is_switched_on, value_at
-from ableton_vcs.core.models.project_summary import (
-    DeviceSummary,
-    ProjectSummary,
-    TrackKind,
-    TrackSummary,
-)
+from ableton_vcs.als.parts.samples import find_external_sample_paths, find_sample_paths
+from ableton_vcs.als.parts.tracks import summarize_tracks
+from ableton_vcs.als.xml_values import value_at
+from ableton_vcs.core.models.project_summary import ProjectSummary
 
-_TRACK_KIND_BY_XML_TAG = {
-    "AudioTrack": TrackKind.AUDIO,
-    "MidiTrack": TrackKind.MIDI,
-    "GroupTrack": TrackKind.GROUP,
-    "ReturnTrack": TrackKind.RETURN,
-}
 # Live 12 renamed the master track to "Main".
 _MAIN_TRACK_XML_TAGS = ("MainTrack", "MasterTrack")
-_CLIP_XML_TAGS = ("AudioClip", "MidiClip")
-_FINGERPRINT_LENGTH = 16
 # Live encodes the time signature as 99 * log2(denominator) + (numerator - 1); 201 means 4/4.
 _TIME_SIGNATURE_DENOMINATOR_STEP = 99
 
@@ -42,7 +30,7 @@ def extract_project_summary(ableton_root: ElementTree.Element) -> ProjectSummary
         live_version=ableton_root.get("Creator"),
         tempo_bpm=_read_tempo(main_track),
         time_signature=_read_time_signature(main_track),
-        tracks=tuple(_summarize_tracks(live_set, main_track)),
+        tracks=tuple(summarize_tracks(live_set, main_track)),
         sample_paths=tuple(find_sample_paths(ableton_root)),
         external_sample_paths=tuple(find_external_sample_paths(ableton_root)),
     )
@@ -72,71 +60,3 @@ def _read_time_signature(main_track: ElementTree.Element | None) -> str | None:
         int(encoded_value), _TIME_SIGNATURE_DENOMINATOR_STEP
     )
     return f"{numerator_minus_one + 1}/{2**denominator_power}"
-
-
-def _summarize_tracks(
-    live_set: ElementTree.Element, main_track: ElementTree.Element | None
-) -> list[TrackSummary]:
-    tracks_element = live_set.find("Tracks")
-    track_elements = list(tracks_element) if tracks_element is not None else []
-    summaries = [
-        _summarize_track(element, _TRACK_KIND_BY_XML_TAG[element.tag])
-        for element in track_elements
-        if element.tag in _TRACK_KIND_BY_XML_TAG
-    ]
-    if main_track is not None:
-        summaries.append(_summarize_track(main_track, TrackKind.MAIN))
-    return summaries
-
-
-def _summarize_track(track_element: ElementTree.Element, kind: TrackKind) -> TrackSummary:
-    clips = [clip for tag in _CLIP_XML_TAGS for clip in track_element.iter(tag)]
-    return TrackSummary(
-        track_id=track_element.get("Id", ""),
-        name=_read_track_name(track_element),
-        kind=kind,
-        devices=tuple(_summarize_devices(track_element)),
-        clip_count=len(clips),
-        is_active=is_switched_on(track_element, "DeviceChain/Mixer/Speaker/Manual"),
-        deactivated_clip_count=sum(1 for clip in clips if value_at(clip, "Disabled") == "true"),
-        automations=tuple(summarize_track_automation(track_element)),
-    )
-
-
-def _read_track_name(track_element: ElementTree.Element) -> str:
-    user_name = value_at(track_element, "Name/UserName")
-    effective_name = value_at(track_element, "Name/EffectiveName")
-    return user_name or effective_name or "Untitled"
-
-
-def _summarize_devices(track_element: ElementTree.Element) -> list[DeviceSummary]:
-    devices_element = track_element.find("DeviceChain/DeviceChain/Devices")
-    if devices_element is None:
-        return []
-    return [_summarize_device(device_element) for device_element in devices_element]
-
-
-def _summarize_device(device_element: ElementTree.Element) -> DeviceSummary:
-    is_plugin = device_element.tag in PLUGIN_DEVICE_XML_TAGS
-    return DeviceSummary(
-        name=read_device_name(device_element),
-        plugin_state_fingerprint=_fingerprint_plugin_state(device_element) if is_plugin else None,
-        is_on=is_switched_on(device_element, "On/Manual"),
-    )
-
-
-def _fingerprint_plugin_state(device_element: ElementTree.Element) -> str:
-    """Plugin state is an opaque binary blob: we can tell *that* it changed, not *how*."""
-    digest = hashlib.sha256()
-    plugin_description = device_element.find("PluginDesc")
-    if plugin_description is not None:
-        for element in plugin_description.iter():
-            digest.update(_describe_for_fingerprint(element).encode("utf-8"))
-    return digest.hexdigest()[:_FINGERPRINT_LENGTH]
-
-
-def _describe_for_fingerprint(element: ElementTree.Element) -> str:
-    # Live renumbers internal object ids on every save; they say nothing about the plugin's
-    # settings, and including them would report "settings changed" after every Ctrl+S.
-    attributes = sorted((name, value) for name, value in element.attrib.items() if name != "Id")
-    return f"<{element.tag} {attributes} {(element.text or '').strip()}>"
