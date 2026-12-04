@@ -35,8 +35,11 @@ export default defineConfig(
       "@typescript-eslint/restrict-template-expressions": ["error", { allowNumber: true }],
       // `() => dialog.close()` is a clear idiom; only flag confusing void use elsewhere.
       "@typescript-eslint/no-confusing-void-expression": ["error", { ignoreArrowShorthand: true }],
-      // Angular injects through class constructors that are often otherwise empty.
-      "@typescript-eslint/no-extraneous-class": ["error", { allowWithDecorator: true }],
+      // Angular classes may be decorator-only; *Utils classes hold only static methods.
+      "@typescript-eslint/no-extraneous-class": [
+        "error",
+        { allowWithDecorator: true, allowStaticOnly: true },
+      ],
       eqeqeq: "error",
       "no-console": ["warn", { allow: ["error"] }],
     },

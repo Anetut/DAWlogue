@@ -1,0 +1,27 @@
+// Design tokens: every color, size and spacing the app uses. Components refer to these names.
+
+:root {
+  color-scheme: dark;
+  --color-background: #18191c;
+  --color-surface: #222327;
+  --color-surface-raised: #2b2d32;
+  --color-surface-hover: #30323a;
+  --color-border: #383a42;
+  --color-text: #e8e8ea;
+  --color-text-muted: #9a9ca5;
+  --color-accent: #ff9f1c;
+  --color-accent-strong: #ffb347;
+  --color-on-accent: #1a1300;
+  --color-success: #4cc38a;
+  --color-warning: #f2c94c;
+  --color-danger: #f06464;
+
+  --font-family: "Segoe UI", system-ui, sans-serif;
+  --font-size-small: 0.8rem;
+  --radius-small: 4px;
+  --radius-medium: 8px;
+  --spacing-tiny: 4px;
+  --spacing-small: 8px;
+  --spacing-medium: 16px;
+  --spacing-large: 24px;
+}

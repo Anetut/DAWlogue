@@ -1,18 +1,24 @@
 # Architecture
 
-Ableton VCS keeps the history of an Ableton Live project in a hidden folder next to it. This page
-covers the parts built so far: the rules, reading `.als` files, the history on disk, and the use
-cases that combine them.
+Ableton VCS is a Python app that opens a native window showing an Angular UI. All logic
+and all file access live in Python; the UI only displays data and forwards clicks. The history of
+a project is kept in a hidden folder next to it.
 
 ## Layers
 
 ```mermaid
 flowchart TB
+    frontend["<b>frontend/</b><br/>Angular UI: components, store"]
+    desktop["<b>desktop/</b><br/>opens the window, wires everything together"]
+    api["<b>api/</b><br/>the methods JavaScript may call"]
     services["<b>services/</b><br/>use cases: snapshot, restore, status, previews"]
     als["<b>als/</b><br/>reads .als files"]
     storage["<b>storage/</b><br/>the history on disk"]
     core["<b>core/</b><br/>the rules · <b>core/models/</b> the data"]
 
+    frontend -- "window.pywebview.api" --> api
+    desktop --> api
+    api --> services
     services --> als
     services --> storage
     services --> core
@@ -28,6 +34,9 @@ Each layer may only import the layers below it; `tests/test_package_layout.py` c
 | `als/` | Unzips an `.als` (gzipped XML) and reads it into a `ProjectSummary`. One module per piece of a set in `als/parts/`. |
 | `storage/` | The hidden `.ableton-vcs/` folder: file contents, snapshot records, state. |
 | `services/` | One module per thing the user can do; combines core, als and storage. `services/project/` is the open project they all work on: its history and its files. |
+| `api/` | `FrontendApi`: thin methods that call a service and return plain dictionaries (`payloads.py`, mirrored in `frontend/src/app/backend/models/`). |
+| `desktop/` | Creates everything and opens the window. The only place that knows how the pieces connect. |
+| `frontend/` | Angular. A click calls `ProjectActions` → `BackendService` (the only code talking to Python) → the answer goes into `ProjectStore` (signals) → components redraw. |
 
 ## Taking a snapshot
 
@@ -93,6 +102,8 @@ a new, empty folder, and leaves your project alone.
   never leaves a half-written record.
 - **Never lose unsaved work.** Restoring over changes that were not snapshotted saves them as an
   automatic snapshot first.
+- **Logic in Python, UI only displays.** The frontend never touches files; one lock in the API
+  makes sure two operations never change the history at the same time.
 - **Tolerant .als reading.** A missing XML element gives a partial summary, not an error. Plugin
   state is opaque, so it is fingerprinted: we can say *that* Serum changed, not *how*.
 

@@ -1,0 +1,83 @@
+import type { BranchPayload } from "../backend/models/branch-payload";
+import type { ProjectPayload } from "../backend/models/project-payload";
+import type { SnapshotPayload } from "../backend/models/snapshot-payload";
+import type { WorkingStatusPayload } from "../backend/models/working-status-payload";
+
+/**
+ * The payloads Python would send, for tests. Sensible defaults; override only what a test needs:
+ * `TestPayloads.snapshot({ label: "v2.0" })`.
+ */
+export class TestPayloads {
+  static snapshot(overrides: Partial<SnapshotPayload> = {}): SnapshotPayload {
+    return {
+      id: "s1",
+      label: "v1.0",
+      note: "",
+      createdAt: "2026-01-01T12:00:00+00:00",
+      parentId: null,
+      branchId: "main",
+      row: 0,
+      lane: 0,
+      isAutomatic: false,
+      isTip: true,
+      changeSummary: ["First snapshot: 1 track, 120 BPM, 1 file"],
+      mainSetPath: "Song.als",
+      liveVersion: "Ableton Live 12.1",
+      tempoBpm: 120,
+      trackCount: 1,
+      fileCount: 1,
+      totalSizeBytes: 2048,
+      ...overrides,
+    };
+  }
+
+  static branch(overrides: Partial<BranchPayload> = {}): BranchPayload {
+    return { id: "main", name: "main", lane: 0, tipId: "s1", forkedFromId: null, ...overrides };
+  }
+
+  static status(overrides: Partial<WorkingStatusPayload> = {}): WorkingStatusPayload {
+    return { headSnapshotId: "s1", isModified: false, changedFileCount: 0, ...overrides };
+  }
+
+  static project(overrides: Partial<ProjectPayload> = {}): ProjectPayload {
+    return {
+      name: "Song Project",
+      folder: "C:/Music/Song Project",
+      laneCount: 1,
+      snapshots: [TestPayloads.snapshot()],
+      branches: [TestPayloads.branch()],
+      status: TestPayloads.status(),
+      ...overrides,
+    };
+  }
+
+  /** Two versions on main, then a branch from v1.0: v1.0.1 (head) · v1.1 · v1.0. */
+  static branchedProject(): ProjectPayload {
+    return TestPayloads.project({
+      laneCount: 2,
+      snapshots: [
+        TestPayloads.snapshot({
+          id: "s3",
+          label: "v1.0.1",
+          parentId: "s1",
+          branchId: "b2",
+          row: 0,
+          lane: 1,
+        }),
+        TestPayloads.snapshot({ id: "s2", label: "v1.1", parentId: "s1", row: 1 }),
+        TestPayloads.snapshot({ id: "s1", label: "v1.0", row: 2, isTip: false }),
+      ],
+      branches: [
+        TestPayloads.branch({ tipId: "s2" }),
+        TestPayloads.branch({
+          id: "b2",
+          name: "branch from v1.0",
+          lane: 1,
+          tipId: "s3",
+          forkedFromId: "s1",
+        }),
+      ],
+      status: TestPayloads.status({ headSnapshotId: "s3" }),
+    });
+  }
+}

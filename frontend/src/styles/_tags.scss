@@ -1,0 +1,31 @@
+// Small rounded labels: "You are here", "modified", "auto", branch names.
+
+.tag {
+  border: none;
+  border-radius: 999px;
+  padding: 1px 8px;
+  font: inherit;
+  font-size: var(--font-size-small);
+  white-space: nowrap;
+
+  &--head {
+    background: var(--color-accent);
+    color: var(--color-on-accent);
+    font-weight: 600;
+  }
+
+  &--modified {
+    background: color-mix(in srgb, var(--color-warning) 20%, transparent);
+    color: var(--color-warning);
+  }
+
+  &--muted {
+    background: var(--color-surface-raised);
+    color: var(--color-text-muted);
+  }
+
+  &--branch {
+    background: color-mix(in srgb, var(--lane-color, var(--color-text-muted)) 18%, transparent);
+    color: var(--lane-color, var(--color-text));
+  }
+}

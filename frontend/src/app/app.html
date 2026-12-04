@@ -1,0 +1,21 @@
+<app-header-bar
+  [appInfo]="store.appInfo()"
+  [project]="store.project()"
+  (openProject)="actions.openProject()"
+/>
+
+@if (store.project(); as project) {
+  <main class="workspace">
+    <app-history-tree
+      class="tree"
+      [project]="project"
+      [selectedSnapshotId]="store.selectedSnapshotId()"
+      (selectSnapshot)="store.select($event)"
+    />
+    <app-snapshot-details [project]="project" [snapshot]="store.selectedSnapshot()" />
+  </main>
+} @else {
+  <app-welcome-screen (openProject)="actions.openProject()" />
+}
+
+<app-toasts />

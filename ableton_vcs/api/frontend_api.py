@@ -1,24 +1,85 @@
 """Methods callable from TypeScript as `window.pywebview.api.<method_name>(...)`.
 
-Every public method returns JSON-serializable data with camelCase keys (the frontend's convention).
-Raising an AbletonVcsError rejects the JavaScript promise with the error's message.
-pywebview calls these from worker threads, so methods must not touch UI state directly.
+Every public method returns JSON-serializable data (see payloads.py). Raising an AbletonVcsError
+rejects the JavaScript promise with the error's message. pywebview calls these from worker
+threads, so every call runs under one lock: two operations never touch the history at once.
 """
 
-from typing import TypedDict
+import functools
+import logging
+import threading
+from collections.abc import Callable
+from pathlib import Path
+from typing import Concatenate, Protocol
 
 from ableton_vcs import __version__
+from ableton_vcs.api.payloads import AppInfo, ProjectPayload, WorkingStatusPayload
+from ableton_vcs.api.serializers import serialize_project, serialize_working_status
 from ableton_vcs.constants import APP_NAME
+from ableton_vcs.errors import AbletonVcsError
+from ableton_vcs.services.app_session import AppSession
+from ableton_vcs.services.working_status import get_working_status
+
+_logger = logging.getLogger(__name__)
 
 
-class AppInfo(TypedDict):
-    name: str
-    version: str
+class NativeDialogs(Protocol):
+    def choose_folder(self) -> Path | None: ...
+
+
+def _exclusive_frontend_call[**Parameters, Result](
+    method: Callable[Concatenate["FrontendApi", Parameters], Result],
+) -> Callable[Concatenate["FrontendApi", Parameters], Result]:
+    """Serialize calls and turn unexpected exceptions into a readable, logged error."""
+
+    @functools.wraps(method)
+    def wrapper(
+        self: "FrontendApi", /, *args: Parameters.args, **kwargs: Parameters.kwargs
+    ) -> Result:
+        with self._lock:
+            try:
+                return method(self, *args, **kwargs)
+            except AbletonVcsError:
+                raise
+            except Exception as error:
+                _logger.exception("Unexpected error in %s", method.__name__)
+                raise AbletonVcsError(f"Something went wrong: {error}") from error
+
+    return wrapper
 
 
 class FrontendApi:
     """Facade exposing the application's use cases to the web frontend."""
 
+    def __init__(self, session: AppSession, dialogs: NativeDialogs) -> None:
+        self._session = session
+        self._dialogs = dialogs
+        self._lock = threading.RLock()
+
     def get_app_info(self) -> AppInfo:
         """Return the application name and version shown in the window header."""
         return {"name": APP_NAME, "version": __version__}
+
+    @_exclusive_frontend_call
+    def reopen_last_project(self) -> ProjectPayload | None:
+        return self._project_payload() if self._session.reopen_last_project() else None
+
+    @_exclusive_frontend_call
+    def choose_and_open_project(self) -> ProjectPayload | None:
+        folder = self._dialogs.choose_folder()
+        if folder is None:
+            return None
+        self._session.open_project(folder)
+        return self._project_payload()
+
+    @_exclusive_frontend_call
+    def get_project(self) -> ProjectPayload:
+        return self._project_payload()
+
+    @_exclusive_frontend_call
+    def get_working_status(self) -> WorkingStatusPayload:
+        return serialize_working_status(get_working_status(self._session.repository))
+
+    def _project_payload(self) -> ProjectPayload:
+        repository = self._session.repository
+        return serialize_project(repository, get_working_status(repository))

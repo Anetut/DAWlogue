@@ -1,0 +1,40 @@
+@if (snapshot(); as snapshot) {
+  <header class="heading">
+    <h2 class="label">{{ snapshot.label }}</h2>
+    <div class="meta">
+      <span>{{ createdAt() }}</span>
+      @if (branch(); as branch) {
+        <span class="tag tag--branch">{{ branch.name }}</span>
+      }
+      @if (isHead()) {
+        <span class="tag tag--head">You are here</span>
+      }
+      @if (snapshot.isAutomatic) {
+        <span class="tag tag--muted">automatic</span>
+      }
+    </div>
+  </header>
+
+  <p class="note" [class.muted]="!snapshot.note">{{ snapshot.note || "No note." }}</p>
+
+  <section class="section">
+    <h3 class="section-title">What changed</h3>
+    <ul class="changes">
+      @for (line of snapshot.changeSummary; track $index) {
+        <li>{{ line }}</li>
+      }
+    </ul>
+  </section>
+
+  <section class="section">
+    <h3 class="section-title">Project</h3>
+    <dl class="facts">
+      @for (fact of facts(); track fact.term) {
+        <dt>{{ fact.term }}</dt>
+        <dd>{{ fact.value }}</dd>
+      }
+    </dl>
+  </section>
+} @else {
+  <p class="muted">Select a version to see its details.</p>
+}

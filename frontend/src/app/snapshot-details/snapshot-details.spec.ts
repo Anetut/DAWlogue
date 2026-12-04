@@ -1,0 +1,59 @@
+import { TestBed } from "@angular/core/testing";
+
+import { TestPayloads } from "../testing/test-payloads";
+import { SnapshotDetails } from "./snapshot-details";
+
+async function renderDetails(snapshotId: string | null): Promise<HTMLElement> {
+  const project = TestPayloads.branchedProject();
+  const fixture = TestBed.createComponent(SnapshotDetails);
+  fixture.componentRef.setInput("project", project);
+  fixture.componentRef.setInput(
+    "snapshot",
+    project.snapshots.find((snapshot) => snapshot.id === snapshotId),
+  );
+  await fixture.whenStable();
+  return fixture.nativeElement as HTMLElement;
+}
+
+describe("SnapshotDetails", () => {
+  it("lists what changed and the project facts", async () => {
+    const details = await renderDetails("s2");
+    expect(details.querySelector(".label")?.textContent).toBe("v1.1");
+    expect(details.querySelector(".changes")?.textContent.trim()).toBe(
+      TestPayloads.snapshot().changeSummary[0],
+    );
+    const terms = [...details.querySelectorAll("dt")].map((term) => term.textContent);
+    expect(terms).toEqual(["Tempo", "Tracks", "Files", "Set", "Saved with"]);
+  });
+
+  it("shows the branch and whether you are on this version", async () => {
+    const details = await renderDetails("s3");
+    const tags = [...details.querySelectorAll(".tag")].map((tag) => tag.textContent.trim());
+    expect(tags).toEqual(["branch from v1.0", "You are here"]);
+  });
+
+  it("says when a version has no note", async () => {
+    const details = await renderDetails("s2");
+    expect(details.querySelector(".note")?.textContent).toBe("No note.");
+  });
+
+  it("asks to pick a version when none is selected", async () => {
+    const details = await renderDetails(null);
+    expect(details.textContent.trim()).toBe("Select a version to see its details.");
+  });
+
+  it("shows a note as plain text, never as HTML", async () => {
+    // Angular escapes interpolated text, so a note can't inject markup or scripts.
+    const project = TestPayloads.branchedProject();
+    const fixture = TestBed.createComponent(SnapshotDetails);
+    fixture.componentRef.setInput("project", project);
+    fixture.componentRef.setInput(
+      "snapshot",
+      TestPayloads.snapshot({ note: "<img src=x onerror=alert(1)>" }),
+    );
+    await fixture.whenStable();
+    const note = (fixture.nativeElement as HTMLElement).querySelector(".note");
+    expect(note?.children).toHaveLength(0);
+    expect(note?.textContent).toBe("<img src=x onerror=alert(1)>");
+  });
+});

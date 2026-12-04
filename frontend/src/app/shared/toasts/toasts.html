@@ -1,0 +1,10 @@
+@for (toast of toastService.toasts(); track toast.id) {
+  <button
+    type="button"
+    class="toast toast--{{ toast.kind }}"
+    [attr.role]="toast.kind === 'error' ? 'alert' : 'status'"
+    (click)="toastService.dismiss(toast.id)"
+  >
+    {{ toast.message }}
+  </button>
+}

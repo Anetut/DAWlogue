@@ -1,0 +1,34 @@
+import { ChangeDetectionStrategy, Component, computed, input, output } from "@angular/core";
+
+import type { AppInfo } from "../backend/models/app-info";
+import type { ProjectPayload } from "../backend/models/project-payload";
+import { ProjectUtils } from "../project/utils/project.utils";
+import { FormatUtils } from "../shared/utils/format.utils";
+import type { WorkingStatusBadge } from "./models/working-status-badge";
+
+/** Top bar: app and project name, where the working project stands, and the main actions. */
+@Component({
+  selector: "app-header-bar",
+  templateUrl: "./header-bar.html",
+  styleUrl: "./header-bar.scss",
+  changeDetection: ChangeDetectionStrategy.OnPush,
+})
+export class HeaderBar {
+  readonly appInfo = input<AppInfo | null>(null);
+  readonly project = input<ProjectPayload | null>(null);
+  readonly openProject = output();
+
+  protected readonly statusBadge = computed((): WorkingStatusBadge | null => {
+    const project = this.project();
+    if (!project) return null;
+    const { headSnapshotId, isModified, changedFileCount } = project.status;
+    const head = ProjectUtils.findSnapshot(project, headSnapshotId);
+    if (!head) return { text: "No snapshots yet", isModified: true, details: "" };
+    if (!isModified) return { text: `On ${head.label} · no changes`, isModified, details: "" };
+    return {
+      text: `Modified since ${head.label}`,
+      isModified,
+      details: `${FormatUtils.pluralize(changedFileCount, "file")} changed since ${head.label}`,
+    };
+  });
+}

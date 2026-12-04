@@ -1,0 +1,53 @@
+import { TestBed } from "@angular/core/testing";
+
+import type { ProjectPayload } from "../backend/models/project-payload";
+import { TestPayloads } from "../testing/test-payloads";
+import { HeaderBar } from "./header-bar";
+
+async function renderHeader(project: ProjectPayload | null): Promise<HTMLElement> {
+  const fixture = TestBed.createComponent(HeaderBar);
+  fixture.componentRef.setInput("appInfo", { name: "Ableton VCS", version: "1.0.0" });
+  fixture.componentRef.setInput("project", project);
+  await fixture.whenStable();
+  return fixture.nativeElement as HTMLElement;
+}
+
+describe("HeaderBar", () => {
+  it("says when the project matches its version", async () => {
+    const header = await renderHeader(TestPayloads.project());
+    expect(header.querySelector(".status-badge")?.textContent.trim()).toBe("On v1.0 · no changes");
+  });
+
+  it("says when files changed since that version", async () => {
+    const status = TestPayloads.status({ isModified: true, changedFileCount: 2 });
+    const badge = (await renderHeader(TestPayloads.project({ status }))).querySelector(
+      ".status-badge",
+    );
+    expect(badge?.textContent.trim()).toBe("Modified since v1.0");
+    expect(badge?.getAttribute("title")).toBe("2 files changed since v1.0");
+  });
+
+  it("says when there is no snapshot yet", async () => {
+    const project = TestPayloads.project({
+      snapshots: [],
+      status: TestPayloads.status({ headSnapshotId: null }),
+    });
+    const header = await renderHeader(project);
+    expect(header.querySelector(".status-badge")?.textContent.trim()).toBe("No snapshots yet");
+  });
+
+  it("shows only the app name and the open button without a project", async () => {
+    const header = await renderHeader(null);
+    expect(header.querySelector(".status-badge")).toBeNull();
+    expect(header.querySelector(".project-name")).toBeNull();
+  });
+
+  it("asks to open a project when the button is clicked", async () => {
+    const fixture = TestBed.createComponent(HeaderBar);
+    const opened = vi.fn();
+    fixture.componentInstance.openProject.subscribe(opened);
+    await fixture.whenStable();
+    (fixture.nativeElement as HTMLElement).querySelector("button")?.click();
+    expect(opened).toHaveBeenCalledOnce();
+  });
+});

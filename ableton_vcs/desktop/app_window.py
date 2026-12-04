@@ -1,10 +1,14 @@
-"""Create the main application window and run the GUI loop."""
+"""Assemble the application (session, API, dialogs) and run the window."""
+
+import logging
 
 import webview
 
 from ableton_vcs.api.frontend_api import FrontendApi
 from ableton_vcs.constants import APP_NAME
 from ableton_vcs.desktop.frontend_location import resolve_frontend_url
+from ableton_vcs.desktop.native_dialogs import PywebviewDialogs
+from ableton_vcs.services.app_session import AppSession
 
 INITIAL_WINDOW_WIDTH = 1200
 INITIAL_WINDOW_HEIGHT = 760
@@ -13,12 +17,19 @@ MINIMUM_WINDOW_SIZE = (800, 500)
 
 def run_app(use_dev_server: bool = False) -> None:
     """Open the app window and block until it is closed."""
-    webview.create_window(
+    logging.basicConfig(level=logging.INFO)
+    session = AppSession.create_default()
+    dialogs = PywebviewDialogs()
+    window = webview.create_window(
         APP_NAME,
         url=resolve_frontend_url(use_dev_server),
-        js_api=FrontendApi(),
+        js_api=FrontendApi(session, dialogs),
         width=INITIAL_WINDOW_WIDTH,
         height=INITIAL_WINDOW_HEIGHT,
         min_size=MINIMUM_WINDOW_SIZE,
+        background_color="#1e1f22",
     )
+    if window is None:
+        raise RuntimeError("pywebview could not create the application window.")
+    dialogs.attach_window(window)
     webview.start(debug=use_dev_server)

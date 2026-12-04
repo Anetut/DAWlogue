@@ -1,0 +1,69 @@
+@if (cards().length === 0) {
+  <div class="empty">
+    <p>No snapshots yet.</p>
+    <p>Save your set in Ableton (Ctrl+S), then click “Save snapshot”.</p>
+  </div>
+} @else {
+  <svg
+    class="graph"
+    [attr.width]="geometry().width"
+    [attr.height]="geometry().height"
+    aria-hidden="true"
+  >
+    @for (line of geometry().lines; track line.path) {
+      <path [attr.class]="'line ' + line.laneColorClass" [attr.d]="line.path" />
+    }
+    @for (node of geometry().nodes; track node.snapshotId) {
+      <g [attr.class]="node.laneColorClass">
+        @if (node.headRingRadius !== null) {
+          <circle
+            class="head-ring"
+            [attr.cx]="node.x"
+            [attr.cy]="node.y"
+            [attr.r]="node.headRingRadius"
+          />
+        }
+        <circle
+          class="node"
+          [class.node--automatic]="node.isAutomatic"
+          [attr.cx]="node.x"
+          [attr.cy]="node.y"
+          [attr.r]="node.radius"
+        />
+      </g>
+    }
+  </svg>
+
+  <ol class="rows" [style.margin-left.px]="geometry().width">
+    @for (card of cards(); track card.snapshot.id) {
+      <li
+        class="snapshot-card {{ card.laneColorClass }}"
+        [class.snapshot-card--selected]="card.snapshot.id === selectedSnapshotId()"
+        [class.snapshot-card--automatic]="card.snapshot.isAutomatic"
+        [style.height.px]="rowHeight"
+        tabindex="0"
+        (click)="selectSnapshot.emit(card.snapshot.id)"
+        (keydown.enter)="selectSnapshot.emit(card.snapshot.id)"
+        (keydown.space)="selectSnapshot.emit(card.snapshot.id)"
+      >
+        <div class="top">
+          <span class="label">{{ card.snapshot.label }}</span>
+          @if (card.branchTip; as branch) {
+            <span class="tag tag--branch">{{ branch.name }}</span>
+          }
+          @if (card.isHead) {
+            <span class="tag tag--head">You are here</span>
+          }
+          @if (card.isModifiedHead) {
+            <span class="tag tag--modified">modified</span>
+          }
+          @if (card.snapshot.isAutomatic) {
+            <span class="tag tag--muted">auto</span>
+          }
+          <span class="time">{{ card.relativeTime }}</span>
+        </div>
+        <div class="summary">{{ card.summary }}</div>
+      </li>
+    }
+  </ol>
+}

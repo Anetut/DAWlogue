@@ -1,0 +1,12 @@
+// Each branch of the tree gets one color, used by its line, dot, card and tag.
+// `.lane-color-N` sets `--lane-color`; GraphGeometryUtils.laneColorClass picks N.
+
+@use "sass:list";
+
+$lane-colors: #ff9f1c, #4fb3ff, #b38cff, #4cc38a, #ff6fa5, #f2c94c;
+
+@for $index from 1 through list.length($lane-colors) {
+  .lane-color-#{$index - 1} {
+    --lane-color: #{list.nth($lane-colors, $index)};
+  }
+}

@@ -1,0 +1,49 @@
+// Buttons: `.button` plus one variant (primary, secondary, ghost, danger).
+
+.button {
+  border: 1px solid transparent;
+  border-radius: var(--radius-small);
+  padding: 6px 12px;
+  font: inherit;
+  cursor: pointer;
+  white-space: nowrap;
+
+  &:disabled {
+    opacity: 0.5;
+    cursor: default;
+  }
+
+  &--primary {
+    background: var(--color-accent);
+    color: var(--color-on-accent);
+    font-weight: 600;
+
+    &:hover:not(:disabled) {
+      background: var(--color-accent-strong);
+    }
+  }
+
+  &--secondary {
+    background: var(--color-surface-raised);
+    border-color: var(--color-border);
+    color: var(--color-text);
+  }
+
+  &--ghost {
+    background: transparent;
+    color: var(--color-text-muted);
+  }
+
+  &--secondary,
+  &--ghost {
+    &:hover:not(:disabled) {
+      background: var(--color-surface-hover);
+    }
+  }
+
+  &--danger {
+    background: var(--color-danger);
+    color: #1c0606;
+    font-weight: 600;
+  }
+}

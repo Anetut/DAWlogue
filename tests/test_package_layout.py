@@ -15,7 +15,8 @@ ALLOWED_LAYER_IMPORTS = {
     "storage": {"core"},
     "services": {"core", "als", "storage"},
     "api": {"core", "services"},
-    "desktop": {"api"},
+    # desktop is the composition root: it wires services into the api and the window.
+    "desktop": {"api", "services", "core"},
 }
 
 LAYERED_MODULES = [

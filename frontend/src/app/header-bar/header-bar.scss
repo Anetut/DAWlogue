@@ -1,0 +1,51 @@
+:host {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-medium);
+  padding: var(--spacing-small) var(--spacing-medium);
+  background: var(--color-surface);
+  border-bottom: 1px solid var(--color-border);
+}
+
+.title {
+  display: flex;
+  align-items: baseline;
+  gap: var(--spacing-small);
+  min-width: 0;
+}
+
+.app-name {
+  color: var(--color-text-muted);
+  font-size: var(--font-size-small);
+}
+
+.project-name {
+  font-weight: 600;
+  font-size: 1.05rem;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.actions {
+  margin-left: auto;
+  display: flex;
+  gap: var(--spacing-small);
+}
+
+.status-badge {
+  font-size: var(--font-size-small);
+  padding: 2px 10px;
+  border-radius: 999px;
+  white-space: nowrap;
+
+  &--clean {
+    background: color-mix(in srgb, var(--color-success) 15%, transparent);
+    color: var(--color-success);
+  }
+
+  &--modified {
+    background: color-mix(in srgb, var(--color-warning) 15%, transparent);
+    color: var(--color-warning);
+  }
+}

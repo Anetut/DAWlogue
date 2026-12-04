@@ -10,7 +10,9 @@
     "ableton-vcs-frontend": {
       "projectType": "application",
       "schematics": {
-        "@schematics/angular:component": { "style": "css" }
+        "@schematics/angular:component": {
+          "style": "scss"
+        }
       },
       "root": "",
       "sourceRoot": "src",
@@ -21,14 +23,26 @@
           "options": {
             "browser": "src/main.ts",
             "tsConfig": "tsconfig.app.json",
-            "outputPath": { "base": "../ableton_vcs/web", "browser": "" },
-            "styles": ["src/styles.css"]
+            "outputPath": {
+              "base": "../ableton_vcs/web",
+              "browser": ""
+            },
+            "styles": ["src/styles.scss"],
+            "inlineStyleLanguage": "scss"
           },
           "configurations": {
             "production": {
               "budgets": [
-                { "type": "initial", "maximumWarning": "500kB", "maximumError": "1MB" },
-                { "type": "anyComponentStyle", "maximumWarning": "4kB", "maximumError": "8kB" }
+                {
+                  "type": "initial",
+                  "maximumWarning": "500kB",
+                  "maximumError": "1MB"
+                },
+                {
+                  "type": "anyComponentStyle",
+                  "maximumWarning": "4kB",
+                  "maximumError": "8kB"
+                }
               ],
               "outputHashing": "all"
             },
@@ -42,10 +56,16 @@
         },
         "serve": {
           "builder": "@angular/build:dev-server",
-          "options": { "port": 5173 },
+          "options": {
+            "port": 5173
+          },
           "configurations": {
-            "production": { "buildTarget": "ableton-vcs-frontend:build:production" },
-            "development": { "buildTarget": "ableton-vcs-frontend:build:development" }
+            "production": {
+              "buildTarget": "ableton-vcs-frontend:build:production"
+            },
+            "development": {
+              "buildTarget": "ableton-vcs-frontend:build:development"
+            }
           },
           "defaultConfiguration": "development"
         },

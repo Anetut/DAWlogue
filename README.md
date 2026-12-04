@@ -21,7 +21,14 @@ cd frontend && npm install && npm run build
 python -m ableton_vcs
 ```
 
-### Development (live-reloading frontend)
+## Using it
+1. **Open project…** and pick the Ableton project folder (the one containing your `.als`). The app
+   reopens it next time.
+2. The tree shows every version with what changed: tempo, tracks, devices, notes, mixer,
+   automation, samples, files. "You are here" marks the version the project folder matches; the
+   header shows when you have changed anything since then.
+
+## Development (live-reloading frontend)
 ```
 cd frontend && npm run dev          # terminal 1
 python -m ableton_vcs --dev         # terminal 2 (also enables the web inspector)
@@ -47,6 +54,8 @@ npm run format                      # fix formatting
 Tests live in `tests/`, which mirrors the package: `tests/core/test_version_label.py` tests
 `ableton_vcs/core/version_label.py`. They use pytest with plain `assert` statements; helpers that
 build test data are in `tests/builders/`. Any warning raised during the tests counts as a failure.
+Frontend tests follow the Angular convention and sit next to the code they test
+(`header-bar.spec.ts` next to `header-bar.ts`).
 
 GitHub runs all of these checks on every push (`.github/workflows/checks.yml`), together with
 a version check: a `feat` commit must raise the minor version in `ableton_vcs/__init__.py`, a

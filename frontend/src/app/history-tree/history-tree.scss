@@ -1,0 +1,99 @@
+:host {
+  display: block;
+  position: relative;
+}
+
+.empty {
+  color: var(--color-text-muted);
+  text-align: center;
+  padding: var(--spacing-large);
+}
+
+// The SVG graph on the left: lines between versions, a dot per version.
+.graph {
+  position: absolute;
+  top: 0;
+  left: 0;
+
+  .line {
+    fill: none;
+    stroke: var(--lane-color);
+    stroke-width: 2;
+    opacity: 0.8;
+  }
+
+  .node {
+    fill: var(--lane-color);
+    stroke: var(--color-background);
+    stroke-width: 2;
+
+    &--automatic {
+      fill: var(--color-background);
+      stroke: var(--lane-color);
+    }
+  }
+
+  .head-ring {
+    fill: none;
+    stroke: var(--color-accent);
+    stroke-width: 2;
+    stroke-dasharray: 3 2;
+  }
+}
+
+// The cards on the right, one per version.
+.rows {
+  list-style: none;
+  margin: 0;
+  padding: 0 var(--spacing-medium) 0 0;
+}
+
+.snapshot-card {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: var(--spacing-tiny);
+  padding: 0 var(--spacing-medium);
+  border-radius: var(--radius-medium);
+  border-left: 3px solid transparent;
+  cursor: pointer;
+
+  &:hover {
+    background: var(--color-surface);
+  }
+
+  &--selected {
+    background: var(--color-surface-raised);
+    border-left-color: var(--lane-color);
+  }
+
+  &--automatic .label {
+    color: var(--color-text-muted);
+  }
+
+  .top {
+    display: flex;
+    align-items: center;
+    gap: var(--spacing-small);
+    min-width: 0;
+  }
+
+  .label {
+    font-weight: 600;
+  }
+
+  .time {
+    margin-left: auto;
+    color: var(--color-text-muted);
+    font-size: var(--font-size-small);
+    white-space: nowrap;
+  }
+
+  .summary {
+    color: var(--color-text-muted);
+    font-size: var(--font-size-small);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+}

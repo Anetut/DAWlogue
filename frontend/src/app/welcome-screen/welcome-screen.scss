@@ -1,0 +1,21 @@
+:host {
+  flex: 1;
+  display: grid;
+  place-items: center;
+  padding: var(--spacing-large);
+}
+
+.welcome {
+  max-width: 520px;
+  text-align: center;
+
+  h1 {
+    font-size: 1.5rem;
+  }
+
+  p {
+    color: var(--color-text-muted);
+    line-height: 1.5;
+    margin-bottom: var(--spacing-large);
+  }
+}

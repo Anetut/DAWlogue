@@ -1,0 +1,56 @@
+import { Injectable, computed, signal } from "@angular/core";
+
+import type { AppInfo } from "../backend/models/app-info";
+import type { ProjectPayload } from "../backend/models/project-payload";
+import type { WorkingStatusPayload } from "../backend/models/working-status-payload";
+import { ProjectUtils } from "./utils/project.utils";
+
+/** The single source of UI state. Components read its signals; ProjectActions updates it. */
+@Injectable({ providedIn: "root" })
+export class ProjectStore {
+  private readonly appInfoState = signal<AppInfo | null>(null);
+  private readonly projectState = signal<ProjectPayload | null>(null);
+  private readonly selectedIdState = signal<string | null>(null);
+  private readonly busyState = signal(false);
+
+  readonly appInfo = this.appInfoState.asReadonly();
+  readonly project = this.projectState.asReadonly();
+  readonly selectedSnapshotId = this.selectedIdState.asReadonly();
+  /** True while an action runs; the background status check waits for it. */
+  readonly isBusy = this.busyState.asReadonly();
+
+  readonly selectedSnapshot = computed(() =>
+    ProjectUtils.findSnapshot(this.projectState(), this.selectedIdState()),
+  );
+  readonly headSnapshot = computed(() => {
+    const project = this.projectState();
+    return ProjectUtils.findSnapshot(project, project?.status.headSnapshotId ?? null);
+  });
+
+  setAppInfo(appInfo: AppInfo): void {
+    this.appInfoState.set(appInfo);
+  }
+
+  /** Replace the project, keeping the selection if that snapshot still exists. */
+  setProject(project: ProjectPayload, selectSnapshotId?: string): void {
+    const preferredId = selectSnapshotId ?? this.selectedIdState();
+    const keepsSelection = ProjectUtils.findSnapshot(project, preferredId) !== undefined;
+    this.projectState.set(project);
+    this.selectedIdState.set(keepsSelection ? preferredId : ProjectUtils.defaultSelection(project));
+  }
+
+  /** Update the status of the open project; unchanged statuses don't trigger a redraw. */
+  setWorkingStatus(status: WorkingStatusPayload): void {
+    const project = this.projectState();
+    if (!project || ProjectUtils.isSameStatus(project.status, status)) return;
+    this.projectState.set({ ...project, status });
+  }
+
+  select(snapshotId: string): void {
+    this.selectedIdState.set(snapshotId);
+  }
+
+  setBusy(isBusy: boolean): void {
+    this.busyState.set(isBusy);
+  }
+}
