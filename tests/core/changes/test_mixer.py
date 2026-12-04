@@ -6,7 +6,7 @@ HALF_GAIN = 0.501187  # -6.0 dB
 
 
 def mixer_lines(old: MixerSummary, new: MixerSummary) -> list[str]:
-    return describe_mixer_changes(make_track(mixer=old), make_track(mixer=new))
+    return describe_mixer_changes(make_track(mixer=old), make_track(mixer=new), "'Vox'")
 
 
 def test_reports_volume_pan_and_sends_as_live_shows_them() -> None:

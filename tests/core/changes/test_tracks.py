@@ -1,5 +1,5 @@
 from ableton_vcs.core.changes.tracks import describe_track_changes
-from ableton_vcs.core.models.project_summary import TrackKind, TrackSummary
+from ableton_vcs.core.models.project_summary import MixerSummary, TrackKind, TrackSummary
 from tests.builders.summaries import make_project_summary, make_track
 
 
@@ -38,3 +38,34 @@ def test_reports_color_change_only_when_both_colors_are_known() -> None:
         "'Vox': color changed"
     ]
     assert track_lines((make_track(color=None),), (make_track(color="15"),)) == []
+
+
+def test_repeated_track_names_get_the_track_type_and_then_a_number() -> None:
+    quiet, loud = MixerSummary(volume=0.5), MixerSummary(volume=1.0)
+    old_tracks = (
+        make_track("1", "Bass", TrackKind.GROUP, mixer=quiet),
+        make_track("2", "Right", mixer=quiet),
+        make_track("3", "Right", mixer=quiet),
+        make_track("4", "Vox", mixer=quiet),
+    )
+    new_tracks = tuple(
+        make_track(track.track_id, track.name, track.kind, mixer=loud) for track in old_tracks
+    )
+    assert track_lines(old_tracks, new_tracks) == [
+        "'Bass': volume -6.0 → 0.0 dB",
+        "'Right' (audio 1): volume -6.0 → 0.0 dB",
+        "'Right' (audio 2): volume -6.0 → 0.0 dB",
+        "'Vox': volume -6.0 → 0.0 dB",
+    ]
+
+
+def test_same_name_with_different_types_gets_just_the_type() -> None:
+    old_tracks = (make_track("1", "Bass", TrackKind.GROUP), make_track("2", "Bass", TrackKind.MIDI))
+    new_tracks = (
+        make_track("1", "Bass", TrackKind.GROUP, is_active=False),
+        make_track("2", "Bass", TrackKind.MIDI, is_active=False),
+    )
+    assert track_lines(old_tracks, new_tracks) == [
+        "Deactivated track 'Bass' (group)",
+        "Deactivated track 'Bass' (MIDI)",
+    ]

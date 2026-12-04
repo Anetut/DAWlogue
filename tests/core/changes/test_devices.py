@@ -5,7 +5,7 @@ from tests.builders.summaries import make_track
 
 def device_lines(old: tuple[DeviceSummary, ...], new: tuple[DeviceSummary, ...]) -> list[str]:
     return describe_device_changes(
-        make_track(name="Bass", devices=old), make_track(name="Bass", devices=new)
+        make_track(name="Bass", devices=old), make_track(name="Bass", devices=new), "'Bass'"
     )
 
 

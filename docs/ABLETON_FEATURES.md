@@ -31,6 +31,8 @@ A few details:
 - **Notes:** an edited note (moved, longer, louder) counts as one removed and one added.
 - **Clips** are counted, not named. Live renumbers clips on some saves, so the summary can say
   how many moved, not which.
+- **Tracks with the same name** are told apart by type, then by their order in Live:
+  `'Bass' (group)`, `'Right' (audio 2)`.
 - **Automated settings:** a mixer setting or device parameter that is automated is described
   by its automation line, not as a settings change.
 

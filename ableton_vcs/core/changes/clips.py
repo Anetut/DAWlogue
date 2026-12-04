@@ -17,36 +17,36 @@ _CLIP_EDIT_NAME_BY_FIELD = {
 }
 
 
-def describe_clip_changes(old: TrackSummary, new: TrackSummary) -> list[str]:
+def describe_clip_changes(old: TrackSummary, new: TrackSummary, track_label: str) -> list[str]:
     lines = []
     if old.clip_count != new.clip_count:
-        lines.append(f"'{new.name}': clips {old.clip_count} → {new.clip_count}")
+        lines.append(f"{track_label}: clips {old.clip_count} → {new.clip_count}")
     if old.deactivated_clip_count != new.deactivated_clip_count:
         lines.append(
-            f"'{new.name}': deactivated clips "
+            f"{track_label}: deactivated clips "
             f"{old.deactivated_clip_count} → {new.deactivated_clip_count}"
         )
     moved = _count_replaced(_placements(old.arrangement_clips), _placements(new.arrangement_clips))
     if moved:
-        lines.append(f"'{new.name}': {count(moved, 'clip')} moved or resized")
+        lines.append(f"{track_label}: {count(moved, 'clip')} moved or resized")
     for field, edit_name in _CLIP_EDIT_NAME_BY_FIELD.items():
         edited = _count_replaced(
             _field_values(old.arrangement_clips, field), _field_values(new.arrangement_clips, field)
         )
         if edited:
-            lines.append(f"'{new.name}': {edit_name} changed on {count(edited, 'clip')}")
-    lines += _describe_note_changes(old, new)
+            lines.append(f"{track_label}: {edit_name} changed on {count(edited, 'clip')}")
+    lines += _describe_note_changes(old, new, track_label)
     return lines
 
 
-def _describe_note_changes(old: TrackSummary, new: TrackSummary) -> list[str]:
+def _describe_note_changes(old: TrackSummary, new: TrackSummary, track_label: str) -> list[str]:
     removed, added = count_differences(old.notes, new.notes)
     parts = []
     if added:
         parts.append(f"{added} added")
     if removed:
         parts.append(f"{removed} removed")
-    return [f"'{new.name}': notes {', '.join(parts)}"] if parts else []
+    return [f"{track_label}: notes {', '.join(parts)}"] if parts else []
 
 
 def _placements(clips: Iterable[ClipSummary]) -> list[tuple[float, float]]:

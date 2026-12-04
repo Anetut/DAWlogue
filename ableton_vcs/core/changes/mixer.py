@@ -6,21 +6,21 @@ from ableton_vcs.core.changes.wording import format_decibels, format_pan
 from ableton_vcs.core.models.project_summary import TrackSummary
 
 
-def describe_mixer_changes(old: TrackSummary, new: TrackSummary) -> list[str]:
+def describe_mixer_changes(old: TrackSummary, new: TrackSummary, track_label: str) -> list[str]:
     """Automated settings (None) are skipped: the automation line describes those."""
     lines = []
     volume = _describe_change(old.mixer.volume, new.mixer.volume, format_decibels)
     if volume:
-        lines.append(f"'{new.name}': volume {volume} dB")
+        lines.append(f"{track_label}: volume {volume} dB")
     pan = _describe_change(old.mixer.pan, new.mixer.pan, format_pan)
     if pan:
-        lines.append(f"'{new.name}': pan {pan}")
+        lines.append(f"{track_label}: pan {pan}")
     # A return track added or removed changes the number of sends; that is reported as a track.
     sends = zip(old.mixer.sends, new.mixer.sends, strict=False)
     for index, (old_send, new_send) in enumerate(sends):
         send = _describe_change(old_send, new_send, format_decibels)
         if send:
-            lines.append(f"'{new.name}': Send {chr(ord('A') + index)} {send} dB")
+            lines.append(f"{track_label}: Send {chr(ord('A') + index)} {send} dB")
     return lines
 
 

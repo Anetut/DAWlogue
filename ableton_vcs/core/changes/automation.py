@@ -3,7 +3,9 @@
 from ableton_vcs.core.models.project_summary import TrackSummary
 
 
-def describe_automation_changes(old: TrackSummary, new: TrackSummary) -> list[str]:
+def describe_automation_changes(
+    old: TrackSummary, new: TrackSummary, track_label: str
+) -> list[str]:
     """One line per kind of change, listing the parameters: "'Lead': automation changed: Pan"."""
     old_curves = {lane.parameter_name: lane.breakpoints_fingerprint for lane in old.automations}
     new_curves = {lane.parameter_name: lane.breakpoints_fingerprint for lane in new.automations}
@@ -17,7 +19,7 @@ def describe_automation_changes(old: TrackSummary, new: TrackSummary) -> list[st
         ],
     }
     return [
-        f"'{new.name}': automation {change}: {', '.join(names)}"
+        f"{track_label}: automation {change}: {', '.join(names)}"
         for change, names in changes.items()
         if names
     ]
