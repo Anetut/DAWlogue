@@ -21,4 +21,5 @@ sandbox/
 
 # Frontend
 node_modules/
+frontend/.angular/
 ableton_vcs/web/

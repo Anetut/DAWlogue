@@ -1,20 +1,9 @@
-import "./styles/main.css";
-import { backend } from "./api/backend";
-import { createElement } from "./dom";
+import { bootstrapApplication } from "@angular/platform-browser";
 
-async function renderApp(container: HTMLElement): Promise<void> {
-  const appInfo = await backend.getAppInfo();
-  container.replaceChildren(
-    createElement("header", { className: "app-header" }, [
-      createElement("h1", { text: appInfo.name }),
-      createElement("span", { className: "app-version", text: `v${appInfo.version}` }),
-    ]),
-    createElement("main", { className: "empty-state" }, [
-      createElement("p", { text: "Open an Ableton project folder to get started." }),
-    ]),
-  );
-}
+import { App } from "./app/app";
+import { appConfig } from "./app/app.config";
 
-const appContainer = document.querySelector<HTMLElement>("#app");
-if (!appContainer) throw new Error("Missing #app container in index.html");
-void renderApp(appContainer);
+bootstrapApplication(App, appConfig).catch((error: unknown) => {
+  // Nothing on screen can report this: the app itself failed to start.
+  console.error(error);
+});

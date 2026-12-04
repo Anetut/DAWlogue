@@ -6,7 +6,7 @@ and roll back to any version. Everything stays local; samples are stored only on
 ## Requirements
 - Windows 10/11 (uses the built-in Edge WebView2)
 - Python 3.12+
-- Node.js 20+ (only for building the frontend)
+- Node.js 22.22+ or 24.15+ (only for building the Angular frontend)
 
 ## Setup
 ```
@@ -39,7 +39,8 @@ mypy                                # strict type checking (app code and tests)
 
 Frontend (inside `frontend/`):
 ```
-npm run check                       # type-check + ESLint + Prettier format check
+npm run check                       # ESLint + Prettier check + tests + build (type-checks templates)
+npm test                            # tests only (Vitest, via the Angular CLI)
 npm run format                      # fix formatting
 ```
 

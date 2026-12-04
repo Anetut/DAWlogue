@@ -10,7 +10,7 @@ def parse_arguments() -> argparse.Namespace:
     parser.add_argument(
         "--dev",
         action="store_true",
-        help="load the frontend from the Vite dev server (run `npm run dev` in frontend/) "
+        help="load the frontend from the Angular dev server (run `npm run dev` in frontend/) "
         "and enable the web inspector",
     )
     return parser.parse_args()
