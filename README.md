@@ -56,18 +56,3 @@ fix the patch number (0.2.0 → 0.2.1).
 ## How it works
 Snapshots are kept in a hidden `.ableton-vcs/` folder inside your project. Every file is stored once
 by its content hash, so unchanged samples cost no extra disk space between versions.
-
-## Project layout
-```
-ableton_vcs/            Python core
-  core/                 the rules: history graph, version labels, change summaries
-    models/             the data: snapshots, file manifests, project summaries, branches
-  als/                  reading Ableton .als files (gzipped XML) into project summaries
-  storage/              the on-disk history store
-  services/             use cases: snapshot, restore, attach audio preview
-  api/                  the bridge the frontend calls (window.pywebview.api)
-  desktop/              the native window (pywebview)
-  web/                  built frontend (generated, not committed)
-frontend/               UI: plain TypeScript + HTML/CSS, built with Vite
-tests/                  pytest suite, mirrors the package layout
-```
