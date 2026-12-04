@@ -26,7 +26,11 @@ export class UnsavedChangesDialogService {
       const unsaved = await this.backend.getUnsavedChanges();
       const headLabel = this.store.headSnapshot()?.label ?? null;
       if (unsaved.isModified) {
-        this.dialogState.set({ headLabel, changeSummary: unsaved.changeSummary });
+        this.dialogState.set({
+          headLabel,
+          changeSummary: unsaved.changeSummary,
+          matchingVersion: unsaved.matchingVersion,
+        });
       } else {
         // The badge was out of date (e.g. the set was changed back): say so and refresh it.
         this.toasts.show(`Nothing changed on disk since ${headLabel ?? "the last snapshot"}.`);

@@ -103,6 +103,7 @@ def test_prepared_snapshot_suggests_a_name_and_shows_what_changed(
         "suggestedLabel": "v1.1",
         "isModified": True,
         "changeSummary": ["Tempo 120 → 124 BPM", "Files: 1 modified"],
+        "matchingVersion": None,
     }
 
 
@@ -116,6 +117,7 @@ def test_unsaved_changes_can_be_viewed_without_saving(
     assert unsaved == {
         "isModified": True,
         "changeSummary": ["Tempo 120 → 124 BPM", "Files: 1 modified"],
+        "matchingVersion": None,
     }
     assert len(open_api.get_project()["snapshots"]) == 1
 
@@ -153,3 +155,13 @@ def test_duplicate_label_is_a_readable_error(open_api: FrontendApi) -> None:
     open_api.create_snapshot("v1.0", "")
     with pytest.raises(InvalidVersionLabelError):
         open_api.create_snapshot("v1.0", "")
+
+
+def test_unsaved_changes_name_the_earlier_version_they_match(
+    open_api: FrontendApi, song_project: SongProject
+) -> None:
+    open_api.create_snapshot("v1.0", "")
+    song_project.save_set(tempo=124, track_names=["Drums"])
+    open_api.create_snapshot("v1.1", "")
+    song_project.save_set(tempo=120, track_names=["Drums"])
+    assert open_api.get_unsaved_changes()["matchingVersion"] == {"label": "v1.0", "isExact": True}

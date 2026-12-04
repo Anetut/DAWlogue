@@ -23,16 +23,26 @@ describe("UnsavedChangesDialogService", () => {
   });
 
   it("shows what changed since the current version", async () => {
+    const matchingVersion = { label: "v0.9", isExact: true };
     backend.getUnsavedChanges.mockResolvedValue({
       isModified: true,
       changeSummary: ["Tempo 120 → 124 BPM"],
+      matchingVersion,
     });
     await dialog.open();
-    expect(dialog.state()).toEqual({ headLabel: "v1.0", changeSummary: ["Tempo 120 → 124 BPM"] });
+    expect(dialog.state()).toEqual({
+      headLabel: "v1.0",
+      changeSummary: ["Tempo 120 → 124 BPM"],
+      matchingVersion,
+    });
   });
 
   it("says so instead of opening when nothing changed after all", async () => {
-    backend.getUnsavedChanges.mockResolvedValue({ isModified: false, changeSummary: [] });
+    backend.getUnsavedChanges.mockResolvedValue({
+      isModified: false,
+      changeSummary: [],
+      matchingVersion: null,
+    });
     backend.getWorkingStatus.mockResolvedValue(TestPayloads.status());
     await dialog.open();
     expect(dialog.state()).toBeNull();
@@ -43,7 +53,11 @@ describe("UnsavedChangesDialogService", () => {
   });
 
   it("hands over to the save dialog", async () => {
-    backend.getUnsavedChanges.mockResolvedValue({ isModified: true, changeSummary: ["x"] });
+    backend.getUnsavedChanges.mockResolvedValue({
+      isModified: true,
+      changeSummary: ["x"],
+      matchingVersion: null,
+    });
     backend.prepareSnapshot.mockResolvedValue({
       suggestedLabel: "v1.1",
       isModified: true,

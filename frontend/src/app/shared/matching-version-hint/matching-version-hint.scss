@@ -1,0 +1,8 @@
+.matching-version-hint {
+  margin: 0;
+  padding: var(--spacing-small) var(--spacing-medium);
+  border-left: 3px solid var(--color-accent);
+  border-radius: var(--radius-small);
+  background: color-mix(in srgb, var(--color-accent) 10%, transparent);
+  font-size: var(--font-size-small);
+}

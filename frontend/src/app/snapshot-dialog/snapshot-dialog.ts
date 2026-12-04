@@ -10,6 +10,7 @@ import {
 } from "@angular/core";
 
 import { ChangeList } from "../shared/change-list/change-list";
+import { MatchingVersionHint } from "../shared/matching-version-hint/matching-version-hint";
 import { ModalDialog } from "../shared/modal-dialog/modal-dialog";
 import type { SnapshotDialogState } from "./models/snapshot-dialog-state";
 import type { SnapshotDraft } from "./models/snapshot-draft";
@@ -17,7 +18,7 @@ import type { SnapshotDraft } from "./models/snapshot-draft";
 /** "Save snapshot": a version name (prefilled with the suggestion) and an optional note. */
 @Component({
   selector: "app-snapshot-dialog",
-  imports: [ChangeList, ModalDialog],
+  imports: [ChangeList, MatchingVersionHint, ModalDialog],
   templateUrl: "./snapshot-dialog.html",
   styleUrl: "./snapshot-dialog.scss",
   changeDetection: ChangeDetectionStrategy.OnPush,

@@ -7,6 +7,7 @@ async function renderDialog() {
   fixture.componentRef.setInput("state", {
     headLabel: "v1.0",
     changeSummary: ["Tempo 120 → 124 BPM"],
+    matchingVersion: { label: "v0.9", isExact: false },
   });
   await fixture.whenStable();
   return { dialog: fixture.componentInstance, page: fixture.nativeElement as HTMLElement };
@@ -17,6 +18,9 @@ describe("UnsavedChangesDialog", () => {
     const { page } = await renderDialog();
     expect(page.querySelector(".field__label")?.textContent).toBe("Changes since v1.0");
     expect(page.querySelector("li")?.textContent).toBe("Tempo 120 → 124 BPM");
+    expect(page.querySelector("app-matching-version-hint")?.textContent).toContain(
+      "Sounds like v0.9 again:",
+    );
   });
 
   it("offers to save a snapshot or close", async () => {

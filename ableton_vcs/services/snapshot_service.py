@@ -12,7 +12,9 @@ from ableton_vcs.core.models.change_summary import ChangeSummary
 from ableton_vcs.core.models.file_manifest import FileManifest
 from ableton_vcs.core.models.project_summary import ProjectSummary
 from ableton_vcs.core.models.snapshot import Snapshot
+from ableton_vcs.core.models.version_match import VersionMatch
 from ableton_vcs.core.version_label import suggest_next_version_label, validate_version_label
+from ableton_vcs.core.version_matcher import find_matching_version
 from ableton_vcs.errors import InvalidAbletonSetError
 from ableton_vcs.services.project.project_repository import ProjectRepository
 from ableton_vcs.services.project.project_scanner import ScannedFile
@@ -31,6 +33,8 @@ class SnapshotCreation:
 class UnsavedChanges:
     is_modified: bool  # False when the project folder still matches the current snapshot
     change_summary: ChangeSummary
+    # An earlier version the project is back at, e.g. after undoing in Ableton (a hint only).
+    matching_version: VersionMatch | None = None
 
 
 def suggest_next_label(repository: ProjectRepository) -> str:
@@ -47,9 +51,17 @@ def describe_unsaved_changes(repository: ProjectRepository) -> UnsavedChanges:
     main_set = _find_most_recently_saved_set(scanned_files)
     project_summary = _try_extract_summary(main_set.absolute_path) if main_set else None
     head = repository.head_snapshot()
+    if head is not None and manifest.compare_to(head.manifest).is_empty:
+        return UnsavedChanges(is_modified=False, change_summary=ChangeSummary(lines=()))
+    earlier_versions = [
+        snapshot
+        for snapshot in repository.history_graph().snapshots_newest_first
+        if snapshot is not head
+    ]
     return UnsavedChanges(
-        is_modified=head is None or not manifest.compare_to(head.manifest).is_empty,
+        is_modified=True,
         change_summary=_summarize_against_head(repository, manifest, project_summary),
+        matching_version=find_matching_version(earlier_versions, manifest, project_summary),
     )
 
 

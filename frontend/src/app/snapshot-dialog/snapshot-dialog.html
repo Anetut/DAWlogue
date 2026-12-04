@@ -9,6 +9,9 @@
   <p class="hint">Save your set in Ableton (Ctrl+S) first — the snapshot copies what is on disk.</p>
 
   @if (state().isModified) {
+    @if (state().matchingVersion; as match) {
+      <app-matching-version-hint [match]="match" />
+    }
     <app-change-list [heading]="changesHeading()" [lines]="state().changeSummary" />
   } @else {
     <p class="warning">Nothing changed on disk since {{ state().headLabel }}.</p>

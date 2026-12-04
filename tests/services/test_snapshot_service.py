@@ -128,3 +128,23 @@ def test_unsaved_changes_before_the_first_snapshot_describe_the_project(
     unsaved = describe_unsaved_changes(repository)
     assert unsaved.is_modified
     assert unsaved.change_summary.lines == ("First snapshot: 1 track, 120 BPM, 2 files",)
+
+
+def test_undoing_back_to_an_earlier_version_is_recognised(
+    song_project: SongProject, repository: ProjectRepository
+) -> None:
+    create_snapshot(repository, "v1.0", "")
+    song_project.save_set(tempo=124, track_names=["Drums"])
+    create_snapshot(repository, "v1.1", "")
+    song_project.save_set(tempo=120, track_names=["Drums"])  # undone in Ableton, saved again
+    match = describe_unsaved_changes(repository).matching_version
+    assert match is not None
+    assert match.snapshot.label == "v1.0"
+
+
+def test_no_matching_version_for_new_work(
+    song_project: SongProject, repository: ProjectRepository
+) -> None:
+    create_snapshot(repository, "v1.0", "")
+    song_project.save_set(tempo=90, track_names=["Drums"])
+    assert describe_unsaved_changes(repository).matching_version is None

@@ -5,5 +5,8 @@
   (confirmed)="saveSnapshot.emit()"
   (cancelled)="closed.emit()"
 >
+  @if (state().matchingVersion; as match) {
+    <app-matching-version-hint [match]="match" />
+  }
   <app-change-list [heading]="heading()" [lines]="state().changeSummary" />
 </app-modal-dialog>

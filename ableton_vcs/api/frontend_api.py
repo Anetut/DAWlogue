@@ -114,9 +114,13 @@ class FrontendApi:
 
     def _unsaved_changes_payload(self) -> UnsavedChangesPayload:
         unsaved = describe_unsaved_changes(self._session.repository)
+        match = unsaved.matching_version
         return {
             "isModified": unsaved.is_modified,
             "changeSummary": list(unsaved.change_summary.lines),
+            "matchingVersion": (
+                {"label": match.snapshot.label, "isExact": match.is_exact} if match else None
+            ),
         }
 
     def _project_payload(self) -> ProjectPayload:

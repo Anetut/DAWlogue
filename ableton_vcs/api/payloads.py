@@ -54,11 +54,17 @@ class ProjectPayload(TypedDict):
     status: WorkingStatusPayload
 
 
+class MatchingVersionPayload(TypedDict):
+    label: str
+    isExact: bool  # True: identical files; False: only the music matches
+
+
 class UnsavedChangesPayload(TypedDict):
     """What changed in the project folder since the current snapshot."""
 
     isModified: bool  # False when the project folder still matches the current snapshot
     changeSummary: list[str]
+    matchingVersion: MatchingVersionPayload | None  # an earlier version it is back at (a hint)
 
 
 class PendingSnapshotPayload(UnsavedChangesPayload):

@@ -20,13 +20,20 @@ def summarize_changes(
     """Combine musical (from .als) and file-level differences into one summary."""
     lines: list[str] = []
     if older is not None and newer is not None:
-        lines += _describe_tempo_change(older, newer)
-        lines += _describe_time_signature_change(older, newer)
-        lines += describe_locator_changes(older, newer)
-        lines += describe_track_changes(older, newer)
-        lines += _describe_sample_changes(older, newer)
+        lines += describe_musical_changes(older, newer)
     lines += _describe_file_changes(file_changes)
     return ChangeSummary(lines=tuple(lines))
+
+
+def describe_musical_changes(older: ProjectSummary, newer: ProjectSummary) -> list[str]:
+    """Only what the .als says: empty when the two sets sound and look the same."""
+    return [
+        *_describe_tempo_change(older, newer),
+        *_describe_time_signature_change(older, newer),
+        *describe_locator_changes(older, newer),
+        *describe_track_changes(older, newer),
+        *_describe_sample_changes(older, newer),
+    ]
 
 
 def describe_initial_snapshot(summary: ProjectSummary | None, file_count: int) -> ChangeSummary:

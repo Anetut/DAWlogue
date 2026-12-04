@@ -21,6 +21,7 @@ describe("SnapshotDialogService", () => {
       suggestedLabel: "v1.1",
       isModified: true,
       changeSummary: ["Tempo 120 → 124 BPM"],
+      matchingVersion: null,
     });
   });
 
@@ -37,6 +38,7 @@ describe("SnapshotDialogService", () => {
       headLabel: "v1.0",
       isModified: true,
       changeSummary: ["Tempo 120 → 124 BPM"],
+      matchingVersion: null,
       isSaving: false,
       errorMessage: null,
     });

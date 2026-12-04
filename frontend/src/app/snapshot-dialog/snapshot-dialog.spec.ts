@@ -8,6 +8,7 @@ const OPEN_STATE: SnapshotDialogState = {
   headLabel: "v1.0",
   isModified: true,
   changeSummary: ["Tempo 120 → 124 BPM", "Added MIDI track 'Bass'"],
+  matchingVersion: null,
   isSaving: false,
   errorMessage: null,
 };
@@ -45,6 +46,16 @@ describe("SnapshotDialog", () => {
     );
     const lines = [...page.querySelectorAll("app-change-list li")].map((item) => item.textContent);
     expect(lines).toEqual(["Tempo 120 → 124 BPM", "Added MIDI track 'Bass'"]);
+  });
+
+  it("points out an earlier version the project is back at", async () => {
+    const { page } = await renderDialog({ matchingVersion: { label: "v0.9", isExact: true } });
+    expect(page.querySelector("app-matching-version-hint")?.textContent).toContain("Back to v0.9:");
+  });
+
+  it("shows no such hint for new work", async () => {
+    const { page } = await renderDialog();
+    expect(page.querySelector("app-matching-version-hint")).toBeNull();
   });
 
   it("describes the project before the very first snapshot", async () => {
