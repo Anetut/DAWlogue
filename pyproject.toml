@@ -51,7 +51,7 @@ filterwarnings = ["error"]  # a warning in the tests is treated as a failure
 
 [tool.mypy]
 python_version = "3.12"
-files = ["ableton_vcs", "tests"]
+files = ["ableton_vcs", "tools", "tests"]
 strict = true
 warn_unreachable = true
 enable_error_code = [

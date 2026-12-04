@@ -48,6 +48,11 @@ Tests live in `tests/`, which mirrors the package: `tests/core/test_version_labe
 `ableton_vcs/core/version_label.py`. They use pytest with plain `assert` statements; helpers that
 build test data are in `tests/builders/`. Any warning raised during the tests counts as a failure.
 
+GitHub runs all of these checks on every push (`.github/workflows/checks.yml`), together with
+a version check: a `feat` commit must raise the minor version in `ableton_vcs/__init__.py`, a
+`fix` the patch version, and other commit types must leave it unchanged. Run it locally with
+`python -m tools.check_version_bump origin/main HEAD`.
+
 ## How it works
 Snapshots are kept in a hidden `.ableton-vcs/` folder inside your project. Every file is stored once
 by its content hash, so unchanged samples cost no extra disk space between versions.
