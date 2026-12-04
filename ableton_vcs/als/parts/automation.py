@@ -9,27 +9,35 @@ Live also keeps such single-event lanes for parameters that are not automated (t
 tempo, for example), so a lane counts as automation only if it has an event inside the song.
 """
 
-import hashlib
 import xml.etree.ElementTree as ElementTree
 
+from ableton_vcs.als.fingerprints import describe_without_ids, fingerprint
 from ableton_vcs.als.parts.devices import read_device_name, split_camel_case
 from ableton_vcs.als.xml_values import value_at
 from ableton_vcs.core.models.project_summary import AutomationSummary
 
-_FINGERPRINT_LENGTH = 16
 _PARAMETER_NAME_BY_XML_TAG = {"Speaker": "Track On/Off"}
 _BEFORE_SONG_START_TIME = "-63072000"
 
 ParentMap = dict[ElementTree.Element, ElementTree.Element]
 
 
+def find_automated_target_ids(track_element: ElementTree.Element) -> frozenset[str]:
+    """The <AutomationTarget Id>s of the track's automated parameters.
+
+    An automated parameter's stored value is just where the automation last left it, so readers
+    of static settings (mixer, device settings) skip these; the automation lane covers them.
+    """
+    return frozenset(
+        pointee_id
+        for envelope in _envelopes_with_automation(track_element)
+        if (pointee_id := value_at(envelope, "EnvelopeTarget/PointeeId")) is not None
+    )
+
+
 def summarize_track_automation(track_element: ElementTree.Element) -> list[AutomationSummary]:
     """One entry per automation lane; two lanes with the same name get " (2)", " (3)"…"""
-    envelopes = [
-        envelope
-        for envelope in track_element.findall("AutomationEnvelopes/Envelopes/AutomationEnvelope")
-        if _has_breakpoints_in_song(envelope)
-    ]
+    envelopes = _envelopes_with_automation(track_element)
     if not envelopes:
         return []
     parents = {child: parent for parent in track_element.iter() for child in parent}
@@ -89,17 +97,20 @@ def _find_enclosing_device(
     return None
 
 
+def _envelopes_with_automation(track_element: ElementTree.Element) -> list[ElementTree.Element]:
+    return [
+        envelope
+        for envelope in track_element.findall("AutomationEnvelopes/Envelopes/AutomationEnvelope")
+        if _has_breakpoints_in_song(envelope)
+    ]
+
+
 def _has_breakpoints_in_song(envelope: ElementTree.Element) -> bool:
     return any(event.get("Time") != _BEFORE_SONG_START_TIME for event in _events(envelope))
 
 
 def _fingerprint_breakpoints(envelope: ElementTree.Element) -> str:
-    digest = hashlib.sha256()
-    for event in _events(envelope):
-        # Live renumbers the events' Id on every save; only time, value and curve matter.
-        attributes = sorted((name, value) for name, value in event.attrib.items() if name != "Id")
-        digest.update(f"<{event.tag} {attributes}>".encode())
-    return digest.hexdigest()[:_FINGERPRINT_LENGTH]
+    return fingerprint(describe_without_ids(event) for event in _events(envelope))
 
 
 def _events(envelope: ElementTree.Element) -> list[ElementTree.Element]:

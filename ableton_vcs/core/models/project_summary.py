@@ -14,15 +14,14 @@ class TrackKind(StrEnum):
 
 @dataclass(frozen=True, slots=True)
 class DeviceSummary:
-    """A device on a track. Plugins carry a fingerprint of their opaque state blob."""
+    """A device on a track, with a fingerprint that changes whenever its settings change.
+
+    Plugins: a fingerprint of their opaque state blob. Built-in devices: of their parameter values.
+    """
 
     name: str
-    plugin_state_fingerprint: str | None = None
+    settings_fingerprint: str | None = None
     is_on: bool = True  # the device's power button
-
-    @property
-    def is_plugin(self) -> bool:
-        return self.plugin_state_fingerprint is not None
 
 
 @dataclass(frozen=True, slots=True)
@@ -31,6 +30,26 @@ class AutomationSummary:
 
     parameter_name: str  # "Volume", "Send A", "Reverb: Room Size", "Serum: Cutoff"
     breakpoints_fingerprint: str
+
+
+@dataclass(frozen=True, slots=True)
+class MixerSummary:
+    """A track's static mixer settings. None means automated (the lane says what happens)."""
+
+    volume: float | None = None  # linear gain: 1.0 is 0 dB
+    pan: float | None = None  # -1.0 (left) … 1.0 (right)
+    sends: tuple[float | None, ...] = ()  # linear gain per return track, Send A first
+
+
+@dataclass(frozen=True, slots=True)
+class ClipSummary:
+    """An arrangement clip: where it sits, plus the clip edits that change its sound."""
+
+    start_beat: float
+    end_beat: float
+    gain: float | None = None  # audio clips: linear clip gain
+    transpose: float | None = None  # audio clips: semitones (fine tuning as a fraction)
+    warp_fingerprint: str | None = None  # audio clips: the warp markers
 
 
 @dataclass(frozen=True, slots=True)
@@ -45,6 +64,21 @@ class TrackSummary:
     is_active: bool = True  # the track activator (Live's mute button)
     deactivated_clip_count: int = 0  # clips switched off with "Deactivate Clip" (0 key)
     automations: tuple[AutomationSummary, ...] = ()  # arrangement automation lanes
+    color: str | None = None  # Live's color index
+    mixer: MixerSummary = MixerSummary()
+    arrangement_clips: tuple[ClipSummary, ...] = ()
+    # One short fingerprint per MIDI note (pitch, time, length, velocity), sorted. Times are
+    # relative to the clip, so moving a clip does not count as changing its notes.
+    notes: tuple[str, ...] = ()
+
+
+@dataclass(frozen=True, slots=True)
+class LocatorSummary:
+    """An arrangement marker. `locator_id` stays the same when it is renamed or moved."""
+
+    locator_id: str
+    name: str
+    time_beats: float
 
 
 @dataclass(frozen=True, slots=True)
@@ -60,6 +94,7 @@ class ProjectSummary:
     # Samples neither inside the project nor part of Ableton's own library: they would be missing
     # if this project were opened on another computer ("Collect All and Save" fixes that).
     external_sample_paths: tuple[str, ...] = ()
+    locators: tuple[LocatorSummary, ...] = ()
 
     @property
     def track_count(self) -> int:

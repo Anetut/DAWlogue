@@ -5,7 +5,10 @@ from ableton_vcs.core.models.change_summary import ChangeSummary
 from ableton_vcs.core.models.file_manifest import FileEntry, FileManifest
 from ableton_vcs.core.models.project_summary import (
     AutomationSummary,
+    ClipSummary,
     DeviceSummary,
+    LocatorSummary,
+    MixerSummary,
     ProjectSummary,
     TrackKind,
     TrackSummary,
@@ -38,10 +41,17 @@ def make_full_snapshot() -> Snapshot:
                     is_active=False,
                     deactivated_clip_count=1,
                     automations=(AutomationSummary("Serum: Cutoff", "0ff"),),
+                    color="15",
+                    mixer=MixerSummary(volume=0.5, pan=-0.25, sends=(1.0, None)),
+                    arrangement_clips=(
+                        ClipSummary(8.0, 16.0, gain=0.7, transpose=-1.5, warp_fingerprint="w1"),
+                    ),
+                    notes=("a1b2c3d4", "a1b2c3d4"),
                 ),
             ),
             sample_paths=("Samples/kick.wav", "D:/Downloads/snare.wav"),
             external_sample_paths=("D:/Downloads/snare.wav",),
+            locators=(LocatorSummary("2", "Drop", 64.0),),
         ),
         change_summary=ChangeSummary(lines=("First snapshot: 1 track",)),
         preview=PreviewAttachment(blob_hash="def", file_name="mix.wav"),

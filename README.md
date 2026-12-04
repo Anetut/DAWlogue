@@ -52,3 +52,4 @@ Snapshots are kept in a hidden `.ableton-vcs/` folder inside your project. Every
 by its content hash, so unchanged samples cost no extra disk space between versions.
 
 How the code is organised, with diagrams: [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
+Which Ableton changes the summary can describe: [docs/ABLETON_FEATURES.md](docs/ABLETON_FEATURES.md).

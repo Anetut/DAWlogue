@@ -1,13 +1,16 @@
-"""Read a track's devices: their names, power buttons and, for plugins, a state fingerprint.
+"""Read a track's devices: their names, power buttons and a fingerprint of their settings.
 
-Built-in devices' XML tags differ from the names Live shows ("Eq8" is "EQ Eight"). Third-party
-plugin state is an opaque binary blob: we can tell *that* it changed, not *how*.
+Built-in devices' XML tags differ from the names Live shows ("Eq8" is "EQ Eight"). Their settings
+are the parameters a user can automate: elements holding both a <Manual> value and an
+<AutomationTarget>. Everything else in a device is view state (which panel is open) that changes
+without the sound changing. Third-party plugin state is an opaque binary blob: we can tell *that*
+it changed, not *how*.
 """
 
-import hashlib
 import re
 import xml.etree.ElementTree as ElementTree
 
+from ableton_vcs.als.fingerprints import describe_without_ids, fingerprint
 from ableton_vcs.als.xml_values import is_switched_on, value_at
 from ableton_vcs.core.models.project_summary import DeviceSummary
 
@@ -41,15 +44,20 @@ _DISPLAY_NAME_BY_XML_TAG = {
 }
 
 _CAMEL_CASE_BOUNDARY = re.compile(r"(?<=[a-z0-9])(?=[A-Z])")
-_FINGERPRINT_LENGTH = 16
 
 
-def summarize_devices(track_element: ElementTree.Element) -> list[DeviceSummary]:
-    """The track's top-level devices, in chain order."""
+def summarize_devices(
+    track_element: ElementTree.Element, automated_target_ids: frozenset[str] = frozenset()
+) -> list[DeviceSummary]:
+    """The track's top-level devices, in chain order.
+
+    Parameters in `automated_target_ids` are left out of the settings fingerprint: their value is
+    wherever the automation last left it.
+    """
     devices_element = track_element.find("DeviceChain/DeviceChain/Devices")
     if devices_element is None:
         return []
-    return [_summarize_device(device_element) for device_element in devices_element]
+    return [_summarize_device(device, automated_target_ids) for device in devices_element]
 
 
 def read_device_name(device_element: ElementTree.Element) -> str:
@@ -65,11 +73,16 @@ def split_camel_case(xml_tag: str) -> str:
     return _CAMEL_CASE_BOUNDARY.sub(" ", xml_tag)
 
 
-def _summarize_device(device_element: ElementTree.Element) -> DeviceSummary:
-    is_plugin = device_element.tag in _PLUGIN_DEVICE_XML_TAGS
+def _summarize_device(
+    device_element: ElementTree.Element, automated_target_ids: frozenset[str]
+) -> DeviceSummary:
+    if device_element.tag in _PLUGIN_DEVICE_XML_TAGS:
+        settings_fingerprint = _fingerprint_plugin_state(device_element)
+    else:
+        settings_fingerprint = _fingerprint_parameters(device_element, automated_target_ids)
     return DeviceSummary(
         name=read_device_name(device_element),
-        plugin_state_fingerprint=_fingerprint_plugin_state(device_element) if is_plugin else None,
+        settings_fingerprint=settings_fingerprint,
         is_on=is_switched_on(device_element, "On/Manual"),
     )
 
@@ -90,16 +103,24 @@ def _read_plugin_name(device_element: ElementTree.Element) -> str:
 
 
 def _fingerprint_plugin_state(device_element: ElementTree.Element) -> str:
-    digest = hashlib.sha256()
     plugin_description = device_element.find("PluginDesc")
-    if plugin_description is not None:
-        for element in plugin_description.iter():
-            digest.update(_describe_for_fingerprint(element).encode("utf-8"))
-    return digest.hexdigest()[:_FINGERPRINT_LENGTH]
+    elements = plugin_description.iter() if plugin_description is not None else iter(())
+    return fingerprint(describe_without_ids(element) for element in elements)
 
 
-def _describe_for_fingerprint(element: ElementTree.Element) -> str:
-    # Live renumbers internal object ids on every save; they say nothing about the plugin's
-    # settings, and including them would report "settings changed" after every Ctrl+S.
-    attributes = sorted((name, value) for name, value in element.attrib.items() if name != "Id")
-    return f"<{element.tag} {attributes} {(element.text or '').strip()}>"
+def _fingerprint_parameters(
+    device_element: ElementTree.Element, automated_target_ids: frozenset[str]
+) -> str:
+    """Every parameter value inside the device, nested rack devices included.
+
+    The device's own power button is left out: turning it off is reported on its own.
+    """
+    power_button = device_element.find("On")
+    return fingerprint(
+        f"{parameter.tag}={value}"
+        for parameter in device_element.iter()
+        if parameter is not power_button
+        and (value := value_at(parameter, "Manual")) is not None
+        and (target := parameter.find("AutomationTarget")) is not None
+        and target.get("Id") not in automated_target_ids
+    )

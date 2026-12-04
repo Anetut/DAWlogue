@@ -1,0 +1,45 @@
+# What the change summary understands
+
+Every snapshot saves your **whole project**, so restoring always brings back everything, whether
+or not it is listed here. This page is only about what the change summary can **describe in
+words**, like "Tempo 120 → 124 BPM". Anything not described still shows up as "Files: 1 modified".
+
+Tested with sets from Live 10.1 and Live 12.4.
+
+## Described today
+
+| Ableton feature | Example line |
+|---|---|
+| Tempo, time signature | `Tempo 120 → 124 BPM` |
+| Locators (arrangement markers): added, removed, renamed, moved | `Locator 'Drop' moved from bar 9 to bar 13` |
+| Tracks added, removed, renamed | `Added MIDI track 'Keys'` |
+| Track on/off (activator) | `Deactivated track 'Drums'` |
+| Track colors | `'Vox': color changed` |
+| Devices added or removed | `'Bass': added EQ Eight` |
+| Device settings, built-in and plugins (that they changed, not what) | `'Lead': EQ Eight settings changed` |
+| Device on/off | `'Bass': EQ Eight turned off` |
+| Mixer volume, pan, sends | `'Vox': volume -3.0 → -6.0 dB`, `'Vox': pan C → 25L` |
+| Number of clips, deactivated clips | `'Vox': clips 4 → 6` |
+| Clips moved or resized in the arrangement | `'Drums': 2 clips moved or resized` |
+| Clip edits: gain, transpose, warp markers | `'Vox': gain changed on 1 clip` |
+| MIDI notes | `'Keys': notes 12 added, 3 removed` |
+| Arrangement automation, per parameter | `'Lead': automation changed: Reverb: Room Size` |
+| Samples used | `2 new samples used` |
+| Project files | `Files: 1 added, 3 modified` |
+
+A few details:
+- **Notes:** an edited note (moved, longer, louder) counts as one removed and one added.
+- **Clips** are counted, not named. Live renumbers clips on some saves, so the summary can say
+  how many moved, not which.
+- **Automated settings:** a mixer setting or device parameter that is automated is described
+  by its automation line, not as a settings change.
+
+## Later
+
+Automation inside clips (clip envelopes), take lanes (Live 12 comping), clip colors, which group
+a track is in, track routing, frozen tracks.
+
+## Ignored on purpose
+
+Solo, arm, folded tracks, zoom, scroll, selection and which view is open. Live saves these on
+almost every click, so listing them would bury the real changes.

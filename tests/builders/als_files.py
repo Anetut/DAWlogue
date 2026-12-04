@@ -5,12 +5,15 @@ from pathlib import Path
 
 BEFORE_SONG_START_TIME = "-63072000"  # Live's time for a lane's value before the song starts
 
+Note = tuple[int, float, float, int]  # pitch, time in the clip, length, velocity
+
 
 def make_als_xml(
     tempo: float = 120,
     tracks_xml: str = "",
     creator: str = "Ableton Live 12.1",
     main_track_tag: str = "MainTrack",
+    locators_xml: str = "",
 ) -> str:
     """A minimal Live Set document with the elements our extractor reads."""
     return f"""<?xml version="1.0" encoding="UTF-8"?>
@@ -27,6 +30,7 @@ def make_als_xml(
         <DeviceChain><Devices /></DeviceChain>
       </DeviceChain>
     </{main_track_tag}>
+    <Locators><Locators>{locators_xml}</Locators></Locators>
   </LiveSet>
 </Ableton>"""
 
@@ -40,14 +44,21 @@ def make_track_xml(
     is_active: bool = True,
     mixer_xml: str = "",
     envelopes_xml: str = "",
+    arrangement_clips_xml: str = "",
+    color_xml: str = "",
 ) -> str:
+    """A track; `clips_xml` goes into session clip slots, `arrangement_clips_xml` into the song."""
     return f"""
       <{tag} Id="{track_id}">
         <Name><EffectiveName Value="{name}" /><UserName Value="{name}" /></Name>
+        {color_xml}
         <AutomationEnvelopes><Envelopes>{envelopes_xml}</Envelopes></AutomationEnvelopes>
         <DeviceChain>
           <Mixer><Speaker><Manual Value="{xml_bool(is_active)}" /></Speaker>{mixer_xml}</Mixer>
-          <MainSequencer><ClipSlotList>{clips_xml}</ClipSlotList></MainSequencer>
+          <MainSequencer>
+            <ClipSlotList>{clips_xml}</ClipSlotList>
+            <Sample><ArrangerAutomation><Events>{arrangement_clips_xml}</Events></ArrangerAutomation></Sample>
+          </MainSequencer>
           <DeviceChain><Devices>{devices_xml}</Devices></DeviceChain>
         </DeviceChain>
       </{tag}>"""
@@ -69,12 +80,14 @@ def make_plugin_device_xml(
 
 
 def make_native_device_xml(tag: str, is_on: bool = True, parameters_xml: str = "") -> str:
-    return f'<{tag} Id="1"><On><Manual Value="{xml_bool(is_on)}" /></On>{parameters_xml}</{tag}>'
+    """A built-in device; its power button is a parameter too, as in Live."""
+    power_xml = f'<On><Manual Value="{xml_bool(is_on)}" /><AutomationTarget Id="1" /></On>'
+    return f'<{tag} Id="1">{power_xml}{parameters_xml}</{tag}>'
 
 
-def make_parameter_xml(tag: str, target_id: int) -> str:
+def make_parameter_xml(tag: str, target_id: int, value: float = 0) -> str:
     """An automatable parameter of a mixer or built-in device, e.g. <Volume> or <RoomSize>."""
-    return f'<{tag}><Manual Value="0" /><AutomationTarget Id="{target_id}" /></{tag}>'
+    return f'<{tag}><Manual Value="{value}" /><AutomationTarget Id="{target_id}" /></{tag}>'
 
 
 def make_plugin_parameter_xml(name: str, target_id: int) -> str:
@@ -85,11 +98,11 @@ def make_plugin_parameter_xml(name: str, target_id: int) -> str:
       </PluginFloatParameter>"""
 
 
-def make_send_parameters_xml(first_target_id: int, send_count: int) -> str:
+def make_send_parameters_xml(first_target_id: int, send_count: int, value: float = 0) -> str:
     """The mixer's sends, one per return track; their targets are numbered from first_target_id."""
     holders = "".join(
-        f'<TrackSendHolder Id="{index}">{make_parameter_xml("Send", first_target_id + index)}'
-        "</TrackSendHolder>"
+        f'<TrackSendHolder Id="{index}">'
+        f"{make_parameter_xml('Send', first_target_id + index, value)}</TrackSendHolder>"
         for index in range(send_count)
     )
     return f"<Sends>{holders}</Sends>"
@@ -117,6 +130,49 @@ def make_sample_clip_xml(sample_path: str, is_deactivated: bool = False) -> str:
         <Disabled Value="{xml_bool(is_deactivated)}" />
         <SampleRef><FileRef><Path Value="{sample_path}" /></FileRef></SampleRef>
       </AudioClip>"""
+
+
+def make_arrangement_audio_clip_xml(
+    start: float,
+    end: float,
+    gain: float = 1,
+    semitones: int = 0,
+    cents: int = 0,
+    warp_beats: tuple[float, ...] = (0,),
+    clip_id: int = 0,
+) -> str:
+    markers = "".join(
+        f'<WarpMarker Id="{clip_id + index}" SecTime="{index}" BeatTime="{beat}" />'
+        for index, beat in enumerate(warp_beats)
+    )
+    return f"""
+      <AudioClip Id="{clip_id}">
+        <CurrentStart Value="{start}" /><CurrentEnd Value="{end}" />
+        <PitchCoarse Value="{semitones}" /><PitchFine Value="{cents}" />
+        <SampleVolume Value="{gain}" />
+        <WarpMarkers>{markers}</WarpMarkers>
+      </AudioClip>"""
+
+
+def make_midi_clip_xml(notes: tuple[Note, ...], start: float = 0, end: float = 4) -> str:
+    """A MIDI clip; notes are grouped per pitch into <KeyTrack>s, as Live stores them."""
+    key_tracks = "".join(
+        f'<KeyTrack><MidiKey Value="{pitch}" /><Notes><MidiNoteEvent Time="{time}" '
+        f'Duration="{length}" Velocity="{velocity}" NoteId="{index}" /></Notes></KeyTrack>'
+        for index, (pitch, time, length, velocity) in enumerate(notes)
+    )
+    return f"""
+      <MidiClip Id="0">
+        <CurrentStart Value="{start}" /><CurrentEnd Value="{end}" />
+        <Notes><KeyTracks>{key_tracks}</KeyTracks></Notes>
+      </MidiClip>"""
+
+
+def make_locator_xml(locator_id: int, name: str, time_beats: float) -> str:
+    return f"""
+      <Locator Id="{locator_id}">
+        <Time Value="{time_beats}" /><Name Value="{name}" />
+      </Locator>"""
 
 
 def xml_bool(value: bool) -> str:

@@ -1,0 +1,50 @@
+"""Read a track's arrangement clips: where each sits, plus gain, transpose and warp markers.
+
+Arrangement clips live under <ArrangerAutomation>; session clips sit in clip slots and take-lane
+clips (Live 12 comping) under <TakeLanes>, and neither has a place in the song.
+"""
+
+import xml.etree.ElementTree as ElementTree
+
+from ableton_vcs.als.fingerprints import describe_without_ids, fingerprint
+from ableton_vcs.als.xml_values import float_at
+from ableton_vcs.core.models.project_summary import ClipSummary
+
+_CLIP_XML_TAGS = ("AudioClip", "MidiClip")
+_CENTS_PER_SEMITONE = 100
+
+
+def summarize_arrangement_clips(track_element: ElementTree.Element) -> list[ClipSummary]:
+    """The track's arrangement clips, in song order."""
+    clips = [
+        _summarize_clip(clip)
+        for arrangement in track_element.iter("ArrangerAutomation")
+        for tag in _CLIP_XML_TAGS
+        for clip in arrangement.iter(tag)
+    ]
+    return sorted(clips, key=lambda clip: (clip.start_beat, clip.end_beat))
+
+
+def _summarize_clip(clip: ElementTree.Element) -> ClipSummary:
+    is_audio = clip.tag == "AudioClip"
+    return ClipSummary(
+        start_beat=float_at(clip, "CurrentStart") or 0.0,
+        end_beat=float_at(clip, "CurrentEnd") or 0.0,
+        gain=float_at(clip, "SampleVolume") if is_audio else None,
+        transpose=_read_transpose(clip) if is_audio else None,
+        warp_fingerprint=_fingerprint_warp_markers(clip) if is_audio else None,
+    )
+
+
+def _read_transpose(clip: ElementTree.Element) -> float | None:
+    semitones = float_at(clip, "PitchCoarse")
+    cents = float_at(clip, "PitchFine")
+    if semitones is None and cents is None:
+        return None
+    return (semitones or 0.0) + (cents or 0.0) / _CENTS_PER_SEMITONE
+
+
+def _fingerprint_warp_markers(clip: ElementTree.Element) -> str:
+    markers = clip.find("WarpMarkers")
+    marker_list = list(markers) if markers is not None else []
+    return fingerprint(describe_without_ids(marker) for marker in marker_list)

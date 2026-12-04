@@ -9,9 +9,10 @@ unusual set yields a partial summary instead of an error.
 
 import xml.etree.ElementTree as ElementTree
 
+from ableton_vcs.als.parts.locators import summarize_locators
 from ableton_vcs.als.parts.samples import find_external_sample_paths, find_sample_paths
 from ableton_vcs.als.parts.tracks import summarize_tracks
-from ableton_vcs.als.xml_values import value_at
+from ableton_vcs.als.xml_values import float_at, value_at
 from ableton_vcs.core.models.project_summary import ProjectSummary
 
 # Live 12 renamed the master track to "Main".
@@ -21,7 +22,7 @@ _TIME_SIGNATURE_DENOMINATOR_STEP = 99
 
 
 def extract_project_summary(ableton_root: ElementTree.Element) -> ProjectSummary:
-    """Read tempo, time signature, tracks with their devices, and referenced samples."""
+    """Read tempo, time signature, locators, tracks with everything on them, and samples."""
     live_set = ableton_root.find("LiveSet")
     if live_set is None:
         live_set = ElementTree.Element("LiveSet")
@@ -33,6 +34,7 @@ def extract_project_summary(ableton_root: ElementTree.Element) -> ProjectSummary
         tracks=tuple(summarize_tracks(live_set, main_track)),
         sample_paths=tuple(find_sample_paths(ableton_root)),
         external_sample_paths=tuple(find_external_sample_paths(ableton_root)),
+        locators=tuple(summarize_locators(live_set)),
     )
 
 
@@ -45,11 +47,7 @@ def _find_main_track(live_set: ElementTree.Element) -> ElementTree.Element | Non
 
 
 def _read_tempo(main_track: ElementTree.Element | None) -> float | None:
-    tempo_value = value_at(main_track, "DeviceChain/Mixer/Tempo/Manual")
-    try:
-        return float(tempo_value) if tempo_value is not None else None
-    except ValueError:
-        return None
+    return float_at(main_track, "DeviceChain/Mixer/Tempo/Manual")
 
 
 def _read_time_signature(main_track: ElementTree.Element | None) -> str | None:
