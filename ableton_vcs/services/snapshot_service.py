@@ -27,10 +27,29 @@ class SnapshotCreation:
     external_sample_paths: tuple[str, ...]
 
 
+@dataclass(frozen=True, slots=True)
+class UnsavedChanges:
+    is_modified: bool  # False when the project folder still matches the current snapshot
+    change_summary: ChangeSummary
+
+
 def suggest_next_label(repository: ProjectRepository) -> str:
     head = repository.head_snapshot()
     return suggest_next_version_label(
         head.label if head else None, repository.history_graph().all_labels()
+    )
+
+
+def describe_unsaved_changes(repository: ProjectRepository) -> UnsavedChanges:
+    """What a snapshot taken now would record as changed, without storing anything."""
+    scanned_files = repository.scan_working_files()
+    manifest = repository.working_manifest(scanned_files)
+    main_set = _find_most_recently_saved_set(scanned_files)
+    project_summary = _try_extract_summary(main_set.absolute_path) if main_set else None
+    head = repository.head_snapshot()
+    return UnsavedChanges(
+        is_modified=head is None or not manifest.compare_to(head.manifest).is_empty,
+        change_summary=_summarize_against_head(repository, manifest, project_summary),
     )
 
 

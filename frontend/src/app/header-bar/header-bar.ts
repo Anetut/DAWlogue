@@ -17,6 +17,8 @@ export class HeaderBar {
   readonly appInfo = input<AppInfo | null>(null);
   readonly project = input<ProjectPayload | null>(null);
   readonly openProject = output();
+  readonly createSnapshot = output();
+  readonly viewChanges = output();
 
   protected readonly statusBadge = computed((): WorkingStatusBadge | null => {
     const project = this.project();

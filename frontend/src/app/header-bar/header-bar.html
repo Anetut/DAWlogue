@@ -14,10 +14,25 @@
   >
     {{ badge.text }}
   </span>
+  @if (badge.isModified) {
+    <button type="button" class="button button--ghost view-changes" (click)="viewChanges.emit()">
+      View changes
+    </button>
+  }
 }
 
 <div class="actions">
   <button type="button" class="button button--ghost" (click)="openProject.emit()">
     Open project…
   </button>
+  @if (project()) {
+    <button
+      type="button"
+      class="button button--primary save-snapshot"
+      title="Save snapshot (Ctrl+S)"
+      (click)="createSnapshot.emit()"
+    >
+      Save snapshot
+    </button>
+  }
 </div>

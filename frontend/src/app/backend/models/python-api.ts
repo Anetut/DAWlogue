@@ -1,5 +1,8 @@
 import type { AppInfo } from "./app-info";
+import type { PendingSnapshotPayload } from "./pending-snapshot-payload";
 import type { ProjectPayload } from "./project-payload";
+import type { SnapshotCreatedPayload } from "./snapshot-created-payload";
+import type { UnsavedChangesPayload } from "./unsaved-changes-payload";
 import type { WorkingStatusPayload } from "./working-status-payload";
 
 /** The raw Python methods exactly as pywebview exposes them (snake_case). */
@@ -9,4 +12,7 @@ export interface PythonApi {
   choose_and_open_project(): Promise<ProjectPayload | null>;
   get_project(): Promise<ProjectPayload>;
   get_working_status(): Promise<WorkingStatusPayload>;
+  get_unsaved_changes(): Promise<UnsavedChangesPayload>;
+  prepare_snapshot(): Promise<PendingSnapshotPayload>;
+  create_snapshot(label: string, note: string): Promise<SnapshotCreatedPayload>;
 }

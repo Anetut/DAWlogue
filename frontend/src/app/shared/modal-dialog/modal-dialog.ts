@@ -1,0 +1,51 @@
+import {
+  ChangeDetectionStrategy,
+  Component,
+  type ElementRef,
+  afterNextRender,
+  input,
+  output,
+  viewChild,
+} from "@angular/core";
+
+/**
+ * A modal on the native <dialog> element: title, the caller's content, an error line and
+ * confirm/cancel buttons. It opens as soon as it is shown; the parent closes it by no longer
+ * rendering it (`@if`). Enter confirms, Escape cancels.
+ */
+@Component({
+  selector: "app-modal-dialog",
+  templateUrl: "./modal-dialog.html",
+  styleUrl: "./modal-dialog.scss",
+  changeDetection: ChangeDetectionStrategy.OnPush,
+})
+export class ModalDialog {
+  readonly title = input.required<string>();
+  readonly confirmLabel = input.required<string>();
+  readonly cancelLabel = input("Cancel");
+  readonly isDangerous = input(false);
+  /** While true, both buttons are disabled (the confirm action is running). */
+  readonly isBusy = input(false);
+  readonly errorMessage = input<string | null>(null);
+  readonly confirmed = output();
+  readonly cancelled = output();
+
+  private readonly dialog = viewChild.required<ElementRef<HTMLDialogElement>>("dialog");
+
+  constructor() {
+    afterNextRender(() => {
+      this.dialog().nativeElement.showModal();
+    });
+  }
+
+  protected confirm(event: Event): void {
+    event.preventDefault(); // the form must not reload the page
+    if (!this.isBusy()) this.confirmed.emit();
+  }
+
+  /** Escape: let the parent decide, instead of the browser closing the dialog on its own. */
+  protected cancelFromKeyboard(event: Event): void {
+    event.preventDefault();
+    if (!this.isBusy()) this.cancelled.emit();
+  }
+}

@@ -6,10 +6,10 @@ import pytest
 
 from ableton_vcs import __version__
 from ableton_vcs.api.frontend_api import FrontendApi
-from ableton_vcs.errors import AbletonVcsError, ProjectNotOpenError
+from ableton_vcs.errors import AbletonVcsError, InvalidVersionLabelError, ProjectNotOpenError
 from ableton_vcs.services.app_session import AppSession
-from ableton_vcs.services.snapshot_service import create_snapshot
 from ableton_vcs.storage.app_settings_file import AppSettingsFile
+from tests.builders.als_files import make_als_xml, make_sample_clip_xml, make_track_xml
 from tests.builders.projects import SongProject
 
 
@@ -60,7 +60,7 @@ def test_cancelled_folder_dialog_returns_none(api: FrontendApi) -> None:
 
 
 def test_project_with_history_is_json_serializable(open_api: FrontendApi) -> None:
-    create_snapshot(open_api._session.repository, "v1.0", "first")
+    open_api.create_snapshot("v1.0", "first")
     project = open_api.get_project()
     json.dumps(project)
     assert project["name"] == "Song Project"
@@ -69,7 +69,7 @@ def test_project_with_history_is_json_serializable(open_api: FrontendApi) -> Non
 def test_working_status_shows_unsaved_changes(
     open_api: FrontendApi, song_project: SongProject
 ) -> None:
-    create_snapshot(open_api._session.repository, "v1.0", "")
+    open_api.create_snapshot("v1.0", "")
     assert not open_api.get_working_status()["isModified"]
     song_project.save_set(tempo=80, track_names=["Drums"])
     assert open_api.get_working_status()["isModified"]
@@ -90,3 +90,66 @@ def test_unexpected_errors_become_friendly_errors(
     with caplog.at_level(logging.ERROR, logger="ableton_vcs.api"), pytest.raises(AbletonVcsError):
         open_api.get_project()
     assert "Unexpected error in get_project" in caplog.text
+
+
+def test_prepared_snapshot_suggests_a_name_and_shows_what_changed(
+    open_api: FrontendApi, song_project: SongProject
+) -> None:
+    open_api.create_snapshot("v1.0", "")
+    song_project.save_set(tempo=124, track_names=["Drums"])
+    pending = open_api.prepare_snapshot()
+    json.dumps(pending)
+    assert pending == {
+        "suggestedLabel": "v1.1",
+        "isModified": True,
+        "changeSummary": ["Tempo 120 → 124 BPM", "Files: 1 modified"],
+    }
+
+
+def test_unsaved_changes_can_be_viewed_without_saving(
+    open_api: FrontendApi, song_project: SongProject
+) -> None:
+    open_api.create_snapshot("v1.0", "")
+    song_project.save_set(tempo=124, track_names=["Drums"])
+    unsaved = open_api.get_unsaved_changes()
+    json.dumps(unsaved)
+    assert unsaved == {
+        "isModified": True,
+        "changeSummary": ["Tempo 120 → 124 BPM", "Files: 1 modified"],
+    }
+    assert len(open_api.get_project()["snapshots"]) == 1
+
+
+def test_prepared_snapshot_says_when_nothing_changed(open_api: FrontendApi) -> None:
+    open_api.create_snapshot("v1.0", "")
+    assert not open_api.prepare_snapshot()["isModified"]
+
+
+def test_created_snapshot_is_in_the_returned_project(open_api: FrontendApi) -> None:
+    created = open_api.create_snapshot("v1.0", "first idea")
+    json.dumps(created)
+    [snapshot] = created["project"]["snapshots"]
+    assert (snapshot["id"], snapshot["label"], snapshot["note"]) == (
+        created["snapshotId"],
+        "v1.0",
+        "first idea",
+    )
+    assert created["project"]["status"]["headSnapshotId"] == created["snapshotId"]
+    assert not created["project"]["status"]["isModified"]
+
+
+def test_reports_samples_outside_the_project(
+    open_api: FrontendApi, song_project: SongProject
+) -> None:
+    clips = make_sample_clip_xml("D:/Sample Library/snare.wav")
+    song_project.write_set_xml(
+        make_als_xml(tracks_xml=make_track_xml("AudioTrack", 1, "Drums", clips_xml=clips))
+    )
+    created = open_api.create_snapshot("v1.0", "")
+    assert created["externalSamplePaths"] == ["D:/Sample Library/snare.wav"]
+
+
+def test_duplicate_label_is_a_readable_error(open_api: FrontendApi) -> None:
+    open_api.create_snapshot("v1.0", "")
+    with pytest.raises(InvalidVersionLabelError):
+        open_api.create_snapshot("v1.0", "")

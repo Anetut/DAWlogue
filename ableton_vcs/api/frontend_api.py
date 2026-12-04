@@ -13,11 +13,23 @@ from pathlib import Path
 from typing import Concatenate, Protocol
 
 from ableton_vcs import __version__
-from ableton_vcs.api.payloads import AppInfo, ProjectPayload, WorkingStatusPayload
+from ableton_vcs.api.payloads import (
+    AppInfo,
+    PendingSnapshotPayload,
+    ProjectPayload,
+    SnapshotCreatedPayload,
+    UnsavedChangesPayload,
+    WorkingStatusPayload,
+)
 from ableton_vcs.api.serializers import serialize_project, serialize_working_status
 from ableton_vcs.constants import APP_NAME
 from ableton_vcs.errors import AbletonVcsError
 from ableton_vcs.services.app_session import AppSession
+from ableton_vcs.services.snapshot_service import (
+    create_snapshot,
+    describe_unsaved_changes,
+    suggest_next_label,
+)
 from ableton_vcs.services.working_status import get_working_status
 
 _logger = logging.getLogger(__name__)
@@ -79,6 +91,33 @@ class FrontendApi:
     @_exclusive_frontend_call
     def get_working_status(self) -> WorkingStatusPayload:
         return serialize_working_status(get_working_status(self._session.repository))
+
+    @_exclusive_frontend_call
+    def get_unsaved_changes(self) -> UnsavedChangesPayload:
+        return self._unsaved_changes_payload()
+
+    @_exclusive_frontend_call
+    def prepare_snapshot(self) -> PendingSnapshotPayload:
+        return {
+            **self._unsaved_changes_payload(),
+            "suggestedLabel": suggest_next_label(self._session.repository),
+        }
+
+    @_exclusive_frontend_call
+    def create_snapshot(self, label: str, note: str) -> SnapshotCreatedPayload:
+        creation = create_snapshot(self._session.repository, label, note)
+        return {
+            "snapshotId": creation.snapshot.snapshot_id,
+            "externalSamplePaths": list(creation.external_sample_paths),
+            "project": self._project_payload(),
+        }
+
+    def _unsaved_changes_payload(self) -> UnsavedChangesPayload:
+        unsaved = describe_unsaved_changes(self._session.repository)
+        return {
+            "isModified": unsaved.is_modified,
+            "changeSummary": list(unsaved.change_summary.lines),
+        }
 
     def _project_payload(self) -> ProjectPayload:
         repository = self._session.repository

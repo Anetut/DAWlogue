@@ -2,6 +2,8 @@
   [appInfo]="store.appInfo()"
   [project]="store.project()"
   (openProject)="actions.openProject()"
+  (createSnapshot)="snapshotDialog.open()"
+  (viewChanges)="unsavedChangesDialog.open()"
 />
 
 @if (store.project(); as project) {
@@ -16,6 +18,22 @@
   </main>
 } @else {
   <app-welcome-screen (openProject)="actions.openProject()" />
+}
+
+@if (unsavedChangesDialog.state(); as changesState) {
+  <app-unsaved-changes-dialog
+    [state]="changesState"
+    (saveSnapshot)="unsavedChangesDialog.saveSnapshot()"
+    (closed)="unsavedChangesDialog.close()"
+  />
+}
+
+@if (snapshotDialog.state(); as dialogState) {
+  <app-snapshot-dialog
+    [state]="dialogState"
+    (save)="snapshotDialog.save($event)"
+    (cancelled)="snapshotDialog.cancel()"
+  />
 }
 
 <app-toasts />

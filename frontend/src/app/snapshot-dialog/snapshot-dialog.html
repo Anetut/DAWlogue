@@ -1,0 +1,37 @@
+<app-modal-dialog
+  title="Save snapshot"
+  confirmLabel="Save snapshot"
+  [isBusy]="state().isSaving"
+  [errorMessage]="state().errorMessage"
+  (confirmed)="saveDraft()"
+  (cancelled)="cancelled.emit()"
+>
+  <p class="hint">Save your set in Ableton (Ctrl+S) first — the snapshot copies what is on disk.</p>
+
+  @if (state().isModified) {
+    <app-change-list [heading]="changesHeading()" [lines]="state().changeSummary" />
+  } @else {
+    <p class="warning">Nothing changed on disk since {{ state().headLabel }}.</p>
+  }
+
+  <label class="field">
+    <span class="field__label">Version name</span>
+    <input
+      #labelInput
+      class="input"
+      type="text"
+      [value]="state().suggestedLabel"
+      [attr.maxlength]="maximumLabelLength"
+    />
+  </label>
+
+  <label class="field">
+    <span class="field__label">Note</span>
+    <textarea
+      #noteInput
+      class="input"
+      rows="3"
+      placeholder="What did you change? (optional)"
+    ></textarea>
+  </label>
+</app-modal-dialog>

@@ -52,3 +52,22 @@ class ProjectPayload(TypedDict):
     snapshots: list[SnapshotPayload]  # newest first
     branches: list[BranchPayload]
     status: WorkingStatusPayload
+
+
+class UnsavedChangesPayload(TypedDict):
+    """What changed in the project folder since the current snapshot."""
+
+    isModified: bool  # False when the project folder still matches the current snapshot
+    changeSummary: list[str]
+
+
+class PendingSnapshotPayload(UnsavedChangesPayload):
+    """What "Save snapshot" would record right now, shown before saving."""
+
+    suggestedLabel: str
+
+
+class SnapshotCreatedPayload(TypedDict):
+    snapshotId: str
+    externalSamplePaths: list[str]  # used samples outside the project folder: not saved
+    project: ProjectPayload

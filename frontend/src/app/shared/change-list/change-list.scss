@@ -1,0 +1,16 @@
+.change-list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-tiny);
+
+  &__lines {
+    max-height: 240px;
+    overflow-y: auto;
+    margin: 0;
+    padding: var(--spacing-small) var(--spacing-small) var(--spacing-small) var(--spacing-large);
+    background: var(--color-background);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-small);
+    user-select: text;
+  }
+}

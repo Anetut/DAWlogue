@@ -36,20 +36,26 @@ Each layer may only import the layers below it; `tests/test_package_layout.py` c
 | `services/` | One module per thing the user can do; combines core, als and storage. `services/project/` is the open project they all work on: its history and its files. |
 | `api/` | `FrontendApi`: thin methods that call a service and return plain dictionaries (`payloads.py`, mirrored in `frontend/src/app/backend/models/`). |
 | `desktop/` | Creates everything and opens the window. The only place that knows how the pieces connect. |
-| `frontend/` | Angular. A click calls `ProjectActions` → `BackendService` (the only code talking to Python) → the answer goes into `ProjectStore` (signals) → components redraw. |
+| `frontend/` | Angular. A click calls an actions service (`ProjectActions`, `SnapshotDialogService`) → `BackendService` (the only code talking to Python) → the answer goes into `ProjectStore` (signals) → components redraw. |
 
 ## Taking a snapshot
 
-`services/snapshot_service.py`:
+From the **Save snapshot** button to `services/snapshot_service.py`:
 
 ```mermaid
 sequenceDiagram
+    participant U as frontend
+    participant P as api
     participant S as services
     participant St as storage
     participant A as als
     participant C as core
 
-    Note over S: create_snapshot(label, note)
+    Note over U: Save snapshot (or Ctrl+S)
+    U->>P: prepare_snapshot()
+    P-->>U: suggested name "v1.2" + what changed so far (nothing stored yet)
+    U->>P: create_snapshot("v1.2", note)
+    P->>S: create_snapshot(label, note)
     S->>St: scan the project folder
     St-->>S: files + content hashes (hash cache skips unchanged files)
     S->>St: store only new contents in objects/
@@ -58,6 +64,8 @@ sequenceDiagram
     S->>C: compare with the current snapshot
     C-->>S: "Tempo 120 → 124 BPM", "'Keys': notes 12 added", …
     S->>St: save snapshots/<id>.json, move head to it
+    S-->>P: the new snapshot + samples outside the project folder
+    P-->>U: snapshot id + updated project → tree selects the new version
 ```
 
 ## Restoring a version

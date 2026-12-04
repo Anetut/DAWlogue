@@ -1,0 +1,33 @@
+import { TestBed } from "@angular/core/testing";
+
+import { UnsavedChangesDialog } from "./unsaved-changes-dialog";
+
+async function renderDialog() {
+  const fixture = TestBed.createComponent(UnsavedChangesDialog);
+  fixture.componentRef.setInput("state", {
+    headLabel: "v1.0",
+    changeSummary: ["Tempo 120 → 124 BPM"],
+  });
+  await fixture.whenStable();
+  return { dialog: fixture.componentInstance, page: fixture.nativeElement as HTMLElement };
+}
+
+describe("UnsavedChangesDialog", () => {
+  it("lists what changed since the current version", async () => {
+    const { page } = await renderDialog();
+    expect(page.querySelector(".field__label")?.textContent).toBe("Changes since v1.0");
+    expect(page.querySelector("li")?.textContent).toBe("Tempo 120 → 124 BPM");
+  });
+
+  it("offers to save a snapshot or close", async () => {
+    const { dialog, page } = await renderDialog();
+    const saved = vi.fn();
+    const closed = vi.fn();
+    dialog.saveSnapshot.subscribe(saved);
+    dialog.closed.subscribe(closed);
+    page.querySelector("form")?.dispatchEvent(new Event("submit", { cancelable: true }));
+    page.querySelector<HTMLButtonElement>("button[type=button]")?.click();
+    expect(saved).toHaveBeenCalledOnce();
+    expect(closed).toHaveBeenCalledOnce();
+  });
+});

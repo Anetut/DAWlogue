@@ -27,6 +27,18 @@ describe("HeaderBar", () => {
     expect(badge?.getAttribute("title")).toBe("2 files changed since v1.0");
   });
 
+  it("offers to view the changes only when something changed", async () => {
+    expect((await renderHeader(TestPayloads.project())).querySelector(".view-changes")).toBeNull();
+    const fixture = TestBed.createComponent(HeaderBar);
+    const status = TestPayloads.status({ isModified: true, changedFileCount: 1 });
+    fixture.componentRef.setInput("project", TestPayloads.project({ status }));
+    const viewed = vi.fn();
+    fixture.componentInstance.viewChanges.subscribe(viewed);
+    await fixture.whenStable();
+    (fixture.nativeElement as HTMLElement).querySelector<HTMLElement>(".view-changes")?.click();
+    expect(viewed).toHaveBeenCalledOnce();
+  });
+
   it("says when there is no snapshot yet", async () => {
     const project = TestPayloads.project({
       snapshots: [],
@@ -40,6 +52,17 @@ describe("HeaderBar", () => {
     const header = await renderHeader(null);
     expect(header.querySelector(".status-badge")).toBeNull();
     expect(header.querySelector(".project-name")).toBeNull();
+    expect(header.querySelector(".save-snapshot")).toBeNull();
+  });
+
+  it("asks to save a snapshot when the button is clicked", async () => {
+    const fixture = TestBed.createComponent(HeaderBar);
+    fixture.componentRef.setInput("project", TestPayloads.project());
+    const created = vi.fn();
+    fixture.componentInstance.createSnapshot.subscribe(created);
+    await fixture.whenStable();
+    (fixture.nativeElement as HTMLElement).querySelector<HTMLElement>(".save-snapshot")?.click();
+    expect(created).toHaveBeenCalledOnce();
   });
 
   it("asks to open a project when the button is clicked", async () => {

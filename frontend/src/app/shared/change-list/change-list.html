@@ -1,0 +1,8 @@
+<section class="change-list" [attr.aria-label]="heading()">
+  <span class="field__label">{{ heading() }}</span>
+  <ul class="change-list__lines">
+    @for (line of lines(); track $index) {
+      <li>{{ line }}</li>
+    }
+  </ul>
+</section>

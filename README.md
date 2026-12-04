@@ -26,7 +26,12 @@ python -m ableton_vcs
    reopens it next time.
 2. The tree shows every version with what changed: tempo, tracks, devices, notes, mixer,
    automation, samples, files. "You are here" marks the version the project folder matches; the
-   header shows when you have changed anything since then.
+   header shows when you have changed anything since then, and **View changes** lists what.
+3. Save your set in Ableton, then **Save snapshot** (or Ctrl+S). The dialog first lists what
+   changed since your current version, so you can decide whether it is worth a new one. The name
+   is filled in with the next version (v1.2 after v1.1); change it if you like and add a note. If the set uses samples
+   from outside the project folder, the app tells you: those are not saved, so use **File › Collect
+   All and Save** in Ableton first.
 
 ## Development (live-reloading frontend)
 ```

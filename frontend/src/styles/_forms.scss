@@ -1,0 +1,25 @@
+// Form fields: a `.field` wraps a `.field__label`, an `.input` (text box or textarea) and an optional `.field__hint`.
+
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-tiny);
+
+  &__label,
+  &__hint {
+    font-size: var(--font-size-small);
+    color: var(--color-text-muted);
+  }
+}
+
+.input {
+  width: 100%;
+  background: var(--color-background);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-small);
+  color: var(--color-text);
+  font: inherit;
+  padding: 6px 8px;
+  resize: vertical;
+  user-select: text;
+}

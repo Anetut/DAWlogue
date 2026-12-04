@@ -5,7 +5,11 @@ import pytest
 from ableton_vcs.errors import InvalidVersionLabelError, NotAnAbletonProjectError
 from ableton_vcs.services.project.project_repository import ProjectRepository
 from ableton_vcs.services.project.project_scanner import scan_project_files
-from ableton_vcs.services.snapshot_service import create_snapshot, suggest_next_label
+from ableton_vcs.services.snapshot_service import (
+    create_snapshot,
+    describe_unsaved_changes,
+    suggest_next_label,
+)
 from tests.builders.als_files import make_als_xml, make_sample_clip_xml, make_track_xml
 from tests.builders.projects import SongProject
 
@@ -100,3 +104,27 @@ def test_history_survives_reopening_the_project(
 ) -> None:
     snapshot = create_snapshot(repository, "v1.0", "").snapshot
     assert song_project.open_repository().head_snapshot() == snapshot
+
+
+def test_unsaved_changes_are_described_like_the_next_snapshot_would(
+    song_project: SongProject, repository: ProjectRepository
+) -> None:
+    create_snapshot(repository, "v1.0", "")
+    song_project.save_set(tempo=124, track_names=["Drums"])
+    unsaved = describe_unsaved_changes(repository)
+    assert unsaved.is_modified
+    assert unsaved.change_summary.lines == ("Tempo 120 → 124 BPM", "Files: 1 modified")
+    assert len(repository.history_graph().all_labels()) == 1
+
+
+def test_no_unsaved_changes_right_after_a_snapshot(repository: ProjectRepository) -> None:
+    create_snapshot(repository, "v1.0", "")
+    assert not describe_unsaved_changes(repository).is_modified
+
+
+def test_unsaved_changes_before_the_first_snapshot_describe_the_project(
+    repository: ProjectRepository,
+) -> None:
+    unsaved = describe_unsaved_changes(repository)
+    assert unsaved.is_modified
+    assert unsaved.change_summary.lines == ("First snapshot: 1 track, 120 BPM, 2 files",)

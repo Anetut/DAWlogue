@@ -1,0 +1,67 @@
+import { TestBed } from "@angular/core/testing";
+
+import type { SnapshotDialogState } from "./models/snapshot-dialog-state";
+import { SnapshotDialog } from "./snapshot-dialog";
+
+const OPEN_STATE: SnapshotDialogState = {
+  suggestedLabel: "v1.1",
+  headLabel: "v1.0",
+  isModified: true,
+  changeSummary: ["Tempo 120 → 124 BPM", "Added MIDI track 'Bass'"],
+  isSaving: false,
+  errorMessage: null,
+};
+
+async function renderDialog(state: Partial<SnapshotDialogState> = {}) {
+  const fixture = TestBed.createComponent(SnapshotDialog);
+  fixture.componentRef.setInput("state", { ...OPEN_STATE, ...state });
+  await fixture.whenStable();
+  return { dialog: fixture.componentInstance, page: fixture.nativeElement as HTMLElement };
+}
+
+describe("SnapshotDialog", () => {
+  it("suggests the next version name", async () => {
+    const { page } = await renderDialog();
+    expect(page.querySelector<HTMLInputElement>("input")?.value).toBe("v1.1");
+  });
+
+  it("saves what was typed", async () => {
+    const { dialog, page } = await renderDialog();
+    const saved = vi.fn();
+    dialog.save.subscribe(saved);
+    const labelInput = page.querySelector<HTMLInputElement>("input");
+    const noteInput = page.querySelector<HTMLTextAreaElement>("textarea");
+    if (!labelInput || !noteInput) throw new Error("dialog fields missing");
+    labelInput.value = "v2.0";
+    noteInput.value = "New arrangement";
+    page.querySelector("form")?.dispatchEvent(new Event("submit", { cancelable: true }));
+    expect(saved).toHaveBeenCalledWith({ label: "v2.0", note: "New arrangement" });
+  });
+
+  it("lists what changed since the current version", async () => {
+    const { page } = await renderDialog();
+    expect(page.querySelector("app-change-list .field__label")?.textContent.trim()).toBe(
+      "Changes since v1.0",
+    );
+    const lines = [...page.querySelectorAll("app-change-list li")].map((item) => item.textContent);
+    expect(lines).toEqual(["Tempo 120 → 124 BPM", "Added MIDI track 'Bass'"]);
+  });
+
+  it("describes the project before the very first snapshot", async () => {
+    const { page } = await renderDialog({
+      headLabel: null,
+      changeSummary: ["First snapshot: 2 tracks, 120 BPM, 5 files"],
+    });
+    expect(page.querySelector("app-change-list .field__label")?.textContent.trim()).toBe(
+      "What will be saved",
+    );
+  });
+
+  it("warns when nothing changed since the current version", async () => {
+    const { page } = await renderDialog({ isModified: false, changeSummary: ["No file changes"] });
+    expect(page.querySelector("app-change-list")).toBeNull();
+    expect(page.querySelector(".warning")?.textContent.trim()).toBe(
+      "Nothing changed on disk since v1.0.",
+    );
+  });
+});

@@ -1,0 +1,9 @@
+<app-modal-dialog
+  title="Unsaved changes"
+  confirmLabel="Save snapshot…"
+  cancelLabel="Close"
+  (confirmed)="saveSnapshot.emit()"
+  (cancelled)="closed.emit()"
+>
+  <app-change-list [heading]="heading()" [lines]="state().changeSummary" />
+</app-modal-dialog>
