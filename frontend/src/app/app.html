@@ -8,6 +8,7 @@
   (createSnapshot)="snapshotDialog.open()"
   (viewChanges)="unsavedChangesDialog.open()"
   (viewExternalSamples)="externalSamplesDialog.open()"
+  (cleanUpHistory)="cleanupDialog.open()"
 />
 
 @if (store.loadingMessage(); as loadingMessage) {

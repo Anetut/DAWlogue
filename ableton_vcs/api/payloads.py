@@ -18,6 +18,18 @@ class RecentProjectPayload(TypedDict):
     isAvailable: bool  # False when moved, renamed, deleted or on an unplugged drive
 
 
+class CleanupPlanPayload(TypedDict):
+    storedBytes: int  # the whole history's stored files
+    unusedFileCount: int
+    unusedBytes: int  # what "Clean up" would free
+    unreadableVersionCount: int  # > 0: cleaning up is not possible
+
+
+class CleanupResultPayload(TypedDict):
+    removedFileCount: int
+    freedBytes: int
+
+
 class SnapshotPayload(TypedDict):
     id: str
     label: str

@@ -520,3 +520,21 @@ def test_history_from_a_newer_app_is_not_opened(
     with pytest.raises(HistoryFromNewerAppError, match="Update the app"):
         open_api.choose_and_open_project()
     assert state_path.read_text(encoding="utf-8").count('"schema_version": 99') == 1
+
+
+def test_cleanup_reports_and_frees_unused_space(
+    open_api: FrontendApi, dialogs: FakeDialogs, tmp_path: Path
+) -> None:
+    snapshot_id = open_api.create_snapshot("v1.0", "")["snapshotId"]
+    for name, content in (("a.wav", b"old mix"), ("b.wav", b"new")):
+        dialogs.next_file = tmp_path / name
+        dialogs.next_file.write_bytes(content)
+        open_api.choose_preview(snapshot_id)
+    plan = open_api.get_cleanup_plan()
+    assert (plan["unusedFileCount"], plan["unusedBytes"], plan["unreadableVersionCount"]) == (
+        1,
+        len(b"old mix"),
+        0,
+    )
+    assert open_api.clean_up_history() == {"removedFileCount": 1, "freedBytes": len(b"old mix")}
+    assert open_api.get_cleanup_plan()["unusedFileCount"] == 0

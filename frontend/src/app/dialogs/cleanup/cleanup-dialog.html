@@ -1,0 +1,26 @@
+<app-modal-dialog
+  title="Clean up history"
+  [confirmLabel]="canClean() ? 'Free ' + unusedSize() : 'OK'"
+  [cancelLabel]="canClean() ? 'Cancel' : null"
+  [isDangerous]="canClean()"
+  [isBusy]="state().isCleaning"
+  [errorMessage]="state().errorMessage"
+  (confirmed)="confirmed.emit()"
+  (cancelled)="cancelled.emit()"
+>
+  <p class="stored">The history of this project takes {{ storedSize() }}.</p>
+  @if (state().plan.unreadableVersionCount > 0) {
+    <p class="blocked">
+      {{ unreadableVersions() }} could not be read, and may still need some stored files, so nothing
+      can be removed now.
+    </p>
+  } @else if (canClean()) {
+    <p class="unused">
+      {{ unusedFiles() }} ({{ unusedSize() }}) are no longer needed by any version: replaced or
+      removed audio previews, or leftovers of an interrupted save. Removing them does not change any
+      version.
+    </p>
+  } @else {
+    <p class="nothing">Nothing to clean up: every stored file is needed by a version.</p>
+  }
+</app-modal-dialog>

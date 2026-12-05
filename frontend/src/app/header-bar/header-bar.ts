@@ -5,6 +5,7 @@ import type { ProjectPayload } from "../backend/models/project-payload";
 import type { RecentProjectPayload } from "../backend/models/recent-project-payload";
 import { ProjectUtils } from "../project/utils/project.utils";
 import { MenuButton } from "../shared/menu-button/menu-button";
+import type { MenuItem } from "../shared/menu-button/models/menu-item";
 import { FormatUtils } from "../shared/utils/format.utils";
 import type { WorkingStatusBadge } from "./models/working-status-badge";
 import { ProjectSwitcherUtils } from "./utils/project-switcher.utils";
@@ -24,6 +25,7 @@ export class HeaderBar {
   private static readonly DISK_ONLY_NOTE =
     "Only what is saved to disk counts: changes you have not saved in Ableton (Ctrl+S) " +
     "are not detected.";
+  private static readonly CLEAN_UP_ITEM_ID = "clean-up";
 
   readonly appInfo = input<AppInfo | null>(null);
   readonly project = input<ProjectPayload | null>(null);
@@ -34,6 +36,11 @@ export class HeaderBar {
   readonly createSnapshot = output();
   readonly viewChanges = output();
   readonly viewExternalSamples = output();
+  readonly cleanUpHistory = output();
+
+  protected readonly moreItems: MenuItem[] = [
+    { id: HeaderBar.CLEAN_UP_ITEM_ID, label: "Clean up history…" },
+  ];
 
   protected readonly switcherItems = computed(() =>
     ProjectSwitcherUtils.menuItems(this.recentProjects()),
@@ -74,5 +81,9 @@ export class HeaderBar {
   protected onSwitcherItem(itemId: string): void {
     if (itemId === ProjectSwitcherUtils.OPEN_FOLDER_ITEM_ID) this.openProject.emit();
     else this.openRecentProject.emit(itemId);
+  }
+
+  protected onMoreItem(itemId: string): void {
+    if (itemId === HeaderBar.CLEAN_UP_ITEM_ID) this.cleanUpHistory.emit();
   }
 }

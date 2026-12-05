@@ -1,5 +1,7 @@
 import { ChangeDetectionStrategy, Component, inject } from "@angular/core";
 
+import { CleanupDialog } from "./cleanup/cleanup-dialog";
+import { CleanupDialogService } from "./cleanup/cleanup-dialog.service";
 import { CopyDialog } from "./copy/copy-dialog";
 import { CopyDialogService } from "./copy/copy-dialog.service";
 import { ExternalSamplesDialog } from "./external-samples/external-samples-dialog";
@@ -20,6 +22,7 @@ import { UnsavedChangesDialogService } from "./unsaved-changes/unsaved-changes-d
 @Component({
   selector: "app-dialogs",
   imports: [
+    CleanupDialog,
     CopyDialog,
     ExternalSamplesDialog,
     RenameBranchDialog,
@@ -37,4 +40,5 @@ export class Dialogs {
   protected readonly copyDialog = inject(CopyDialogService);
   protected readonly externalSamplesDialog = inject(ExternalSamplesDialogService);
   protected readonly renameBranchDialog = inject(RenameBranchDialogService);
+  protected readonly cleanupDialog = inject(CleanupDialogService);
 }

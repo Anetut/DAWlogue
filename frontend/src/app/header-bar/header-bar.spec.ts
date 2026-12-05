@@ -171,4 +171,19 @@ describe("HeaderBar", () => {
     remove?.click();
     expect(removed).toHaveBeenCalledWith("C:/Music/Beat Project");
   });
+
+  it("offers to clean up the history from the ⋮ menu", async () => {
+    const fixture = TestBed.createComponent(HeaderBar);
+    fixture.componentRef.setInput("project", TestPayloads.project());
+    const cleanUp = vi.fn();
+    fixture.componentInstance.cleanUpHistory.subscribe(cleanUp);
+    await fixture.whenStable();
+    const header = fixture.nativeElement as HTMLElement;
+    header.querySelector<HTMLElement>(".more .trigger")?.click();
+    await fixture.whenStable();
+    const item = header.querySelector<HTMLElement>(".more .menu-item");
+    expect(item?.textContent.trim()).toBe("Clean up history…");
+    item?.click();
+    expect(cleanUp).toHaveBeenCalledOnce();
+  });
 });

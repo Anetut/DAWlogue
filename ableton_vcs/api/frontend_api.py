@@ -16,6 +16,8 @@ from typing import Concatenate
 from ableton_vcs import __version__
 from ableton_vcs.api.payloads import (
     AppInfo,
+    CleanupPlanPayload,
+    CleanupResultPayload,
     CopiedPayload,
     ExternalSamplePayload,
     PendingSnapshotPayload,
@@ -28,6 +30,8 @@ from ableton_vcs.api.payloads import (
 )
 from ableton_vcs.api.ports import AbletonApp, NativeDialogs, PreviewServer
 from ableton_vcs.api.serializers import (
+    serialize_cleanup_plan,
+    serialize_cleanup_result,
     serialize_copy,
     serialize_external_samples,
     serialize_project,
@@ -41,6 +45,7 @@ from ableton_vcs.constants import APP_NAME
 from ableton_vcs.errors import AbletonVcsError
 from ableton_vcs.services.ableton_sets import existing_set_path, working_set_path
 from ableton_vcs.services.app_session import AppSession
+from ableton_vcs.services.cleanup_service import clean_up, plan_cleanup
 from ableton_vcs.services.external_samples import list_current_external_samples
 from ableton_vcs.services.preview_service import (
     attach_preview,
@@ -203,6 +208,17 @@ class FrontendApi:
             return None
         save_preview_copy(self._session.repository, snapshot_id, target)
         return str(target)
+
+    # Cleaning up
+
+    @_exclusive_frontend_call
+    def get_cleanup_plan(self) -> CleanupPlanPayload:
+        """How much space "Clean up history" would free; nothing is removed yet."""
+        return serialize_cleanup_plan(plan_cleanup(self._session.repository))
+
+    @_exclusive_frontend_call
+    def clean_up_history(self) -> CleanupResultPayload:
+        return serialize_cleanup_result(clean_up(self._session.repository))
 
     # Restore and copies
 

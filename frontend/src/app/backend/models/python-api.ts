@@ -1,4 +1,6 @@
 import type { AppInfo } from "./app-info";
+import type { CleanupPlanPayload } from "./cleanup-plan-payload";
+import type { CleanupResultPayload } from "./cleanup-result-payload";
 import type { CopiedPayload } from "./copied-payload";
 import type { ExternalSamplePayload } from "./external-sample-payload";
 import type { PendingSnapshotPayload } from "./pending-snapshot-payload";
@@ -25,6 +27,8 @@ export interface PythonApi {
   choose_preview(snapshot_id: string): Promise<ProjectPayload | null>;
   download_preview(snapshot_id: string): Promise<string | null>;
   remove_preview(snapshot_id: string): Promise<ProjectPayload>;
+  get_cleanup_plan(): Promise<CleanupPlanPayload>;
+  clean_up_history(): Promise<CleanupResultPayload>;
   restore_snapshot(snapshot_id: string): Promise<RestoredPayload>;
   restore_snapshot_as_copy(snapshot_id: string): Promise<CopiedPayload | null>;
   open_set_in_ableton(set_path: string): Promise<null>;

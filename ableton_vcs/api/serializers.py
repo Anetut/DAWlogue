@@ -3,6 +3,8 @@
 from pathlib import Path
 
 from ableton_vcs.api.payloads import (
+    CleanupPlanPayload,
+    CleanupResultPayload,
     CopiedPayload,
     ExternalSamplePayload,
     ProjectPayload,
@@ -17,6 +19,7 @@ from ableton_vcs.api.ports import PreviewServer
 from ableton_vcs.core.history_graph import HistoryGraph
 from ableton_vcs.core.models.graph_node import GraphNode
 from ableton_vcs.services.app_session import RecentProject
+from ableton_vcs.services.cleanup_service import CleanupPlan, CleanupResult
 from ableton_vcs.services.external_samples import ExternalSample, find_external_samples
 from ableton_vcs.services.project.project_repository import ProjectRepository
 from ableton_vcs.services.restore_service import RestoreResult
@@ -111,6 +114,19 @@ def serialize_recent_projects(projects: list[RecentProject]) -> list[RecentProje
         }
         for project in projects
     ]
+
+
+def serialize_cleanup_plan(plan: CleanupPlan) -> CleanupPlanPayload:
+    return {
+        "storedBytes": plan.stored_bytes,
+        "unusedFileCount": len(plan.unused_files),
+        "unusedBytes": plan.unused_bytes,
+        "unreadableVersionCount": plan.unreadable_version_count,
+    }
+
+
+def serialize_cleanup_result(result: CleanupResult) -> CleanupResultPayload:
+    return {"removedFileCount": result.removed_file_count, "freedBytes": result.freed_bytes}
 
 
 def serialize_external_samples(samples: list[ExternalSample]) -> list[ExternalSamplePayload]:

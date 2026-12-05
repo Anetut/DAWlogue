@@ -4,7 +4,9 @@ Layout: objects/<first two hex chars>/<remaining hex chars>, like Git, so no fol
 """
 
 import os
+import string
 import tempfile
+from dataclasses import dataclass
 from pathlib import Path
 
 from ableton_vcs.core.models.file_manifest import FileEntry
@@ -13,7 +15,17 @@ from ableton_vcs.storage.blobs.file_hashing import hash_file
 from ableton_vcs.storage.files.atomic_write import copy_file_atomically
 
 _HASH_PREFIX_LENGTH = 2
+_HASH_LENGTH = 64  # SHA-256 in hex
 _INCOMING_FOLDER_NAME = "incoming"
+
+
+@dataclass(frozen=True, slots=True)
+class StoredFile:
+    """A file in `objects/`: a stored blob, or a leftover from an interrupted copy."""
+
+    path: Path
+    size_bytes: int
+    blob_hash: str | None  # None for a leftover in objects/incoming/
 
 
 class BlobStore:
@@ -46,6 +58,38 @@ class BlobStore:
         finally:
             incoming_path.unlink(missing_ok=True)
 
+    def list_blobs(self) -> list[StoredFile]:
+        """Every stored blob. Files that are not named like a blob are left out (and alone)."""
+        if not self._root.is_dir():
+            return []
+        blobs: list[StoredFile] = []
+        for prefix_folder in self._root.iterdir():
+            if not prefix_folder.is_dir() or not _is_hex(prefix_folder.name, _HASH_PREFIX_LENGTH):
+                continue
+            for path in prefix_folder.iterdir():
+                blob_hash = prefix_folder.name + path.name
+                if path.is_file() and _is_hex(blob_hash, _HASH_LENGTH):
+                    blobs.append(StoredFile(path, path.stat().st_size, blob_hash))
+        return blobs
+
+    def list_leftovers(self) -> list[StoredFile]:
+        """Temporary copies an interrupted save left behind in objects/incoming/."""
+        incoming_folder = self._root / _INCOMING_FOLDER_NAME
+        if not incoming_folder.is_dir():
+            return []
+        return [
+            StoredFile(path, path.stat().st_size, None)
+            for path in incoming_folder.iterdir()
+            if path.is_file()
+        ]
+
+    def remove(self, stored_file: StoredFile) -> None:
+        """Delete one stored file, and its two-letter folder once that is empty."""
+        stored_file.path.unlink(missing_ok=True)
+        folder = stored_file.path.parent
+        if stored_file.blob_hash is not None and not any(folder.iterdir()):
+            folder.rmdir()
+
     def copy_blob_to(self, blob_hash: str, destination: Path) -> None:
         """Write the blob's content to `destination`, replacing any file there atomically."""
         copy_file_atomically(self._existing_blob_path(blob_hash), destination)
@@ -62,3 +106,7 @@ class BlobStore:
             return
         final_path.parent.mkdir(parents=True, exist_ok=True)
         incoming_path.replace(final_path)
+
+
+def _is_hex(text: str, length: int) -> bool:
+    return len(text) == length and all(character in string.hexdigits for character in text.lower())

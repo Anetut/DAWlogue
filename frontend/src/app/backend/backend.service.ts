@@ -2,6 +2,8 @@ import { Injectable } from "@angular/core";
 
 import { BackendError } from "./backend-error";
 import type { AppInfo } from "./models/app-info";
+import type { CleanupPlanPayload } from "./models/cleanup-plan-payload";
+import type { CleanupResultPayload } from "./models/cleanup-result-payload";
 import type { CopiedPayload } from "./models/copied-payload";
 import type { ExternalSamplePayload } from "./models/external-sample-payload";
 import type { PendingSnapshotPayload } from "./models/pending-snapshot-payload";
@@ -80,6 +82,15 @@ export class BackendService {
   /** Unlink the audio preview from the version; the version itself is not changed. */
   removePreview(snapshotId: string): Promise<ProjectPayload> {
     return this.call((api) => api.remove_preview(snapshotId));
+  }
+
+  /** How much space "Clean up history" would free; nothing is removed yet. */
+  getCleanupPlan(): Promise<CleanupPlanPayload> {
+    return this.call((api) => api.get_cleanup_plan());
+  }
+
+  cleanUpHistory(): Promise<CleanupResultPayload> {
+    return this.call((api) => api.clean_up_history());
   }
 
   /** Make the project folder identical to the version; unsnapshotted changes are saved first. */

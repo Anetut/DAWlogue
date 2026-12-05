@@ -42,3 +42,11 @@
     (cancelled)="renameBranchDialog.cancel()"
   />
 }
+
+@if (cleanupDialog.state(); as cleanupState) {
+  <app-cleanup-dialog
+    [state]="cleanupState"
+    (confirmed)="cleanupDialog.confirm()"
+    (cancelled)="cleanupDialog.cancel()"
+  />
+}
