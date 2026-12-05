@@ -14,7 +14,11 @@
       [selectedSnapshotId]="store.selectedSnapshotId()"
       (selectSnapshot)="store.select($event)"
     />
-    <app-snapshot-details [project]="project" [snapshot]="store.selectedSnapshot()" />
+    <app-snapshot-details
+      [project]="project"
+      [snapshot]="store.selectedSnapshot()"
+      (restore)="restoreDialog.open($event)"
+    />
   </main>
 } @else {
   <app-welcome-screen (openProject)="actions.openProject()" />
@@ -33,6 +37,15 @@
     [state]="dialogState"
     (save)="snapshotDialog.save($event)"
     (cancelled)="snapshotDialog.cancel()"
+  />
+}
+
+@if (restoreDialog.state(); as restoreState) {
+  <app-restore-dialog
+    [state]="restoreState"
+    (confirmed)="restoreDialog.confirm()"
+    (openInAbleton)="restoreDialog.openInAbleton()"
+    (cancelled)="restoreDialog.cancel()"
   />
 }
 

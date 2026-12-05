@@ -68,3 +68,10 @@
     overflow-wrap: anywhere;
   }
 }
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--spacing-small);
+  margin-top: var(--spacing-medium);
+}

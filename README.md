@@ -22,6 +22,9 @@ python -m ableton_vcs
 ```
 
 ## Using it
+The app works with what Ableton has saved to disk. Changes you have not saved in Ableton (Ctrl+S)
+are not detected, so save your set before taking a snapshot or restoring.
+
 1. **Open project…** and pick the Ableton project folder (the one containing your `.als`). The app
    reopens it next time.
 2. The tree shows every version with what changed: tempo, tracks, devices, notes, mixer,
@@ -33,6 +36,13 @@ python -m ableton_vcs
    the next version (v1.2 after v1.1); change it if you like and add a note. If the set uses samples
    from outside the project folder, the app tells you: those are not saved, so use **File › Collect
    All and Save** in Ableton first.
+4. To go back, select a version and click **Restore this version…**. The project folder becomes
+   exactly that version. Save your set in Live (Ctrl+S) first: changes not saved in Live are not on
+   disk and would be lost. Changes in the folder that are not in a snapshot yet are saved as an
+   automatic snapshot first.
+   Then click **Open in Ableton**. If Live is open, it asks whether to save the current set: choose
+   **Don't Save**, or the old set is written over the restored one. Your next snapshot starts a new
+   branch from there.
 
 ## Development (live-reloading frontend)
 ```

@@ -1,0 +1,15 @@
+.warning {
+  color: var(--color-warning);
+}
+
+.steps {
+  p {
+    margin: 0 0 var(--spacing-tiny);
+  }
+
+  ol {
+    margin: 0;
+    padding-left: var(--spacing-large);
+    line-height: 1.6;
+  }
+}

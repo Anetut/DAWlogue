@@ -14,6 +14,10 @@ import type { WorkingStatusBadge } from "./models/working-status-badge";
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class HeaderBar {
+  private static readonly DISK_ONLY_NOTE =
+    "Only what is saved to disk counts: changes you have not saved in Ableton (Ctrl+S) " +
+    "are not detected.";
+
   readonly appInfo = input<AppInfo | null>(null);
   readonly project = input<ProjectPayload | null>(null);
   readonly openProject = output();
@@ -25,12 +29,16 @@ export class HeaderBar {
     if (!project) return null;
     const { headSnapshotId, isModified, changedFileCount } = project.status;
     const head = ProjectUtils.findSnapshot(project, headSnapshotId);
-    if (!head) return { text: "No snapshots yet", isModified: true, details: "" };
-    if (!isModified) return { text: `On ${head.label} · no changes`, isModified, details: "" };
+    const note = HeaderBar.DISK_ONLY_NOTE;
+    if (!head) return { text: "No snapshots yet", isModified: true, details: note };
+    if (!isModified) {
+      return { text: `On ${head.label} · nothing changed on disk`, isModified, details: note };
+    }
+    const changedFiles = FormatUtils.pluralize(changedFileCount, "file");
     return {
-      text: `Modified since ${head.label}`,
+      text: `Modified on disk since ${head.label}`,
       isModified,
-      details: `${FormatUtils.pluralize(changedFileCount, "file")} changed since ${head.label}`,
+      details: `${changedFiles} changed since ${head.label}. ${note}`,
     };
   });
 }

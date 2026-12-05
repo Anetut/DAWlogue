@@ -17,6 +17,19 @@
 
   <p class="note" [class.muted]="!snapshot.note">{{ snapshot.note || "No note." }}</p>
 
+  @if (canRestore()) {
+    <div class="actions">
+      <button
+        type="button"
+        class="button button--secondary restore"
+        [title]="'Replace the project folder with ' + snapshot.label"
+        (click)="restore.emit(snapshot.id)"
+      >
+        Restore this version…
+      </button>
+    </div>
+  }
+
   <section class="section">
     <h3 class="section-title">What changed</h3>
     <ul class="changes">

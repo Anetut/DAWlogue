@@ -56,4 +56,24 @@ describe("SnapshotDetails", () => {
     expect(note?.children).toHaveLength(0);
     expect(note?.textContent).toBe("<img src=x onerror=alert(1)>");
   });
+
+  it("offers to restore another version", async () => {
+    const project = TestPayloads.branchedProject();
+    const fixture = TestBed.createComponent(SnapshotDetails);
+    fixture.componentRef.setInput("project", project);
+    fixture.componentRef.setInput(
+      "snapshot",
+      project.snapshots.find((item) => item.id === "s2"),
+    );
+    const restored = vi.fn();
+    fixture.componentInstance.restore.subscribe(restored);
+    await fixture.whenStable();
+    (fixture.nativeElement as HTMLElement).querySelector<HTMLElement>(".restore")?.click();
+    expect(restored).toHaveBeenCalledWith("s2");
+  });
+
+  it("does not offer to restore the unchanged version you are on", async () => {
+    const details = await renderDetails("s3");
+    expect(details.querySelector(".restore")).toBeNull();
+  });
 });

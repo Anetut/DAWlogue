@@ -17,6 +17,7 @@ from ableton_vcs.api.payloads import (
     AppInfo,
     PendingSnapshotPayload,
     ProjectPayload,
+    RestoredPayload,
     SnapshotCreatedPayload,
     UnsavedChangesPayload,
     WorkingStatusPayload,
@@ -25,6 +26,7 @@ from ableton_vcs.api.serializers import serialize_project, serialize_working_sta
 from ableton_vcs.constants import APP_NAME
 from ableton_vcs.errors import AbletonVcsError
 from ableton_vcs.services.app_session import AppSession
+from ableton_vcs.services.restore_service import restore_into_working_project
 from ableton_vcs.services.snapshot_service import (
     create_snapshot,
     describe_unsaved_changes,
@@ -37,6 +39,12 @@ _logger = logging.getLogger(__name__)
 
 class NativeDialogs(Protocol):
     def choose_folder(self) -> Path | None: ...
+
+
+class AbletonApp(Protocol):
+    def is_running(self) -> bool: ...
+
+    def open_set(self, set_path: Path) -> None: ...
 
 
 def _exclusive_frontend_call[**Parameters, Result](
@@ -63,9 +71,10 @@ def _exclusive_frontend_call[**Parameters, Result](
 class FrontendApi:
     """Facade exposing the application's use cases to the web frontend."""
 
-    def __init__(self, session: AppSession, dialogs: NativeDialogs) -> None:
+    def __init__(self, session: AppSession, dialogs: NativeDialogs, ableton: AbletonApp) -> None:
         self._session = session
         self._dialogs = dialogs
+        self._ableton = ableton
         self._lock = threading.RLock()
 
     def get_app_info(self) -> AppInfo:
@@ -111,6 +120,32 @@ class FrontendApi:
             "externalSamplePaths": list(creation.external_sample_paths),
             "project": self._project_payload(),
         }
+
+    @_exclusive_frontend_call
+    def restore_snapshot(self, snapshot_id: str) -> RestoredPayload:
+        result = restore_into_working_project(self._session.repository, snapshot_id)
+        safety_snapshot = result.safety_snapshot
+        return {
+            "restoredLabel": result.restored_snapshot.label,
+            "safetySnapshotLabel": safety_snapshot.label if safety_snapshot else None,
+            "project": self._project_payload(),
+        }
+
+    @_exclusive_frontend_call
+    def is_ableton_running(self) -> bool:
+        return self._ableton.is_running()
+
+    @_exclusive_frontend_call
+    def open_working_set(self) -> None:
+        """Open the set of the version the project folder is on, in Ableton."""
+        repository = self._session.repository
+        head = repository.head_snapshot()
+        if head is None or head.main_set_path is None:
+            raise AbletonVcsError("There is no saved set to open yet.")
+        set_path = repository.project_folder / head.main_set_path
+        if not set_path.is_file():
+            raise AbletonVcsError(f"'{head.main_set_path}' is missing from the project folder.")
+        self._ableton.open_set(set_path)
 
     def _unsaved_changes_payload(self) -> UnsavedChangesPayload:
         unsaved = describe_unsaved_changes(self._session.repository)

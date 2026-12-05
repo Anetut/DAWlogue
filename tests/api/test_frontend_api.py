@@ -6,7 +6,12 @@ import pytest
 
 from ableton_vcs import __version__
 from ableton_vcs.api.frontend_api import FrontendApi
-from ableton_vcs.errors import AbletonVcsError, InvalidVersionLabelError, ProjectNotOpenError
+from ableton_vcs.errors import (
+    AbletonVcsError,
+    InvalidVersionLabelError,
+    ProjectNotOpenError,
+    SnapshotNotFoundError,
+)
 from ableton_vcs.services.app_session import AppSession
 from ableton_vcs.storage.app_settings_file import AppSettingsFile
 from tests.builders.als_files import make_als_xml, make_sample_clip_xml, make_track_xml
@@ -23,9 +28,28 @@ class FakeDialogs:
         return self.next_folder
 
 
+class FakeAbletonApp:
+    """Stands in for Ableton Live: remembers which sets the app asked it to open."""
+
+    def __init__(self) -> None:
+        self.is_open = False
+        self.opened_sets: list[Path] = []
+
+    def is_running(self) -> bool:
+        return self.is_open
+
+    def open_set(self, set_path: Path) -> None:
+        self.opened_sets.append(set_path)
+
+
 @pytest.fixture
 def dialogs() -> FakeDialogs:
     return FakeDialogs()
+
+
+@pytest.fixture
+def ableton() -> FakeAbletonApp:
+    return FakeAbletonApp()
 
 
 @pytest.fixture
@@ -34,8 +58,10 @@ def settings_file(tmp_path: Path) -> AppSettingsFile:
 
 
 @pytest.fixture
-def api(dialogs: FakeDialogs, settings_file: AppSettingsFile) -> FrontendApi:
-    return FrontendApi(AppSession(settings_file), dialogs)
+def api(
+    dialogs: FakeDialogs, ableton: FakeAbletonApp, settings_file: AppSettingsFile
+) -> FrontendApi:
+    return FrontendApi(AppSession(settings_file), dialogs, ableton)
 
 
 @pytest.fixture
@@ -76,8 +102,10 @@ def test_working_status_shows_unsaved_changes(
 
 
 @pytest.mark.usefixtures("open_api")
-def test_last_project_is_reopened(dialogs: FakeDialogs, settings_file: AppSettingsFile) -> None:
-    fresh_api = FrontendApi(AppSession(settings_file), dialogs)
+def test_last_project_is_reopened(
+    dialogs: FakeDialogs, ableton: FakeAbletonApp, settings_file: AppSettingsFile
+) -> None:
+    fresh_api = FrontendApi(AppSession(settings_file), dialogs, ableton)
     reopened = fresh_api.reopen_last_project()
     assert reopened is not None
     assert reopened["name"] == "Song Project"
@@ -165,3 +193,54 @@ def test_unsaved_changes_name_the_earlier_version_they_match(
     open_api.create_snapshot("v1.1", "")
     song_project.save_set(tempo=120, track_names=["Drums"])
     assert open_api.get_unsaved_changes()["matchingVersion"] == {"label": "v1.0", "isExact": True}
+
+
+def test_restore_puts_the_version_back_and_makes_it_current(
+    open_api: FrontendApi, song_project: SongProject
+) -> None:
+    first = open_api.create_snapshot("v1.0", "")["snapshotId"]
+    original_set = song_project.read_file("Song.als")
+    song_project.save_set(tempo=124, track_names=["Drums"])
+    open_api.create_snapshot("v1.1", "")
+    restored = open_api.restore_snapshot(first)
+    json.dumps(restored)
+    assert song_project.read_file("Song.als") == original_set
+    assert (restored["restoredLabel"], restored["safetySnapshotLabel"]) == ("v1.0", None)
+    assert restored["project"]["status"]["headSnapshotId"] == first
+    assert not restored["project"]["status"]["isModified"]
+
+
+def test_restore_saves_unsaved_work_first(open_api: FrontendApi, song_project: SongProject) -> None:
+    first = open_api.create_snapshot("v1.0", "")["snapshotId"]
+    song_project.save_set(tempo=90, track_names=["Drums"])
+    restored = open_api.restore_snapshot(first)
+    assert restored["safetySnapshotLabel"] == "v1.1"
+    labels = [snapshot["label"] for snapshot in restored["project"]["snapshots"]]
+    assert labels == ["v1.1", "v1.0"]
+
+
+def test_restoring_an_unknown_version_is_a_readable_error(open_api: FrontendApi) -> None:
+    with pytest.raises(SnapshotNotFoundError):
+        open_api.restore_snapshot("missing")
+
+
+def test_says_whether_ableton_is_running(api: FrontendApi, ableton: FakeAbletonApp) -> None:
+    assert not api.is_ableton_running()
+    ableton.is_open = True
+    assert api.is_ableton_running()
+
+
+def test_opens_the_restored_set_in_ableton(
+    open_api: FrontendApi, ableton: FakeAbletonApp, song_project: SongProject
+) -> None:
+    first = open_api.create_snapshot("v1.0", "")["snapshotId"]
+    song_project.save_set(tempo=124, track_names=["Drums"])
+    open_api.create_snapshot("v1.1", "")
+    open_api.restore_snapshot(first)
+    open_api.open_working_set()
+    assert ableton.opened_sets == [song_project.folder / "Song.als"]
+
+
+def test_opening_before_any_snapshot_is_a_readable_error(open_api: FrontendApi) -> None:
+    with pytest.raises(AbletonVcsError, match="no saved set"):
+        open_api.open_working_set()

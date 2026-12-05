@@ -14,13 +14,13 @@ from ableton_vcs.services.working_status import get_working_status
 @dataclass(frozen=True, slots=True)
 class RestoreResult:
     restored_snapshot: Snapshot
-    # Snapshot of the unsaved working state taken right before restoring, if there was any.
+    # Snapshot of changes that were not in a snapshot yet, taken right before restoring, if any.
     safety_snapshot: Snapshot | None
     main_set_path: Path | None
 
 
 def restore_into_working_project(repository: ProjectRepository, snapshot_id: str) -> RestoreResult:
-    """Make the working project identical to the snapshot. Unsaved work is snapshotted first."""
+    """Make the working project identical to the snapshot. Unsnapshotted changes are saved first."""
     target = repository.get_snapshot(snapshot_id)
     safety_snapshot = _snapshot_unsaved_work(repository, target)
     working_manifest = repository.working_manifest()
@@ -57,7 +57,7 @@ def _snapshot_unsaved_work(repository: ProjectRepository, target: Snapshot) -> S
     creation = create_snapshot(
         repository,
         label=suggest_next_label(repository),
-        note=f"Automatic snapshot of unsaved work before restoring {target.label}",
+        note=f"Automatic snapshot before restoring {target.label}: changes not in a snapshot yet",
         is_automatic=True,
     )
     return creation.snapshot
@@ -99,5 +99,5 @@ def _describe_write_failure(error: OSError, safety_snapshot: Snapshot | None) ->
         f"{error.filename}). Close the set in Ableton and try again."
     )
     if safety_snapshot is not None:
-        message += f" Your unsaved work is safe in {safety_snapshot.label}."
+        message += f" Changes that were not in a snapshot are safe in {safety_snapshot.label}."
     return message

@@ -4,6 +4,8 @@ import { HeaderBar } from "./header-bar/header-bar";
 import { HistoryTree } from "./history-tree/history-tree";
 import { ProjectActions } from "./project/project-actions";
 import { ProjectStore } from "./project/project.store";
+import { RestoreDialog } from "./restore-dialog/restore-dialog";
+import { RestoreDialogService } from "./restore-dialog/restore-dialog.service";
 import { Toasts } from "./shared/toasts/toasts";
 import { SnapshotDetails } from "./snapshot-details/snapshot-details";
 import { SnapshotDialog } from "./snapshot-dialog/snapshot-dialog";
@@ -18,6 +20,7 @@ import { WelcomeScreen } from "./welcome-screen/welcome-screen";
   imports: [
     HeaderBar,
     HistoryTree,
+    RestoreDialog,
     SnapshotDetails,
     SnapshotDialog,
     Toasts,
@@ -35,6 +38,7 @@ export class App {
   protected readonly store = inject(ProjectStore);
   protected readonly actions = inject(ProjectActions);
   protected readonly snapshotDialog = inject(SnapshotDialogService);
+  protected readonly restoreDialog = inject(RestoreDialogService);
   protected readonly unsavedChangesDialog = inject(UnsavedChangesDialogService);
 
   constructor() {
@@ -49,7 +53,7 @@ export class App {
     void this.snapshotDialog.open();
   }
 
-  /** Keeps the "Modified since …" badge current while the window is visible. */
+  /** Keeps the "Modified on disk since …" badge current while the window is visible. */
   private checkWorkingStatusRegularly(): void {
     const timer = setInterval(() => {
       if (document.visibilityState === "visible") void this.actions.refreshWorkingStatus();

@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, computed, input } from "@angular/core";
+import { ChangeDetectionStrategy, Component, computed, input, output } from "@angular/core";
 
 import type { ProjectPayload } from "../backend/models/project-payload";
 import type { SnapshotPayload } from "../backend/models/snapshot-payload";
@@ -15,9 +15,14 @@ import { ProjectFactUtils } from "./utils/project-fact.utils";
 export class SnapshotDetails {
   readonly project = input.required<ProjectPayload>();
   readonly snapshot = input<SnapshotPayload | undefined>(undefined);
+  readonly restore = output<string>();
 
   protected readonly isHead = computed(
     () => this.snapshot()?.id === this.project().status.headSnapshotId,
+  );
+  /** Restoring the version you are on only makes sense when something changed since. */
+  protected readonly canRestore = computed(
+    () => !this.isHead() || this.project().status.isModified,
   );
   protected readonly branch = computed(() =>
     this.project().branches.find((branch) => branch.id === this.snapshot()?.branchId),

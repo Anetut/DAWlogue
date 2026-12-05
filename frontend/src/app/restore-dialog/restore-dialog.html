@@ -1,0 +1,55 @@
+@if (state().outcome; as outcome) {
+  <app-modal-dialog
+    [title]="'Restored ' + state().label"
+    confirmLabel="Open in Ableton"
+    cancelLabel="Close"
+    [isBusy]="state().isBusy"
+    [errorMessage]="state().errorMessage"
+    (confirmed)="openInAbleton.emit()"
+    (cancelled)="cancelled.emit()"
+  >
+    <p>The project folder now contains {{ state().label }}.</p>
+    @if (outcome.safetySnapshotLabel; as safetyLabel) {
+      <p>The changes that were not in a snapshot yet are saved as {{ safetyLabel }}.</p>
+    }
+    @if (state().isAbletonRunning) {
+      <p class="warning">
+        When Live asks whether to save the current set, choose <strong>Don't Save</strong>: saving
+        would write the old set over the restored one.
+      </p>
+    }
+  </app-modal-dialog>
+} @else {
+  <app-modal-dialog
+    [title]="'Restore ' + state().label + '?'"
+    [confirmLabel]="'Restore ' + state().label"
+    [isDangerous]="true"
+    [isBusy]="state().isBusy"
+    [errorMessage]="state().errorMessage"
+    (confirmed)="confirmed.emit()"
+    (cancelled)="cancelled.emit()"
+  >
+    <p>The project folder will be replaced with {{ state().label }}.</p>
+    @if (state().isModified) {
+      <p>
+        The project folder has changes that are not in a snapshot yet. They are saved as an
+        automatic snapshot first, so they are not lost.
+      </p>
+    } @else {
+      <p>Everything in the project folder is already in a snapshot, so nothing is lost.</p>
+    }
+    @if (state().isAbletonRunning) {
+      <div class="steps">
+        <p class="warning">Ableton is open. To keep what you changed in Live:</p>
+        <ol>
+          <li>
+            Save your set in Live (<strong>Ctrl+S</strong>) first. Changes not saved in Live are not
+            on disk, so they would be lost.
+          </li>
+          <li>Click <strong>Restore</strong>: what you saved goes into an automatic snapshot.</li>
+          <li>Open the restored set from here and choose <strong>Don't Save</strong> in Live.</li>
+        </ol>
+      </div>
+    }
+  </app-modal-dialog>
+}

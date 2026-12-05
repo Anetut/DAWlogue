@@ -1,4 +1,4 @@
-"""Assemble the application (session, API, dialogs) and run the window."""
+"""Assemble the application (session, API, dialogs, Ableton) and run the window."""
 
 import logging
 
@@ -6,6 +6,7 @@ import webview
 
 from ableton_vcs.api.frontend_api import FrontendApi
 from ableton_vcs.constants import APP_NAME
+from ableton_vcs.desktop.ableton_app import WindowsAbletonApp
 from ableton_vcs.desktop.frontend_location import resolve_frontend_url
 from ableton_vcs.desktop.native_dialogs import PywebviewDialogs
 from ableton_vcs.services.app_session import AppSession
@@ -23,7 +24,7 @@ def run_app(use_dev_server: bool = False) -> None:
     window = webview.create_window(
         APP_NAME,
         url=resolve_frontend_url(use_dev_server),
-        js_api=FrontendApi(session, dialogs),
+        js_api=FrontendApi(session, dialogs, WindowsAbletonApp()),
         width=INITIAL_WINDOW_WIDTH,
         height=INITIAL_WINDOW_HEIGHT,
         min_size=MINIMUM_WINDOW_SIZE,

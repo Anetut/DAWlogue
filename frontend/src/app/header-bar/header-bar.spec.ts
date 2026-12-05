@@ -15,7 +15,11 @@ async function renderHeader(project: ProjectPayload | null): Promise<HTMLElement
 describe("HeaderBar", () => {
   it("says when the project matches its version", async () => {
     const header = await renderHeader(TestPayloads.project());
-    expect(header.querySelector(".status-badge")?.textContent.trim()).toBe("On v1.0 · no changes");
+    const badge = header.querySelector(".status-badge");
+    expect(badge?.textContent.trim()).toBe("On v1.0 · nothing changed on disk");
+    expect(badge?.getAttribute("title")).toContain(
+      "not saved in Ableton (Ctrl+S) are not detected",
+    );
   });
 
   it("says when files changed since that version", async () => {
@@ -23,8 +27,10 @@ describe("HeaderBar", () => {
     const badge = (await renderHeader(TestPayloads.project({ status }))).querySelector(
       ".status-badge",
     );
-    expect(badge?.textContent.trim()).toBe("Modified since v1.0");
-    expect(badge?.getAttribute("title")).toBe("2 files changed since v1.0");
+    expect(badge?.textContent.trim()).toBe("Modified on disk since v1.0");
+    expect(badge?.getAttribute("title")).toMatch(
+      /^2 files changed since v1\.0\. Only what is saved/,
+    );
   });
 
   it("offers to view the changes only when something changed", async () => {

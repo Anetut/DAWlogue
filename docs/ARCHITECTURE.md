@@ -70,20 +70,28 @@ sequenceDiagram
 
 ## Restoring a version
 
-`services/restore_service.py`:
+From the **Restore this version…** button to `services/restore_service.py`:
 
 ```mermaid
 sequenceDiagram
+    participant U as frontend
+    participant P as api
     participant S as services
     participant St as storage
 
-    Note over S: restore_into_working_project(v1.0)
+    Note over U: Restore this version… → confirm
+    U->>P: restore_snapshot(v1.0)
+    P->>S: restore_into_working_project(v1.0)
     opt project changed since the last snapshot
         S->>St: save an automatic snapshot first, so nothing is lost
     end
     S->>St: delete files v1.0 does not have
     S->>St: copy back files whose content differs (from objects/)
     S->>St: move head to v1.0
+    P-->>U: restored + automatic snapshot name + updated project
+    Note over U: Open in Ableton
+    U->>P: open_working_set()
+    Note over P: desktop opens the .als like a double-click
 ```
 
 Your next snapshot after a restore starts a **new branch** automatically: v1.0 already has a child
@@ -108,7 +116,7 @@ a new, empty folder, and leaves your project alone.
   not reading gigabytes of audio.
 - **Atomic writes.** Every file is written to a temporary name and then swapped in, so a crash
   never leaves a half-written record.
-- **Never lose unsaved work.** Restoring over changes that were not snapshotted saves them as an
+- **Never lose work that is not in a snapshot.** Restoring over changes that were not snapshotted saves them as an
   automatic snapshot first.
 - **Logic in Python, UI only displays.** The frontend never touches files; one lock in the API
   makes sure two operations never change the history at the same time.

@@ -28,7 +28,7 @@ def test_restores_old_file_contents_and_removes_newer_files(
     assert not get_working_status(repository).is_modified
 
 
-def test_unsaved_work_is_snapshotted_before_restoring(
+def test_changes_not_in_a_snapshot_are_snapshotted_before_restoring(
     song_project: SongProject, repository: ProjectRepository
 ) -> None:
     first = create_snapshot(repository, "v1.0", "").snapshot

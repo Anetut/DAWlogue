@@ -5,6 +5,7 @@ import type { AppInfo } from "./models/app-info";
 import type { PendingSnapshotPayload } from "./models/pending-snapshot-payload";
 import type { ProjectPayload } from "./models/project-payload";
 import type { PythonApi } from "./models/python-api";
+import type { RestoredPayload } from "./models/restored-payload";
 import type { SnapshotCreatedPayload } from "./models/snapshot-created-payload";
 import type { UnsavedChangesPayload } from "./models/unsaved-changes-payload";
 import type { WorkingStatusPayload } from "./models/working-status-payload";
@@ -47,6 +48,20 @@ export class BackendService {
 
   createSnapshot(label: string, note: string): Promise<SnapshotCreatedPayload> {
     return this.call((api) => api.create_snapshot(label, note));
+  }
+
+  /** Make the project folder identical to the version; unsnapshotted changes are saved first. */
+  restoreSnapshot(snapshotId: string): Promise<RestoredPayload> {
+    return this.call((api) => api.restore_snapshot(snapshotId));
+  }
+
+  isAbletonRunning(): Promise<boolean> {
+    return this.call((api) => api.is_ableton_running());
+  }
+
+  /** Open the set of the version the project folder is on, like a double-click in Explorer. */
+  async openWorkingSet(): Promise<void> {
+    await this.call((api) => api.open_working_set());
   }
 
   private async call<Result>(invoke: (api: PythonApi) => Promise<Result>): Promise<Result> {

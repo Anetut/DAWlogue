@@ -77,3 +77,10 @@ class SnapshotCreatedPayload(TypedDict):
     snapshotId: str
     externalSamplePaths: list[str]  # used samples outside the project folder: not saved
     project: ProjectPayload
+
+
+class RestoredPayload(TypedDict):
+    restoredLabel: str
+    # Automatic snapshot of changes not in a snapshot yet, taken right before restoring, if any.
+    safetySnapshotLabel: str | None
+    project: ProjectPayload
