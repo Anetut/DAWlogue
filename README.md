@@ -43,6 +43,9 @@ are not detected, so save your set before taking a snapshot or restoring.
    Then click **Open in Ableton**. If Live is open, it asks whether to save the current set: choose
    **Don't Save**, or the old set is written over the restored one. Your next snapshot starts a new
    branch from there.
+5. To look at an old version without touching your project, click **Open as copy…** and pick where
+   to put it. The version is written into a new folder (`<project> v1.0`), which you can open in
+   Ableton straight away.
 
 ## Development (live-reloading frontend)
 ```

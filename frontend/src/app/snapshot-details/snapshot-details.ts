@@ -16,6 +16,7 @@ export class SnapshotDetails {
   readonly project = input.required<ProjectPayload>();
   readonly snapshot = input<SnapshotPayload | undefined>(undefined);
   readonly restore = output<string>();
+  readonly openAsCopy = output<string>();
 
   protected readonly isHead = computed(
     () => this.snapshot()?.id === this.project().status.headSnapshotId,

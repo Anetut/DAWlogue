@@ -244,3 +244,67 @@ def test_opens_the_restored_set_in_ableton(
 def test_opening_before_any_snapshot_is_a_readable_error(open_api: FrontendApi) -> None:
     with pytest.raises(AbletonVcsError, match="no saved set"):
         open_api.open_working_set()
+
+
+def test_open_as_copy_writes_the_version_into_a_new_named_folder(
+    open_api: FrontendApi, dialogs: FakeDialogs, song_project: SongProject, tmp_path: Path
+) -> None:
+    first = open_api.create_snapshot("v1.0", "")["snapshotId"]
+    original_set = song_project.read_file("Song.als")
+    song_project.save_set(tempo=124, track_names=["Drums"])
+    dialogs.next_folder = tmp_path / "copies"
+    copied = open_api.restore_snapshot_as_copy(first)
+    assert copied is not None
+    json.dumps(copied)
+    copy_folder = tmp_path / "copies" / "Song Project v1.0"
+    assert copied["folder"] == str(copy_folder)
+    assert copied["mainSetPath"] == str(copy_folder / "Song.als")
+    assert (copy_folder / "Song.als").read_bytes() == original_set
+    assert open_api.get_working_status()["isModified"]  # the project itself is untouched
+
+
+def test_a_second_copy_gets_its_own_folder(
+    open_api: FrontendApi, dialogs: FakeDialogs, tmp_path: Path
+) -> None:
+    first = open_api.create_snapshot("v1.0", "")["snapshotId"]
+    dialogs.next_folder = tmp_path
+    open_api.restore_snapshot_as_copy(first)
+    second = open_api.restore_snapshot_as_copy(first)
+    assert second is not None
+    assert second["folder"] == str(tmp_path / "Song Project v1.0 (2)")
+
+
+def test_cancelling_the_folder_choice_copies_nothing(
+    open_api: FrontendApi, dialogs: FakeDialogs
+) -> None:
+    first = open_api.create_snapshot("v1.0", "")["snapshotId"]
+    dialogs.next_folder = None
+    assert open_api.restore_snapshot_as_copy(first) is None
+
+
+def test_labels_become_valid_folder_names(
+    open_api: FrontendApi, dialogs: FakeDialogs, tmp_path: Path
+) -> None:
+    first = open_api.create_snapshot("mix: final?", "")["snapshotId"]
+    dialogs.next_folder = tmp_path
+    copied = open_api.restore_snapshot_as_copy(first)
+    assert copied is not None
+    assert copied["folder"] == str(tmp_path / "Song Project mix- final-")
+
+
+def test_opens_a_copied_set_in_ableton(
+    open_api: FrontendApi, dialogs: FakeDialogs, ableton: FakeAbletonApp, tmp_path: Path
+) -> None:
+    first = open_api.create_snapshot("v1.0", "")["snapshotId"]
+    dialogs.next_folder = tmp_path
+    copied = open_api.restore_snapshot_as_copy(first)
+    assert copied is not None
+    assert copied["mainSetPath"] is not None
+    open_api.open_set_in_ableton(copied["mainSetPath"])
+    assert ableton.opened_sets == [Path(copied["mainSetPath"])]
+
+
+def test_only_existing_sets_are_opened(open_api: FrontendApi, tmp_path: Path) -> None:
+    (tmp_path / "notes.txt").write_text("x")
+    with pytest.raises(AbletonVcsError, match="not an Ableton set"):
+        open_api.open_set_in_ableton(str(tmp_path / "notes.txt"))

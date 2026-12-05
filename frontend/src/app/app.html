@@ -18,6 +18,7 @@
       [project]="project"
       [snapshot]="store.selectedSnapshot()"
       (restore)="restoreDialog.open($event)"
+      (openAsCopy)="copyDialog.copy($event)"
     />
   </main>
 } @else {
@@ -46,6 +47,14 @@
     (confirmed)="restoreDialog.confirm()"
     (openInAbleton)="restoreDialog.openInAbleton()"
     (cancelled)="restoreDialog.cancel()"
+  />
+}
+
+@if (copyDialog.state(); as copyState) {
+  <app-copy-dialog
+    [state]="copyState"
+    (openInAbleton)="copyDialog.openInAbleton()"
+    (closed)="copyDialog.close()"
   />
 }
 

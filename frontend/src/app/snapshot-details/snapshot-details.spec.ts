@@ -72,6 +72,21 @@ describe("SnapshotDetails", () => {
     expect(restored).toHaveBeenCalledWith("s2");
   });
 
+  it("offers to open any version as a copy", async () => {
+    const project = TestPayloads.branchedProject();
+    const fixture = TestBed.createComponent(SnapshotDetails);
+    fixture.componentRef.setInput("project", project);
+    fixture.componentRef.setInput(
+      "snapshot",
+      project.snapshots.find((item) => item.id === "s3"),
+    );
+    const copied = vi.fn();
+    fixture.componentInstance.openAsCopy.subscribe(copied);
+    await fixture.whenStable();
+    (fixture.nativeElement as HTMLElement).querySelector<HTMLElement>(".open-as-copy")?.click();
+    expect(copied).toHaveBeenCalledWith("s3");
+  });
+
   it("does not offer to restore the unchanged version you are on", async () => {
     const details = await renderDetails("s3");
     expect(details.querySelector(".restore")).toBeNull();

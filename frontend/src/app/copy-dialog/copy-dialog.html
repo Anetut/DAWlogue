@@ -1,0 +1,18 @@
+<app-modal-dialog
+  [title]="'Copy of ' + state().label + ' created'"
+  confirmLabel="Open in Ableton"
+  cancelLabel="Close"
+  [isBusy]="state().isBusy"
+  [errorMessage]="state().errorMessage"
+  (confirmed)="openInAbleton.emit()"
+  (cancelled)="closed.emit()"
+>
+  <p>{{ state().label }} was written to a new folder. Your project is unchanged.</p>
+  <p class="path">{{ state().folder }}</p>
+  @if (state().isAbletonRunning) {
+    <p class="hint">
+      Live will ask about the set that is open now: choose <strong>Save</strong> if you want to keep
+      its changes.
+    </p>
+  }
+</app-modal-dialog>

@@ -2,6 +2,7 @@ import { Injectable } from "@angular/core";
 
 import { BackendError } from "./backend-error";
 import type { AppInfo } from "./models/app-info";
+import type { CopiedPayload } from "./models/copied-payload";
 import type { PendingSnapshotPayload } from "./models/pending-snapshot-payload";
 import type { ProjectPayload } from "./models/project-payload";
 import type { PythonApi } from "./models/python-api";
@@ -53,6 +54,15 @@ export class BackendService {
   /** Make the project folder identical to the version; unsnapshotted changes are saved first. */
   restoreSnapshot(snapshotId: string): Promise<RestoredPayload> {
     return this.call((api) => api.restore_snapshot(snapshotId));
+  }
+
+  /** Ask for a folder, then write the version into a new folder there; null when cancelled. */
+  restoreSnapshotAsCopy(snapshotId: string): Promise<CopiedPayload | null> {
+    return this.call((api) => api.restore_snapshot_as_copy(snapshotId));
+  }
+
+  async openSetInAbleton(setPath: string): Promise<void> {
+    await this.call((api) => api.open_set_in_ableton(setPath));
   }
 
   isAbletonRunning(): Promise<boolean> {

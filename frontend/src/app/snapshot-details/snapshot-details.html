@@ -17,8 +17,8 @@
 
   <p class="note" [class.muted]="!snapshot.note">{{ snapshot.note || "No note." }}</p>
 
-  @if (canRestore()) {
-    <div class="actions">
+  <div class="actions">
+    @if (canRestore()) {
       <button
         type="button"
         class="button button--secondary restore"
@@ -27,8 +27,16 @@
       >
         Restore this version…
       </button>
-    </div>
-  }
+    }
+    <button
+      type="button"
+      class="button button--secondary open-as-copy"
+      [title]="'Write ' + snapshot.label + ' into a new folder; your project stays as it is'"
+      (click)="openAsCopy.emit(snapshot.id)"
+    >
+      Open as copy…
+    </button>
+  </div>
 
   <section class="section">
     <h3 class="section-title">What changed</h3>

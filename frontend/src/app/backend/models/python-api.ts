@@ -1,4 +1,5 @@
 import type { AppInfo } from "./app-info";
+import type { CopiedPayload } from "./copied-payload";
 import type { PendingSnapshotPayload } from "./pending-snapshot-payload";
 import type { ProjectPayload } from "./project-payload";
 import type { RestoredPayload } from "./restored-payload";
@@ -17,6 +18,8 @@ export interface PythonApi {
   prepare_snapshot(): Promise<PendingSnapshotPayload>;
   create_snapshot(label: string, note: string): Promise<SnapshotCreatedPayload>;
   restore_snapshot(snapshot_id: string): Promise<RestoredPayload>;
+  restore_snapshot_as_copy(snapshot_id: string): Promise<CopiedPayload | null>;
+  open_set_in_ableton(set_path: string): Promise<null>;
   is_ableton_running(): Promise<boolean>;
   open_working_set(): Promise<null>;
 }

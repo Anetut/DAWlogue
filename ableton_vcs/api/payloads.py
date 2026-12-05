@@ -85,3 +85,11 @@ class RestoredPayload(TypedDict):
     # Automatic snapshot of changes not in a snapshot yet, taken right before restoring, if any.
     safetySnapshotLabel: str | None
     project: ProjectPayload
+
+
+class CopiedPayload(TypedDict):
+    """A version written into a new folder by "Open as copy"."""
+
+    label: str
+    folder: str
+    mainSetPath: str | None  # the copied set, to open in Ableton
