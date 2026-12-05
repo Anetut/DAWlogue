@@ -16,6 +16,8 @@ import type { WorkingStatusPayload } from "./working-status-payload";
 /** The raw Python methods exactly as pywebview exposes them (snake_case). */
 export interface PythonApi {
   get_app_info(): Promise<AppInfo>;
+  log_frontend_error(message: string, details: string): Promise<null>;
+  open_log_folder(): Promise<null>;
   reopen_last_project(): Promise<ProjectPayload | null>;
   choose_and_open_project(): Promise<ProjectPayload | null>;
   get_recent_projects(): Promise<RecentProjectPayload[]>;

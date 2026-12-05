@@ -9,6 +9,7 @@
   (viewChanges)="unsavedChangesDialog.open()"
   (viewExternalSamples)="externalSamplesDialog.open()"
   (cleanUpHistory)="cleanupDialog.open()"
+  (openLogFolder)="actions.openLogFolder()"
 />
 
 @if (store.loadingMessage(); as loadingMessage) {

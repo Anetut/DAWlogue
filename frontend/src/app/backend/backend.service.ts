@@ -23,6 +23,16 @@ import { PythonApiUtils } from "./utils/python-api.utils";
 export class BackendService {
   private readonly pythonApi = PythonApiUtils.waitForApi();
 
+  /** Write an error of the window's own code into the app's log file. */
+  async logFrontendError(message: string, details: string): Promise<void> {
+    await this.call((api) => api.log_frontend_error(message, details));
+  }
+
+  /** Show the folder with the log files in Windows Explorer. */
+  async openLogFolder(): Promise<void> {
+    await this.call((api) => api.open_log_folder());
+  }
+
   getAppInfo(): Promise<AppInfo> {
     return this.call((api) => api.get_app_info());
   }

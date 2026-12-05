@@ -20,6 +20,12 @@ class AbletonApp(Protocol):
     def open_set(self, set_path: Path) -> None: ...
 
 
+class LogFolder(Protocol):
+    def open(self) -> None:
+        """Show the folder with the log files (in Windows Explorer)."""
+        ...
+
+
 class PreviewServer(Protocol):
     def url_for(self, snapshot_id: str, version: str) -> str:
         """A link the <audio> player can stream from; `version` changes with each new preview."""

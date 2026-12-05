@@ -136,7 +136,7 @@ def test_unexpected_errors_become_friendly_errors(
     open_api._session.repository.history_graph = None  # type: ignore[method-assign,assignment]
     with caplog.at_level(logging.ERROR, logger="ableton_vcs.api"), pytest.raises(AbletonVcsError):
         open_api.get_project()
-    assert "Unexpected error in get_project" in caplog.text
+    assert "get_project(): unexpected error" in caplog.text
 
 
 def test_prepared_snapshot_suggests_a_name_and_shows_what_changed(
@@ -567,3 +567,42 @@ def test_deletes_a_version_with_the_versions_after_it(
     deleted = open_api.delete_version(second, with_later_versions=True)
     assert deleted["deletedCount"] == 2
     assert [snapshot["label"] for snapshot in deleted["project"]["snapshots"]] == ["v1.0"]
+
+
+def test_each_call_is_logged_and_failures_say_why(
+    open_api: FrontendApi, caplog: pytest.LogCaptureFixture
+) -> None:
+    with caplog.at_level(logging.INFO, logger="ableton_vcs.api"):
+        open_api.create_snapshot("v1.0", "first idea")
+        with pytest.raises(InvalidVersionLabelError):
+            open_api.create_snapshot("v1.0", "")
+        open_api.get_working_status()
+    messages = [record.getMessage() for record in caplog.records]
+    assert any(m.startswith("create_snapshot('v1.0', 'first idea') done in") for m in messages)
+    assert any(
+        m.startswith("create_snapshot('v1.0', '') failed: A version named") for m in messages
+    )
+    assert not any(m.startswith("get_working_status") for m in messages)  # too frequent
+
+
+def test_frontend_errors_are_logged(api: FrontendApi, caplog: pytest.LogCaptureFixture) -> None:
+    with caplog.at_level(logging.ERROR, logger="ableton_vcs.frontend"):
+        api.log_frontend_error("TypeError: x is undefined", "at HistoryTree")
+    assert caplog.records[0].getMessage() == "TypeError: x is undefined\nat HistoryTree"
+
+
+class FakeLogFolder:
+    def __init__(self) -> None:
+        self.opened = 0
+
+    def open(self) -> None:
+        self.opened += 1
+
+
+def test_opens_the_log_folder(
+    dialogs: FakeDialogs, ableton: FakeAbletonApp, settings_file: AppSettingsFile
+) -> None:
+    log_folder = FakeLogFolder()
+    api = FrontendApi(AppSession(settings_file), dialogs, ableton, FakePreviewServer(), log_folder)
+    api.open_log_folder()
+    assert log_folder.opened == 1

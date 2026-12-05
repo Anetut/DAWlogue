@@ -34,6 +34,10 @@ The app works with what Ableton has saved to disk. Changes you have not saved in
 9. To free disk space, choose **⋮ › Clean up history…** in the header. It shows how much the history takes and how much is no longer needed by any version (replaced or removed previews, leftovers of an interrupted save), and removes only that. No version changes.
 10. To delete a version you don't need, select it and click **Delete this version…** at the bottom of the details panel. If versions were saved from it, you choose: keep them (they follow on from the version before it, with what changed worked out again) or delete them too, with every branch that grew out of it. The dialog shows how much space each choice frees. The version your project is on can't be deleted, and your project folder is never touched.
 
+## If something goes wrong
+
+The app writes what it does to a log file: `%APPDATA%\AbletonVCS\logs\ableton-vcs.log` (the last five older ones are kept next to it, up to 1 MB each). Choose **⋮ › Open log folder** in the header to find it. Each line says what was done and how long it took; failures say why, and unexpected errors include the full technical details. The log contains file and folder names from your projects, but nothing is ever sent anywhere.
+
 ## Development (live-reloading frontend)
 ```
 cd frontend && npm run dev          # terminal 1

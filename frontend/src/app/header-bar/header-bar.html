@@ -56,11 +56,11 @@
     >
       Save snapshot
     </button>
-    <app-menu-button
-      class="more"
-      label="More actions"
-      [items]="moreItems"
-      (selected)="onMoreItem($event)"
-    />
   }
+  <app-menu-button
+    class="more"
+    label="More actions"
+    [items]="moreItems()"
+    (selected)="onMoreItem($event)"
+  />
 </div>

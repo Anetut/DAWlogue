@@ -26,6 +26,7 @@ export class HeaderBar {
     "Only what is saved to disk counts: changes you have not saved in Ableton (Ctrl+S) " +
     "are not detected.";
   private static readonly CLEAN_UP_ITEM_ID = "clean-up";
+  private static readonly LOG_FOLDER_ITEM_ID = "log-folder";
 
   readonly appInfo = input<AppInfo | null>(null);
   readonly project = input<ProjectPayload | null>(null);
@@ -37,10 +38,17 @@ export class HeaderBar {
   readonly viewChanges = output();
   readonly viewExternalSamples = output();
   readonly cleanUpHistory = output();
+  readonly openLogFolder = output();
 
-  protected readonly moreItems: MenuItem[] = [
-    { id: HeaderBar.CLEAN_UP_ITEM_ID, label: "Clean up history…" },
-  ];
+  protected readonly moreItems = computed((): MenuItem[] => [
+    ...(this.project() ? [{ id: HeaderBar.CLEAN_UP_ITEM_ID, label: "Clean up history…" }] : []),
+    {
+      id: HeaderBar.LOG_FOLDER_ITEM_ID,
+      label: "Open log folder",
+      detail: "What the app did, to look at when something went wrong",
+      hasDividerBefore: this.project() !== null,
+    },
+  ]);
 
   protected readonly switcherItems = computed(() =>
     ProjectSwitcherUtils.menuItems(this.recentProjects()),
@@ -85,5 +93,6 @@ export class HeaderBar {
 
   protected onMoreItem(itemId: string): void {
     if (itemId === HeaderBar.CLEAN_UP_ITEM_ID) this.cleanUpHistory.emit();
+    else if (itemId === HeaderBar.LOG_FOLDER_ITEM_ID) this.openLogFolder.emit();
   }
 }

@@ -9,6 +9,7 @@ operations never touch the history at once.
 import functools
 import logging
 import threading
+import time
 from collections.abc import Callable
 from pathlib import Path
 from typing import Concatenate
@@ -30,7 +31,7 @@ from ableton_vcs.api.payloads import (
     UnsavedChangesPayload,
     WorkingStatusPayload,
 )
-from ableton_vcs.api.ports import AbletonApp, NativeDialogs, PreviewServer
+from ableton_vcs.api.ports import AbletonApp, LogFolder, NativeDialogs, PreviewServer
 from ableton_vcs.api.serializers import (
     serialize_cleanup_plan,
     serialize_cleanup_result,
@@ -67,27 +68,51 @@ from ableton_vcs.services.unsaved_changes import describe_unsaved_changes
 from ableton_vcs.services.working_status import get_working_status
 
 _logger = logging.getLogger(__name__)
+_frontend_logger = logging.getLogger("ableton_vcs.frontend")
+
+# Called every few seconds in the background: logged only when they fail, not to flood the log.
+_QUIET_METHODS = frozenset({"get_working_status", "is_ableton_running"})
+_MAXIMUM_LOGGED_ARGUMENT_LENGTH = 200
 
 
 def _exclusive_frontend_call[**Parameters, Result](
     method: Callable[Concatenate["FrontendApi", Parameters], Result],
 ) -> Callable[Concatenate["FrontendApi", Parameters], Result]:
-    """Serialize calls and turn unexpected exceptions into a readable, logged error."""
+    """Serialize calls, log each one, and turn unexpected exceptions into a readable error."""
 
     @functools.wraps(method)
     def wrapper(
         self: "FrontendApi", /, *args: Parameters.args, **kwargs: Parameters.kwargs
     ) -> Result:
+        call = _describe_call(method.__name__, args, kwargs)
         with self._lock:
+            started = time.perf_counter()
             try:
-                return method(self, *args, **kwargs)
-            except AbletonVcsError:
+                result = method(self, *args, **kwargs)
+            except AbletonVcsError as error:
+                _logger.warning("%s failed: %s", call, error)  # shown to the user as is
                 raise
             except Exception as error:
-                _logger.exception("Unexpected error in %s", method.__name__)
+                _logger.exception("%s: unexpected error", call)
                 raise AbletonVcsError(f"Something went wrong: {error}") from error
+            if method.__name__ not in _QUIET_METHODS:
+                _logger.info("%s done in %.2f s", call, time.perf_counter() - started)
+            return result
 
     return wrapper
+
+
+def _describe_call(name: str, args: tuple[object, ...], kwargs: dict[str, object]) -> str:
+    """`create_snapshot('v1.1', 'bass idea')`, long arguments cut short."""
+    parts = [repr(argument) for argument in args]
+    parts += [f"{key}={value!r}" for key, value in kwargs.items()]
+    shortened = [
+        part
+        if len(part) <= _MAXIMUM_LOGGED_ARGUMENT_LENGTH
+        else part[:_MAXIMUM_LOGGED_ARGUMENT_LENGTH] + "…"
+        for part in parts
+    ]
+    return f"{name}({', '.join(shortened)})"
 
 
 class FrontendApi:
@@ -99,14 +124,26 @@ class FrontendApi:
         dialogs: NativeDialogs,
         ableton: AbletonApp,
         previews: PreviewServer,
+        log_folder: LogFolder | None = None,
     ) -> None:
         self._session = session
         self._dialogs = dialogs
         self._ableton = ableton
         self._previews = previews
+        self._log_folder = log_folder
         self._lock = threading.RLock()
 
     # Project
+
+    def log_frontend_error(self, message: str, details: str = "") -> None:
+        """An error in the window's own code, so it ends up in the log file too."""
+        _frontend_logger.error("%s%s", message, f"\n{details}" if details else "")
+
+    @_exclusive_frontend_call
+    def open_log_folder(self) -> None:
+        if self._log_folder is None:
+            raise AbletonVcsError("There is no log folder in this setup.")
+        self._log_folder.open()
 
     def get_app_info(self) -> AppInfo:
         """Return the application name and version shown in the window header."""

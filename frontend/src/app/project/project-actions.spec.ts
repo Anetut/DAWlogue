@@ -21,6 +21,7 @@ function createBackendMock() {
     choosePreview: vi.fn(),
     downloadPreview: vi.fn(),
     openWorkingSet: vi.fn(),
+    openLogFolder: vi.fn(),
     removePreview: vi.fn(),
   };
 }
@@ -104,6 +105,12 @@ describe("ProjectActions", () => {
       "1 version of Song Project could not be read and is hidden: 20261205T150920-77e4e1.json. " +
         "The files were left untouched in .ableton-vcs/snapshots.",
     ]);
+  });
+
+  it("opens the log folder", async () => {
+    backend.openLogFolder.mockResolvedValue(undefined);
+    await actions.openLogFolder();
+    expect(backend.openLogFolder).toHaveBeenCalledOnce();
   });
 
   describe("openInAbleton", () => {

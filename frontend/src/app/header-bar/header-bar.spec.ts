@@ -186,4 +186,20 @@ describe("HeaderBar", () => {
     item?.click();
     expect(cleanUp).toHaveBeenCalledOnce();
   });
+
+  it("offers the log folder, even without a project", async () => {
+    const fixture = TestBed.createComponent(HeaderBar);
+    const opened = vi.fn();
+    fixture.componentInstance.openLogFolder.subscribe(opened);
+    await fixture.whenStable();
+    const header = fixture.nativeElement as HTMLElement;
+    header.querySelector<HTMLElement>(".more .trigger")?.click();
+    await fixture.whenStable();
+    const items = [...header.querySelectorAll<HTMLElement>(".more .menu-item")];
+    expect(items.map((item) => item.querySelector(".menu-item-label")?.textContent)).toEqual([
+      "Open log folder",
+    ]);
+    items[0]?.click();
+    expect(opened).toHaveBeenCalledOnce();
+  });
 });

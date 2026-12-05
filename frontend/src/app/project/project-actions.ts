@@ -65,6 +65,11 @@ export class ProjectActions {
     }
   }
 
+  /** The log files, to look at or send along when something went wrong. */
+  async openLogFolder(): Promise<void> {
+    await this.run(() => this.backend.openLogFolder());
+  }
+
   /** Open the project folder's own set (not a copy) in Ableton Live. */
   async openInAbleton(): Promise<void> {
     await this.run(async () => {
