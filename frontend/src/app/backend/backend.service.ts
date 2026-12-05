@@ -5,6 +5,8 @@ import type { AppInfo } from "./models/app-info";
 import type { CleanupPlanPayload } from "./models/cleanup-plan-payload";
 import type { CleanupResultPayload } from "./models/cleanup-result-payload";
 import type { CopiedPayload } from "./models/copied-payload";
+import type { DeletedPayload } from "./models/deleted-payload";
+import type { DeletionPlanPayload } from "./models/deletion-plan-payload";
 import type { ExternalSamplePayload } from "./models/external-sample-payload";
 import type { PendingSnapshotPayload } from "./models/pending-snapshot-payload";
 import type { ProjectPayload } from "./models/project-payload";
@@ -82,6 +84,16 @@ export class BackendService {
   /** Unlink the audio preview from the version; the version itself is not changed. */
   removePreview(snapshotId: string): Promise<ProjectPayload> {
     return this.call((api) => api.remove_preview(snapshotId));
+  }
+
+  /** What deleting the version would do; nothing changes yet. */
+  getDeletionPlan(snapshotId: string): Promise<DeletionPlanPayload> {
+    return this.call((api) => api.get_deletion_plan(snapshotId));
+  }
+
+  /** With `withLaterVersions`, everything saved from it is deleted too. */
+  deleteVersion(snapshotId: string, withLaterVersions = false): Promise<DeletedPayload> {
+    return this.call((api) => api.delete_version(snapshotId, withLaterVersions));
   }
 
   /** How much space "Clean up history" would free; nothing is removed yet. */

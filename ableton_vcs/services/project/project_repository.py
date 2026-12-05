@@ -85,6 +85,15 @@ class ProjectRepository:
         self.update_snapshot_metadata(updated)
         return updated
 
+    def remove_snapshot(self, snapshot_id: str, branch_now_starts_at: str | None) -> None:
+        """Forget a snapshot. Its children must already point elsewhere or be gone; its files stay
+        stored. A branch name it carried moves to `branch_now_starts_at`, or goes with it."""
+        self.get_snapshot(snapshot_id)
+        self.store.snapshot_records.delete(snapshot_id)
+        del self._snapshots_by_id[snapshot_id]
+        if snapshot_id in self._state.branch_names:
+            self._save_state(self._state.with_branch_name_moved(snapshot_id, branch_now_starts_at))
+
     def set_head(self, snapshot_id: str) -> None:
         self._save_state(self._state.with_head(snapshot_id))
 

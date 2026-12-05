@@ -1,0 +1,71 @@
+<app-modal-dialog
+  [title]="'Delete ' + plan().label"
+  [confirmLabel]="confirmLabel()"
+  [cancelLabel]="plan().isCurrent ? null : 'Cancel'"
+  [isDangerous]="!isBlocked()"
+  [isBusy]="state().isDeleting"
+  [errorMessage]="state().errorMessage"
+  (confirmed)="confirmed.emit()"
+  (cancelled)="cancelled.emit()"
+>
+  @if (plan().isCurrent) {
+    <p class="current">
+      {{ plan().label }} is the version your project is on, so it can't be deleted. Restore another
+      version first.
+    </p>
+  } @else {
+    <p class="what-goes">
+      {{ plan().label }} is removed from the history, with its note and audio preview. Your project
+      folder is not touched.
+    </p>
+    @if (hasLaterVersions()) {
+      <fieldset class="choices">
+        <legend class="field__label">Versions saved from it</legend>
+        <label class="choice keep">
+          <input
+            type="radio"
+            name="later-versions"
+            [checked]="!state().withLaterVersions"
+            (change)="withLaterVersionsChange.emit(false)"
+          />
+          <span>
+            Keep {{ laterVersions() }}
+            <span class="choice-detail">
+              @if (plan().parentLabel; as parentLabel) {
+                They will follow on from {{ parentLabel }}; what changed is worked out again.
+              } @else {
+                They become the start of the history.
+              }
+              @if (plan().freedBytes > 0) {
+                Frees about {{ freedSize() }}.
+              }
+            </span>
+          </span>
+        </label>
+        <label class="choice delete-later" [class.choice--disabled]="plan().laterIncludeCurrent">
+          <input
+            type="radio"
+            name="later-versions"
+            [checked]="state().withLaterVersions"
+            [disabled]="plan().laterIncludeCurrent"
+            (change)="withLaterVersionsChange.emit(true)"
+          />
+          <span>
+            Delete them too: {{ allLaterVersions() }}
+            <span class="choice-detail">
+              @if (plan().laterIncludeCurrent) {
+                Not possible: your project is on one of them.
+              } @else {
+                Every branch that grew out of {{ plan().label }} goes. Frees about
+                {{ freedSizeWithLater() }}.
+              }
+            </span>
+          </span>
+        </label>
+      </fieldset>
+    } @else if (plan().freedBytes > 0) {
+      <p class="freed">This frees about {{ freedSize() }}.</p>
+    }
+    <p class="warning">This can't be undone.</p>
+  }
+</app-modal-dialog>

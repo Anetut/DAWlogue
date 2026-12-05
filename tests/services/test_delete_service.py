@@ -1,0 +1,166 @@
+import pytest
+
+from ableton_vcs.errors import HistoryStoreError
+from ableton_vcs.services.delete_service import delete_version, plan_deletion
+from ableton_vcs.services.project.project_repository import ProjectRepository
+from ableton_vcs.services.restore_service import restore_into_working_project
+from ableton_vcs.services.snapshot_service import create_snapshot
+from tests.builders.files import write_file
+from tests.builders.projects import SongProject
+
+
+def _labels(repository: ProjectRepository) -> list[str]:
+    return [s.label for s in repository.history_graph().snapshots_newest_first]
+
+
+def _parent_label(repository: ProjectRepository, label: str) -> str | None:
+    snapshots = repository.history_graph().snapshots_newest_first
+    by_id = {s.snapshot_id: s for s in snapshots}
+    snapshot = next(s for s in snapshots if s.label == label)
+    return by_id[snapshot.parent_id].label if snapshot.parent_id else None
+
+
+@pytest.fixture
+def three_versions(song_project: SongProject, repository: ProjectRepository) -> list[str]:
+    """v1.0 (120 BPM) → v1.1 (124 BPM, a new sample) → v1.2 (130 BPM), on v1.2."""
+    ids = [create_snapshot(repository, "v1.0", "").snapshot.snapshot_id]
+    song_project.save_set(tempo=124, track_names=["Drums"])
+    write_file(song_project.folder / "Samples" / "only in v1.1.wav", b"x" * 1000)
+    ids.append(create_snapshot(repository, "v1.1", "").snapshot.snapshot_id)
+    (song_project.folder / "Samples" / "only in v1.1.wav").unlink()
+    song_project.save_set(tempo=130, track_names=["Drums"])
+    ids.append(create_snapshot(repository, "v1.2", "").snapshot.snapshot_id)
+    return ids
+
+
+def test_the_plan_says_what_stays_and_what_is_freed(
+    repository: ProjectRepository, three_versions: list[str]
+) -> None:
+    plan = plan_deletion(repository, three_versions[1])
+    assert (plan.label, plan.later_labels, plan.parent_label) == ("v1.1", ("v1.2",), "v1.0")
+    assert plan.freed_bytes >= 1000  # its own set and the sample only it used
+    assert not plan.is_current
+
+
+def test_later_versions_follow_on_from_the_earlier_one_with_a_true_summary(
+    repository: ProjectRepository, three_versions: list[str]
+) -> None:
+    result = delete_version(repository, three_versions[1])
+    assert result.label == "v1.1"
+    assert result.freed_bytes >= 1000
+    assert _labels(repository) == ["v1.2", "v1.0"]
+    assert _parent_label(repository, "v1.2") == "v1.0"
+    summary = repository.get_snapshot(three_versions[2]).change_summary.lines
+    assert any("120" in line and "130" in line for line in summary), summary
+    reopened = ProjectRepository.open(repository.project_folder)
+    assert [s.label for s in reopened.history_graph().snapshots_newest_first] == ["v1.2", "v1.0"]
+
+
+def test_deleting_the_first_version_makes_the_next_one_the_start(
+    repository: ProjectRepository, three_versions: list[str]
+) -> None:
+    delete_version(repository, three_versions[0])
+    assert _parent_label(repository, "v1.1") is None
+    assert repository.get_snapshot(three_versions[1]).change_summary.lines[0].startswith("First")
+
+
+def test_the_version_you_are_on_cannot_be_deleted(
+    repository: ProjectRepository, three_versions: list[str]
+) -> None:
+    assert plan_deletion(repository, three_versions[2]).is_current
+    with pytest.raises(HistoryStoreError, match="Restore another version first"):
+        delete_version(repository, three_versions[2])
+    assert len(_labels(repository)) == 3
+
+
+def test_a_named_branch_keeps_its_name(
+    song_project: SongProject, repository: ProjectRepository, three_versions: list[str]
+) -> None:
+    restore_into_working_project(repository, three_versions[0])
+    song_project.save_set(tempo=90, track_names=["Drums"])
+    fork = create_snapshot(repository, "v1.0.1", "").snapshot
+    song_project.save_set(tempo=91, track_names=["Drums"])
+    after_fork = create_snapshot(repository, "v1.0.2", "").snapshot
+    repository.rename_branch(fork.snapshot_id, "half time")
+    restore_into_working_project(repository, three_versions[2])
+    delete_version(repository, fork.snapshot_id)
+    branch = repository.history_graph().branch_of(after_fork.snapshot_id)
+    assert branch.name == "half time"
+
+
+def test_files_still_used_elsewhere_stay(
+    song_project: SongProject, repository: ProjectRepository, three_versions: list[str]
+) -> None:
+    delete_version(repository, three_versions[1])
+    restore_into_working_project(repository, three_versions[0])
+    assert (song_project.folder / "Samples" / "kick.wav").read_bytes() == b"kick"
+
+
+def test_the_end_of_a_branch_can_be_deleted(
+    song_project: SongProject, repository: ProjectRepository, three_versions: list[str]
+) -> None:
+    restore_into_working_project(repository, three_versions[0])
+    song_project.save_set(tempo=90, track_names=["Drums"])
+    fork = create_snapshot(repository, "v1.0.1", "").snapshot
+    restore_into_working_project(repository, three_versions[2])
+    assert plan_deletion(repository, fork.snapshot_id).later_labels == ()
+    delete_version(repository, fork.snapshot_id)
+    assert _labels(repository) == ["v1.2", "v1.1", "v1.0"]
+    assert len(repository.history_graph().branches) == 1
+
+
+@pytest.fixture
+def branched(
+    song_project: SongProject, repository: ProjectRepository, three_versions: list[str]
+) -> dict[str, str]:
+    """v1.0 → v1.1 → v1.2, plus v1.1 → v1.1.1 → v1.1.2 (named "idea"); on v1.0."""
+    restore_into_working_project(repository, three_versions[1])
+    song_project.save_set(tempo=90, track_names=["Drums"])
+    write_file(song_project.folder / "Samples" / "idea only.wav", b"y" * 2000)
+    fork = create_snapshot(repository, "v1.1.1", "").snapshot.snapshot_id
+    song_project.save_set(tempo=91, track_names=["Drums"])
+    tip = create_snapshot(repository, "v1.1.2", "").snapshot.snapshot_id
+    repository.rename_branch(fork, "idea")
+    restore_into_working_project(repository, three_versions[0])
+    return {"v1.0": three_versions[0], "v1.1": three_versions[1], "v1.1.1": fork, "v1.1.2": tip}
+
+
+def test_the_plan_lists_everything_that_came_from_it(
+    repository: ProjectRepository, branched: dict[str, str]
+) -> None:
+    plan = plan_deletion(repository, branched["v1.1"])
+    assert set(plan.later_labels) == {"v1.2", "v1.1.1"}
+    assert set(plan.all_later_labels) == {"v1.2", "v1.1.1", "v1.1.2"}
+    assert plan.freed_bytes_with_later > plan.freed_bytes + 2000
+    assert not plan.later_include_current
+
+
+def test_deletes_it_with_every_branch_that_came_from_it(
+    repository: ProjectRepository, branched: dict[str, str]
+) -> None:
+    result = delete_version(repository, branched["v1.1"], with_later_versions=True)
+    assert (result.label, result.deleted_count) == ("v1.1", 4)
+    assert result.freed_bytes > 3000
+    assert _labels(repository) == ["v1.0"]
+    assert repository.state.branch_names == {}
+    reopened = ProjectRepository.open(repository.project_folder)
+    assert [s.label for s in reopened.history_graph().snapshots_newest_first] == ["v1.0"]
+
+
+def test_deleting_a_branch_start_with_its_branch_leaves_the_rest(
+    repository: ProjectRepository, branched: dict[str, str]
+) -> None:
+    delete_version(repository, branched["v1.1.1"], with_later_versions=True)
+    assert _labels(repository) == ["v1.2", "v1.1", "v1.0"]
+
+
+def test_not_with_later_versions_when_the_project_is_on_one(
+    song_project: SongProject, repository: ProjectRepository, branched: dict[str, str]
+) -> None:
+    restore_into_working_project(repository, branched["v1.1.2"])
+    assert plan_deletion(repository, branched["v1.1"]).later_include_current
+    with pytest.raises(HistoryStoreError, match="One of them is the version your project is on"):
+        delete_version(repository, branched["v1.1"], with_later_versions=True)
+    assert len(_labels(repository)) == 5
+    delete_version(repository, branched["v1.1"])  # keeping them still works
+    assert _parent_label(repository, "v1.1.1") == "v1.0"

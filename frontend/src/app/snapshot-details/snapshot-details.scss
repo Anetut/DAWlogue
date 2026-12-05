@@ -102,3 +102,17 @@
     color: var(--color-text);
   }
 }
+
+.danger-zone {
+  border-top: 1px solid var(--color-border);
+  padding-top: var(--spacing-medium);
+
+  .delete-version {
+    color: var(--color-danger);
+  }
+
+  .delete-hint {
+    margin: 0;
+    font-size: var(--font-size-small);
+  }
+}

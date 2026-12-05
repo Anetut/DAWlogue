@@ -113,7 +113,7 @@ a new, empty folder, and leaves your project alone.
 
 ## Key decisions
 
-- **Files are stored by content hash.** A sample used by ten snapshots is stored once, as in Git. Nothing in `objects/` is deleted except by **Clean up history** (`services/cleanup_service.py`), which removes only files no snapshot or preview refers to, and does nothing while any snapshot record is unreadable.
+- **Files are stored by content hash.** A sample used by ten snapshots is stored once, as in Git. Nothing in `objects/` is deleted except by **Clean up history** (`services/cleanup_service.py`), which removes only files no snapshot or preview refers to, and does nothing while any snapshot record is unreadable. Deleting a version (`services/delete_service.py`) either re-links its children to its parent (recalculating their change summaries and moving a custom branch name along) or removes it with all its descendants, newest first; then it runs that cleanup.
 - **A hash cache instead of re-reading files.** Checking for changes costs one `stat` per file,
   not reading gigabytes of audio.
 - **Atomic writes.** Every file is written to a temporary name and then swapped in, so a crash

@@ -84,6 +84,23 @@
       }
     </dl>
   </section>
+
+  <section class="section danger-zone">
+    @if (isHead()) {
+      <p class="muted delete-hint">
+        This is the version your project is on, so it can't be deleted.
+      </p>
+    } @else {
+      <button
+        type="button"
+        class="link-button delete-version"
+        [title]="'Remove ' + snapshot.label + ' from the history'"
+        (click)="deleteVersion.emit(snapshot.id)"
+      >
+        Delete this version…
+      </button>
+    }
+  </section>
 } @else {
   <p class="muted">Select a version to see its details.</p>
 }

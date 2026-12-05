@@ -139,4 +139,21 @@ describe("SnapshotDetails", () => {
     (fixture.nativeElement as HTMLElement).querySelector<HTMLElement>(".rename-branch")?.click();
     expect(renamed).toHaveBeenCalledWith("b2");
   });
+
+  it("offers to delete a version, but not the one the project is on", async () => {
+    const fixture = TestBed.createComponent(SnapshotDetails);
+    const project = TestPayloads.branchedProject();
+    fixture.componentRef.setInput("project", project);
+    fixture.componentRef.setInput("snapshot", project.snapshots[1]);
+    const deleted = vi.fn();
+    fixture.componentInstance.deleteVersion.subscribe(deleted);
+    await fixture.whenStable();
+    const page = fixture.nativeElement as HTMLElement;
+    page.querySelector<HTMLElement>(".delete-version")?.click();
+    expect(deleted).toHaveBeenCalledWith("s2");
+    fixture.componentRef.setInput("snapshot", project.snapshots[0]);
+    await fixture.whenStable();
+    expect(page.querySelector(".delete-version")).toBeNull();
+    expect(page.querySelector(".delete-hint")?.textContent).toContain("can't be deleted");
+  });
 });

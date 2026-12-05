@@ -18,6 +18,24 @@ class RecentProjectPayload(TypedDict):
     isAvailable: bool  # False when moved, renamed, deleted or on an unplugged drive
 
 
+class DeletionPlanPayload(TypedDict):
+    label: str
+    laterLabels: list[str]  # versions saved from it, which stay
+    parentLabel: str | None  # where they will follow on from; None: they become a start
+    freedBytes: int
+    isCurrent: bool  # the version the project is on: can't be deleted
+    allLaterLabels: list[str]  # everything that came from it, newest first
+    freedBytesWithLater: int  # deleting it with everything that came from it
+    laterIncludeCurrent: bool  # the project is on one of them: they can't all go
+
+
+class DeletedPayload(TypedDict):
+    label: str
+    deletedCount: int
+    freedBytes: int
+    project: "ProjectPayload"
+
+
 class CleanupPlanPayload(TypedDict):
     storedBytes: int  # the whole history's stored files
     unusedFileCount: int

@@ -19,6 +19,8 @@ from ableton_vcs.api.payloads import (
     CleanupPlanPayload,
     CleanupResultPayload,
     CopiedPayload,
+    DeletedPayload,
+    DeletionPlanPayload,
     ExternalSamplePayload,
     PendingSnapshotPayload,
     ProjectPayload,
@@ -33,6 +35,8 @@ from ableton_vcs.api.serializers import (
     serialize_cleanup_plan,
     serialize_cleanup_result,
     serialize_copy,
+    serialize_deletion,
+    serialize_deletion_plan,
     serialize_external_samples,
     serialize_project,
     serialize_recent_projects,
@@ -46,6 +50,7 @@ from ableton_vcs.errors import AbletonVcsError
 from ableton_vcs.services.ableton_sets import existing_set_path, working_set_path
 from ableton_vcs.services.app_session import AppSession
 from ableton_vcs.services.cleanup_service import clean_up, plan_cleanup
+from ableton_vcs.services.delete_service import delete_version, plan_deletion
 from ableton_vcs.services.external_samples import list_current_external_samples
 from ableton_vcs.services.preview_service import (
     attach_preview,
@@ -210,6 +215,17 @@ class FrontendApi:
         return str(target)
 
     # Cleaning up
+
+    @_exclusive_frontend_call
+    def get_deletion_plan(self, snapshot_id: str) -> DeletionPlanPayload:
+        """What deleting the version would do; nothing changes yet."""
+        return serialize_deletion_plan(plan_deletion(self._session.repository, snapshot_id))
+
+    @_exclusive_frontend_call
+    def delete_version(self, snapshot_id: str, with_later_versions: bool = False) -> DeletedPayload:
+        """With `with_later_versions`, everything saved from it goes too."""
+        result = delete_version(self._session.repository, snapshot_id, with_later_versions)
+        return serialize_deletion(result, self._project_payload())
 
     @_exclusive_frontend_call
     def get_cleanup_plan(self) -> CleanupPlanPayload:

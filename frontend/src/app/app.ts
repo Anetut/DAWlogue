@@ -2,6 +2,7 @@ import { ChangeDetectionStrategy, Component, DestroyRef, inject } from "@angular
 
 import { CleanupDialogService } from "./dialogs/cleanup/cleanup-dialog.service";
 import { CopyDialogService } from "./dialogs/copy/copy-dialog.service";
+import { DeleteVersionDialogService } from "./dialogs/delete-version/delete-version-dialog.service";
 import { Dialogs } from "./dialogs/dialogs";
 import { ExternalSamplesDialogService } from "./dialogs/external-samples/external-samples-dialog.service";
 import { RenameBranchDialogService } from "./dialogs/rename-branch/rename-branch-dialog.service";
@@ -49,6 +50,7 @@ export class App {
   protected readonly unsavedChangesDialog = inject(UnsavedChangesDialogService);
   protected readonly renameBranchDialog = inject(RenameBranchDialogService);
   protected readonly cleanupDialog = inject(CleanupDialogService);
+  protected readonly deleteVersionDialog = inject(DeleteVersionDialogService);
   protected readonly previewPlayback = inject(PreviewPlaybackService);
 
   constructor() {

@@ -26,6 +26,7 @@ export class SnapshotDetails {
   readonly choosePreview = output<string>();
   readonly downloadPreview = output<string>();
   readonly removePreview = output<string>();
+  readonly deleteVersion = output<string>();
 
   /** The version whose note is being edited; selecting another version ends the edit. */
   private readonly editingNoteOf = signal<string | null>(null);

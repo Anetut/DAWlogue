@@ -50,3 +50,12 @@
     (cancelled)="cleanupDialog.cancel()"
   />
 }
+
+@if (deleteVersionDialog.state(); as deleteState) {
+  <app-delete-version-dialog
+    [state]="deleteState"
+    (withLaterVersionsChange)="deleteVersionDialog.chooseWithLaterVersions($event)"
+    (confirmed)="deleteVersionDialog.confirm()"
+    (cancelled)="deleteVersionDialog.cancel()"
+  />
+}

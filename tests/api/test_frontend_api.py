@@ -538,3 +538,32 @@ def test_cleanup_reports_and_frees_unused_space(
     )
     assert open_api.clean_up_history() == {"removedFileCount": 1, "freedBytes": len(b"old mix")}
     assert open_api.get_cleanup_plan()["unusedFileCount"] == 0
+
+
+def test_deletes_a_version_and_returns_the_updated_history(
+    open_api: FrontendApi, song_project: SongProject
+) -> None:
+    first = open_api.create_snapshot("v1.0", "")["snapshotId"]
+    song_project.save_set(tempo=124, track_names=["Drums"])
+    open_api.create_snapshot("v1.1", "")
+    plan = open_api.get_deletion_plan(first)
+    assert (plan["label"], plan["laterLabels"], plan["isCurrent"]) == ("v1.0", ["v1.1"], False)
+    deleted = open_api.delete_version(first)
+    assert deleted["label"] == "v1.0"
+    assert [snapshot["label"] for snapshot in deleted["project"]["snapshots"]] == ["v1.1"]
+
+
+def test_deletes_a_version_with_the_versions_after_it(
+    open_api: FrontendApi, song_project: SongProject
+) -> None:
+    first = open_api.create_snapshot("v1.0", "")["snapshotId"]
+    song_project.save_set(tempo=124, track_names=["Drums"])
+    second = open_api.create_snapshot("v1.1", "")["snapshotId"]
+    song_project.save_set(tempo=130, track_names=["Drums"])
+    open_api.create_snapshot("v1.2", "")
+    open_api.restore_snapshot(first)
+    plan = open_api.get_deletion_plan(second)
+    assert (plan["allLaterLabels"], plan["laterIncludeCurrent"]) == (["v1.2"], False)
+    deleted = open_api.delete_version(second, with_later_versions=True)
+    assert deleted["deletedCount"] == 2
+    assert [snapshot["label"] for snapshot in deleted["project"]["snapshots"]] == ["v1.0"]

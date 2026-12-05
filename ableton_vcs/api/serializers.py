@@ -6,6 +6,8 @@ from ableton_vcs.api.payloads import (
     CleanupPlanPayload,
     CleanupResultPayload,
     CopiedPayload,
+    DeletedPayload,
+    DeletionPlanPayload,
     ExternalSamplePayload,
     ProjectPayload,
     RecentProjectPayload,
@@ -20,6 +22,7 @@ from ableton_vcs.core.history_graph import HistoryGraph
 from ableton_vcs.core.models.graph_node import GraphNode
 from ableton_vcs.services.app_session import RecentProject
 from ableton_vcs.services.cleanup_service import CleanupPlan, CleanupResult
+from ableton_vcs.services.delete_service import DeletionPlan, DeletionResult
 from ableton_vcs.services.external_samples import ExternalSample, find_external_samples
 from ableton_vcs.services.project.project_repository import ProjectRepository
 from ableton_vcs.services.restore_service import RestoreResult
@@ -114,6 +117,28 @@ def serialize_recent_projects(projects: list[RecentProject]) -> list[RecentProje
         }
         for project in projects
     ]
+
+
+def serialize_deletion_plan(plan: DeletionPlan) -> DeletionPlanPayload:
+    return {
+        "label": plan.label,
+        "laterLabels": list(plan.later_labels),
+        "parentLabel": plan.parent_label,
+        "freedBytes": plan.freed_bytes,
+        "isCurrent": plan.is_current,
+        "allLaterLabels": list(plan.all_later_labels),
+        "freedBytesWithLater": plan.freed_bytes_with_later,
+        "laterIncludeCurrent": plan.later_include_current,
+    }
+
+
+def serialize_deletion(result: DeletionResult, project: ProjectPayload) -> DeletedPayload:
+    return {
+        "label": result.label,
+        "deletedCount": result.deleted_count,
+        "freedBytes": result.freed_bytes,
+        "project": project,
+    }
 
 
 def serialize_cleanup_plan(plan: CleanupPlan) -> CleanupPlanPayload:

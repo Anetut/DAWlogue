@@ -28,6 +28,9 @@ class SnapshotRecords:
     def save(self, snapshot: Snapshot) -> None:
         write_json_atomically(self._record_path(snapshot.snapshot_id), snapshot_to_json(snapshot))
 
+    def delete(self, snapshot_id: str) -> None:
+        self._record_path(snapshot_id).unlink(missing_ok=True)
+
     def load_all(self) -> LoadedSnapshotRecords:
         """A record from a newer app version stops the load (HistoryFromNewerAppError): the
         history must not be used, let alone written, by an app that cannot read all of it."""

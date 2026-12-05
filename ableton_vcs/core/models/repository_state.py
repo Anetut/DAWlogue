@@ -21,3 +21,13 @@ class RepositoryState:
 
     def with_branch_name(self, branch_id: str, name: str) -> "RepositoryState":
         return dataclasses.replace(self, branch_names={**self.branch_names, branch_id: name})
+
+    def with_branch_name_moved(
+        self, old_branch_id: str, new_branch_id: str | None
+    ) -> "RepositoryState":
+        """The branch now starts at another snapshot (its name goes along), or is gone (None)."""
+        names = dict(self.branch_names)
+        name = names.pop(old_branch_id, None)
+        if name and new_branch_id is not None and new_branch_id not in names:
+            names[new_branch_id] = name
+        return dataclasses.replace(self, branch_names=names)
