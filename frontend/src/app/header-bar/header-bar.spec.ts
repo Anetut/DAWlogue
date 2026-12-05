@@ -100,12 +100,75 @@ describe("HeaderBar", () => {
     expect(created).toHaveBeenCalledOnce();
   });
 
-  it("asks to open a project when the button is clicked", async () => {
+  it("asks to open a project when none is open", async () => {
     const fixture = TestBed.createComponent(HeaderBar);
     const opened = vi.fn();
     fixture.componentInstance.openProject.subscribe(opened);
     await fixture.whenStable();
-    (fixture.nativeElement as HTMLElement).querySelector("button")?.click();
+    (fixture.nativeElement as HTMLElement).querySelector<HTMLElement>(".open-project")?.click();
     expect(opened).toHaveBeenCalledOnce();
+  });
+
+  describe("project switcher", () => {
+    async function openSwitcher() {
+      const fixture = TestBed.createComponent(HeaderBar);
+      fixture.componentRef.setInput("project", TestPayloads.project());
+      fixture.componentRef.setInput("recentProjects", [
+        TestPayloads.recentProject({ isOpen: true }),
+        TestPayloads.recentProject({ name: "Beat Project", folder: "C:/Music/Beat Project" }),
+      ]);
+      await fixture.whenStable();
+      const header = fixture.nativeElement as HTMLElement;
+      header.querySelector<HTMLElement>(".project-switcher .trigger")?.click();
+      await fixture.whenStable();
+      const items = [...header.querySelectorAll<HTMLElement>(".menu-item")];
+      return { header, items, component: fixture.componentInstance };
+    }
+
+    it("shows the project name as the switcher, with no separate open button", async () => {
+      const { header } = await openSwitcher();
+      expect(header.querySelector(".project-switcher .project-name")?.textContent).toBe(
+        "Song Project",
+      );
+      expect(header.querySelector(".open-project")).toBeNull();
+    });
+
+    it("switches to another recent project", async () => {
+      const { items, component } = await openSwitcher();
+      const switched = vi.fn();
+      component.openRecentProject.subscribe(switched);
+      expect(items.map((item) => item.querySelector(".menu-item-label")?.textContent)).toEqual([
+        "Beat Project",
+        "Open project folder…",
+      ]);
+      items[0]?.click();
+      expect(switched).toHaveBeenCalledWith("C:/Music/Beat Project");
+    });
+
+    it("opens another folder from the end of the list", async () => {
+      const { items, component } = await openSwitcher();
+      const opened = vi.fn();
+      component.openProject.subscribe(opened);
+      items[1]?.click();
+      expect(opened).toHaveBeenCalledOnce();
+    });
+  });
+
+  it("removes a project from the recent list", async () => {
+    const fixture = TestBed.createComponent(HeaderBar);
+    fixture.componentRef.setInput("project", TestPayloads.project());
+    fixture.componentRef.setInput("recentProjects", [
+      TestPayloads.recentProject({ name: "Beat Project", folder: "C:/Music/Beat Project" }),
+    ]);
+    const removed = vi.fn();
+    fixture.componentInstance.removeRecentProject.subscribe(removed);
+    await fixture.whenStable();
+    const header = fixture.nativeElement as HTMLElement;
+    header.querySelector<HTMLElement>(".project-switcher .trigger")?.click();
+    await fixture.whenStable();
+    const remove = header.querySelector<HTMLElement>(".project-switcher .remove");
+    expect(remove?.getAttribute("aria-label")).toBe("Remove Beat Project from this list");
+    remove?.click();
+    expect(removed).toHaveBeenCalledWith("C:/Music/Beat Project");
   });
 });

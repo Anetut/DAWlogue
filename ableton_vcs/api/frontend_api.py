@@ -10,6 +10,7 @@ import functools
 import logging
 import threading
 from collections.abc import Callable
+from pathlib import Path
 from typing import Concatenate
 
 from ableton_vcs import __version__
@@ -19,6 +20,7 @@ from ableton_vcs.api.payloads import (
     ExternalSamplePayload,
     PendingSnapshotPayload,
     ProjectPayload,
+    RecentProjectPayload,
     RestoredPayload,
     SnapshotCreatedPayload,
     UnsavedChangesPayload,
@@ -29,6 +31,7 @@ from ableton_vcs.api.serializers import (
     serialize_copy,
     serialize_external_samples,
     serialize_project,
+    serialize_recent_projects,
     serialize_restore,
     serialize_snapshot_creation,
     serialize_unsaved_changes,
@@ -110,6 +113,22 @@ class FrontendApi:
             return None
         self._session.open_project(folder)
         return self._project_payload()
+
+    @_exclusive_frontend_call
+    def get_recent_projects(self) -> list[RecentProjectPayload]:
+        """Most recently opened first, the open project included."""
+        return serialize_recent_projects(self._session.recent_projects())
+
+    @_exclusive_frontend_call
+    def open_recent_project(self, folder: str) -> ProjectPayload:
+        self._session.open_recent_project(Path(folder))
+        return self._project_payload()
+
+    @_exclusive_frontend_call
+    def remove_recent_project(self, folder: str) -> list[RecentProjectPayload]:
+        """Take a project off the recent list (nothing on disk changes); the updated list."""
+        self._session.forget_recent_project(Path(folder))
+        return serialize_recent_projects(self._session.recent_projects())
 
     @_exclusive_frontend_call
     def get_project(self) -> ProjectPayload:

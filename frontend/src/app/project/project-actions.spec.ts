@@ -12,6 +12,9 @@ function createBackendMock() {
     getAppInfo: vi.fn(),
     reopenLastProject: vi.fn(),
     chooseAndOpenProject: vi.fn(),
+    getRecentProjects: vi.fn(),
+    openRecentProject: vi.fn(),
+    removeRecentProject: vi.fn(),
     getProject: vi.fn(),
     getWorkingStatus: vi.fn(),
     updateNote: vi.fn(),
@@ -43,9 +46,11 @@ describe("ProjectActions", () => {
     it("loads the app info and reopens the last project", async () => {
       backend.getAppInfo.mockResolvedValue({ name: "Ableton VCS", version: "1.0.0" });
       backend.reopenLastProject.mockResolvedValue(TestPayloads.project());
+      backend.getRecentProjects.mockResolvedValue([TestPayloads.recentProject()]);
       await actions.start();
       expect(store.appInfo()?.version).toBe("1.0.0");
       expect(store.project()?.name).toBe("Song Project");
+      expect(store.recentProjects()).toHaveLength(1);
       expect(store.isBusy()).toBe(false);
     });
 
@@ -61,6 +66,42 @@ describe("ProjectActions", () => {
     store.setProject(TestPayloads.project({ name: "Current" }));
     await actions.openProject();
     expect(store.project()?.name).toBe("Current");
+  });
+
+  describe("recent projects", () => {
+    it("switches to a recent project and refreshes the list", async () => {
+      store.setProject(TestPayloads.project({ name: "Song Project" }));
+      backend.openRecentProject.mockResolvedValue(TestPayloads.project({ name: "Beat Project" }));
+      const beat = TestPayloads.recentProject({ name: "Beat Project", isOpen: true });
+      backend.getRecentProjects.mockResolvedValue([beat]);
+      await actions.openRecentProject("C:/Music/Beat Project");
+      expect(backend.openRecentProject).toHaveBeenCalledWith("C:/Music/Beat Project");
+      expect(store.project()?.name).toBe("Beat Project");
+      expect(store.recentProjects()).toEqual([beat]);
+    });
+
+    it("keeps the current project when the other one cannot be opened", async () => {
+      store.setProject(TestPayloads.project({ name: "Song Project" }));
+      backend.openRecentProject.mockRejectedValue(new Error("'Beat Project' is no longer in C:/"));
+      await actions.openRecentProject("C:/Beat Project");
+      expect(store.project()?.name).toBe("Song Project");
+      expect(shownToasts()).toEqual(["'Beat Project' is no longer in C:/"]);
+    });
+
+    it("removes a project from the list", async () => {
+      store.setRecentProjects([TestPayloads.recentProject()]);
+      backend.removeRecentProject.mockResolvedValue([]);
+      await actions.removeRecentProject("C:/Music/Song Project");
+      expect(backend.removeRecentProject).toHaveBeenCalledWith("C:/Music/Song Project");
+      expect(store.recentProjects()).toEqual([]);
+    });
+
+    it("refreshes the list after opening a project folder", async () => {
+      backend.chooseAndOpenProject.mockResolvedValue(TestPayloads.project());
+      backend.getRecentProjects.mockResolvedValue([TestPayloads.recentProject()]);
+      await actions.openProject();
+      expect(store.recentProjects()).toHaveLength(1);
+    });
   });
 
   describe("refreshWorkingStatus", () => {

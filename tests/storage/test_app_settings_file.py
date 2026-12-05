@@ -1,10 +1,52 @@
+import json
 from pathlib import Path
 
+from ableton_vcs.constants import MAXIMUM_RECENT_PROJECTS
 from ableton_vcs.storage.app_settings_file import AppSettingsFile
+from tests.builders.files import write_file
 
 
-def test_remembers_last_project_folder(tmp_path: Path) -> None:
+def test_remembers_recent_project_folders_newest_first(tmp_path: Path) -> None:
     settings = AppSettingsFile(tmp_path / "settings.json")
-    assert settings.load_last_project_folder() is None
-    settings.save_last_project_folder(Path("C:/Music/Song Project"))
-    assert settings.load_last_project_folder() == Path("C:/Music/Song Project")
+    assert settings.load_recent_project_folders() == []
+    settings.remember_project_folder(Path("C:/Music/Song"))
+    settings.remember_project_folder(Path("C:/Music/Beat"))
+    assert settings.load_recent_project_folders() == [Path("C:/Music/Beat"), Path("C:/Music/Song")]
+
+
+def test_reopening_a_project_moves_it_to_the_top_without_duplicates(tmp_path: Path) -> None:
+    settings = AppSettingsFile(tmp_path / "settings.json")
+    settings.remember_project_folder(Path("C:/Music/Song"))
+    settings.remember_project_folder(Path("C:/Music/Beat"))
+    settings.remember_project_folder(Path("c:/music/song"))  # Windows ignores case
+    assert settings.load_recent_project_folders() == [Path("c:/music/song"), Path("C:/Music/Beat")]
+
+
+def test_keeps_only_the_most_recent_projects(tmp_path: Path) -> None:
+    settings = AppSettingsFile(tmp_path / "settings.json")
+    for number in range(MAXIMUM_RECENT_PROJECTS + 2):
+        settings.remember_project_folder(Path(f"C:/Music/Song {number}"))
+    folders = settings.load_recent_project_folders()
+    assert len(folders) == MAXIMUM_RECENT_PROJECTS
+    assert folders[0] == Path(f"C:/Music/Song {MAXIMUM_RECENT_PROJECTS + 1}")
+
+
+def test_settings_from_older_versions_give_the_last_project(tmp_path: Path) -> None:
+    path = write_file(tmp_path / "settings.json", json.dumps({"last_project_folder": "C:/Song"}))
+    assert AppSettingsFile(path).load_recent_project_folders() == [Path("C:/Song")]
+
+
+def test_damaged_settings_are_ignored(tmp_path: Path) -> None:
+    path = write_file(tmp_path / "settings.json", "{not json")
+    settings = AppSettingsFile(path)
+    assert settings.load_recent_project_folders() == []
+    settings.remember_project_folder(Path("C:/Song"))
+    assert settings.load_recent_project_folders() == [Path("C:/Song")]
+
+
+def test_forgets_a_project_folder(tmp_path: Path) -> None:
+    settings = AppSettingsFile(tmp_path / "settings.json")
+    settings.remember_project_folder(Path("C:/Music/Song"))
+    settings.remember_project_folder(Path("C:/Music/Beat"))
+    settings.forget_project_folder(Path("c:/music/song"))
+    assert settings.load_recent_project_folders() == [Path("C:/Music/Beat")]

@@ -8,21 +8,51 @@
   [title]="label()"
   (click)="toggle()"
 >
-  ⋮
+  <ng-content>⋮</ng-content>
 </button>
 
 @if (isOpen()) {
   <div
     class="menu"
+    [class.menu--start]="align() === 'start'"
     role="menu"
     tabindex="-1"
     [attr.aria-label]="label()"
     (keydown)="onMenuKeydown($event)"
   >
-    @for (item of items(); track item.id) {
-      <button #item type="button" class="menu-item" role="menuitem" (click)="choose(item)">
-        {{ item.label }}
-      </button>
+    @for (menuItem of items(); track menuItem.id) {
+      @if (menuItem.hasDividerBefore) {
+        <hr class="divider" />
+      }
+      <div class="menu-row">
+        <button
+          #item
+          type="button"
+          class="menu-item"
+          role="menuitem"
+          [disabled]="menuItem.isDisabled"
+          [title]="menuItem.detail ?? ''"
+          (click)="choose(menuItem)"
+        >
+          <span class="menu-item-label">{{ menuItem.label }}</span>
+          @if (menuItem.detail) {
+            <span class="menu-item-detail">{{ menuItem.detail }}</span>
+          }
+        </button>
+        @if (menuItem.removeLabel; as removeLabel) {
+          <button
+            #item
+            type="button"
+            class="remove"
+            role="menuitem"
+            [attr.aria-label]="removeLabel"
+            [title]="removeLabel"
+            (click)="remove(menuItem)"
+          >
+            ×
+          </button>
+        }
+      </div>
     }
   </div>
 }

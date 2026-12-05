@@ -2,13 +2,20 @@ import { ChangeDetectionStrategy, Component, computed, input, output } from "@an
 
 import type { AppInfo } from "../backend/models/app-info";
 import type { ProjectPayload } from "../backend/models/project-payload";
+import type { RecentProjectPayload } from "../backend/models/recent-project-payload";
 import { ProjectUtils } from "../project/utils/project.utils";
+import { MenuButton } from "../shared/menu-button/menu-button";
 import { FormatUtils } from "../shared/utils/format.utils";
 import type { WorkingStatusBadge } from "./models/working-status-badge";
+import { ProjectSwitcherUtils } from "./utils/project-switcher.utils";
 
-/** Top bar: app and project name, where the working project stands, and the main actions. */
+/**
+ * Top bar: app name, the project (click it to switch to a recent one), where the working project
+ * stands, and the main actions.
+ */
 @Component({
   selector: "app-header-bar",
+  imports: [MenuButton],
   templateUrl: "./header-bar.html",
   styleUrl: "./header-bar.scss",
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -20,10 +27,17 @@ export class HeaderBar {
 
   readonly appInfo = input<AppInfo | null>(null);
   readonly project = input<ProjectPayload | null>(null);
+  readonly recentProjects = input<RecentProjectPayload[]>([]);
   readonly openProject = output();
+  readonly openRecentProject = output<string>(); // the project folder
+  readonly removeRecentProject = output<string>(); // the project folder
   readonly createSnapshot = output();
   readonly viewChanges = output();
   readonly viewExternalSamples = output();
+
+  protected readonly switcherItems = computed(() =>
+    ProjectSwitcherUtils.menuItems(this.recentProjects()),
+  );
 
   protected readonly externalSamplesText = computed(() => {
     const count = this.project()?.status.externalSampleCount ?? 0;
@@ -56,4 +70,9 @@ export class HeaderBar {
       details: `${changedFiles} changed since ${head.label}. ${note}`,
     };
   });
+
+  protected onSwitcherItem(itemId: string): void {
+    if (itemId === ProjectSwitcherUtils.OPEN_FOLDER_ITEM_ID) this.openProject.emit();
+    else this.openRecentProject.emit(itemId);
+  }
 }

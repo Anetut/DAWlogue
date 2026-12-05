@@ -8,7 +8,38 @@
     The app works with what Ableton has saved to disk: save your set (Ctrl+S) before taking a
     snapshot or restoring. Changes you have not saved in Ableton are not detected.
   </p>
-  <button type="button" class="button button--primary" (click)="openProject.emit()">
+  <button type="button" class="button button--primary open-folder" (click)="openProject.emit()">
     Open project folder…
   </button>
+
+  @if (hasRecentProjects()) {
+    <h2 class="recent-title">Recent projects</h2>
+    <ul class="recent-list">
+      @for (project of recentProjects(); track project.folder) {
+        <li class="recent-row">
+          <button
+            type="button"
+            class="recent-project"
+            [disabled]="!project.isAvailable"
+            [title]="project.folder"
+            (click)="openRecentProject.emit(project.folder)"
+          >
+            <span class="recent-name">{{ project.name }}</span>
+            <span class="recent-folder">
+              {{ project.isAvailable ? project.folder : "Not found: " + project.folder }}
+            </span>
+          </button>
+          <button
+            type="button"
+            class="remove"
+            [attr.aria-label]="'Remove ' + project.name + ' from this list'"
+            [title]="'Remove ' + project.name + ' from this list'"
+            (click)="removeRecentProject.emit(project.folder)"
+          >
+            ×
+          </button>
+        </li>
+      }
+    </ul>
+  }
 </section>

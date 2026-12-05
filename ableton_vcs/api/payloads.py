@@ -11,6 +11,13 @@ class AppInfo(TypedDict):
     version: str
 
 
+class RecentProjectPayload(TypedDict):
+    name: str
+    folder: str
+    isOpen: bool
+    isAvailable: bool  # False when moved, renamed, deleted or on an unplugged drive
+
+
 class SnapshotPayload(TypedDict):
     id: str
     label: str

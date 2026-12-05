@@ -9,6 +9,7 @@ BLOBS_FOLDER_NAME = "objects"
 REPOSITORY_STATE_FILE_NAME = "state.json"
 HASH_CACHE_FILE_NAME = "hash-cache.json"
 APP_SETTINGS_FILE_NAME = "settings.json"
+MAXIMUM_RECENT_PROJECTS = 10  # in the project switcher
 
 HISTORY_SCHEMA_VERSION = 1
 

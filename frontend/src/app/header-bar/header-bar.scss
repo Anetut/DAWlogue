@@ -19,12 +19,22 @@
   font-size: var(--font-size-small);
 }
 
+.project-switcher {
+  min-width: 0;
+}
+
 .project-name {
+  color: var(--color-text);
   font-weight: 600;
   font-size: 1.05rem;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
+}
+
+.chevron {
+  margin-left: var(--spacing-tiny);
+  font-size: var(--font-size-small);
 }
 
 .actions {

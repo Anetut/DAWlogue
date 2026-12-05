@@ -3,6 +3,7 @@ import type { CopiedPayload } from "./copied-payload";
 import type { ExternalSamplePayload } from "./external-sample-payload";
 import type { PendingSnapshotPayload } from "./pending-snapshot-payload";
 import type { ProjectPayload } from "./project-payload";
+import type { RecentProjectPayload } from "./recent-project-payload";
 import type { RestoredPayload } from "./restored-payload";
 import type { SnapshotCreatedPayload } from "./snapshot-created-payload";
 import type { UnsavedChangesPayload } from "./unsaved-changes-payload";
@@ -13,6 +14,9 @@ export interface PythonApi {
   get_app_info(): Promise<AppInfo>;
   reopen_last_project(): Promise<ProjectPayload | null>;
   choose_and_open_project(): Promise<ProjectPayload | null>;
+  get_recent_projects(): Promise<RecentProjectPayload[]>;
+  open_recent_project(folder: string): Promise<ProjectPayload>;
+  remove_recent_project(folder: string): Promise<RecentProjectPayload[]>;
   get_project(): Promise<ProjectPayload>;
   get_working_status(): Promise<WorkingStatusPayload>;
   get_unsaved_changes(): Promise<UnsavedChangesPayload>;

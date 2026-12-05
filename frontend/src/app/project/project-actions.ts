@@ -19,13 +19,31 @@ export class ProjectActions {
       this.store.setAppInfo(await this.backend.getAppInfo());
       const project = await this.backend.reopenLastProject();
       if (project) this.store.setProject(project);
+      this.store.setRecentProjects(await this.backend.getRecentProjects());
     });
   }
 
   async openProject(): Promise<void> {
     await this.run(async () => {
       const project = await this.backend.chooseAndOpenProject();
-      if (project) this.store.setProject(project);
+      if (!project) return; // the folder choice was cancelled
+      this.store.setProject(project);
+      this.store.setRecentProjects(await this.backend.getRecentProjects());
+    });
+  }
+
+  /** Only the list changes: the project folder and its history stay where they are. */
+  async removeRecentProject(folder: string): Promise<void> {
+    await this.run(async () => {
+      this.store.setRecentProjects(await this.backend.removeRecentProject(folder));
+    });
+  }
+
+  /** Switch to a project from the recent list. */
+  async openRecentProject(folder: string): Promise<void> {
+    await this.run(async () => {
+      this.store.setProject(await this.backend.openRecentProject(folder));
+      this.store.setRecentProjects(await this.backend.getRecentProjects());
     });
   }
 

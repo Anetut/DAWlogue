@@ -1,5 +1,6 @@
 import json
 import logging
+import shutil
 from pathlib import Path
 
 import pytest
@@ -10,6 +11,7 @@ from ableton_vcs.api.payloads import ProjectPayload
 from ableton_vcs.errors import (
     AbletonVcsError,
     InvalidVersionLabelError,
+    NotAnAbletonProjectError,
     ProjectNotOpenError,
     SnapshotNotFoundError,
 )
@@ -432,6 +434,53 @@ def test_cancelling_the_download_writes_nothing(
     dialogs.next_file.write_bytes(b"RIFF mix")
     open_api.choose_preview(snapshot_id)
     assert open_api.download_preview(snapshot_id) is None
+
+
+@pytest.fixture
+def second_project(song_project: SongProject) -> Path:
+    folder = song_project.root / "Beat Project"
+    shutil.copytree(song_project.folder, folder)
+    return folder
+
+
+def test_switches_between_recent_projects(
+    open_api: FrontendApi, dialogs: FakeDialogs, song_project: SongProject, second_project: Path
+) -> None:
+    dialogs.next_folder = second_project
+    open_api.choose_and_open_project()
+    recent = open_api.get_recent_projects()
+    assert [(p["name"], p["isOpen"], p["isAvailable"]) for p in recent] == [
+        ("Beat Project", True, True),
+        ("Song Project", False, True),
+    ]
+    project = open_api.open_recent_project(str(song_project.folder))
+    assert project["name"] == "Song Project"
+    assert [p["name"] for p in open_api.get_recent_projects() if p["isOpen"]] == ["Song Project"]
+
+
+def test_a_moved_recent_project_is_marked_and_explained(
+    open_api: FrontendApi, dialogs: FakeDialogs, second_project: Path
+) -> None:
+    dialogs.next_folder = second_project
+    open_api.choose_and_open_project()
+    open_api.open_recent_project(str(second_project.parent / "Song Project"))
+    shutil.rmtree(second_project)
+    beat = next(p for p in open_api.get_recent_projects() if p["name"] == "Beat Project")
+    assert not beat["isAvailable"]
+    with pytest.raises(NotAnAbletonProjectError, match="no longer in"):
+        open_api.open_recent_project(beat["folder"])
+    assert open_api.get_project()["name"] == "Song Project"  # still open
+
+
+def test_removing_a_recent_project_leaves_it_on_disk(
+    open_api: FrontendApi, dialogs: FakeDialogs, song_project: SongProject, second_project: Path
+) -> None:
+    dialogs.next_folder = second_project
+    open_api.choose_and_open_project()
+    recent = open_api.remove_recent_project(str(song_project.folder))
+    assert [project["name"] for project in recent] == ["Beat Project"]
+    assert (song_project.folder / ".ableton-vcs").is_dir()
+    assert open_api.get_project()["name"] == "Beat Project"
 
 
 def test_removes_a_preview(open_api: FrontendApi, dialogs: FakeDialogs, tmp_path: Path) -> None:

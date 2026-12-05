@@ -2,6 +2,7 @@ import { Injectable, computed, signal } from "@angular/core";
 
 import type { AppInfo } from "../backend/models/app-info";
 import type { ProjectPayload } from "../backend/models/project-payload";
+import type { RecentProjectPayload } from "../backend/models/recent-project-payload";
 import type { WorkingStatusPayload } from "../backend/models/working-status-payload";
 import { ProjectUtils } from "./utils/project.utils";
 
@@ -10,11 +11,13 @@ import { ProjectUtils } from "./utils/project.utils";
 export class ProjectStore {
   private readonly appInfoState = signal<AppInfo | null>(null);
   private readonly projectState = signal<ProjectPayload | null>(null);
+  private readonly recentProjectsState = signal<RecentProjectPayload[]>([]);
   private readonly selectedIdState = signal<string | null>(null);
   private readonly busyState = signal(false);
 
   readonly appInfo = this.appInfoState.asReadonly();
   readonly project = this.projectState.asReadonly();
+  readonly recentProjects = this.recentProjectsState.asReadonly();
   readonly selectedSnapshotId = this.selectedIdState.asReadonly();
   /** True while an action runs; the background status check waits for it. */
   readonly isBusy = this.busyState.asReadonly();
@@ -29,6 +32,10 @@ export class ProjectStore {
 
   setAppInfo(appInfo: AppInfo): void {
     this.appInfoState.set(appInfo);
+  }
+
+  setRecentProjects(recentProjects: RecentProjectPayload[]): void {
+    this.recentProjectsState.set(recentProjects);
   }
 
   /** Replace the project, keeping the selection if that snapshot still exists. */

@@ -7,6 +7,7 @@ import type { ExternalSamplePayload } from "./models/external-sample-payload";
 import type { PendingSnapshotPayload } from "./models/pending-snapshot-payload";
 import type { ProjectPayload } from "./models/project-payload";
 import type { PythonApi } from "./models/python-api";
+import type { RecentProjectPayload } from "./models/recent-project-payload";
 import type { RestoredPayload } from "./models/restored-payload";
 import type { SnapshotCreatedPayload } from "./models/snapshot-created-payload";
 import type { UnsavedChangesPayload } from "./models/unsaved-changes-payload";
@@ -28,6 +29,20 @@ export class BackendService {
 
   chooseAndOpenProject(): Promise<ProjectPayload | null> {
     return this.call((api) => api.choose_and_open_project());
+  }
+
+  /** Most recently opened first, the open project included. */
+  getRecentProjects(): Promise<RecentProjectPayload[]> {
+    return this.call((api) => api.get_recent_projects());
+  }
+
+  openRecentProject(folder: string): Promise<ProjectPayload> {
+    return this.call((api) => api.open_recent_project(folder));
+  }
+
+  /** Take a project off the recent list (nothing on disk changes); the updated list. */
+  removeRecentProject(folder: string): Promise<RecentProjectPayload[]> {
+    return this.call((api) => api.remove_recent_project(folder));
   }
 
   getProject(): Promise<ProjectPayload> {

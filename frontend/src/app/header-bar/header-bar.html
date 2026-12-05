@@ -1,7 +1,17 @@
 <div class="title">
   <span class="app-name">{{ appInfo()?.name }}</span>
   @if (project(); as project) {
-    <span class="project-name" [title]="project.folder">{{ project.name }}</span>
+    <app-menu-button
+      class="project-switcher"
+      label="Switch project"
+      align="start"
+      [items]="switcherItems()"
+      (selected)="onSwitcherItem($event)"
+      (removed)="removeRecentProject.emit($event)"
+    >
+      <span class="project-name">{{ project.name }}</span>
+      <span class="chevron" aria-hidden="true">▾</span>
+    </app-menu-button>
   }
 </div>
 
@@ -33,10 +43,11 @@
 }
 
 <div class="actions">
-  <button type="button" class="button button--ghost" (click)="openProject.emit()">
-    Open project…
-  </button>
-  @if (project()) {
+  @if (!project()) {
+    <button type="button" class="button button--ghost open-project" (click)="openProject.emit()">
+      Open project…
+    </button>
+  } @else {
     <button
       type="button"
       class="button button--primary save-snapshot"

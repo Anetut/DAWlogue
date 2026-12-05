@@ -1,14 +1,17 @@
 import { TestBed } from "@angular/core/testing";
 
 import { MenuButton } from "./menu-button";
+import type { MenuItem } from "./models/menu-item";
 
-async function renderMenu() {
+const PREVIEW_ITEMS: MenuItem[] = [
+  { id: "replace", label: "Replace audio file…" },
+  { id: "download", label: "Download preview…" },
+];
+
+async function renderMenu(menuItems: MenuItem[] = PREVIEW_ITEMS) {
   const fixture = TestBed.createComponent(MenuButton);
   fixture.componentRef.setInput("label", "Preview actions");
-  fixture.componentRef.setInput("items", [
-    { id: "replace", label: "Replace audio file…" },
-    { id: "download", label: "Download preview…" },
-  ]);
+  fixture.componentRef.setInput("items", menuItems);
   document.body.appendChild(fixture.nativeElement as HTMLElement); // focus needs a document
   await fixture.whenStable();
   const page = fixture.nativeElement as HTMLElement;
@@ -85,5 +88,41 @@ describe("MenuButton", () => {
     document.body.click();
     await fixture.whenStable();
     expect(items()).toHaveLength(0);
+  });
+
+  it("skips disabled items and shows details and dividers", async () => {
+    const { page, items, open, press } = await renderMenu([
+      { id: "gone", label: "Old Song", detail: "D:/Old Song", isDisabled: true },
+      { id: "song", label: "Song", detail: "C:/Music/Song" },
+      { id: "open", label: "Open project folder…", hasDividerBefore: true },
+    ]);
+    await open();
+    expect(items()[0]?.disabled).toBe(true);
+    expect(page.querySelector(".menu-item-detail")?.textContent).toBe("D:/Old Song");
+    expect(page.querySelectorAll(".divider")).toHaveLength(1);
+    expect(document.activeElement).toBe(items()[1]);
+    await press("ArrowDown");
+    await press("ArrowDown");
+    expect(document.activeElement).toBe(items()[1]);
+  });
+
+  it("emits a removed item and stays open, focusing the next one", async () => {
+    const { fixture, page, items, open, press } = await renderMenu([
+      { id: "song", label: "Song", removeLabel: "Remove Song from this list" },
+      { id: "beat", label: "Beat", removeLabel: "Remove Beat from this list" },
+    ]);
+    const removed = vi.fn();
+    fixture.componentInstance.removed.subscribe(removed);
+    await open();
+    await press("ArrowDown"); // the × of Song
+    expect(document.activeElement?.getAttribute("aria-label")).toBe("Remove Song from this list");
+    page.querySelector<HTMLElement>(".remove")?.click();
+    expect(removed).toHaveBeenCalledWith("song");
+    fixture.componentRef.setInput("items", [
+      { id: "beat", label: "Beat", removeLabel: "Remove Beat from this list" },
+    ]);
+    await fixture.whenStable();
+    expect(items().map((item) => item.textContent.trim())).toEqual(["Beat"]);
+    expect(document.activeElement?.getAttribute("aria-label")).toBe("Remove Beat from this list");
   });
 });

@@ -6,6 +6,7 @@ from ableton_vcs.api.payloads import (
     CopiedPayload,
     ExternalSamplePayload,
     ProjectPayload,
+    RecentProjectPayload,
     RestoredPayload,
     SnapshotCreatedPayload,
     SnapshotPayload,
@@ -15,6 +16,7 @@ from ableton_vcs.api.payloads import (
 from ableton_vcs.api.ports import PreviewServer
 from ableton_vcs.core.history_graph import HistoryGraph
 from ableton_vcs.core.models.graph_node import GraphNode
+from ableton_vcs.services.app_session import RecentProject
 from ableton_vcs.services.external_samples import ExternalSample, find_external_samples
 from ableton_vcs.services.project.project_repository import ProjectRepository
 from ableton_vcs.services.restore_service import RestoreResult
@@ -96,6 +98,18 @@ def serialize_copy(result: RestoreResult) -> CopiedPayload:
         "folder": str(result.folder),
         "mainSetPath": str(result.main_set_path) if result.main_set_path else None,
     }
+
+
+def serialize_recent_projects(projects: list[RecentProject]) -> list[RecentProjectPayload]:
+    return [
+        {
+            "name": project.folder.name,
+            "folder": str(project.folder),
+            "isOpen": project.is_open,
+            "isAvailable": project.is_available,
+        }
+        for project in projects
+    ]
 
 
 def serialize_external_samples(samples: list[ExternalSample]) -> list[ExternalSamplePayload]:

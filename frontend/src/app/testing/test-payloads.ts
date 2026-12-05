@@ -1,5 +1,6 @@
 import type { BranchPayload } from "../backend/models/branch-payload";
 import type { ProjectPayload } from "../backend/models/project-payload";
+import type { RecentProjectPayload } from "../backend/models/recent-project-payload";
 import type { SnapshotPayload } from "../backend/models/snapshot-payload";
 import type { WorkingStatusPayload } from "../backend/models/working-status-payload";
 
@@ -58,6 +59,16 @@ export class TestPayloads {
       snapshots: [TestPayloads.snapshot()],
       branches: [TestPayloads.branch()],
       status: TestPayloads.status(),
+      ...overrides,
+    };
+  }
+
+  static recentProject(overrides: Partial<RecentProjectPayload> = {}): RecentProjectPayload {
+    return {
+      name: "Song Project",
+      folder: "C:/Music/Song Project",
+      isOpen: false,
+      isAvailable: true,
       ...overrides,
     };
   }

@@ -1,7 +1,10 @@
 <app-header-bar
   [appInfo]="store.appInfo()"
   [project]="store.project()"
+  [recentProjects]="store.recentProjects()"
   (openProject)="actions.openProject()"
+  (openRecentProject)="actions.openRecentProject($event)"
+  (removeRecentProject)="actions.removeRecentProject($event)"
   (createSnapshot)="snapshotDialog.open()"
   (viewChanges)="unsavedChangesDialog.open()"
   (viewExternalSamples)="externalSamplesDialog.open()"
@@ -28,7 +31,12 @@
     />
   </main>
 } @else {
-  <app-welcome-screen (openProject)="actions.openProject()" />
+  <app-welcome-screen
+    [recentProjects]="store.recentProjects()"
+    (openProject)="actions.openProject()"
+    (openRecentProject)="actions.openRecentProject($event)"
+    (removeRecentProject)="actions.removeRecentProject($event)"
+  />
 }
 
 <app-dialogs />
