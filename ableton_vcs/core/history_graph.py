@@ -106,7 +106,10 @@ class HistoryGraph:
         return f"branch from {self._snapshots_by_id[parent_id].label}"
 
     def _assign_lanes(self, row_by_id: Mapping[str, int]) -> dict[str, int]:
-        """Greedy interval packing: a branch occupies its lane from its fork point to its tip."""
+        """Greedy interval packing: a branch occupies its lane from its fork point to its tip.
+
+        A branch always goes right of the branch it forks from, so the tree only fans out rightward.
+        """
         occupied_rows_by_lane: list[list[tuple[int, int]]] = []
         lane_by_branch_id: dict[str, int] = {}
         for branch in self._branches.values():  # creation order: main gets lane 0
@@ -114,7 +117,11 @@ class HistoryGraph:
             if start_id not in row_by_id:
                 start_id = branch.branch_id
             span = (row_by_id[branch.tip_id], row_by_id[start_id])
-            lane = _first_lane_without_overlap(occupied_rows_by_lane, span)
+            parent_branch_id = self._branch_id_by_snapshot_id.get(branch.forked_from_id or "")
+            first_allowed_lane = (
+                lane_by_branch_id[parent_branch_id] + 1 if parent_branch_id is not None else 0
+            )
+            lane = _first_lane_without_overlap(occupied_rows_by_lane, span, first_allowed_lane)
             if lane == len(occupied_rows_by_lane):
                 occupied_rows_by_lane.append([])
             occupied_rows_by_lane[lane].append(span)
@@ -123,10 +130,14 @@ class HistoryGraph:
 
 
 def _first_lane_without_overlap(
-    occupied_rows_by_lane: list[list[tuple[int, int]]], span: tuple[int, int]
+    occupied_rows_by_lane: list[list[tuple[int, int]]], span: tuple[int, int], first_lane: int
 ) -> int:
+    """New lanes are added as needed, so the result may be past the last existing lane."""
     top, bottom = span
-    for lane, occupied_spans in enumerate(occupied_rows_by_lane):
+    while len(occupied_rows_by_lane) < first_lane:
+        occupied_rows_by_lane.append([])
+    for lane in range(first_lane, len(occupied_rows_by_lane)):
+        occupied_spans = occupied_rows_by_lane[lane]
         if all(bottom < used_top or top > used_bottom for used_top, used_bottom in occupied_spans):
             return lane
     return len(occupied_rows_by_lane)

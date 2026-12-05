@@ -95,3 +95,22 @@ class TestLayout:
         lanes = {node.snapshot_id: node.lane for node in graph.layout()}
         assert lanes["x"] == 1
         assert lanes["z"] == 1
+
+    def test_a_branch_never_goes_left_of_the_branch_it_forks_from(self) -> None:
+        graph = HistoryGraph(
+            [
+                make_snapshot("a", minutes_after_start=0),
+                make_snapshot("b", parent_id="a", minutes_after_start=1),
+                make_snapshot("x", parent_id="a", minutes_after_start=2),  # lane 1
+                make_snapshot("y", parent_id="x", minutes_after_start=3),
+                make_snapshot("p", parent_id="x", minutes_after_start=4),  # from lane 1
+                make_snapshot("q", parent_id="x", minutes_after_start=5),  # from lane 1 again
+                make_snapshot("c", parent_id="b", minutes_after_start=6),
+            ],
+            branch_names={},
+        )
+        lanes = {node.snapshot_id: node.lane for node in graph.layout()}
+        assert (lanes["a"], lanes["x"]) == (0, 1)
+        assert lanes["p"] > lanes["x"]
+        assert lanes["q"] > lanes["x"]
+        assert lanes["p"] != lanes["q"]

@@ -95,7 +95,9 @@ sequenceDiagram
 ```
 
 Your next snapshot after a restore starts a **new branch** automatically: v1.0 already has a child
-(v1.1), so the new one forks. **Open as copy** (`restore_as_copy`) does the same copying, but into
+(v1.1), so the new one forks. It is suggested as v1.0.1; a later fork from v1.0 as v1.0a
+(`core/version_label.py`). In the tree, a branch always gets a lane to the right of the one it
+forks from (`HistoryGraph.layout`). **Open as copy** (`restore_as_copy`) does the same copying, but into
 a new, empty folder, and leaves your project alone.
 
 ## On disk
