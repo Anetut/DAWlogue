@@ -34,3 +34,11 @@
 @if (externalSamplesDialog.samples(); as samples) {
   <app-external-samples-dialog [samples]="samples" (closed)="externalSamplesDialog.close()" />
 }
+
+@if (renameBranchDialog.state(); as renameState) {
+  <app-rename-branch-dialog
+    [state]="renameState"
+    (rename)="renameBranchDialog.rename($event)"
+    (cancelled)="renameBranchDialog.cancel()"
+  />
+}

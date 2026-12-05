@@ -66,6 +66,15 @@ export class BackendService {
     await this.call((api) => api.open_set_in_ableton(setPath));
   }
 
+  updateNote(snapshotId: string, note: string): Promise<ProjectPayload> {
+    return this.call((api) => api.update_note(snapshotId, note));
+  }
+
+  /** An empty name brings back the automatic one ("branch from v1.0"). */
+  renameBranch(branchId: string, name: string): Promise<ProjectPayload> {
+    return this.call((api) => api.rename_branch(branchId, name));
+  }
+
   /** Samples the set on disk uses from outside the project folder, and which are missing. */
   getExternalSamples(): Promise<ExternalSamplePayload[]> {
     return this.call((api) => api.get_external_samples());

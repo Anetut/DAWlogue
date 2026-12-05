@@ -4,6 +4,8 @@ import { CopyDialog } from "./copy/copy-dialog";
 import { CopyDialogService } from "./copy/copy-dialog.service";
 import { ExternalSamplesDialog } from "./external-samples/external-samples-dialog";
 import { ExternalSamplesDialogService } from "./external-samples/external-samples-dialog.service";
+import { RenameBranchDialog } from "./rename-branch/rename-branch-dialog";
+import { RenameBranchDialogService } from "./rename-branch/rename-branch-dialog.service";
 import { RestoreDialog } from "./restore/restore-dialog";
 import { RestoreDialogService } from "./restore/restore-dialog.service";
 import { SnapshotDialog } from "./snapshot/snapshot-dialog";
@@ -17,7 +19,14 @@ import { UnsavedChangesDialogService } from "./unsaved-changes/unsaved-changes-d
  */
 @Component({
   selector: "app-dialogs",
-  imports: [CopyDialog, ExternalSamplesDialog, RestoreDialog, SnapshotDialog, UnsavedChangesDialog],
+  imports: [
+    CopyDialog,
+    ExternalSamplesDialog,
+    RenameBranchDialog,
+    RestoreDialog,
+    SnapshotDialog,
+    UnsavedChangesDialog,
+  ],
   templateUrl: "./dialogs.html",
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
@@ -27,4 +36,5 @@ export class Dialogs {
   protected readonly restoreDialog = inject(RestoreDialogService);
   protected readonly copyDialog = inject(CopyDialogService);
   protected readonly externalSamplesDialog = inject(ExternalSamplesDialogService);
+  protected readonly renameBranchDialog = inject(RenameBranchDialogService);
 }

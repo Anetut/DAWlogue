@@ -5,6 +5,14 @@
       <span>{{ createdAt() }}</span>
       @if (branch(); as branch) {
         <span class="tag tag--branch">{{ branch.name }}</span>
+        <button
+          type="button"
+          class="link-button rename-branch"
+          [title]="'Rename the branch ' + branch.name"
+          (click)="renameBranch.emit(branch.id)"
+        >
+          Rename
+        </button>
       }
       @if (isHead()) {
         <span class="tag tag--head">You are here</span>
@@ -15,7 +23,20 @@
     </div>
   </header>
 
-  <p class="note" [class.muted]="!snapshot.note">{{ snapshot.note || "No note." }}</p>
+  @if (isEditingNote()) {
+    <app-note-editor
+      [note]="snapshot.note"
+      (save)="finishNote(snapshot.id, $event)"
+      (cancelled)="cancelNote()"
+    />
+  } @else {
+    <div class="note-row">
+      <p class="note" [class.muted]="!snapshot.note">{{ snapshot.note || "No note." }}</p>
+      <button type="button" class="link-button edit-note" (click)="editNote(snapshot.id)">
+        {{ snapshot.note ? "Edit note" : "Add a note" }}
+      </button>
+    </div>
+  }
 
   <div class="actions">
     @if (canRestore()) {

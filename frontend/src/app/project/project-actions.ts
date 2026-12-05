@@ -2,6 +2,7 @@ import { Injectable, inject } from "@angular/core";
 
 import { BackendService } from "../backend/backend.service";
 import { ToastService } from "../shared/toasts/toast.service";
+import type { NoteEdit } from "../snapshot-details/models/note-edit";
 import { ErrorUtils } from "../shared/utils/error.utils";
 import { ProjectStore } from "./project.store";
 
@@ -25,6 +26,13 @@ export class ProjectActions {
     await this.run(async () => {
       const project = await this.backend.chooseAndOpenProject();
       if (project) this.store.setProject(project);
+    });
+  }
+
+  async saveNote(edit: NoteEdit): Promise<void> {
+    await this.run(async () => {
+      this.store.setProject(await this.backend.updateNote(edit.snapshotId, edit.note));
+      this.toasts.show("Note saved", "success");
     });
   }
 

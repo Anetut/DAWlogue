@@ -1,13 +1,16 @@
-import { ChangeDetectionStrategy, Component, computed, input, output } from "@angular/core";
+import { ChangeDetectionStrategy, Component, computed, input, output, signal } from "@angular/core";
 
 import type { ProjectPayload } from "../backend/models/project-payload";
 import type { SnapshotPayload } from "../backend/models/snapshot-payload";
 import { FormatUtils } from "../shared/utils/format.utils";
+import type { NoteEdit } from "./models/note-edit";
+import { NoteEditor } from "./note-editor/note-editor";
 import { ProjectFactUtils } from "./utils/project-fact.utils";
 
 /** Side panel describing the selected snapshot: what changed and what the project looked like. */
 @Component({
   selector: "app-snapshot-details",
+  imports: [NoteEditor],
   templateUrl: "./snapshot-details.html",
   styleUrl: "./snapshot-details.scss",
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -17,6 +20,14 @@ export class SnapshotDetails {
   readonly snapshot = input<SnapshotPayload | undefined>(undefined);
   readonly restore = output<string>();
   readonly openAsCopy = output<string>();
+  readonly saveNote = output<NoteEdit>();
+  readonly renameBranch = output<string>();
+
+  /** The version whose note is being edited; selecting another version ends the edit. */
+  private readonly editingNoteOf = signal<string | null>(null);
+  protected readonly isEditingNote = computed(
+    () => this.editingNoteOf() !== null && this.editingNoteOf() === this.snapshot()?.id,
+  );
 
   protected readonly isHead = computed(
     () => this.snapshot()?.id === this.project().status.headSnapshotId,
@@ -36,4 +47,17 @@ export class SnapshotDetails {
     const snapshot = this.snapshot();
     return snapshot ? ProjectFactUtils.describe(snapshot) : [];
   });
+
+  protected editNote(snapshotId: string): void {
+    this.editingNoteOf.set(snapshotId);
+  }
+
+  protected finishNote(snapshotId: string, note: string): void {
+    this.editingNoteOf.set(null);
+    this.saveNote.emit({ snapshotId, note });
+  }
+
+  protected cancelNote(): void {
+    this.editingNoteOf.set(null);
+  }
 }

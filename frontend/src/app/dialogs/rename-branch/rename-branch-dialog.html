@@ -1,0 +1,20 @@
+<app-modal-dialog
+  title="Rename branch"
+  confirmLabel="Rename"
+  [isBusy]="state().isSaving"
+  [errorMessage]="state().errorMessage"
+  (confirmed)="renameBranch()"
+  (cancelled)="cancelled.emit()"
+>
+  <label class="field">
+    <span class="field__label">Branch name</span>
+    <input
+      #nameInput
+      class="input"
+      type="text"
+      [value]="state().currentName"
+      [attr.maxlength]="maximumNameLength"
+    />
+    <span class="field__hint">Leave it empty to go back to the automatic name.</span>
+  </label>
+</app-modal-dialog>

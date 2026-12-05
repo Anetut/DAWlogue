@@ -1,0 +1,18 @@
+<div class="note-editor">
+  <textarea
+    #noteInput
+    class="input"
+    rows="4"
+    aria-label="Note"
+    placeholder="What is special about this version?"
+    [value]="note()"
+    (keydown)="onKeydown($event)"
+  ></textarea>
+  <div class="note-editor__actions">
+    <span class="note-editor__hint">Ctrl+Enter to save, Escape to cancel</span>
+    <button type="button" class="button button--ghost cancel" (click)="cancelled.emit()">
+      Cancel
+    </button>
+    <button type="button" class="button button--primary save" (click)="saveNote()">Save</button>
+  </div>
+</div>

@@ -126,6 +126,17 @@ class FrontendApi:
         return serialize_snapshot_creation(creation, self._project_payload())
 
     @_exclusive_frontend_call
+    def update_note(self, snapshot_id: str, note: str) -> ProjectPayload:
+        self._session.repository.update_note(snapshot_id, note)
+        return self._project_payload()
+
+    @_exclusive_frontend_call
+    def rename_branch(self, branch_id: str, name: str) -> ProjectPayload:
+        """An empty name brings back the automatic one ("branch from v1.0")."""
+        self._session.repository.rename_branch(branch_id, name)
+        return self._project_payload()
+
+    @_exclusive_frontend_call
     def get_external_samples(self) -> list[ExternalSamplePayload]:
         """Samples the set on disk uses from outside the project folder."""
         samples = list_current_external_samples(self._session.repository)

@@ -3,6 +3,7 @@ import { ChangeDetectionStrategy, Component, DestroyRef, inject } from "@angular
 import { CopyDialogService } from "./dialogs/copy/copy-dialog.service";
 import { Dialogs } from "./dialogs/dialogs";
 import { ExternalSamplesDialogService } from "./dialogs/external-samples/external-samples-dialog.service";
+import { RenameBranchDialogService } from "./dialogs/rename-branch/rename-branch-dialog.service";
 import { RestoreDialogService } from "./dialogs/restore/restore-dialog.service";
 import { SnapshotDialogService } from "./dialogs/snapshot/snapshot-dialog.service";
 import { UnsavedChangesDialogService } from "./dialogs/unsaved-changes/unsaved-changes-dialog.service";
@@ -36,6 +37,7 @@ export class App {
   protected readonly copyDialog = inject(CopyDialogService);
   protected readonly externalSamplesDialog = inject(ExternalSamplesDialogService);
   protected readonly unsavedChangesDialog = inject(UnsavedChangesDialogService);
+  protected readonly renameBranchDialog = inject(RenameBranchDialogService);
 
   constructor() {
     void this.actions.start();

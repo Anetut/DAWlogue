@@ -100,4 +100,43 @@ describe("SnapshotDetails", () => {
     const details = await renderDetails("s3");
     expect(details.querySelector(".restore")).toBeNull();
   });
+
+  it("edits the note in place and saves it", async () => {
+    const project = TestPayloads.branchedProject();
+    const fixture = TestBed.createComponent(SnapshotDetails);
+    fixture.componentRef.setInput("project", project);
+    fixture.componentRef.setInput(
+      "snapshot",
+      project.snapshots.find((item) => item.id === "s2"),
+    );
+    const saved = vi.fn();
+    fixture.componentInstance.saveNote.subscribe(saved);
+    await fixture.whenStable();
+    const page = fixture.nativeElement as HTMLElement;
+    expect(page.querySelector(".edit-note")?.textContent.trim()).toBe("Add a note");
+    page.querySelector<HTMLElement>(".edit-note")?.click();
+    await fixture.whenStable();
+    const textArea = page.querySelector("app-note-editor textarea");
+    if (!(textArea instanceof HTMLTextAreaElement)) throw new Error("note editor did not open");
+    textArea.value = "needs a bridge";
+    page.querySelector<HTMLElement>("app-note-editor .save")?.click();
+    await fixture.whenStable();
+    expect(saved).toHaveBeenCalledWith({ snapshotId: "s2", note: "needs a bridge" });
+    expect(page.querySelector("app-note-editor")).toBeNull();
+  });
+
+  it("offers to rename the version's branch", async () => {
+    const project = TestPayloads.branchedProject();
+    const fixture = TestBed.createComponent(SnapshotDetails);
+    fixture.componentRef.setInput("project", project);
+    fixture.componentRef.setInput(
+      "snapshot",
+      project.snapshots.find((item) => item.id === "s3"),
+    );
+    const renamed = vi.fn();
+    fixture.componentInstance.renameBranch.subscribe(renamed);
+    await fixture.whenStable();
+    (fixture.nativeElement as HTMLElement).querySelector<HTMLElement>(".rename-branch")?.click();
+    expect(renamed).toHaveBeenCalledWith("b2");
+  });
 });

@@ -20,6 +20,8 @@
       [snapshot]="store.selectedSnapshot()"
       (restore)="restoreDialog.open($event)"
       (openAsCopy)="copyDialog.copy($event)"
+      (saveNote)="actions.saveNote($event)"
+      (renameBranch)="renameBranchDialog.open($event)"
     />
   </main>
 } @else {

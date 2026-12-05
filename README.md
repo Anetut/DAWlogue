@@ -1,7 +1,6 @@
 # Ableton VCS
 
-Version control for Ableton Live projects. Save snapshots, browse your project's history as a tree,
-and roll back to any version. Everything stays local; samples are stored only once.
+Version control for Ableton Live projects. Save snapshots, browse your project's history as a tree, and roll back to any version. Everything stays local; samples are stored only once.
 
 ## Requirements
 - Windows 10/11 (uses the built-in Edge WebView2)
@@ -22,34 +21,15 @@ python -m ableton_vcs
 ```
 
 ## Using it
-The app works with what Ableton has saved to disk. Changes you have not saved in Ableton (Ctrl+S)
-are not detected, so save your set before taking a snapshot or restoring.
+The app works with what Ableton has saved to disk. Changes you have not saved in Ableton (Ctrl+S) are not detected, so save your set before taking a snapshot or restoring.
 
-1. **Open project…** and pick the Ableton project folder (the one containing your `.als`). The app
-   reopens it next time.
-2. The tree shows every version with what changed: tempo, tracks, devices, notes, mixer,
-   automation, samples, files. "You are here" marks the version the project folder matches; the
-   header shows when you have changed anything since then, and **View changes** lists what.
-3. Save your set in Ableton, then **Save snapshot** (or Ctrl+S). The dialog first lists what changed
-   since your current version, so you can decide whether it is worth a new one. If you undid your
-   way back to an earlier version, it says so ("Sounds like v1.0 again"). The name is filled in with
-   the next version (v1.2 after v1.1); change it if you like and add a note. If the set uses samples
-   from outside the project folder, the app tells you: those are not saved, so use **File › Collect
-   All and Save** in Ableton first.
-4. To go back, select a version and click **Restore this version…**. The project folder becomes
-   exactly that version. Save your set in Live (Ctrl+S) first: changes not saved in Live are not on
-   disk and would be lost. Changes in the folder that are not in a snapshot yet are saved as an
-   automatic snapshot first.
-   Then click **Open in Ableton**. If Live is open, it asks whether to save the current set: choose
-   **Don't Save**, or the old set is written over the restored one. Your next snapshot starts a new
-   branch from there.
-5. To look at an old version without touching your project, click **Open as copy…** and pick where
-   to put it. The version is written into a new folder (`<project> v1.0`), which you can open in
-   Ableton straight away.
-6. If your set uses samples from outside the project folder (a sample library, Downloads, another
-   project), the header shows **⚠ N samples outside the project**. Snapshots cannot save those
-   files; click the warning to see them, then use **File › Collect All and Save** in Live to copy
-   them into the project. The next snapshot then says `1 sample collected into the project`.
+1. **Open project…** and pick the Ableton project folder (the one containing your `.als`). The app reopens it next time.
+2. The tree shows every version with what changed: tempo, tracks, devices, notes, mixer, automation, samples, files. "You are here" marks the version the project folder matches; the header shows when you have changed anything since then, and **View changes** lists what.
+3. Save your set in Ableton, then **Save snapshot** (or Ctrl+S). The dialog first lists what changed since your current version, so you can decide whether it is worth a new one. If you undid your way back to an earlier version, it says so ("Sounds like v1.0 again"). The name is filled in with the next version (v1.2 after v1.1); change it if you like and add a note. If the set uses samples from outside the project folder, the app tells you: those are not saved, so use **File › Collect All and Save** in Ableton first.
+4. To go back, select a version and click **Restore this version…**. The project folder becomes exactly that version. Save your set in Live (Ctrl+S) first: changes not saved in Live are not on disk and would be lost. Changes in the folder that are not in a snapshot yet are saved as an automatic snapshot first. Then click **Open in Ableton**. If Live is open, it asks whether to save the current set: choose **Don't Save**, or the old set is written over the restored one. Your next snapshot starts a new branch from there.
+5. To look at an old version without touching your project, click **Open as copy…** and pick where to put it. The version is written into a new folder (`<project> v1.0`), which you can open in Ableton straight away.
+6. If your set uses samples from outside the project folder (a sample library, Downloads, another project), the header shows **⚠ N samples outside the project**. Snapshots cannot save those files; click the warning to see them, then use **File › Collect All and Save** in Live to copy them into the project. The next snapshot then says `1 sample collected into the project`.
+7. Click **Edit note** under a version to change its note (Ctrl+Enter saves), and **Rename** next to its branch to give a line of versions a name such as "half time". An empty name brings back the automatic one.
 
 ## Development (live-reloading frontend)
 ```
@@ -74,20 +54,12 @@ npm test                            # tests only (Vitest, via the Angular CLI)
 npm run format                      # fix formatting
 ```
 
-Tests live in `tests/`, which mirrors the package: `tests/core/test_version_label.py` tests
-`ableton_vcs/core/version_label.py`. They use pytest with plain `assert` statements; helpers that
-build test data are in `tests/builders/`. Any warning raised during the tests counts as a failure.
-Frontend tests follow the Angular convention and sit next to the code they test
-(`header-bar.spec.ts` next to `header-bar.ts`).
+Tests live in `tests/`, which mirrors the package: `tests/core/test_version_label.py` tests `ableton_vcs/core/version_label.py`. They use pytest with plain `assert` statements; helpers that build test data are in `tests/builders/`. Any warning raised during the tests counts as a failure. Frontend tests follow the Angular convention and sit next to the code they test (`header-bar.spec.ts` next to `header-bar.ts`).
 
-GitHub runs all of these checks on every push (`.github/workflows/checks.yml`), together with
-a version check: a `feat` commit must raise the minor version in `ableton_vcs/__init__.py`, a
-`fix` the patch version, and other commit types must leave it unchanged. Run it locally with
-`python -m tools.check_version_bump origin/main HEAD`.
+GitHub runs all of these checks on every push (`.github/workflows/checks.yml`), together with a version check: a `feat` commit must raise the minor version in `ableton_vcs/__init__.py`, a `fix` the patch version, and other commit types must leave it unchanged. Run it locally with `python -m tools.check_version_bump origin/main HEAD`.
 
 ## How it works
-Snapshots are kept in a hidden `.ableton-vcs/` folder inside your project. Every file is stored once
-by its content hash, so unchanged samples cost no extra disk space between versions.
+Snapshots are kept in a hidden `.ableton-vcs/` folder inside your project. Every file is stored once by its content hash, so unchanged samples cost no extra disk space between versions.
 
-How the code is organised, with diagrams: [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
-Which Ableton changes the summary can describe: [docs/ABLETON_FEATURES.md](docs/ABLETON_FEATURES.md).
+- How the code is organised, with diagrams: [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md)
+- Which Ableton changes the summary can describe: [docs/ABLETON_FEATURES.md](docs/ABLETON_FEATURES.md)

@@ -6,6 +6,7 @@ import pytest
 
 from ableton_vcs import __version__
 from ableton_vcs.api.frontend_api import FrontendApi
+from ableton_vcs.api.payloads import ProjectPayload
 from ableton_vcs.errors import (
     AbletonVcsError,
     InvalidVersionLabelError,
@@ -335,3 +336,37 @@ def test_lists_samples_outside_the_project_and_which_are_missing(
 def test_a_self_contained_project_has_no_outside_samples(open_api: FrontendApi) -> None:
     assert open_api.get_external_samples() == []
     assert open_api.get_working_status()["externalSampleCount"] == 0
+
+
+def test_edits_a_version_note(open_api: FrontendApi) -> None:
+    snapshot_id = open_api.create_snapshot("v1.0", "first idea")["snapshotId"]
+    project = open_api.update_note(snapshot_id, "  drums and bass, needs a bridge  ")
+    [snapshot] = project["snapshots"]
+    assert snapshot["note"] == "drums and bass, needs a bridge"
+    assert open_api.get_project()["snapshots"][0]["note"] == snapshot["note"]
+
+
+def test_renames_a_branch_and_an_empty_name_restores_the_automatic_one(
+    open_api: FrontendApi, song_project: SongProject
+) -> None:
+    first = open_api.create_snapshot("v1.0", "")["snapshotId"]
+    song_project.save_set(tempo=124, track_names=["Drums"])
+    open_api.create_snapshot("v1.1", "")
+    open_api.restore_snapshot(first)
+    song_project.save_set(tempo=90, track_names=["Drums"])
+    fork = open_api.create_snapshot("v1.0.1", "")
+    fork_branch = fork["project"]["snapshots"][0]["branchId"]
+
+    def branch_names(project: ProjectPayload) -> list[str]:
+        return sorted(branch["name"] for branch in project["branches"])
+
+    assert branch_names(open_api.rename_branch(fork_branch, "  half   time ")) == [
+        "half time",
+        "main",
+    ]
+    assert branch_names(open_api.rename_branch(fork_branch, "")) == ["branch from v1.0", "main"]
+
+
+def test_renaming_an_unknown_branch_is_a_readable_error(open_api: FrontendApi) -> None:
+    with pytest.raises(SnapshotNotFoundError):
+        open_api.rename_branch("missing", "x")

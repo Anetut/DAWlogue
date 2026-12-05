@@ -14,6 +14,7 @@ function createBackendMock() {
     chooseAndOpenProject: vi.fn(),
     getProject: vi.fn(),
     getWorkingStatus: vi.fn(),
+    updateNote: vi.fn(),
   };
 }
 
@@ -79,6 +80,27 @@ describe("ProjectActions", () => {
       store.setBusy(true);
       await actions.refreshWorkingStatus();
       expect(backend.getWorkingStatus).not.toHaveBeenCalled();
+    });
+  });
+
+  describe("saveNote", () => {
+    it("saves the note and shows the updated version", async () => {
+      store.setProject(TestPayloads.project());
+      const updated = TestPayloads.project({
+        snapshots: [TestPayloads.snapshot({ note: "bridge" })],
+      });
+      backend.updateNote.mockResolvedValue(updated);
+      await actions.saveNote({ snapshotId: "s1", note: "bridge" });
+      expect(backend.updateNote).toHaveBeenCalledWith("s1", "bridge");
+      expect(store.selectedSnapshot()?.note).toBe("bridge");
+      expect(shownToasts()).toEqual(["Note saved"]);
+    });
+
+    it("reports a failed save", async () => {
+      backend.updateNote.mockRejectedValue(new Error("Snapshot s9 does not exist."));
+      await actions.saveNote({ snapshotId: "s9", note: "x" });
+      expect(shownToasts()).toEqual(["Snapshot s9 does not exist."]);
+      expect(store.isBusy()).toBe(false);
     });
   });
 });

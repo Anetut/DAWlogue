@@ -1,0 +1,18 @@
+.note-editor {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-small);
+
+  &__actions {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: var(--spacing-small);
+  }
+
+  &__hint {
+    margin-right: auto;
+    color: var(--color-text-muted);
+    font-size: var(--font-size-small);
+  }
+}
