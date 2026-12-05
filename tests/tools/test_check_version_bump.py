@@ -1,6 +1,17 @@
+import subprocess
+from pathlib import Path
+
 import pytest
 
-from tools.check_version_bump import Bump, bumped, check_commit, parse_version, required_bump
+from tools.check_version_bump import (
+    VERSION_FILE,
+    Bump,
+    bumped,
+    check_commit,
+    check_range,
+    parse_version,
+    required_bump,
+)
 
 
 @pytest.mark.parametrize(
@@ -68,3 +79,72 @@ def test_missing_or_wrong_bump_is_explained() -> None:
     assert check_commit("docs: explain the tree", (0, 7, 0), (0, 7, 1)) == (
         "a 'none' change needs version 0.7.0 (was 0.7.0, now 0.7.1)"
     )
+
+
+class GitRepository:
+    """A throwaway git repository to run the range checks against."""
+
+    def __init__(self, folder: Path) -> None:
+        self.folder = folder
+        self.git("init", "--quiet")
+
+    def git(self, *arguments: str) -> str:
+        identity = ["-c", "user.name=Test", "-c", "user.email=test@example.com"]
+        result = subprocess.run(
+            ["git", *identity, *arguments],
+            cwd=self.folder,
+            capture_output=True,
+            text=True,
+            check=True,
+        )
+        return result.stdout.strip()
+
+    def commit(self, subject: str, version: str, amend: bool = False) -> str:
+        version_file = self.folder / VERSION_FILE
+        version_file.parent.mkdir(parents=True, exist_ok=True)
+        version_file.write_text(f'__version__ = "{version}"\n')
+        self.git("add", "--all")
+        self.git(
+            "commit", "--quiet", "--allow-empty", "-m", subject, *(["--amend"] if amend else [])
+        )
+        return self.git("rev-parse", "HEAD")
+
+
+@pytest.fixture
+def repository(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> GitRepository:
+    monkeypatch.chdir(tmp_path)
+    repository = GitRepository(tmp_path)
+    repository.commit("chore: start", "0.1.0")
+    return repository
+
+
+def problems(base: str | None, head: str) -> list[str | None]:
+    return [check.problem for check in check_range(base, head)]
+
+
+def test_an_amended_commit_is_checked_against_its_parent(repository: GitRepository) -> None:
+    replaced = repository.commit("feat: idea", "0.2.0")
+    amended = repository.commit("feat: idea, with docs", "0.2.0", amend=True)
+    assert problems(replaced, amended) == [None]
+
+
+def test_an_amend_that_breaks_the_version_still_fails(repository: GitRepository) -> None:
+    replaced = repository.commit("feat: idea", "0.2.0")
+    amended = repository.commit("feat: idea", "0.2.1", amend=True)
+    [problem] = problems(replaced, amended)
+    assert problem is not None
+    assert "needs version 0.2.0" in problem
+
+
+def test_a_replaced_commit_ci_could_not_fetch_means_checking_the_newest_only(
+    repository: GitRepository,
+) -> None:
+    head = repository.commit("feat: idea", "0.2.0")
+    assert problems("0123456789abcdef0123456789abcdef01234567", head) == [None]
+
+
+def test_every_new_commit_needs_its_own_bump(repository: GitRepository) -> None:
+    base = repository.git("rev-parse", "HEAD")
+    repository.commit("feat: one", "0.2.0")
+    head = repository.commit("feat: two", "0.2.0")
+    assert problems(base, head)[1] is not None

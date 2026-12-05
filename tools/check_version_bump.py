@@ -10,6 +10,10 @@ Commit subjects follow `type(scope): message`. The version lives in ableton_vcs/
 Usage: python -m tools.check_version_bump <base> <head>
 Checks every commit after <base> up to <head>. A <base> of all zeros (a newly pushed branch) or
 missing means: check only <head>.
+
+Amending and force-pushing is fine: <base> is then the replaced commit, and the commits after it
+are the rewritten ones, each checked against its parent. If <base> is not in this clone at all
+(CI could not fetch it), only <head> is checked.
 """
 
 import re
@@ -111,9 +115,17 @@ def _check_one(commit: str) -> CommitCheck:
 
 
 def _commits_to_check(base: str | None, head: str) -> list[str]:
-    if base is None or base == _NO_COMMIT:
+    if base is None or base == _NO_COMMIT or not _is_known_commit(base):
         return [_git("rev-parse", head)]
     return _git("rev-list", "--reverse", f"{base}..{head}").split()
+
+
+def _is_known_commit(revision: str) -> bool:
+    try:
+        _git("cat-file", "-e", f"{revision}^{{commit}}")
+    except subprocess.CalledProcessError:
+        return False
+    return True
 
 
 def _version_at(revision: str) -> Version | None:
@@ -135,6 +147,7 @@ def _format(version: Version) -> str:
 
 
 def main(arguments: list[str]) -> int:
+    sys.stdout.reconfigure(encoding="utf-8")  # type: ignore[union-attr]  # "→" on Windows consoles
     if len(arguments) not in {1, 2}:
         print(__doc__)
         return 2

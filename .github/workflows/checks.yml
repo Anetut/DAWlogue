@@ -56,6 +56,10 @@ jobs:
       - uses: actions/setup-python@v7
         with:
           python-version: "3.13"
+      - name: Fetch the replaced commit after an amend or rebase
+        if: github.event_name == 'push' && github.event.forced
+        shell: bash
+        run: git fetch --no-tags origin "${{ github.event.before }}" || true
       - name: Check each new commit's version against its type
         shell: bash
         run: |
