@@ -156,4 +156,20 @@ describe("SnapshotDetails", () => {
     expect(page.querySelector(".delete-version")).toBeNull();
     expect(page.querySelector(".delete-hint")?.textContent).toContain("can't be deleted");
   });
+
+  it("opens the version the project is on in Ableton, and only that one", async () => {
+    const fixture = TestBed.createComponent(SnapshotDetails);
+    const project = TestPayloads.branchedProject(); // on s3
+    fixture.componentRef.setInput("project", project);
+    fixture.componentRef.setInput("snapshot", project.snapshots[0]);
+    const opened = vi.fn();
+    fixture.componentInstance.openInAbleton.subscribe(opened);
+    await fixture.whenStable();
+    const page = fixture.nativeElement as HTMLElement;
+    page.querySelector<HTMLElement>(".open-in-ableton")?.click();
+    expect(opened).toHaveBeenCalledOnce();
+    fixture.componentRef.setInput("snapshot", project.snapshots[1]);
+    await fixture.whenStable();
+    expect(page.querySelector(".open-in-ableton")).toBeNull();
+  });
 });

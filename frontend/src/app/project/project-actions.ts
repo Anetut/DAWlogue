@@ -1,5 +1,6 @@
 import { Injectable, inject } from "@angular/core";
 
+import { AbletonService } from "../ableton/ableton.service";
 import { BackendService } from "../backend/backend.service";
 import type { ProjectPayload } from "../backend/models/project-payload";
 import { ToastService } from "../shared/toasts/toast.service";
@@ -12,6 +13,7 @@ import { ProjectStore } from "./project.store";
 @Injectable({ providedIn: "root" })
 export class ProjectActions {
   private readonly backend = inject(BackendService);
+  private readonly ableton = inject(AbletonService);
   private readonly store = inject(ProjectStore);
   private readonly toasts = inject(ToastService);
   private isCheckingStatus = false; // background checks never overlap
@@ -61,6 +63,14 @@ export class ProjectActions {
     } finally {
       this.store.setLoadingMessage(null);
     }
+  }
+
+  /** Open the project folder's own set (not a copy) in Ableton Live. */
+  async openInAbleton(): Promise<void> {
+    await this.run(async () => {
+      await this.ableton.openWorkingSet();
+      this.toasts.show("Opening the set in Ableton Live…", "info");
+    });
   }
 
   async saveNote(edit: NoteEdit): Promise<void> {

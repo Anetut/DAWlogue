@@ -21,6 +21,7 @@ export class SnapshotDetails {
   readonly snapshot = input<SnapshotPayload | undefined>(undefined);
   readonly restore = output<string>();
   readonly openAsCopy = output<string>();
+  readonly openInAbleton = output();
   readonly saveNote = output<NoteEdit>();
   readonly renameBranch = output<string>();
   readonly choosePreview = output<string>();

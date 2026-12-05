@@ -39,6 +39,16 @@
   }
 
   <div class="actions">
+    @if (isHead()) {
+      <button
+        type="button"
+        class="button button--primary open-in-ableton"
+        title="Open the set in your project folder in Ableton Live (not a copy)"
+        (click)="openInAbleton.emit()"
+      >
+        Open in Ableton
+      </button>
+    }
     @if (canRestore()) {
       <button
         type="button"

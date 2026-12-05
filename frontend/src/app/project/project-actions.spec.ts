@@ -20,6 +20,7 @@ function createBackendMock() {
     updateNote: vi.fn(),
     choosePreview: vi.fn(),
     downloadPreview: vi.fn(),
+    openWorkingSet: vi.fn(),
     removePreview: vi.fn(),
   };
 }
@@ -103,6 +104,23 @@ describe("ProjectActions", () => {
       "1 version of Song Project could not be read and is hidden: 20261205T150920-77e4e1.json. " +
         "The files were left untouched in .ableton-vcs/snapshots.",
     ]);
+  });
+
+  describe("openInAbleton", () => {
+    it("opens the project's own set in Live", async () => {
+      backend.openWorkingSet.mockResolvedValue(undefined);
+      await actions.openInAbleton();
+      expect(backend.openWorkingSet).toHaveBeenCalledOnce();
+      expect(shownToasts()).toEqual(["Opening the set in Ableton Live…"]);
+    });
+
+    it("says why the set could not be opened", async () => {
+      backend.openWorkingSet.mockRejectedValue(
+        new Error("'Song.als' is missing from the project folder."),
+      );
+      await actions.openInAbleton();
+      expect(shownToasts()).toEqual(["'Song.als' is missing from the project folder."]);
+    });
   });
 
   describe("recent projects", () => {
