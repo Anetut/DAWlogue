@@ -63,7 +63,7 @@ def test_track_carries_its_devices_mixer_clips_notes_and_automation() -> None:
     # Pan is automated, so only the volume is a static setting.
     assert (track.mixer.volume, track.mixer.pan) == (0.5, None)
     assert [(clip.start_beat, clip.end_beat) for clip in track.arrangement_clips] == [(8, 12)]
-    assert len(track.notes) == 1
+    assert len(track.all_notes) == 1
 
 
 @pytest.mark.parametrize(

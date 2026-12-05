@@ -50,6 +50,11 @@ class ClipSummary:
     gain: float | None = None  # audio clips: linear clip gain
     transpose: float | None = None  # audio clips: semitones (fine tuning as a fraction)
     warp_fingerprint: str | None = None  # audio clips: the warp markers
+    sample_path: str | None = None  # audio clips: the sample it plays (as in sample_paths)
+    # MIDI clips: one fingerprint per note, as TrackSummary.notes, and one for all the notes as
+    # they play in the song (see note_set_fingerprint.py). Empty/None in records made before 0.10.0.
+    notes: tuple[str, ...] = ()
+    played_notes_fingerprint: str | None = None
 
 
 @dataclass(frozen=True, slots=True)
@@ -68,8 +73,14 @@ class TrackSummary:
     mixer: MixerSummary = MixerSummary()
     arrangement_clips: tuple[ClipSummary, ...] = ()
     # One short fingerprint per MIDI note (pitch, time, length, velocity), sorted. Times are
-    # relative to the clip, so moving a clip does not count as changing its notes.
+    # relative to the clip, so moving a clip does not count as changing its notes. Since 0.10.0
+    # these are the session clips' notes; arrangement clips keep their own (ClipSummary.notes).
     notes: tuple[str, ...] = ()
+
+    @property
+    def all_notes(self) -> tuple[str, ...]:
+        """Every MIDI note on the track, from session and arrangement clips."""
+        return self.notes + tuple(note for clip in self.arrangement_clips for note in clip.notes)
 
 
 @dataclass(frozen=True, slots=True)

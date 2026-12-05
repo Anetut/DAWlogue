@@ -6,7 +6,7 @@ from ableton_vcs.als.parts.automation import find_automated_target_ids, summariz
 from ableton_vcs.als.parts.clips import summarize_arrangement_clips
 from ableton_vcs.als.parts.devices import summarize_devices
 from ableton_vcs.als.parts.mixer import summarize_mixer
-from ableton_vcs.als.parts.notes import read_notes
+from ableton_vcs.als.parts.notes import read_session_notes
 from ableton_vcs.als.xml_values import is_switched_on, value_at
 from ableton_vcs.core.models.project_summary import TrackKind, TrackSummary
 
@@ -52,7 +52,7 @@ def _summarize_track(track_element: ElementTree.Element, kind: TrackKind) -> Tra
         color=_read_color(track_element),
         mixer=summarize_mixer(track_element, automated_target_ids),
         arrangement_clips=tuple(summarize_arrangement_clips(track_element)),
-        notes=tuple(read_notes(track_element)),
+        notes=tuple(read_session_notes(track_element)),
     )
 
 

@@ -42,6 +42,12 @@ def _collect_paths(
     return sorted(paths)
 
 
+def read_clip_sample_path(clip: ElementTree.Element) -> str | None:
+    """The sample an audio clip plays, written as in find_sample_paths."""
+    file_reference = clip.find("SampleRef/FileRef")
+    return _read_sample_path(file_reference) if file_reference is not None else None
+
+
 def _is_external(file_reference: ElementTree.Element) -> bool:
     path_type = _read_value(file_reference, "RelativePathType")
     if path_type == _RELATIVE_TO_PROJECT or path_type in _ABLETON_LIBRARY:

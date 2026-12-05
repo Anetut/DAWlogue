@@ -14,6 +14,10 @@ from ableton_vcs.core.models.project_summary import (
     TrackSummary,
 )
 from ableton_vcs.core.models.snapshot import PreviewAttachment, Snapshot
+from ableton_vcs.storage.records.project_summary_serialization import (
+    project_summary_from_json,
+    project_summary_to_json,
+)
 from ableton_vcs.storage.records.snapshot_records import SnapshotRecords
 
 
@@ -44,7 +48,16 @@ def make_full_snapshot() -> Snapshot:
                     color="15",
                     mixer=MixerSummary(volume=0.5, pan=-0.25, sends=(1.0, None)),
                     arrangement_clips=(
-                        ClipSummary(8.0, 16.0, gain=0.7, transpose=-1.5, warp_fingerprint="w1"),
+                        ClipSummary(
+                            8.0,
+                            16.0,
+                            gain=0.7,
+                            transpose=-1.5,
+                            warp_fingerprint="w1",
+                            sample_path="Samples/a.wav",
+                            notes=("n1",),
+                            played_notes_fingerprint="p1",
+                        ),
                     ),
                     notes=("a1b2c3d4", "a1b2c3d4"),
                 ),
@@ -76,3 +89,13 @@ def test_each_snapshot_is_one_json_file_named_by_its_id(tmp_path: Path) -> None:
 
 def test_missing_folder_means_no_snapshots(tmp_path: Path) -> None:
     assert SnapshotRecords(tmp_path / "snapshots").load_all() == []
+
+
+def test_clips_recorded_before_0_10_0_load_without_sample_and_notes() -> None:
+    summary = make_full_snapshot().project_summary
+    assert summary is not None
+    data = project_summary_to_json(summary)
+    for clip in data["tracks"][0]["arrangement_clips"]:
+        del clip["sample"], clip["notes"], clip["played"]
+    [clip] = project_summary_from_json(data).tracks[0].arrangement_clips
+    assert (clip.sample_path, clip.notes, clip.played_notes_fingerprint) == (None, (), None)

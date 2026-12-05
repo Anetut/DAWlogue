@@ -1,4 +1,4 @@
-"""Read a track's arrangement clips: where each sits, plus gain, transpose and warp markers.
+"""Read a track's arrangement clips: where each sits, its clip edits, sample and notes.
 
 Arrangement clips live under <ArrangerAutomation>; session clips sit in clip slots and take-lane
 clips (Live 12 comping) under <TakeLanes>, and neither has a place in the song.
@@ -7,6 +7,8 @@ clips (Live 12 comping) under <TakeLanes>, and neither has a place in the song.
 import xml.etree.ElementTree as ElementTree
 
 from ableton_vcs.als.fingerprints import describe_without_ids, fingerprint
+from ableton_vcs.als.parts.notes import fingerprint_played_notes, read_clip_notes
+from ableton_vcs.als.parts.samples import read_clip_sample_path
 from ableton_vcs.als.xml_values import float_at
 from ableton_vcs.core.models.project_summary import ClipSummary
 
@@ -33,6 +35,9 @@ def _summarize_clip(clip: ElementTree.Element) -> ClipSummary:
         gain=float_at(clip, "SampleVolume") if is_audio else None,
         transpose=_read_transpose(clip) if is_audio else None,
         warp_fingerprint=_fingerprint_warp_markers(clip) if is_audio else None,
+        sample_path=read_clip_sample_path(clip) if is_audio else None,
+        notes=() if is_audio else tuple(read_clip_notes(clip)),
+        played_notes_fingerprint=None if is_audio else fingerprint_played_notes(clip),
     )
 
 

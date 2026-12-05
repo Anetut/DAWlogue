@@ -22,6 +22,7 @@ Tested with sets from Live 10.1 and Live 12.4.
 | Number of clips, deactivated clips | `'Vox': clips 4 → 6` |
 | Clips moved or resized in the arrangement | `'Drums': 2 clips moved or resized` |
 | Clip edits: gain, transpose, warp markers | `'Vox': gain changed on 1 clip` |
+| Consolidated clips (Ctrl+J) | `'Drums': 2 clips consolidated into 1` |
 | MIDI notes | `'Keys': notes 12 added, 3 removed` |
 | Arrangement automation, per parameter | `'Lead': automation changed: Reverb: Room Size` |
 | Samples used | `2 new samples used` |
@@ -31,6 +32,10 @@ A few details:
 - **Notes:** an edited note (moved, longer, louder) counts as one removed and one added.
 - **Clips** are counted, not named. Live renumbers clips on some saves, so the summary can say
   how many moved, not which.
+- **Consolidate** is recognised when the new clip covers the old ones and either plays a sample
+  from Live's `Samples/Processed/Consolidate` folder (audio) or plays exactly the same notes at
+  the same song positions (MIDI). Clips merged any other way are reported as clips removed and
+  resized. Snapshots made before 0.10.0 lack the MIDI details, so only audio is recognised there.
 - **Tracks with the same name** are told apart by type, then by their order in Live:
   `'Bass' (group)`, `'Right' (audio 2)`.
 - **Automated settings:** a mixer setting or device parameter that is automated is described

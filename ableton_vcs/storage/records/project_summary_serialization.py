@@ -1,7 +1,8 @@
 """Convert a ProjectSummary to and from the JSON stored inside each snapshot record.
 
 Keys are required when reading: a missing key means a damaged record, and the caller turns the
-KeyError into a HistoryStoreError.
+KeyError into a HistoryStoreError. The exception: keys added after a record format was in use
+("sample", "notes" and "played" on clips, since 0.10.0) are optional, so older records still load.
 """
 
 from typing import Any
@@ -116,6 +117,9 @@ def _clip_to_json(clip: ClipSummary) -> JsonObject:
         "gain": clip.gain,
         "transpose": clip.transpose,
         "warp": clip.warp_fingerprint,
+        "sample": clip.sample_path,
+        "notes": list(clip.notes),
+        "played": clip.played_notes_fingerprint,
     }
 
 
@@ -126,4 +130,7 @@ def _clip_from_json(data: JsonObject) -> ClipSummary:
         gain=data["gain"],
         transpose=data["transpose"],
         warp_fingerprint=data["warp"],
+        sample_path=data.get("sample"),
+        notes=tuple(data.get("notes", ())),
+        played_notes_fingerprint=data.get("played"),
     )

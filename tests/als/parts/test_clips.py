@@ -30,9 +30,18 @@ def test_reads_position_gain_and_transpose_in_song_order() -> None:
     assert (second.start_beat, second.end_beat) == (16, 32)
 
 
-def test_midi_clips_have_position_only() -> None:
-    [clip] = read_clips(make_midi_clip_xml(notes=(), start=4, end=8))
-    assert clip == ClipSummary(start_beat=4, end_beat=8)
+def test_midi_clips_have_position_and_notes() -> None:
+    [clip] = read_clips(make_midi_clip_xml(notes=((60, 0, 1, 100),), start=4, end=8))
+    assert (clip.start_beat, clip.end_beat, clip.gain, clip.sample_path) == (4, 8, None, None)
+    assert len(clip.notes) == 1
+    assert clip.played_notes_fingerprint is not None
+
+
+def test_audio_clips_know_their_sample() -> None:
+    clips_xml = make_arrangement_audio_clip_xml(0, 8, sample_path="Samples/Recorded/vox.wav")
+    [clip] = read_clips(clips_xml)
+    assert clip.sample_path == "Samples/Recorded/vox.wav"
+    assert clip.notes == ()
 
 
 def test_session_clips_are_not_in_the_arrangement() -> None:

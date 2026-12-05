@@ -50,3 +50,11 @@ def test_initial_snapshot_describes_project() -> None:
     assert describe_initial_snapshot(summary, file_count=3).lines == (
         "First snapshot: 1 track, 98 BPM, 3 files",
     )
+
+
+def test_a_sample_rendered_by_consolidate_is_not_a_new_sample() -> None:
+    older = make_project_summary(samples=("Samples/Recorded/take.wav",))
+    newer = make_project_summary(
+        samples=("Samples/Recorded/take.wav", "Samples/Processed/Consolidate/take [1].wav")
+    )
+    assert summarize_changes(older, newer, FileChanges()).lines == ("No file changes",)

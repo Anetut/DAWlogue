@@ -145,6 +145,7 @@ def make_arrangement_audio_clip_xml(
     cents: int = 0,
     warp_beats: tuple[float, ...] = (0,),
     clip_id: int = 0,
+    sample_path: str = "Samples/Recorded/take.wav",
 ) -> str:
     markers = "".join(
         f'<WarpMarker Id="{clip_id + index}" SecTime="{index}" BeatTime="{beat}" />'
@@ -156,11 +157,25 @@ def make_arrangement_audio_clip_xml(
         <PitchCoarse Value="{semitones}" /><PitchFine Value="{cents}" />
         <SampleVolume Value="{gain}" />
         <WarpMarkers>{markers}</WarpMarkers>
+        <SampleRef><FileRef>
+          <RelativePathType Value="3" /><RelativePath Value="{sample_path}" />
+        </FileRef></SampleRef>
       </AudioClip>"""
 
 
-def make_midi_clip_xml(notes: tuple[Note, ...], start: float = 0, end: float = 4) -> str:
-    """A MIDI clip; notes are grouped per pitch into <KeyTrack>s, as Live stores them."""
+def make_midi_clip_xml(
+    notes: tuple[Note, ...],
+    start: float = 0,
+    end: float = 4,
+    loop: tuple[float, float] | None = None,
+    start_marker: float = 0,
+) -> str:
+    """A MIDI clip; notes are grouped per pitch into <KeyTrack>s, as Live stores them.
+
+    `loop` (loop start, loop end in clip time) makes it a looped clip; otherwise it plays once from
+    `start_marker`.
+    """
+    loop_start, loop_end = loop if loop else (start_marker, start_marker + end - start)
     key_tracks = "".join(
         f'<KeyTrack><MidiKey Value="{pitch}" /><Notes><MidiNoteEvent Time="{time}" '
         f'Duration="{length}" Velocity="{velocity}" NoteId="{index}" /></Notes></KeyTrack>'
@@ -169,6 +184,11 @@ def make_midi_clip_xml(notes: tuple[Note, ...], start: float = 0, end: float = 4
     return f"""
       <MidiClip Id="0">
         <CurrentStart Value="{start}" /><CurrentEnd Value="{end}" />
+        <Loop>
+          <LoopStart Value="{loop_start}" /><LoopEnd Value="{loop_end}" />
+          <StartRelative Value="{start_marker - loop_start if loop else 0}" />
+          <LoopOn Value="{xml_bool(loop is not None)}" />
+        </Loop>
         <Notes><KeyTracks>{key_tracks}</KeyTracks></Notes>
       </MidiClip>"""
 

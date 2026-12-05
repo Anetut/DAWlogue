@@ -4,6 +4,7 @@ Song-wide changes (tempo, time signature, samples, files) are described here; tr
 locators by their own modules in `core/changes/`.
 """
 
+from ableton_vcs.core.changes.consolidation import is_consolidated_sample
 from ableton_vcs.core.changes.locators import describe_locator_changes
 from ableton_vcs.core.changes.tracks import describe_track_changes
 from ableton_vcs.core.changes.wording import count
@@ -62,7 +63,12 @@ def _describe_time_signature_change(older: ProjectSummary, newer: ProjectSummary
 
 
 def _describe_sample_changes(older: ProjectSummary, newer: ProjectSummary) -> list[str]:
-    added_count = len(set(newer.sample_paths) - set(older.sample_paths))
+    # Samples rendered by Consolidate are the new clips' audio, already described with the clips.
+    added_count = sum(
+        1
+        for path in set(newer.sample_paths) - set(older.sample_paths)
+        if not is_consolidated_sample(path)
+    )
     removed_count = len(set(older.sample_paths) - set(newer.sample_paths))
     lines = []
     if added_count:

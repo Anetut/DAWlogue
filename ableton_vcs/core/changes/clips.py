@@ -1,11 +1,15 @@
-"""Describe clip changes on one track: counts, moves, clip edits and MIDI notes.
+"""Describe clip changes on one track: consolidations, counts, moves, clip edits and MIDI notes.
 
 Clips have no id that survives every save (Live 10 renumbers them), so clips are compared by what
 they are: a clip whose position is new while an old position disappeared counts as moved.
+Consolidated clips are described once and then left out of everything else.
 """
 
+from collections import Counter
 from collections.abc import Hashable, Iterable
+from dataclasses import replace
 
+from ableton_vcs.core.changes.consolidation import Consolidation, find_consolidations
 from ableton_vcs.core.changes.wording import count, count_differences
 from ableton_vcs.core.models.project_summary import ClipSummary, TrackSummary
 
@@ -18,7 +22,12 @@ _CLIP_EDIT_NAME_BY_FIELD = {
 
 
 def describe_clip_changes(old: TrackSummary, new: TrackSummary, track_label: str) -> list[str]:
-    lines = []
+    consolidations = find_consolidations(old.arrangement_clips, new.arrangement_clips)
+    lines = [
+        f"{track_label}: {count(len(consolidation.merged), 'clip')} consolidated into 1"
+        for consolidation in consolidations
+    ]
+    old, new = _without_consolidated_clips(old, new, consolidations)
     if old.clip_count != new.clip_count:
         lines.append(f"{track_label}: clips {old.clip_count} → {new.clip_count}")
     if old.deactivated_clip_count != new.deactivated_clip_count:
@@ -39,8 +48,28 @@ def describe_clip_changes(old: TrackSummary, new: TrackSummary, track_label: str
     return lines
 
 
+def _without_consolidated_clips(
+    old: TrackSummary, new: TrackSummary, consolidations: list[Consolidation]
+) -> tuple[TrackSummary, TrackSummary]:
+    """Both tracks as if the consolidated clips had never been there: nothing left to report."""
+    merged = Counter(clip for consolidation in consolidations for clip in consolidation.merged)
+    results = Counter(consolidation.result for consolidation in consolidations)
+    return _without_clips(old, merged), _without_clips(new, results)
+
+
+def _without_clips(track: TrackSummary, clips: Counter[ClipSummary]) -> TrackSummary:
+    if not clips:
+        return track
+    remaining = list((Counter(track.arrangement_clips) - clips).elements())
+    return replace(
+        track,
+        clip_count=track.clip_count - clips.total(),
+        arrangement_clips=tuple(sorted(remaining, key=lambda c: (c.start_beat, c.end_beat))),
+    )
+
+
 def _describe_note_changes(old: TrackSummary, new: TrackSummary, track_label: str) -> list[str]:
-    removed, added = count_differences(old.notes, new.notes)
+    removed, added = count_differences(old.all_notes, new.all_notes)
     parts = []
     if added:
         parts.append(f"{added} added")
