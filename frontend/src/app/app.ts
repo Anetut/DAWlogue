@@ -9,6 +9,7 @@ import { SnapshotDialogService } from "./dialogs/snapshot/snapshot-dialog.servic
 import { UnsavedChangesDialogService } from "./dialogs/unsaved-changes/unsaved-changes-dialog.service";
 import { HeaderBar } from "./header-bar/header-bar";
 import { HistoryTree } from "./history-tree/history-tree";
+import { PreviewPlaybackService } from "./preview-playback/preview-playback.service";
 import { ProjectActions } from "./project/project-actions";
 import { ProjectStore } from "./project/project.store";
 import { Toasts } from "./shared/toasts/toasts";
@@ -38,6 +39,7 @@ export class App {
   protected readonly externalSamplesDialog = inject(ExternalSamplesDialogService);
   protected readonly unsavedChangesDialog = inject(UnsavedChangesDialogService);
   protected readonly renameBranchDialog = inject(RenameBranchDialogService);
+  protected readonly previewPlayback = inject(PreviewPlaybackService);
 
   constructor() {
     void this.actions.start();

@@ -16,7 +16,9 @@
       class="tree"
       [project]="project"
       [selectedSnapshotId]="store.selectedSnapshotId()"
+      [playingSnapshotId]="previewPlayback.playingSnapshotId()"
       (selectSnapshot)="store.select($event)"
+      (togglePreview)="previewPlayback.toggle($event)"
     />
     <app-snapshot-details
       [project]="project"

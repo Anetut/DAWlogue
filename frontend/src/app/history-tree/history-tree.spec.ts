@@ -68,4 +68,32 @@ describe("HistoryTree", () => {
     const { page } = await renderTree(TestPayloads.project({ snapshots: [] }));
     expect(page.textContent).toContain("No snapshots yet.");
   });
+
+  it("plays a preview from its card without selecting the card", async () => {
+    const fixture = TestBed.createComponent(HistoryTree);
+    const project = TestPayloads.project({
+      snapshots: [TestPayloads.snapshot({ previewFileName: "mix.wav", previewUrl: "u" })],
+    });
+    fixture.componentRef.setInput("project", project);
+    const selected = vi.fn();
+    const toggled = vi.fn();
+    fixture.componentInstance.selectSnapshot.subscribe(selected);
+    fixture.componentInstance.togglePreview.subscribe(toggled);
+    await fixture.whenStable();
+    const page = fixture.nativeElement as HTMLElement;
+    const play = page.querySelector<HTMLElement>(".play");
+    expect(play?.getAttribute("aria-label")).toBe("Play preview of v1.0");
+    play?.click();
+    expect(toggled).toHaveBeenCalledWith("s1");
+    expect(selected).not.toHaveBeenCalled();
+    fixture.componentRef.setInput("playingSnapshotId", "s1");
+    await fixture.whenStable();
+    expect(play?.textContent.trim()).toBe("■");
+    expect(play?.getAttribute("aria-label")).toBe("Stop preview of v1.0");
+  });
+
+  it("shows no play button for a version without a preview", async () => {
+    const { page } = await renderTree(TestPayloads.project());
+    expect(page.querySelector(".play")).toBeNull();
+  });
 });

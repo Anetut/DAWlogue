@@ -61,7 +61,21 @@
             <span class="tag tag--muted">auto</span>
           }
           @if (card.snapshot.previewUrl) {
-            <span class="preview-mark" title="Has an audio preview">♪</span>
+            @let isPlaying = card.snapshot.id === playingSnapshotId();
+            <button
+              type="button"
+              class="play"
+              [class.play--playing]="isPlaying"
+              [attr.aria-label]="
+                (isPlaying ? 'Stop preview of ' : 'Play preview of ') + card.snapshot.label
+              "
+              [title]="isPlaying ? 'Stop preview' : 'Play preview'"
+              (click)="onPlayClick($event, card.snapshot.id)"
+              (keydown.enter)="$event.stopPropagation()"
+              (keydown.space)="$event.stopPropagation()"
+            >
+              {{ isPlaying ? "■" : "▶" }}
+            </button>
           }
           <span class="time">{{ card.relativeTime }}</span>
         </div>

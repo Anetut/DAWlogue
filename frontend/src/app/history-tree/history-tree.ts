@@ -6,7 +6,7 @@ import { SnapshotCardUtils } from "./utils/snapshot-card.utils";
 
 /**
  * The version tree, git-graph style: an SVG with lanes and connecting lines on the left, one
- * card per snapshot on the right.
+ * card per snapshot on the right. A version with an audio preview has a ▶/■ button on its card.
  */
 @Component({
   selector: "app-history-tree",
@@ -17,9 +17,17 @@ import { SnapshotCardUtils } from "./utils/snapshot-card.utils";
 export class HistoryTree {
   readonly project = input.required<ProjectPayload>();
   readonly selectedSnapshotId = input<string | null>(null);
+  readonly playingSnapshotId = input<string | null>(null);
   readonly selectSnapshot = output<string>();
+  readonly togglePreview = output<string>();
 
   protected readonly rowHeight = GraphGeometryUtils.ROW_HEIGHT_PX;
   protected readonly geometry = computed(() => GraphGeometryUtils.compute(this.project()));
   protected readonly cards = computed(() => SnapshotCardUtils.fromProject(this.project()));
+
+  /** Plays without selecting: the click must not reach the card. */
+  protected onPlayClick(event: Event, snapshotId: string): void {
+    event.stopPropagation();
+    this.togglePreview.emit(snapshotId);
+  }
 }

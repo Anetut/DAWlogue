@@ -5,12 +5,14 @@
     <div class="player-row">
       <!-- The player's own ⋮ menu is hidden: its Download cannot work in the app window. -->
       <audio
+        #player
         class="player"
         controls
         controlslist="nodownload noplaybackrate noremoteplayback"
         disableremoteplayback
         preload="metadata"
         [src]="previewUrl"
+        (play)="playback.stop()"
       ></audio>
       <app-menu-button
         label="Preview actions"
