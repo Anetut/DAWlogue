@@ -60,6 +60,9 @@
           @if (card.snapshot.isAutomatic) {
             <span class="tag tag--muted">auto</span>
           }
+          @if (card.snapshot.previewUrl) {
+            <span class="preview-mark" title="Has an audio preview">♪</span>
+          }
           <span class="time">{{ card.relativeTime }}</span>
         </div>
         <div class="summary">{{ card.summary }}</div>

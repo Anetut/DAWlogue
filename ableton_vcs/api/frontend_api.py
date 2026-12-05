@@ -24,7 +24,7 @@ from ableton_vcs.api.payloads import (
     UnsavedChangesPayload,
     WorkingStatusPayload,
 )
-from ableton_vcs.api.ports import AbletonApp, NativeDialogs
+from ableton_vcs.api.ports import AbletonApp, NativeDialogs, PreviewServer
 from ableton_vcs.api.serializers import (
     serialize_copy,
     serialize_external_samples,
@@ -39,6 +39,12 @@ from ableton_vcs.errors import AbletonVcsError
 from ableton_vcs.services.ableton_sets import existing_set_path, working_set_path
 from ableton_vcs.services.app_session import AppSession
 from ableton_vcs.services.external_samples import list_current_external_samples
+from ableton_vcs.services.preview_service import (
+    attach_preview,
+    get_preview_file,
+    remove_preview,
+    save_preview_copy,
+)
 from ableton_vcs.services.restore_service import (
     restore_as_named_copy,
     restore_into_working_project,
@@ -74,10 +80,17 @@ def _exclusive_frontend_call[**Parameters, Result](
 class FrontendApi:
     """Facade exposing the application's use cases to the web frontend."""
 
-    def __init__(self, session: AppSession, dialogs: NativeDialogs, ableton: AbletonApp) -> None:
+    def __init__(
+        self,
+        session: AppSession,
+        dialogs: NativeDialogs,
+        ableton: AbletonApp,
+        previews: PreviewServer,
+    ) -> None:
         self._session = session
         self._dialogs = dialogs
         self._ableton = ableton
+        self._previews = previews
         self._lock = threading.RLock()
 
     # Project
@@ -142,6 +155,36 @@ class FrontendApi:
         samples = list_current_external_samples(self._session.repository)
         return serialize_external_samples(samples)
 
+    # Audio previews
+
+    @_exclusive_frontend_call
+    def choose_preview(self, snapshot_id: str) -> ProjectPayload | None:
+        """Ask for an audio file (a mix exported from Ableton) and attach it to the version.
+
+        None when the file choice is cancelled.
+        """
+        self._session.repository.get_snapshot(snapshot_id)  # fail before asking for a file
+        audio_file = self._dialogs.choose_audio_file()
+        if audio_file is None:
+            return None
+        attach_preview(self._session.repository, snapshot_id, audio_file)
+        return self._project_payload()
+
+    @_exclusive_frontend_call
+    def remove_preview(self, snapshot_id: str) -> ProjectPayload:
+        remove_preview(self._session.repository, snapshot_id)
+        return self._project_payload()
+
+    @_exclusive_frontend_call
+    def download_preview(self, snapshot_id: str) -> str | None:
+        """Ask where to download the version's audio preview to; the saved path, or None."""
+        _stored_path, file_name = get_preview_file(self._session.repository, snapshot_id)
+        target = self._dialogs.choose_save_path(file_name)
+        if target is None:
+            return None
+        save_preview_copy(self._session.repository, snapshot_id, target)
+        return str(target)
+
     # Restore and copies
 
     @_exclusive_frontend_call
@@ -177,4 +220,4 @@ class FrontendApi:
 
     def _project_payload(self) -> ProjectPayload:
         repository = self._session.repository
-        return serialize_project(repository, get_working_status(repository))
+        return serialize_project(repository, get_working_status(repository), self._previews)

@@ -1,0 +1,28 @@
+<button
+  #trigger
+  type="button"
+  class="trigger"
+  aria-haspopup="menu"
+  [attr.aria-expanded]="isOpen()"
+  [attr.aria-label]="label()"
+  [title]="label()"
+  (click)="toggle()"
+>
+  ⋮
+</button>
+
+@if (isOpen()) {
+  <div
+    class="menu"
+    role="menu"
+    tabindex="-1"
+    [attr.aria-label]="label()"
+    (keydown)="onMenuKeydown($event)"
+  >
+    @for (item of items(); track item.id) {
+      <button #item type="button" class="menu-item" role="menuitem" (click)="choose(item)">
+        {{ item.label }}
+      </button>
+    }
+  </div>
+}

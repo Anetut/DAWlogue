@@ -1,4 +1,4 @@
-"""Assemble the application (session, API, dialogs, Ableton) and run the window."""
+"""Assemble the application (session, preview server, API, dialogs, Ableton) and run the window."""
 
 import logging
 
@@ -9,7 +9,9 @@ from ableton_vcs.constants import APP_NAME
 from ableton_vcs.desktop.ableton_app import WindowsAbletonApp
 from ableton_vcs.desktop.frontend_location import resolve_frontend_url
 from ableton_vcs.desktop.native_dialogs import PywebviewDialogs
+from ableton_vcs.desktop.preview_media_server import PreviewMediaServer
 from ableton_vcs.services.app_session import AppSession
+from ableton_vcs.services.preview_service import get_preview_file
 
 INITIAL_WINDOW_WIDTH = 1200
 INITIAL_WINDOW_HEIGHT = 760
@@ -21,10 +23,13 @@ def run_app(use_dev_server: bool = False) -> None:
     logging.basicConfig(level=logging.INFO)
     session = AppSession.create_default()
     dialogs = PywebviewDialogs()
+    previews = PreviewMediaServer(
+        lambda snapshot_id: get_preview_file(session.repository, snapshot_id)
+    )
     window = webview.create_window(
         APP_NAME,
         url=resolve_frontend_url(use_dev_server),
-        js_api=FrontendApi(session, dialogs, WindowsAbletonApp()),
+        js_api=FrontendApi(session, dialogs, WindowsAbletonApp(), previews),
         width=INITIAL_WINDOW_WIDTH,
         height=INITIAL_WINDOW_HEIGHT,
         min_size=MINIMUM_WINDOW_SIZE,
@@ -33,4 +38,8 @@ def run_app(use_dev_server: bool = False) -> None:
     if window is None:
         raise RuntimeError("pywebview could not create the application window.")
     dialogs.attach_window(window)
-    webview.start(debug=use_dev_server)
+    previews.start()
+    try:
+        webview.start(debug=use_dev_server)
+    finally:
+        previews.stop()

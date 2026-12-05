@@ -20,13 +20,23 @@ from tests.builders.projects import SongProject
 
 
 class FakeDialogs:
-    """Stands in for the native folder picker: returns whatever the test put in `next_folder`."""
+    """Stands in for the native pickers: they return the `next_...` path the test set."""
 
     def __init__(self) -> None:
         self.next_folder: Path | None = None
+        self.next_file: Path | None = None
+        self.next_save_path: Path | None = None
+        self.suggested_file_names: list[str] = []
 
     def choose_folder(self) -> Path | None:
         return self.next_folder
+
+    def choose_audio_file(self) -> Path | None:
+        return self.next_file
+
+    def choose_save_path(self, suggested_file_name: str) -> Path | None:
+        self.suggested_file_names.append(suggested_file_name)
+        return self.next_save_path
 
 
 class FakeAbletonApp:
@@ -41,6 +51,11 @@ class FakeAbletonApp:
 
     def open_set(self, set_path: Path) -> None:
         self.opened_sets.append(set_path)
+
+
+class FakePreviewServer:
+    def url_for(self, snapshot_id: str, version: str) -> str:
+        return f"preview://{snapshot_id}?v={version}"
 
 
 @pytest.fixture
@@ -62,7 +77,7 @@ def settings_file(tmp_path: Path) -> AppSettingsFile:
 def api(
     dialogs: FakeDialogs, ableton: FakeAbletonApp, settings_file: AppSettingsFile
 ) -> FrontendApi:
-    return FrontendApi(AppSession(settings_file), dialogs, ableton)
+    return FrontendApi(AppSession(settings_file), dialogs, ableton, FakePreviewServer())
 
 
 @pytest.fixture
@@ -106,7 +121,7 @@ def test_working_status_shows_unsaved_changes(
 def test_last_project_is_reopened(
     dialogs: FakeDialogs, ableton: FakeAbletonApp, settings_file: AppSettingsFile
 ) -> None:
-    fresh_api = FrontendApi(AppSession(settings_file), dialogs, ableton)
+    fresh_api = FrontendApi(AppSession(settings_file), dialogs, ableton, FakePreviewServer())
     reopened = fresh_api.reopen_last_project()
     assert reopened is not None
     assert reopened["name"] == "Song Project"
@@ -370,3 +385,60 @@ def test_renames_a_branch_and_an_empty_name_restores_the_automatic_one(
 def test_renaming_an_unknown_branch_is_a_readable_error(open_api: FrontendApi) -> None:
     with pytest.raises(SnapshotNotFoundError):
         open_api.rename_branch("missing", "x")
+
+
+def test_attaches_a_chosen_audio_file_to_a_version(
+    open_api: FrontendApi, dialogs: FakeDialogs, tmp_path: Path
+) -> None:
+    snapshot_id = open_api.create_snapshot("v1.0", "")["snapshotId"]
+    assert open_api.get_project()["snapshots"][0]["previewUrl"] is None
+    dialogs.next_file = tmp_path / "mix.wav"
+    dialogs.next_file.write_bytes(b"RIFF mix")
+    project = open_api.choose_preview(snapshot_id)
+    assert project is not None
+    newest = project["snapshots"][0]
+    assert newest["previewFileName"] == "mix.wav"
+    assert (newest["previewUrl"] or "").startswith(f"preview://{snapshot_id}?v=")
+
+
+def test_cancelling_the_audio_file_choice_attaches_nothing(
+    open_api: FrontendApi, dialogs: FakeDialogs
+) -> None:
+    snapshot_id = open_api.create_snapshot("v1.0", "")["snapshotId"]
+    dialogs.next_file = None
+    assert open_api.choose_preview(snapshot_id) is None
+    assert open_api.get_project()["snapshots"][0]["previewUrl"] is None
+
+
+def test_downloads_a_preview_under_its_own_name(
+    open_api: FrontendApi, dialogs: FakeDialogs, tmp_path: Path
+) -> None:
+    snapshot_id = open_api.create_snapshot("v1.0", "")["snapshotId"]
+    dialogs.next_file = tmp_path / "mix.wav"
+    dialogs.next_file.write_bytes(b"RIFF mix")
+    open_api.choose_preview(snapshot_id)
+    dialogs.next_save_path = tmp_path / "Desktop" / "mix copy.wav"
+    dialogs.next_save_path.parent.mkdir()
+    assert open_api.download_preview(snapshot_id) == str(dialogs.next_save_path)
+    assert dialogs.suggested_file_names == ["mix.wav"]
+    assert dialogs.next_save_path.read_bytes() == b"RIFF mix"
+
+
+def test_cancelling_the_download_writes_nothing(
+    open_api: FrontendApi, dialogs: FakeDialogs, tmp_path: Path
+) -> None:
+    snapshot_id = open_api.create_snapshot("v1.0", "")["snapshotId"]
+    dialogs.next_file = tmp_path / "mix.wav"
+    dialogs.next_file.write_bytes(b"RIFF mix")
+    open_api.choose_preview(snapshot_id)
+    assert open_api.download_preview(snapshot_id) is None
+
+
+def test_removes_a_preview(open_api: FrontendApi, dialogs: FakeDialogs, tmp_path: Path) -> None:
+    snapshot_id = open_api.create_snapshot("v1.0", "")["snapshotId"]
+    dialogs.next_file = tmp_path / "mix.wav"
+    dialogs.next_file.write_bytes(b"RIFF mix")
+    open_api.choose_preview(snapshot_id)
+    project = open_api.remove_preview(snapshot_id)
+    assert project["snapshots"][0]["previewUrl"] is None
+    assert project["snapshots"][0]["previewFileName"] is None

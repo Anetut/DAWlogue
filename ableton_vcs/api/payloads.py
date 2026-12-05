@@ -28,6 +28,8 @@ class SnapshotPayload(TypedDict):
     tempoBpm: float | None
     trackCount: int | None
     fileCount: int
+    previewFileName: str | None  # the attached audio file, e.g. "mix.wav"
+    previewUrl: str | None  # where the player streams it from
     externalSampleCount: int  # samples this version used from outside the project folder
     totalSizeBytes: int
 

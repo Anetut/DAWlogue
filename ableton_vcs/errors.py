@@ -34,7 +34,7 @@ class RestoreError(AbletonVcsError):
 
 
 class PreviewError(AbletonVcsError):
-    """No exported audio could be found or attached."""
+    """An audio preview could not be attached, found or saved."""
 
 
 class FrontendNotBuiltError(AbletonVcsError):

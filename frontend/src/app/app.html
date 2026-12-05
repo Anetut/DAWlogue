@@ -22,6 +22,9 @@
       (openAsCopy)="copyDialog.copy($event)"
       (saveNote)="actions.saveNote($event)"
       (renameBranch)="renameBranchDialog.open($event)"
+      (choosePreview)="actions.choosePreview($event)"
+      (downloadPreview)="actions.downloadPreview($event)"
+      (removePreview)="actions.removePreview($event)"
     />
   </main>
 } @else {

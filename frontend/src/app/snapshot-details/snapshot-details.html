@@ -59,6 +59,13 @@
     </button>
   </div>
 
+  <app-preview-panel
+    [snapshot]="snapshot"
+    (choosePreview)="choosePreview.emit(snapshot.id)"
+    (downloadPreview)="downloadPreview.emit(snapshot.id)"
+    (removePreview)="removePreview.emit(snapshot.id)"
+  />
+
   <section class="section">
     <h3 class="section-title">What changed</h3>
     <ul class="changes">

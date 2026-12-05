@@ -28,6 +28,8 @@ export class TestPayloads {
       fileCount: 1,
       externalSampleCount: 0,
       totalSizeBytes: 2048,
+      previewFileName: null,
+      previewUrl: null,
       ...overrides,
     };
   }

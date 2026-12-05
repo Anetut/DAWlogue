@@ -12,6 +12,7 @@ from ableton_vcs.api.payloads import (
     UnsavedChangesPayload,
     WorkingStatusPayload,
 )
+from ableton_vcs.api.ports import PreviewServer
 from ableton_vcs.core.history_graph import HistoryGraph
 from ableton_vcs.core.models.graph_node import GraphNode
 from ableton_vcs.services.external_samples import ExternalSample, find_external_samples
@@ -22,7 +23,9 @@ from ableton_vcs.services.unsaved_changes import UnsavedChanges
 from ableton_vcs.services.working_status import WorkingStatus
 
 
-def serialize_project(repository: ProjectRepository, status: WorkingStatus) -> ProjectPayload:
+def serialize_project(
+    repository: ProjectRepository, status: WorkingStatus, previews: PreviewServer
+) -> ProjectPayload:
     graph = repository.history_graph()
     nodes = graph.layout()
     lane_by_branch_id = {node.branch_id: node.lane for node in nodes}
@@ -31,7 +34,7 @@ def serialize_project(repository: ProjectRepository, status: WorkingStatus) -> P
         "folder": str(repository.project_folder),
         "laneCount": max((node.lane for node in nodes), default=-1) + 1,
         "snapshots": [
-            _serialize_snapshot(graph, node, repository.project_folder) for node in nodes
+            _serialize_snapshot(graph, node, repository.project_folder, previews) for node in nodes
         ],
         "branches": [
             {
@@ -100,7 +103,7 @@ def serialize_external_samples(samples: list[ExternalSample]) -> list[ExternalSa
 
 
 def _serialize_snapshot(
-    graph: HistoryGraph, node: GraphNode, project_folder: Path
+    graph: HistoryGraph, node: GraphNode, project_folder: Path, previews: PreviewServer
 ) -> SnapshotPayload:
     snapshot = graph.get_snapshot(node.snapshot_id)
     summary = snapshot.project_summary
@@ -122,5 +125,12 @@ def _serialize_snapshot(
         "trackCount": summary.track_count if summary else None,
         "fileCount": len(snapshot.manifest),
         "externalSampleCount": len(find_external_samples(project_folder, summary)),
+        "previewFileName": snapshot.preview.file_name if snapshot.preview else None,
+        "previewUrl": (
+            # The content hash as version: a newly attached preview never plays a cached old one.
+            previews.url_for(snapshot.snapshot_id, snapshot.preview.blob_hash[:12])
+            if snapshot.preview
+            else None
+        ),
         "totalSizeBytes": snapshot.manifest.total_size_bytes,
     }

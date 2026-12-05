@@ -5,12 +5,13 @@ import type { SnapshotPayload } from "../backend/models/snapshot-payload";
 import { FormatUtils } from "../shared/utils/format.utils";
 import type { NoteEdit } from "./models/note-edit";
 import { NoteEditor } from "./note-editor/note-editor";
+import { PreviewPanel } from "./preview-panel/preview-panel";
 import { ProjectFactUtils } from "./utils/project-fact.utils";
 
 /** Side panel describing the selected snapshot: what changed and what the project looked like. */
 @Component({
   selector: "app-snapshot-details",
-  imports: [NoteEditor],
+  imports: [NoteEditor, PreviewPanel],
   templateUrl: "./snapshot-details.html",
   styleUrl: "./snapshot-details.scss",
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -22,6 +23,9 @@ export class SnapshotDetails {
   readonly openAsCopy = output<string>();
   readonly saveNote = output<NoteEdit>();
   readonly renameBranch = output<string>();
+  readonly choosePreview = output<string>();
+  readonly downloadPreview = output<string>();
+  readonly removePreview = output<string>();
 
   /** The version whose note is being edited; selecting another version ends the edit. */
   private readonly editingNoteOf = signal<string | null>(null);

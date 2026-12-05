@@ -1,0 +1,48 @@
+<section class="preview">
+  <h3 class="section-title">Audio preview</h3>
+
+  @if (snapshot().previewUrl; as previewUrl) {
+    <div class="player-row">
+      <!-- The player's own ⋮ menu is hidden: its Download cannot work in the app window. -->
+      <audio
+        class="player"
+        controls
+        controlslist="nodownload noplaybackrate noremoteplayback"
+        disableremoteplayback
+        preload="metadata"
+        [src]="previewUrl"
+      ></audio>
+      <app-menu-button
+        label="Preview actions"
+        [items]="menuItems"
+        (selected)="onMenuItem($event)"
+      />
+    </div>
+    <p class="file-name">{{ snapshot().previewFileName }}</p>
+    @if (isConfirmingRemoval()) {
+      <div class="confirm-removal">
+        <p>
+          Remove <strong>{{ snapshot().previewFileName }}</strong> from {{ snapshot().label }}? The
+          version itself is not changed; you can attach an audio file again later.
+        </p>
+        <div class="confirm-actions">
+          <button type="button" class="button button--danger remove" (click)="confirmRemoval()">
+            Remove preview
+          </button>
+          <button
+            type="button"
+            class="button button--ghost keep"
+            (click)="isConfirmingRemoval.set(false)"
+          >
+            Keep
+          </button>
+        </div>
+      </div>
+    }
+  } @else {
+    <p class="muted">Export a mix of this version from Ableton, then attach it to listen here.</p>
+    <button type="button" class="button button--secondary attach" (click)="choosePreview.emit()">
+      Attach audio file…
+    </button>
+  }
+</section>

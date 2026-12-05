@@ -12,7 +12,6 @@ class RepositoryState:
 
     head_snapshot_id: str | None = None
     branch_names: Mapping[str, str] = field(default_factory=dict)
-    export_folder: str | None = None
 
     def __post_init__(self) -> None:
         object.__setattr__(self, "branch_names", MappingProxyType(dict(self.branch_names)))
@@ -22,6 +21,3 @@ class RepositoryState:
 
     def with_branch_name(self, branch_id: str, name: str) -> "RepositoryState":
         return dataclasses.replace(self, branch_names={**self.branch_names, branch_id: name})
-
-    def with_export_folder(self, export_folder: str | None) -> "RepositoryState":
-        return dataclasses.replace(self, export_folder=export_folder)

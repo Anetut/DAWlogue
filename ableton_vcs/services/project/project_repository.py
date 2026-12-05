@@ -48,10 +48,6 @@ class ProjectRepository:
     def state(self) -> RepositoryState:
         return self._state
 
-    @property
-    def export_folder(self) -> Path | None:
-        return Path(self._state.export_folder) if self._state.export_folder else None
-
     def now(self) -> datetime:
         return self._clock()
 
@@ -95,14 +91,9 @@ class ProjectRepository:
         self.get_snapshot(branch_id)  # a branch id is the id of its first snapshot
         self._save_state(self._state.with_branch_name(branch_id, cleaned_name))
 
-    def set_export_folder(self, folder: Path | None) -> None:
-        self._save_state(self._state.with_export_folder(str(folder) if folder else None))
-
     def scan_working_files(self) -> list[ScannedFile]:
-        """Files currently in the working project. Exports saved inside it are not tracked."""
-        export_folder = self.export_folder
-        excluded = [export_folder] if export_folder and export_folder != self.project_folder else []
-        return scan_project_files(self.project_folder, excluded)
+        """Files currently in the working project."""
+        return scan_project_files(self.project_folder)
 
     def working_manifest(self, scanned_files: list[ScannedFile] | None = None) -> FileManifest:
         """Hash the working project's files (cheap for unchanged files thanks to the cache)."""

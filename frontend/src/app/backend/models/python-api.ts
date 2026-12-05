@@ -18,6 +18,9 @@ export interface PythonApi {
   get_unsaved_changes(): Promise<UnsavedChangesPayload>;
   prepare_snapshot(): Promise<PendingSnapshotPayload>;
   create_snapshot(label: string, note: string): Promise<SnapshotCreatedPayload>;
+  choose_preview(snapshot_id: string): Promise<ProjectPayload | null>;
+  download_preview(snapshot_id: string): Promise<string | null>;
+  remove_preview(snapshot_id: string): Promise<ProjectPayload>;
   restore_snapshot(snapshot_id: string): Promise<RestoredPayload>;
   restore_snapshot_as_copy(snapshot_id: string): Promise<CopiedPayload | null>;
   open_set_in_ableton(set_path: string): Promise<null>;

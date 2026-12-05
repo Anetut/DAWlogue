@@ -52,6 +52,21 @@ export class BackendService {
     return this.call((api) => api.create_snapshot(label, note));
   }
 
+  /** Ask for an audio file and attach it to the version; null when the choice is cancelled. */
+  choosePreview(snapshotId: string): Promise<ProjectPayload | null> {
+    return this.call((api) => api.choose_preview(snapshotId));
+  }
+
+  /** Ask where to download the version's audio to; the saved path, or null when cancelled. */
+  downloadPreview(snapshotId: string): Promise<string | null> {
+    return this.call((api) => api.download_preview(snapshotId));
+  }
+
+  /** Unlink the audio preview from the version; the version itself is not changed. */
+  removePreview(snapshotId: string): Promise<ProjectPayload> {
+    return this.call((api) => api.remove_preview(snapshotId));
+  }
+
   /** Make the project folder identical to the version; unsnapshotted changes are saved first. */
   restoreSnapshot(snapshotId: string): Promise<RestoredPayload> {
     return this.call((api) => api.restore_snapshot(snapshotId));

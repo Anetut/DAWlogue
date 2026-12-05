@@ -1,8 +1,7 @@
-"""Audio previews: find the user's newest export and attach it to a snapshot."""
+"""Audio previews: attach a chosen audio file to a snapshot, play it, save a copy, remove it."""
 
 import dataclasses
-from dataclasses import dataclass
-from datetime import UTC, datetime
+import shutil
 from pathlib import Path
 
 from ableton_vcs.constants import PREVIEW_AUDIO_SUFFIXES
@@ -11,48 +10,29 @@ from ableton_vcs.errors import PreviewError
 from ableton_vcs.services.project.project_repository import ProjectRepository
 
 
-@dataclass(frozen=True, slots=True)
-class ExportedAudio:
-    path: Path
-    exported_at: datetime
-
-
-def find_newest_export(repository: ProjectRepository) -> ExportedAudio | None:
-    """The most recently written audio file in the watched export folder (not recursive)."""
-    export_folder = repository.export_folder
-    if export_folder is None or not export_folder.is_dir():
-        return None
-    audio_files = [
-        path
-        for path in export_folder.iterdir()
-        if path.is_file() and path.suffix.lower() in PREVIEW_AUDIO_SUFFIXES
-    ]
-    if not audio_files:
-        return None
-    newest = max(audio_files, key=lambda path: path.stat().st_mtime_ns)
-    return ExportedAudio(newest, datetime.fromtimestamp(newest.stat().st_mtime, tz=UTC))
-
-
 def attach_preview(repository: ProjectRepository, snapshot_id: str, audio_file: Path) -> Snapshot:
-    """Store the audio file and link it to the snapshot (replacing any previous preview)."""
+    """Store a copy of the audio file and link it to the snapshot (replacing any previous one)."""
+    snapshot = repository.get_snapshot(snapshot_id)
+    if audio_file.suffix.lower() not in PREVIEW_AUDIO_SUFFIXES:
+        raise PreviewError(f"'{audio_file.name}' is not an audio file the app can play.")
     if not audio_file.is_file():
-        raise PreviewError(f"The exported file '{audio_file.name}' no longer exists.")
+        raise PreviewError(f"The audio file '{audio_file.name}' no longer exists.")
     entry = repository.store.blobs.store_file(audio_file)
-    snapshot = dataclasses.replace(
-        repository.get_snapshot(snapshot_id),
-        preview=PreviewAttachment(blob_hash=entry.blob_hash, file_name=audio_file.name),
+    updated = dataclasses.replace(
+        snapshot, preview=PreviewAttachment(blob_hash=entry.blob_hash, file_name=audio_file.name)
     )
-    repository.update_snapshot_metadata(snapshot)
-    return snapshot
+    repository.update_snapshot_metadata(updated)
+    return updated
 
 
-def attach_newest_export(repository: ProjectRepository, snapshot_id: str) -> Snapshot:
-    newest_export = find_newest_export(repository)
-    if newest_export is None:
-        raise PreviewError(
-            "No exported audio found. Set the export folder and export from Ableton first."
-        )
-    return attach_preview(repository, snapshot_id, newest_export.path)
+def remove_preview(repository: ProjectRepository, snapshot_id: str) -> Snapshot:
+    """Unlink the preview from the snapshot. The version's files are not touched."""
+    snapshot = repository.get_snapshot(snapshot_id)
+    if snapshot.preview is None:
+        raise PreviewError("This snapshot has no audio preview.")
+    updated = dataclasses.replace(snapshot, preview=None)
+    repository.update_snapshot_metadata(updated)
+    return updated
 
 
 def get_preview_file(repository: ProjectRepository, snapshot_id: str) -> tuple[Path, str]:
@@ -61,3 +41,14 @@ def get_preview_file(repository: ProjectRepository, snapshot_id: str) -> tuple[P
     if preview is None:
         raise PreviewError("This snapshot has no audio preview.")
     return repository.store.blobs.blob_path(preview.blob_hash), preview.file_name
+
+
+def save_preview_copy(repository: ProjectRepository, snapshot_id: str, target: Path) -> None:
+    """Write the stored preview to `target`, e.g. to send the mix to someone."""
+    stored_path, _file_name = get_preview_file(repository, snapshot_id)
+    try:
+        shutil.copyfile(stored_path, target)
+    except OSError as error:
+        raise PreviewError(
+            f"Could not save the audio file to '{target}': {error.strerror}"
+        ) from error

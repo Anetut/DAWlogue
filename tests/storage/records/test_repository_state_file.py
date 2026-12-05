@@ -14,12 +14,7 @@ def test_missing_state_file_gives_empty_state(tmp_path: Path) -> None:
 
 def test_state_survives_save_and_load(tmp_path: Path) -> None:
     state_file = RepositoryStateFile(tmp_path / "state.json")
-    state = (
-        RepositoryState()
-        .with_head("x")
-        .with_branch_name("x", "album")
-        .with_export_folder("C:/Exports")
-    )
+    state = RepositoryState().with_head("x").with_branch_name("x", "album")
     state_file.save(state)
     assert state_file.load() == state
 
@@ -28,3 +23,11 @@ def test_damaged_state_file_raises(tmp_path: Path) -> None:
     write_file(tmp_path / "state.json", '{"schema_version": 1}')
     with pytest.raises(HistoryStoreError):
         RepositoryStateFile(tmp_path / "state.json").load()
+
+
+def test_state_from_older_versions_with_an_export_folder_still_loads(tmp_path: Path) -> None:
+    write_file(
+        tmp_path / "state.json",
+        '{"schema_version": 1, "head_snapshot_id": "x", "branch_names": {}, "export_folder": "D"}',
+    )
+    assert RepositoryStateFile(tmp_path / "state.json").load() == RepositoryState().with_head("x")

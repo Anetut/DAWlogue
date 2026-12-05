@@ -36,6 +36,30 @@ export class ProjectActions {
     });
   }
 
+  async choosePreview(snapshotId: string): Promise<void> {
+    await this.run(async () => {
+      const project = await this.backend.choosePreview(snapshotId);
+      if (!project) return; // the file choice was cancelled
+      this.store.setProject(project);
+      const snapshot = this.store.selectedSnapshot();
+      this.toasts.show(`Preview attached: ${snapshot?.previewFileName ?? "audio"}`, "success");
+    });
+  }
+
+  async downloadPreview(snapshotId: string): Promise<void> {
+    await this.run(async () => {
+      const savedPath = await this.backend.downloadPreview(snapshotId);
+      if (savedPath) this.toasts.show(`Preview downloaded to ${savedPath}`, "success");
+    });
+  }
+
+  async removePreview(snapshotId: string): Promise<void> {
+    await this.run(async () => {
+      this.store.setProject(await this.backend.removePreview(snapshotId));
+      this.toasts.show("Preview removed", "success");
+    });
+  }
+
   /** Background check whether files changed since the head snapshot; failures are ignored. */
   async refreshWorkingStatus(): Promise<void> {
     if (!this.store.project() || this.store.isBusy()) return;

@@ -16,6 +16,8 @@ export interface SnapshotPayload {
   tempoBpm: number | null;
   trackCount: number | null;
   fileCount: number;
+  previewFileName: string | null; // the attached export, e.g. "mix.wav"
+  previewUrl: string | null; // where the player streams it from
   externalSampleCount: number; // samples this version used from outside the project folder
   totalSizeBytes: number;
 }

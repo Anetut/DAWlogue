@@ -9,7 +9,7 @@ from ableton_vcs.storage.files.json_files import read_json_file, write_json_atom
 
 
 class RepositoryStateFile:
-    """`state.json`: where the working project is (head), branch names, export folder."""
+    """`state.json`: where the working project is (head) and branch names."""
 
     def __init__(self, path: Path) -> None:
         self._path = path
@@ -22,7 +22,6 @@ class RepositoryStateFile:
             return RepositoryState(
                 head_snapshot_id=data["head_snapshot_id"],
                 branch_names=data["branch_names"],
-                export_folder=data["export_folder"],
             )
         except (KeyError, TypeError) as error:
             raise HistoryStoreError(f"The history state file is damaged: {error!r}") from error
@@ -34,6 +33,5 @@ class RepositoryStateFile:
                 "schema_version": HISTORY_SCHEMA_VERSION,
                 "head_snapshot_id": state.head_snapshot_id,
                 "branch_names": dict(state.branch_names),
-                "export_folder": state.export_folder,
             },
         )
