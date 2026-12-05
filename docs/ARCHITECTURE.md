@@ -108,7 +108,7 @@ a new, empty folder, and leaves your project alone.
     objects/ab/cdef…             file contents, named by their SHA-256 hash
     snapshots/<id>.json          one record per snapshot: label, note, file list, summary
     state.json                   head (where you are), branch names
-    hash-cache.json              size + modified time → known hash (speed-up only)
+    hash-cache.json              size + modified time → known hash (speed-up only; files saved in the last 2 s are re-read)
 ```
 
 ## Key decisions

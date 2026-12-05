@@ -210,6 +210,8 @@ def xml_bool(value: bool) -> str:
 
 def write_als(path: Path, xml: str) -> Path:
     path.parent.mkdir(parents=True, exist_ok=True)
-    with gzip.open(path, "wb") as als_file:
+    # mtime=0: gzip would otherwise stamp the current second into the file, so the same set
+    # saved twice would differ whenever a second boundary falls in between.
+    with gzip.GzipFile(path, "wb", mtime=0) as als_file:
         als_file.write(xml.encode("utf-8"))
     return path

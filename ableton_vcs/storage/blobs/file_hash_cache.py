@@ -3,11 +3,17 @@
 Hashing gigabytes of samples on every "is the project modified?" check would be far too slow;
 with this cache a check costs one `stat` per file. Git's index uses the same trick.
 
+Like Git, it does not trust a file saved moments ago: two saves within the file system's clock
+resolution can get the same modification time (and, by chance, the same size), so a remembered
+hash could hide the second save. Such files are re-read until their save time is safely past.
+
 On disk (`hash-cache.json`), each file is an object with named fields:
     "Samples/kick.wav": {"size_bytes": 1536044, "modified_time_ns": 1669567342000000000,
                          "hash": "a6e8f7…"}
 """
 
+import time
+from collections.abc import Callable
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
@@ -17,6 +23,9 @@ from ableton_vcs.core.models.file_manifest import FileEntry
 from ableton_vcs.errors import HistoryStoreError
 from ableton_vcs.storage.blobs.file_hashing import hash_file
 from ableton_vcs.storage.files.json_files import read_json_file, write_json_atomically
+
+# Saves this recent are not trusted yet. 2 s also covers FAT/exFAT drives, which round to 2 s.
+RECENTLY_SAVED_NS = 2_000_000_000
 
 
 @dataclass(frozen=True, slots=True)
@@ -43,8 +52,9 @@ class _CachedFile:
 class FileHashCache:
     """`hash-cache.json`: remembered fingerprints, so unchanged files are not re-read."""
 
-    def __init__(self, cache_file: Path) -> None:
+    def __init__(self, cache_file: Path, now_ns: Callable[[], int] = time.time_ns) -> None:
         self._cache_file = cache_file
+        self._now_ns = now_ns
         self._files: dict[str, _CachedFile] = self._load()
         self._has_unsaved_changes = False
 
@@ -57,7 +67,13 @@ class FileHashCache:
 
     def remember(self, relative_path: str, status: FileStatus, entry: FileEntry) -> None:
         """Record a hash. Pass the status taken *before* reading the file, so a file modified
-        while it was being read gets re-hashed next time instead of keeping a wrong hash."""
+        while it was being read gets re-hashed next time instead of keeping a wrong hash.
+
+        A file saved within the last moments is not recorded (see the module docstring).
+        """
+        if self._now_ns() - status.modified_time_ns < RECENTLY_SAVED_NS:
+            self._files.pop(relative_path, None)
+            return
         self._files[relative_path] = _CachedFile(status=status, blob_hash=entry.blob_hash)
         self._has_unsaved_changes = True
 
