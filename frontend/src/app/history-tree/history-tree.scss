@@ -1,5 +1,8 @@
 :host {
   display: block;
+}
+
+.canvas {
   position: relative;
 }
 
@@ -14,6 +17,32 @@
   position: absolute;
   top: 0;
   left: 0;
+
+  .row-band {
+    fill: var(--color-surface);
+
+    &--selected {
+      fill: var(--color-surface-raised);
+    }
+  }
+
+  .node-group {
+    cursor: pointer;
+  }
+
+  .hit-area {
+    fill: transparent;
+  }
+
+  .node {
+    transform-box: fill-box;
+    transform-origin: center;
+    transition: transform 0.1s ease-out;
+  }
+
+  .node-group--highlighted .node {
+    transform: scale(1.4);
+  }
 
   .line {
     fill: none;
@@ -58,7 +87,8 @@
   border-left: 3px solid transparent;
   cursor: pointer;
 
-  &:hover {
+  &:hover,
+  &--hovered {
     background: var(--color-surface);
   }
 

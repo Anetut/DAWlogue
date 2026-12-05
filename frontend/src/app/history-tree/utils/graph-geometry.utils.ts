@@ -10,6 +10,7 @@ import type { GraphNode } from "../models/graph-node";
  */
 export class GraphGeometryUtils {
   static readonly ROW_HEIGHT_PX = 68;
+  static readonly HIT_RADIUS_PX = 12; // around a dot, for pointing at it
   private static readonly LANE_WIDTH_PX = 22;
   private static readonly GRAPH_PADDING_PX = 18;
   private static readonly NODE_RADIUS_PX = 6;

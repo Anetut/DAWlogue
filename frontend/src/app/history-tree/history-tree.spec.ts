@@ -96,4 +96,30 @@ describe("HistoryTree", () => {
     const { page } = await renderTree(TestPayloads.project());
     expect(page.querySelector(".play")).toBeNull();
   });
+
+  it("selects a version when its dot is clicked", async () => {
+    const onSelect = vi.fn();
+    const { page } = await renderTree(TestPayloads.branchedProject(), onSelect);
+    const dots = page.querySelectorAll<SVGGElement>(".node-group");
+    dots[2]?.dispatchEvent(new MouseEvent("click", { bubbles: true }));
+    expect(onSelect).toHaveBeenCalledWith("s1");
+  });
+
+  it("highlights a card and its dot together", async () => {
+    const fixture = TestBed.createComponent(HistoryTree);
+    fixture.componentRef.setInput("project", TestPayloads.branchedProject());
+    await fixture.whenStable();
+    const page = fixture.nativeElement as HTMLElement;
+    const dots = () => [...page.querySelectorAll(".node-group")];
+    const cards = () => [...page.querySelectorAll(".snapshot-card")];
+    cards()[0]?.dispatchEvent(new MouseEvent("mouseenter"));
+    await fixture.whenStable();
+    expect(dots()[0]?.classList.contains("node-group--highlighted")).toBe(true);
+    expect(page.querySelectorAll(".row-band")).toHaveLength(1);
+    cards()[0]?.dispatchEvent(new MouseEvent("mouseleave"));
+    dots()[1]?.dispatchEvent(new MouseEvent("mouseenter"));
+    await fixture.whenStable();
+    expect(cards()[1]?.classList.contains("snapshot-card--hovered")).toBe(true);
+    expect(dots()[0]?.classList.contains("node-group--highlighted")).toBe(false);
+  });
 });

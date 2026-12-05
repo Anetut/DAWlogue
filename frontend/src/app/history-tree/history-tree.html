@@ -4,83 +4,113 @@
     <p>Save your set in Ableton (Ctrl+S), then click “Save snapshot”.</p>
   </div>
 } @else {
-  <svg
-    class="graph"
-    [attr.width]="geometry().width"
-    [attr.height]="geometry().height"
-    aria-hidden="true"
-  >
-    @for (line of geometry().lines; track line.path) {
-      <path [attr.class]="'line ' + line.laneColorClass" [attr.d]="line.path" />
-    }
-    @for (node of geometry().nodes; track node.snapshotId) {
-      <g [attr.class]="node.laneColorClass">
-        @if (node.headRingRadius !== null) {
-          <circle
-            class="head-ring"
-            [attr.cx]="node.x"
-            [attr.cy]="node.y"
-            [attr.r]="node.headRingRadius"
+  <!-- One box for both, so each dot sits exactly on its card's row. -->
+  <div class="canvas">
+    <svg
+      class="graph"
+      [attr.width]="geometry().width"
+      [attr.height]="geometry().height"
+      aria-hidden="true"
+    >
+      @for (node of geometry().nodes; track node.snapshotId) {
+        @if (node.snapshotId === selectedSnapshotId() || node.snapshotId === hoveredSnapshotId()) {
+          <rect
+            class="row-band"
+            [class.row-band--selected]="node.snapshotId === selectedSnapshotId()"
+            x="0"
+            [attr.y]="node.y - rowHeight / 2"
+            [attr.width]="geometry().width"
+            [attr.height]="rowHeight"
           />
         }
-        <circle
-          class="node"
-          [class.node--automatic]="node.isAutomatic"
-          [attr.cx]="node.x"
-          [attr.cy]="node.y"
-          [attr.r]="node.radius"
-        />
-      </g>
-    }
-  </svg>
+      }
+      @for (line of geometry().lines; track line.path) {
+        <path [attr.class]="'line ' + line.laneColorClass" [attr.d]="line.path" />
+      }
+      @for (node of geometry().nodes; track node.snapshotId) {
+        <g
+          class="node-group {{ node.laneColorClass }}"
+          [class.node-group--highlighted]="
+            node.snapshotId === hoveredSnapshotId() || node.snapshotId === selectedSnapshotId()
+          "
+          (mouseenter)="hoveredSnapshotId.set(node.snapshotId)"
+          (mouseleave)="hoveredSnapshotId.set(null)"
+          (click)="selectSnapshot.emit(node.snapshotId)"
+        >
+          @if (node.headRingRadius !== null) {
+            <circle
+              class="head-ring"
+              [attr.cx]="node.x"
+              [attr.cy]="node.y"
+              [attr.r]="node.headRingRadius"
+            />
+          }
+          <circle
+            class="node"
+            [class.node--automatic]="node.isAutomatic"
+            [attr.cx]="node.x"
+            [attr.cy]="node.y"
+            [attr.r]="node.radius"
+          />
+          <!-- Invisible, larger target so the small dot is easy to point at. -->
+          <circle class="hit-area" [attr.cx]="node.x" [attr.cy]="node.y" [attr.r]="hitRadius" />
+        </g>
+      }
+    </svg>
 
-  <ol class="rows" [style.margin-left.px]="geometry().width">
-    @for (card of cards(); track card.snapshot.id) {
-      <li
-        class="snapshot-card {{ card.laneColorClass }}"
-        [class.snapshot-card--selected]="card.snapshot.id === selectedSnapshotId()"
-        [class.snapshot-card--automatic]="card.snapshot.isAutomatic"
-        [style.height.px]="rowHeight"
-        tabindex="0"
-        (click)="selectSnapshot.emit(card.snapshot.id)"
-        (keydown.enter)="selectSnapshot.emit(card.snapshot.id)"
-        (keydown.space)="selectSnapshot.emit(card.snapshot.id)"
-      >
-        <div class="top">
-          <span class="label">{{ card.snapshot.label }}</span>
-          @if (card.branchTip; as branch) {
-            <span class="tag tag--branch">{{ branch.name }}</span>
-          }
-          @if (card.isHead) {
-            <span class="tag tag--head">You are here</span>
-          }
-          @if (card.isModifiedHead) {
-            <span class="tag tag--modified">modified</span>
-          }
-          @if (card.snapshot.isAutomatic) {
-            <span class="tag tag--muted">auto</span>
-          }
-          @if (card.snapshot.previewUrl) {
-            @let isPlaying = card.snapshot.id === playingSnapshotId();
-            <button
-              type="button"
-              class="play"
-              [class.play--playing]="isPlaying"
-              [attr.aria-label]="
-                (isPlaying ? 'Stop preview of ' : 'Play preview of ') + card.snapshot.label
-              "
-              [title]="isPlaying ? 'Stop preview' : 'Play preview'"
-              (click)="onPlayClick($event, card.snapshot.id)"
-              (keydown.enter)="$event.stopPropagation()"
-              (keydown.space)="$event.stopPropagation()"
-            >
-              {{ isPlaying ? "■" : "▶" }}
-            </button>
-          }
-          <span class="time">{{ card.relativeTime }}</span>
-        </div>
-        <div class="summary">{{ card.summary }}</div>
-      </li>
-    }
-  </ol>
+    <ol class="rows" [style.margin-left.px]="geometry().width">
+      @for (card of cards(); track card.snapshot.id) {
+        <li
+          class="snapshot-card {{ card.laneColorClass }}"
+          [class.snapshot-card--selected]="card.snapshot.id === selectedSnapshotId()"
+          [class.snapshot-card--automatic]="card.snapshot.isAutomatic"
+          [class.snapshot-card--hovered]="card.snapshot.id === hoveredSnapshotId()"
+          [style.height.px]="rowHeight"
+          tabindex="0"
+          (click)="selectSnapshot.emit(card.snapshot.id)"
+          (mouseenter)="hoveredSnapshotId.set(card.snapshot.id)"
+          (mouseleave)="hoveredSnapshotId.set(null)"
+          (focus)="hoveredSnapshotId.set(card.snapshot.id)"
+          (blur)="hoveredSnapshotId.set(null)"
+          (keydown.enter)="selectSnapshot.emit(card.snapshot.id)"
+          (keydown.space)="selectSnapshot.emit(card.snapshot.id)"
+        >
+          <div class="top">
+            <span class="label">{{ card.snapshot.label }}</span>
+            @if (card.branchTip; as branch) {
+              <span class="tag tag--branch">{{ branch.name }}</span>
+            }
+            @if (card.isHead) {
+              <span class="tag tag--head">You are here</span>
+            }
+            @if (card.isModifiedHead) {
+              <span class="tag tag--modified">modified</span>
+            }
+            @if (card.snapshot.isAutomatic) {
+              <span class="tag tag--muted">auto</span>
+            }
+            @if (card.snapshot.previewUrl) {
+              @let isPlaying = card.snapshot.id === playingSnapshotId();
+              <button
+                type="button"
+                class="play"
+                [class.play--playing]="isPlaying"
+                [attr.aria-label]="
+                  (isPlaying ? 'Stop preview of ' : 'Play preview of ') + card.snapshot.label
+                "
+                [title]="isPlaying ? 'Stop preview' : 'Play preview'"
+                (click)="onPlayClick($event, card.snapshot.id)"
+                (keydown.enter)="$event.stopPropagation()"
+                (keydown.space)="$event.stopPropagation()"
+              >
+                {{ isPlaying ? "■" : "▶" }}
+              </button>
+            }
+            <span class="time">{{ card.relativeTime }}</span>
+          </div>
+          <div class="summary">{{ card.summary }}</div>
+        </li>
+      }
+    </ol>
+  </div>
 }
