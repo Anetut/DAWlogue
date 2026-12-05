@@ -6,6 +6,7 @@ from ableton_vcs.constants import HISTORY_SCHEMA_VERSION
 from ableton_vcs.core.models.repository_state import RepositoryState
 from ableton_vcs.errors import HistoryStoreError
 from ableton_vcs.storage.files.json_files import read_json_file, write_json_atomically
+from ableton_vcs.storage.records.record_versions import STATE_FILE_UPGRADES, upgrade_to_current
 
 
 class RepositoryStateFile:
@@ -18,6 +19,9 @@ class RepositoryStateFile:
         if not self._path.is_file():
             return RepositoryState()
         data = read_json_file(self._path)
+        if not isinstance(data, dict):
+            raise HistoryStoreError("The history state file is damaged: not a JSON object")
+        data = upgrade_to_current(data, STATE_FILE_UPGRADES)
         try:
             return RepositoryState(
                 head_snapshot_id=data["head_snapshot_id"],

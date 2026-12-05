@@ -1,5 +1,8 @@
+import json
 from datetime import UTC, datetime
 from pathlib import Path
+
+import pytest
 
 from ableton_vcs.core.models.change_summary import ChangeSummary
 from ableton_vcs.core.models.file_manifest import FileEntry, FileManifest
@@ -14,11 +17,13 @@ from ableton_vcs.core.models.project_summary import (
     TrackSummary,
 )
 from ableton_vcs.core.models.snapshot import PreviewAttachment, Snapshot
+from ableton_vcs.errors import HistoryFromNewerAppError
 from ableton_vcs.storage.records.project_summary_serialization import (
     project_summary_from_json,
     project_summary_to_json,
 )
 from ableton_vcs.storage.records.snapshot_records import SnapshotRecords
+from tests.builders.files import write_file
 
 
 def make_full_snapshot() -> Snapshot:
@@ -76,7 +81,7 @@ def test_snapshot_survives_save_and_load(tmp_path: Path) -> None:
     records = SnapshotRecords(tmp_path / "snapshots")
     snapshot = make_full_snapshot()
     records.save(snapshot)
-    assert records.load_all() == [snapshot]
+    assert records.load_all().snapshots == [snapshot]
 
 
 def test_each_snapshot_is_one_json_file_named_by_its_id(tmp_path: Path) -> None:
@@ -88,7 +93,7 @@ def test_each_snapshot_is_one_json_file_named_by_its_id(tmp_path: Path) -> None:
 
 
 def test_missing_folder_means_no_snapshots(tmp_path: Path) -> None:
-    assert SnapshotRecords(tmp_path / "snapshots").load_all() == []
+    assert SnapshotRecords(tmp_path / "snapshots").load_all().snapshots == []
 
 
 def test_clips_recorded_before_0_10_0_load_without_sample_and_notes() -> None:
@@ -99,3 +104,24 @@ def test_clips_recorded_before_0_10_0_load_without_sample_and_notes() -> None:
         del clip["sample"], clip["notes"], clip["played"]
     [clip] = project_summary_from_json(data).tracks[0].arrangement_clips
     assert (clip.sample_path, clip.notes, clip.played_notes_fingerprint) == (None, (), None)
+
+
+def test_a_damaged_record_is_skipped_and_reported(tmp_path: Path) -> None:
+    records = SnapshotRecords(tmp_path / "snapshots")
+    snapshot = make_full_snapshot()
+    records.save(snapshot)
+    damaged = write_file(tmp_path / "snapshots" / "20260102T000000-bad.json", '{"id": "x"')
+    loaded = records.load_all()
+    assert loaded.snapshots == [snapshot]
+    assert loaded.unreadable_file_names == ["20260102T000000-bad.json"]
+    assert damaged.read_text(encoding="utf-8") == '{"id": "x"'  # left untouched
+
+
+def test_a_record_from_a_newer_app_stops_loading(tmp_path: Path) -> None:
+    records = SnapshotRecords(tmp_path / "snapshots")
+    records.save(make_full_snapshot())
+    record_path = tmp_path / "snapshots" / "20260101T120000-abc.json"
+    record = json.loads(record_path.read_text(encoding="utf-8"))
+    write_file(record_path, json.dumps({**record, "schema_version": 99}))
+    with pytest.raises(HistoryFromNewerAppError):
+        records.load_all()

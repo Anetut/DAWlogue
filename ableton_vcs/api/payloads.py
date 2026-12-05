@@ -61,6 +61,7 @@ class ProjectPayload(TypedDict):
     name: str
     folder: str
     laneCount: int
+    unreadableSnapshotRecords: list[str]  # damaged record files, hidden from the tree
     snapshots: list[SnapshotPayload]  # newest first
     branches: list[BranchPayload]
     status: WorkingStatusPayload

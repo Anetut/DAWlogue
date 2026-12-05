@@ -120,6 +120,7 @@ a new, empty folder, and leaves your project alone.
   never leaves a half-written record.
 - **Never lose work that is not in a snapshot.** Restoring over changes that were not snapshotted saves them as an
   automatic snapshot first.
+- **Every record carries its format version.** Reading upgrades older records step by step (`storage/records/record_versions.py`); history written by a newer app is refused, so an older app can never damage it. One damaged snapshot record hides only that version (the project still opens, with a warning) and is left on disk untouched.
 - **Logic in Python, UI only displays.** The frontend never touches files; one lock in the API
   makes sure two operations never change the history at the same time.
 - **Tolerant .als reading.** A missing XML element gives a partial summary, not an error. Plugin

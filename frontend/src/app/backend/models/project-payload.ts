@@ -7,6 +7,7 @@ export interface ProjectPayload {
   name: string;
   folder: string;
   laneCount: number;
+  unreadableSnapshotRecords: string[]; // damaged record files, hidden from the tree
   snapshots: SnapshotPayload[]; // newest first
   branches: BranchPayload[];
   status: WorkingStatusPayload;

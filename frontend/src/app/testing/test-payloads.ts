@@ -56,6 +56,7 @@ export class TestPayloads {
       name: "Song Project",
       folder: "C:/Music/Song Project",
       laneCount: 1,
+      unreadableSnapshotRecords: [],
       snapshots: [TestPayloads.snapshot()],
       branches: [TestPayloads.branch()],
       status: TestPayloads.status(),

@@ -13,6 +13,10 @@ class HistoryStoreError(AbletonVcsError):
     """The history store is missing, unreadable or inconsistent."""
 
 
+class HistoryFromNewerAppError(AbletonVcsError):
+    """The history was written by a newer app version; reading or writing it could damage it."""
+
+
 class InvalidAbletonSetError(AbletonVcsError):
     """An .als file could not be decompressed or parsed."""
 

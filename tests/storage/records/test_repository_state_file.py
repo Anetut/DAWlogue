@@ -3,7 +3,7 @@ from pathlib import Path
 import pytest
 
 from ableton_vcs.core.models.repository_state import RepositoryState
-from ableton_vcs.errors import HistoryStoreError
+from ableton_vcs.errors import HistoryFromNewerAppError, HistoryStoreError
 from ableton_vcs.storage.records.repository_state_file import RepositoryStateFile
 from tests.builders.files import write_file
 
@@ -31,3 +31,12 @@ def test_state_from_older_versions_with_an_export_folder_still_loads(tmp_path: P
         '{"schema_version": 1, "head_snapshot_id": "x", "branch_names": {}, "export_folder": "D"}',
     )
     assert RepositoryStateFile(tmp_path / "state.json").load() == RepositoryState().with_head("x")
+
+
+def test_state_from_a_newer_app_is_refused(tmp_path: Path) -> None:
+    write_file(
+        tmp_path / "state.json",
+        '{"schema_version": 99, "head_snapshot_id": null, "branch_names": {}}',
+    )
+    with pytest.raises(HistoryFromNewerAppError):
+        RepositoryStateFile(tmp_path / "state.json").load()

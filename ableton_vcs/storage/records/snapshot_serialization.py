@@ -1,7 +1,6 @@
 """Convert snapshots to and from the JSON stored in `.ableton-vcs/snapshots/<id>.json`."""
 
 from datetime import datetime
-from typing import Any
 
 from ableton_vcs.constants import HISTORY_SCHEMA_VERSION
 from ableton_vcs.core.models.change_summary import ChangeSummary
@@ -12,8 +11,11 @@ from ableton_vcs.storage.records.project_summary_serialization import (
     project_summary_from_json,
     project_summary_to_json,
 )
-
-JsonObject = dict[str, Any]
+from ableton_vcs.storage.records.record_versions import (
+    SNAPSHOT_RECORD_UPGRADES,
+    JsonObject,
+    upgrade_to_current,
+)
 
 
 def snapshot_to_json(snapshot: Snapshot) -> JsonObject:
@@ -40,7 +42,11 @@ def snapshot_to_json(snapshot: Snapshot) -> JsonObject:
     }
 
 
-def snapshot_from_json(data: JsonObject) -> Snapshot:
+def snapshot_from_json(record: JsonObject) -> Snapshot:
+    """Raises HistoryFromNewerAppError for a newer format, HistoryStoreError if damaged."""
+    if not isinstance(record, dict):
+        raise HistoryStoreError("A snapshot record is damaged: not a JSON object")
+    data = upgrade_to_current(record, SNAPSHOT_RECORD_UPGRADES)
     try:
         return Snapshot(
             snapshot_id=data["id"],

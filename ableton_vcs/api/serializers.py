@@ -35,6 +35,7 @@ def serialize_project(
         "name": repository.project_folder.name,
         "folder": str(repository.project_folder),
         "laneCount": max((node.lane for node in nodes), default=-1) + 1,
+        "unreadableSnapshotRecords": list(repository.unreadable_snapshot_records),
         "snapshots": [
             _serialize_snapshot(graph, node, repository.project_folder, previews) for node in nodes
         ],

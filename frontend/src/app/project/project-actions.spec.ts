@@ -91,6 +91,20 @@ describe("ProjectActions", () => {
     expect(store.project()?.name).toBe("Current");
   });
 
+  it("warns about versions that could not be read when a project opens", async () => {
+    const project = TestPayloads.project({
+      unreadableSnapshotRecords: ["20261205T150920-77e4e1.json"],
+    });
+    backend.chooseAndOpenProject.mockResolvedValue(project);
+    backend.getRecentProjects.mockResolvedValue([]);
+    await actions.openProject();
+    expect(store.project()?.name).toBe("Song Project");
+    expect(shownToasts()).toEqual([
+      "1 version of Song Project could not be read and is hidden: 20261205T150920-77e4e1.json. " +
+        "The files were left untouched in .ableton-vcs/snapshots.",
+    ]);
+  });
+
   describe("recent projects", () => {
     it("switches to a recent project and refreshes the list", async () => {
       store.setProject(TestPayloads.project({ name: "Song Project" }));

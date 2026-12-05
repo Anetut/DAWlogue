@@ -1,9 +1,11 @@
 import { Injectable, inject } from "@angular/core";
 
 import { BackendService } from "../backend/backend.service";
+import type { ProjectPayload } from "../backend/models/project-payload";
 import { ToastService } from "../shared/toasts/toast.service";
 import type { NoteEdit } from "../snapshot-details/models/note-edit";
 import { ErrorUtils } from "../shared/utils/error.utils";
+import { FormatUtils } from "../shared/utils/format.utils";
 import { ProjectStore } from "./project.store";
 
 /** What the user can do: call Python, update the store, and report problems as toasts. */
@@ -23,7 +25,7 @@ export class ProjectActions {
         if (!lastProject?.isAvailable) return; // nothing to reopen: the welcome screen
         this.store.setLoadingMessage(`Opening ${lastProject.name}…`);
         const project = await this.backend.reopenLastProject();
-        if (project) this.store.setProject(project);
+        if (project) this.showOpenedProject(project);
         this.store.setRecentProjects(await this.backend.getRecentProjects());
       });
     } finally {
@@ -35,7 +37,7 @@ export class ProjectActions {
     await this.run(async () => {
       const project = await this.backend.chooseAndOpenProject();
       if (!project) return; // the folder choice was cancelled
-      this.store.setProject(project);
+      this.showOpenedProject(project);
       this.store.setRecentProjects(await this.backend.getRecentProjects());
     });
   }
@@ -53,7 +55,7 @@ export class ProjectActions {
     this.store.setLoadingMessage(`Opening ${name ?? "project"}…`);
     try {
       await this.run(async () => {
-        this.store.setProject(await this.backend.openRecentProject(folder));
+        this.showOpenedProject(await this.backend.openRecentProject(folder));
         this.store.setRecentProjects(await this.backend.getRecentProjects());
       });
     } finally {
@@ -108,6 +110,19 @@ export class ProjectActions {
     } finally {
       this.isCheckingStatus = false;
     }
+  }
+
+  /** Show a project that was just opened, and say if some of its versions could not be read. */
+  private showOpenedProject(project: ProjectPayload): void {
+    this.store.setProject(project);
+    const unreadable = project.unreadableSnapshotRecords;
+    if (unreadable.length === 0) return;
+    this.toasts.show(
+      `${FormatUtils.pluralize(unreadable.length, "version")} of ${project.name} could not be ` +
+        `read and ${unreadable.length === 1 ? "is" : "are"} hidden: ${unreadable.join(", ")}. ` +
+        "The files were left untouched in .ableton-vcs/snapshots.",
+      "warning",
+    );
   }
 
   private async run(action: () => Promise<void>): Promise<void> {

@@ -10,6 +10,7 @@ from ableton_vcs.api.frontend_api import FrontendApi
 from ableton_vcs.api.payloads import ProjectPayload
 from ableton_vcs.errors import (
     AbletonVcsError,
+    HistoryFromNewerAppError,
     InvalidVersionLabelError,
     NotAnAbletonProjectError,
     ProjectNotOpenError,
@@ -491,3 +492,31 @@ def test_removes_a_preview(open_api: FrontendApi, dialogs: FakeDialogs, tmp_path
     project = open_api.remove_preview(snapshot_id)
     assert project["snapshots"][0]["previewUrl"] is None
     assert project["snapshots"][0]["previewFileName"] is None
+
+
+def test_a_damaged_version_is_hidden_and_reported(
+    open_api: FrontendApi, song_project: SongProject, settings_file: AppSettingsFile
+) -> None:
+    open_api.create_snapshot("v1.0", "")
+    song_project.save_set(tempo=124, track_names=["Drums"])
+    second = open_api.create_snapshot("v1.1", "")["snapshotId"]
+    (song_project.folder / ".ableton-vcs" / "snapshots" / f"{second}.json").write_text("{")
+    reopened = FrontendApi(
+        AppSession(settings_file), FakeDialogs(), FakeAbletonApp(), FakePreviewServer()
+    ).reopen_last_project()
+    assert reopened is not None
+    assert [snapshot["label"] for snapshot in reopened["snapshots"]] == ["v1.0"]
+    assert reopened["unreadableSnapshotRecords"] == [f"{second}.json"]
+
+
+def test_history_from_a_newer_app_is_not_opened(
+    open_api: FrontendApi, dialogs: FakeDialogs, song_project: SongProject
+) -> None:
+    open_api.create_snapshot("v1.0", "")
+    state_path = song_project.folder / ".ableton-vcs" / "state.json"
+    state = json.loads(state_path.read_text(encoding="utf-8"))
+    state_path.write_text(json.dumps({**state, "schema_version": 99}), encoding="utf-8")
+    dialogs.next_folder = song_project.folder
+    with pytest.raises(HistoryFromNewerAppError, match="Update the app"):
+        open_api.choose_and_open_project()
+    assert state_path.read_text(encoding="utf-8").count('"schema_version": 99') == 1

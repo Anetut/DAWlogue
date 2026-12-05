@@ -27,8 +27,10 @@ class ProjectRepository:
         self.project_folder = project_folder
         self.store = store
         self._clock = clock
-        self._snapshots_by_id = {s.snapshot_id: s for s in store.snapshot_records.load_all()}
-        self._state = store.state_file.load()
+        self._state = store.state_file.load()  # first: a newer-format state stops here
+        loaded = store.snapshot_records.load_all()
+        self._snapshots_by_id = {s.snapshot_id: s for s in loaded.snapshots}
+        self.unreadable_snapshot_records = tuple(loaded.unreadable_file_names)
 
     @classmethod
     def open(cls, project_folder: Path, clock: Clock = utc_now) -> "ProjectRepository":
