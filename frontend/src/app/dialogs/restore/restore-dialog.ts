@@ -1,0 +1,22 @@
+import { ChangeDetectionStrategy, Component, input, output } from "@angular/core";
+
+import { ModalDialog } from "../../shared/modal-dialog/modal-dialog";
+import type { RestoreDialogState } from "./models/restore-dialog-state";
+
+/**
+ * Restoring in two steps: "Restore v1.0?" (the folder will be replaced), then "Restored v1.0"
+ * with a button that opens the restored set in Ableton.
+ */
+@Component({
+  selector: "app-restore-dialog",
+  imports: [ModalDialog],
+  templateUrl: "./restore-dialog.html",
+  styleUrl: "./restore-dialog.scss",
+  changeDetection: ChangeDetectionStrategy.OnPush,
+})
+export class RestoreDialog {
+  readonly state = input.required<RestoreDialogState>();
+  readonly confirmed = output();
+  readonly openInAbleton = output();
+  readonly cancelled = output();
+}

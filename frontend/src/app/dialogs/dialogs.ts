@@ -1,0 +1,30 @@
+import { ChangeDetectionStrategy, Component, inject } from "@angular/core";
+
+import { CopyDialog } from "./copy/copy-dialog";
+import { CopyDialogService } from "./copy/copy-dialog.service";
+import { ExternalSamplesDialog } from "./external-samples/external-samples-dialog";
+import { ExternalSamplesDialogService } from "./external-samples/external-samples-dialog.service";
+import { RestoreDialog } from "./restore/restore-dialog";
+import { RestoreDialogService } from "./restore/restore-dialog.service";
+import { SnapshotDialog } from "./snapshot/snapshot-dialog";
+import { SnapshotDialogService } from "./snapshot/snapshot-dialog.service";
+import { UnsavedChangesDialog } from "./unsaved-changes/unsaved-changes-dialog";
+import { UnsavedChangesDialogService } from "./unsaved-changes/unsaved-changes-dialog.service";
+
+/**
+ * Shows whichever dialog is open. Each dialog's service decides when it opens and what it shows;
+ * this only connects the dialog components to their services.
+ */
+@Component({
+  selector: "app-dialogs",
+  imports: [CopyDialog, ExternalSamplesDialog, RestoreDialog, SnapshotDialog, UnsavedChangesDialog],
+  templateUrl: "./dialogs.html",
+  changeDetection: ChangeDetectionStrategy.OnPush,
+})
+export class Dialogs {
+  protected readonly snapshotDialog = inject(SnapshotDialogService);
+  protected readonly unsavedChangesDialog = inject(UnsavedChangesDialogService);
+  protected readonly restoreDialog = inject(RestoreDialogService);
+  protected readonly copyDialog = inject(CopyDialogService);
+  protected readonly externalSamplesDialog = inject(ExternalSamplesDialogService);
+}

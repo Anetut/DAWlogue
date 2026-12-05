@@ -1,0 +1,70 @@
+import { Injectable, inject } from "@angular/core";
+
+import { BackendService } from "../../backend/backend.service";
+import { ProjectStore } from "../../project/project.store";
+import { DialogState } from "../../shared/dialog-state/dialog-state";
+import { ToastService } from "../../shared/toasts/toast.service";
+import { ErrorUtils } from "../../shared/utils/error.utils";
+import { FormatUtils } from "../../shared/utils/format.utils";
+import type { SnapshotDialogState } from "./models/snapshot-dialog-state";
+import type { SnapshotDraft } from "./models/snapshot-draft";
+
+/**
+ * The "Save snapshot" flow: open the dialog with a suggested name and what changed, save, and
+ * report the result.
+ * A failed save keeps the dialog open with Python's message, so nothing typed is lost.
+ */
+@Injectable({ providedIn: "root" })
+export class SnapshotDialogService {
+  private readonly backend = inject(BackendService);
+  private readonly store = inject(ProjectStore);
+  private readonly toasts = inject(ToastService);
+  private readonly dialog = new DialogState<SnapshotDialogState>();
+
+  readonly state = this.dialog.state;
+
+  async open(): Promise<void> {
+    if (!this.store.project() || this.dialog.isOpen) return;
+    try {
+      const pending = await this.backend.prepareSnapshot();
+      this.dialog.open({
+        ...pending,
+        headLabel: this.store.headSnapshot()?.label ?? null,
+        isSaving: false,
+        errorMessage: null,
+      });
+    } catch (error) {
+      this.toasts.show(ErrorUtils.messageOf(error), "error");
+    }
+  }
+
+  async save(draft: SnapshotDraft): Promise<void> {
+    if (!this.dialog.isOpen || this.state()?.isSaving) return;
+    this.dialog.update({ isSaving: true, errorMessage: null });
+    try {
+      const created = await this.store.whileBusy(() =>
+        this.backend.createSnapshot(draft.label, draft.note),
+      );
+      this.store.setProject(created.project, created.snapshotId);
+      this.dialog.close();
+      this.toasts.show(`Saved ${draft.label.trim()}`, "success");
+      this.warnAboutExternalSamples(created.externalSamplePaths);
+    } catch (error) {
+      this.dialog.update({ isSaving: false, errorMessage: ErrorUtils.messageOf(error) });
+    }
+  }
+
+  cancel(): void {
+    if (!this.state()?.isSaving) this.dialog.close();
+  }
+
+  private warnAboutExternalSamples(samplePaths: string[]): void {
+    if (samplePaths.length === 0) return;
+    this.toasts.show(
+      `${FormatUtils.pluralize(samplePaths.length, "sample")} used by this set live outside the ` +
+        "project folder and were not saved. Use File › Collect All and Save in Ableton to " +
+        "include them.",
+      "warning",
+    );
+  }
+}

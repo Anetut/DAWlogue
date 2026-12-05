@@ -1,5 +1,6 @@
 """Bring an old version back: into the working project, or into a separate folder."""
 
+import re
 from dataclasses import dataclass
 from pathlib import Path
 
@@ -10,12 +11,16 @@ from ableton_vcs.services.project.project_repository import ProjectRepository
 from ableton_vcs.services.snapshot_service import create_snapshot, suggest_next_label
 from ableton_vcs.services.working_status import get_working_status
 
+_WINDOWS_FORBIDDEN_NAME_CHARACTERS = re.compile(r'[<>:"/\\|?*]')
+_MAXIMUM_COPY_NUMBER = 999
+
 
 @dataclass(frozen=True, slots=True)
 class RestoreResult:
     restored_snapshot: Snapshot
     # Snapshot of changes that were not in a snapshot yet, taken right before restoring, if any.
     safety_snapshot: Snapshot | None
+    folder: Path  # where the version was written: the project folder, or the copy
     main_set_path: Path | None
 
 
@@ -33,7 +38,8 @@ def restore_into_working_project(repository: ProjectRepository, snapshot_id: str
         raise RestoreError(_describe_write_failure(error, safety_snapshot)) from error
     repository.working_manifest()  # refresh the hash cache with the restored files
     repository.set_head(target.snapshot_id)
-    return RestoreResult(target, safety_snapshot, _main_set_path(repository.project_folder, target))
+    folder = repository.project_folder
+    return RestoreResult(target, safety_snapshot, folder, _main_set_path(folder, target))
 
 
 def restore_as_copy(
@@ -48,7 +54,18 @@ def restore_as_copy(
             repository.store.blobs.copy_blob_to(entry.blob_hash, destination_folder / relative_path)
     except OSError as error:
         raise RestoreError(f"Could not write the copy: {error}") from error
-    return RestoreResult(target, None, _main_set_path(destination_folder, target))
+    return RestoreResult(
+        target, None, destination_folder, _main_set_path(destination_folder, target)
+    )
+
+
+def restore_as_named_copy(
+    repository: ProjectRepository, snapshot_id: str, parent_folder: Path
+) -> RestoreResult:
+    """Like restore_as_copy, into a new '<project> <label>' folder ('… (2)' if taken)."""
+    label = repository.get_snapshot(snapshot_id).label
+    folder_name = _safe_folder_name(f"{repository.project_folder.name} {label}")
+    return restore_as_copy(repository, snapshot_id, _free_folder(parent_folder, folder_name))
 
 
 def _snapshot_unsaved_work(repository: ProjectRepository, target: Snapshot) -> Snapshot | None:
@@ -101,3 +118,19 @@ def _describe_write_failure(error: OSError, safety_snapshot: Snapshot | None) ->
     if safety_snapshot is not None:
         message += f" Changes that were not in a snapshot are safe in {safety_snapshot.label}."
     return message
+
+
+def _safe_folder_name(name: str) -> str:
+    """A label may contain characters Windows does not allow in folder names."""
+    cleaned = _WINDOWS_FORBIDDEN_NAME_CHARACTERS.sub("-", name)
+    return cleaned.strip().rstrip(".") or "Restored project"
+
+
+def _free_folder(parent: Path, name: str) -> Path:
+    """'<name>', or '<name> (2)', '<name> (3)'… when that folder is already there."""
+    candidate = parent / name
+    for number in range(2, _MAXIMUM_COPY_NUMBER + 1):
+        if not candidate.exists():
+            return candidate
+        candidate = parent / f"{name} ({number})"
+    raise RestoreError(f"Too many copies named '{name}' in '{parent}'.")

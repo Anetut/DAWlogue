@@ -1,0 +1,54 @@
+import {
+  ChangeDetectionStrategy,
+  Component,
+  type ElementRef,
+  afterNextRender,
+  computed,
+  input,
+  output,
+  viewChild,
+} from "@angular/core";
+
+import { ChangeList } from "../../shared/change-list/change-list";
+import { MatchingVersionHint } from "../../shared/matching-version-hint/matching-version-hint";
+import { ModalDialog } from "../../shared/modal-dialog/modal-dialog";
+import type { SnapshotDialogState } from "./models/snapshot-dialog-state";
+import type { SnapshotDraft } from "./models/snapshot-draft";
+
+/** "Save snapshot": a version name (prefilled with the suggestion) and an optional note. */
+@Component({
+  selector: "app-snapshot-dialog",
+  imports: [ChangeList, MatchingVersionHint, ModalDialog],
+  templateUrl: "./snapshot-dialog.html",
+  styleUrl: "./snapshot-dialog.scss",
+  changeDetection: ChangeDetectionStrategy.OnPush,
+})
+export class SnapshotDialog {
+  private static readonly MAXIMUM_LABEL_LENGTH = 60;
+
+  readonly state = input.required<SnapshotDialogState>();
+  readonly save = output<SnapshotDraft>();
+  readonly cancelled = output();
+
+  protected readonly maximumLabelLength = SnapshotDialog.MAXIMUM_LABEL_LENGTH;
+  protected readonly changesHeading = computed(() => {
+    const headLabel = this.state().headLabel;
+    return headLabel ? `Changes since ${headLabel}` : "What will be saved";
+  });
+  private readonly labelInput = viewChild.required<ElementRef<HTMLInputElement>>("labelInput");
+  private readonly noteInput = viewChild.required<ElementRef<HTMLTextAreaElement>>("noteInput");
+
+  constructor() {
+    // Selected, so typing replaces the suggestion; Enter accepts it as it is.
+    afterNextRender(() => {
+      this.labelInput().nativeElement.select();
+    });
+  }
+
+  protected saveDraft(): void {
+    this.save.emit({
+      label: this.labelInput().nativeElement.value,
+      note: this.noteInput().nativeElement.value,
+    });
+  }
+}

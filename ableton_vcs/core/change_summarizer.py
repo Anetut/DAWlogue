@@ -1,13 +1,19 @@
 """Compare two versions of a project and describe the differences in words.
 
-Song-wide changes (tempo, time signature, samples, files) are described here; tracks and
-locators by their own modules in `core/changes/`.
+This module only puts the parts together, in the order they are shown; each kind of change is
+worded by its own module in `core/changes/` (song, locators, tracks, samples, files).
 """
 
 from collections.abc import Mapping
 
-from ableton_vcs.core.changes.consolidation import is_consolidated_sample
+from ableton_vcs.core.changes.files import describe_file_changes
 from ableton_vcs.core.changes.locators import describe_locator_changes
+from ableton_vcs.core.changes.samples import describe_sample_changes
+from ableton_vcs.core.changes.song import (
+    describe_tempo_change,
+    describe_time_signature_change,
+    format_bpm,
+)
 from ableton_vcs.core.changes.tracks import describe_track_changes
 from ableton_vcs.core.changes.wording import count
 from ableton_vcs.core.models.change_summary import ChangeSummary
@@ -34,7 +40,7 @@ def summarize_changes(
     lines: list[str] = []
     if older is not None and newer is not None:
         lines += describe_musical_changes(older, newer, collected_samples or {})
-    lines += _describe_file_changes(file_changes)
+    lines += describe_file_changes(file_changes)
     return ChangeSummary(lines=tuple(lines))
 
 
@@ -65,11 +71,11 @@ def describe_musical_changes(
 ) -> list[str]:
     """Only what the .als says: empty when the two sets sound and look the same."""
     return [
-        *_describe_tempo_change(older, newer),
-        *_describe_time_signature_change(older, newer),
+        *describe_tempo_change(older, newer),
+        *describe_time_signature_change(older, newer),
         *describe_locator_changes(older, newer),
         *describe_track_changes(older, newer),
-        *_describe_sample_changes(older, newer, collected_samples or {}),
+        *describe_sample_changes(older, newer, collected_samples or {}),
     ]
 
 
@@ -79,55 +85,6 @@ def describe_initial_snapshot(summary: ProjectSummary | None, file_count: int) -
     if summary is not None:
         details.append(count(summary.track_count, "track"))
         if summary.tempo_bpm is not None:
-            details.append(f"{_format_bpm(summary.tempo_bpm)} BPM")
+            details.append(f"{format_bpm(summary.tempo_bpm)} BPM")
     details.append(count(file_count, "file"))
     return ChangeSummary(lines=(f"First snapshot: {', '.join(details)}",))
-
-
-def _describe_tempo_change(older: ProjectSummary, newer: ProjectSummary) -> list[str]:
-    if older.tempo_bpm is None or newer.tempo_bpm is None or older.tempo_bpm == newer.tempo_bpm:
-        return []
-    return [f"Tempo {_format_bpm(older.tempo_bpm)} → {_format_bpm(newer.tempo_bpm)} BPM"]
-
-
-def _describe_time_signature_change(older: ProjectSummary, newer: ProjectSummary) -> list[str]:
-    if not older.time_signature or not newer.time_signature:
-        return []
-    if older.time_signature == newer.time_signature:
-        return []
-    return [f"Time signature {older.time_signature} → {newer.time_signature}"]
-
-
-def _describe_sample_changes(
-    older: ProjectSummary, newer: ProjectSummary, collected_samples: Mapping[str, str]
-) -> list[str]:
-    # Samples rendered by Consolidate are the new clips' audio, already described with the clips.
-    added_count = sum(
-        1
-        for path in set(newer.sample_paths) - set(older.sample_paths)
-        if not is_consolidated_sample(path) and path not in collected_samples.values()
-    )
-    removed_count = len(set(older.sample_paths) - set(newer.sample_paths) - set(collected_samples))
-    lines = []
-    if collected_samples:
-        lines.append(f"{count(len(collected_samples), 'sample')} collected into the project")
-    if added_count:
-        lines.append(f"{count(added_count, 'new sample')} used")
-    if removed_count:
-        lines.append(f"{count(removed_count, 'sample')} no longer used")
-    return lines
-
-
-def _describe_file_changes(changes: FileChanges) -> list[str]:
-    parts = []
-    if changes.added:
-        parts.append(f"{len(changes.added)} added")
-    if changes.modified:
-        parts.append(f"{len(changes.modified)} modified")
-    if changes.removed:
-        parts.append(f"{len(changes.removed)} removed")
-    return [f"Files: {', '.join(parts)}"] if parts else ["No file changes"]
-
-
-def _format_bpm(bpm: float) -> str:
-    return f"{bpm:g}"

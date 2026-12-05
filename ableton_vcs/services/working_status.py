@@ -3,14 +3,10 @@
 from dataclasses import dataclass
 
 from ableton_vcs.core.change_summarizer import is_only_saved_again
-from ableton_vcs.core.models.file_manifest import FileChanges, FileManifest
-from ableton_vcs.core.models.snapshot import Snapshot
-from ableton_vcs.services.external_samples import (
-    find_external_samples,
-    read_current_set_summary,
-)
+from ableton_vcs.core.models.file_manifest import FileChanges
+from ableton_vcs.services.external_samples import find_external_samples
 from ableton_vcs.services.project.project_repository import ProjectRepository
-from ableton_vcs.services.set_summaries import read_set_summary_by_content
+from ableton_vcs.services.project.working_project import WorkingProject
 
 
 @dataclass(frozen=True, slots=True)
@@ -29,39 +25,20 @@ class WorkingStatus:
 
 
 def get_working_status(repository: ProjectRepository) -> WorkingStatus:
+    """Runs every few seconds: the folder is read once and the set only when its content changed."""
+    working = WorkingProject.read(repository)
+    external_sample_count = len(find_external_samples(working.folder, working.set_summary))
     head = repository.head_snapshot()
-    working_manifest = repository.working_manifest()
-    external_sample_count = len(
-        find_external_samples(repository.project_folder, read_current_set_summary(repository))
-    )
     if head is None:
-        return WorkingStatus(
-            None,
-            FileChanges(added=tuple(sorted(working_manifest))),
-            external_sample_count=external_sample_count,
-        )
-    file_changes = working_manifest.compare_to(head.manifest)
+        added = FileChanges(added=tuple(sorted(working.manifest)))
+        return WorkingStatus(None, added, external_sample_count=external_sample_count)
+    file_changes = working.manifest.compare_to(head.manifest)
+    only_saved_again = is_only_saved_again(
+        head.project_summary, working.set_summary, file_changes, working.main_set_path
+    )
     return WorkingStatus(
         head.snapshot_id,
         file_changes,
-        has_tracked_changes=not _is_only_saved_again(
-            repository, head, working_manifest, file_changes
-        ),
+        has_tracked_changes=not only_saved_again,
         external_sample_count=external_sample_count,
     )
-
-
-def _is_only_saved_again(
-    repository: ProjectRepository,
-    head: Snapshot,
-    working_manifest: FileManifest,
-    file_changes: FileChanges,
-) -> bool:
-    main_set_path = head.main_set_path
-    if main_set_path is None or file_changes != FileChanges(modified=(main_set_path,)):
-        return False  # cheap check first: only then is the set worth reading
-    current_set = read_set_summary_by_content(
-        repository.project_folder / main_set_path,
-        working_manifest.entries[main_set_path].blob_hash,
-    )
-    return is_only_saved_again(head.project_summary, current_set, file_changes, main_set_path)

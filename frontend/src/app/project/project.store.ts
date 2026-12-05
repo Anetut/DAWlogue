@@ -53,4 +53,14 @@ export class ProjectStore {
   setBusy(isBusy: boolean): void {
     this.busyState.set(isBusy);
   }
+
+  /** Runs `task` with the app marked busy, so the background status check waits for it. */
+  async whileBusy<Result>(task: () => Promise<Result>): Promise<Result> {
+    this.busyState.set(true);
+    try {
+      return await task();
+    } finally {
+      this.busyState.set(false);
+    }
+  }
 }

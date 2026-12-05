@@ -11,7 +11,7 @@ _LIVE_PROCESS_NAME_PREFIX = "ableton live"
 
 
 class WindowsAbletonApp:
-    """Implements api.frontend_api.AbletonApp."""
+    """Implements api.ports.AbletonApp."""
 
     def is_running(self) -> bool:
         try:

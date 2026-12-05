@@ -3,14 +3,22 @@
 from pathlib import Path
 
 from ableton_vcs.api.payloads import (
+    CopiedPayload,
+    ExternalSamplePayload,
     ProjectPayload,
+    RestoredPayload,
+    SnapshotCreatedPayload,
     SnapshotPayload,
+    UnsavedChangesPayload,
     WorkingStatusPayload,
 )
 from ableton_vcs.core.history_graph import HistoryGraph
 from ableton_vcs.core.models.graph_node import GraphNode
-from ableton_vcs.services.external_samples import find_external_samples
+from ableton_vcs.services.external_samples import ExternalSample, find_external_samples
 from ableton_vcs.services.project.project_repository import ProjectRepository
+from ableton_vcs.services.restore_service import RestoreResult
+from ableton_vcs.services.snapshot_service import SnapshotCreation
+from ableton_vcs.services.unsaved_changes import UnsavedChanges
 from ableton_vcs.services.working_status import WorkingStatus
 
 
@@ -47,6 +55,48 @@ def serialize_working_status(status: WorkingStatus) -> WorkingStatusPayload:
         "hasTrackedChanges": status.is_modified and status.has_tracked_changes,
         "externalSampleCount": status.external_sample_count,
     }
+
+
+def serialize_unsaved_changes(unsaved: UnsavedChanges) -> UnsavedChangesPayload:
+    match = unsaved.matching_version
+    return {
+        "isModified": unsaved.is_modified,
+        "changeSummary": list(unsaved.change_summary.lines),
+        "matchingVersion": (
+            {"label": match.snapshot.label, "isExact": match.is_exact} if match else None
+        ),
+    }
+
+
+def serialize_snapshot_creation(
+    creation: SnapshotCreation, project: ProjectPayload
+) -> SnapshotCreatedPayload:
+    return {
+        "snapshotId": creation.snapshot.snapshot_id,
+        "externalSamplePaths": list(creation.external_sample_paths),
+        "project": project,
+    }
+
+
+def serialize_restore(result: RestoreResult, project: ProjectPayload) -> RestoredPayload:
+    safety_snapshot = result.safety_snapshot
+    return {
+        "restoredLabel": result.restored_snapshot.label,
+        "safetySnapshotLabel": safety_snapshot.label if safety_snapshot else None,
+        "project": project,
+    }
+
+
+def serialize_copy(result: RestoreResult) -> CopiedPayload:
+    return {
+        "label": result.restored_snapshot.label,
+        "folder": str(result.folder),
+        "mainSetPath": str(result.main_set_path) if result.main_set_path else None,
+    }
+
+
+def serialize_external_samples(samples: list[ExternalSample]) -> list[ExternalSamplePayload]:
+    return [{"path": sample.path, "isMissing": sample.is_missing} for sample in samples]
 
 
 def _serialize_snapshot(

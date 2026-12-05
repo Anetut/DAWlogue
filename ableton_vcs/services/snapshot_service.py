@@ -3,18 +3,14 @@
 import secrets
 from dataclasses import dataclass
 
-from ableton_vcs.core.change_summarizer import describe_initial_snapshot, summarize_changes
-from ableton_vcs.core.models.change_summary import ChangeSummary
 from ableton_vcs.core.models.file_manifest import FileManifest
-from ableton_vcs.core.models.project_summary import ProjectSummary
 from ableton_vcs.core.models.snapshot import Snapshot
-from ableton_vcs.core.models.version_match import VersionMatch
 from ableton_vcs.core.version_label import suggest_next_version_label, validate_version_label
-from ableton_vcs.core.version_matcher import find_matching_version
-from ableton_vcs.services.external_samples import find_collected_samples, find_external_samples
+from ableton_vcs.services.change_description import describe_changes_since_head
+from ableton_vcs.services.external_samples import find_external_samples
 from ableton_vcs.services.project.project_repository import ProjectRepository
-from ableton_vcs.services.project.project_scanner import ScannedFile, find_main_set
-from ableton_vcs.services.set_summaries import read_set_summary
+from ableton_vcs.services.project.project_scanner import ScannedFile
+from ableton_vcs.services.project.working_project import WorkingProject
 
 _SNAPSHOT_ID_RANDOM_BYTES = 3
 
@@ -26,39 +22,10 @@ class SnapshotCreation:
     external_sample_paths: tuple[str, ...]
 
 
-@dataclass(frozen=True, slots=True)
-class UnsavedChanges:
-    is_modified: bool  # False when the project folder still matches the current snapshot
-    change_summary: ChangeSummary
-    # An earlier version the project is back at, e.g. after undoing in Ableton (a hint only).
-    matching_version: VersionMatch | None = None
-
-
 def suggest_next_label(repository: ProjectRepository) -> str:
     head = repository.head_snapshot()
     return suggest_next_version_label(
         head.label if head else None, repository.history_graph().all_labels()
-    )
-
-
-def describe_unsaved_changes(repository: ProjectRepository) -> UnsavedChanges:
-    """What a snapshot taken now would record as changed, without storing anything."""
-    scanned_files = repository.scan_working_files()
-    manifest = repository.working_manifest(scanned_files)
-    main_set = find_main_set(scanned_files)
-    project_summary = read_set_summary(main_set.absolute_path) if main_set else None
-    head = repository.head_snapshot()
-    if head is not None and manifest.compare_to(head.manifest).is_empty:
-        return UnsavedChanges(is_modified=False, change_summary=ChangeSummary(lines=()))
-    earlier_versions = [
-        snapshot
-        for snapshot in repository.history_graph().snapshots_newest_first
-        if snapshot is not head
-    ]
-    return UnsavedChanges(
-        is_modified=True,
-        change_summary=_summarize_against_head(repository, manifest, project_summary, main_set),
-        matching_version=find_matching_version(earlier_versions, manifest, project_summary),
     )
 
 
@@ -67,10 +34,10 @@ def create_snapshot(
 ) -> SnapshotCreation:
     """Store every project file (new content only) and record a snapshot on top of the head."""
     clean_label = validate_version_label(label, repository.history_graph().all_labels())
-    scanned_files = repository.scan_working_files()
-    manifest = _store_files(repository, scanned_files)
-    main_set = find_main_set(scanned_files)
-    project_summary = read_set_summary(main_set.absolute_path) if main_set else None
+    files = repository.scan_working_files()
+    working = WorkingProject.from_files(
+        repository.project_folder, files, _store_files(repository, files)
+    )
     created_at = repository.now()
     snapshot = Snapshot(
         snapshot_id=f"{created_at:%Y%m%dT%H%M%S}-{secrets.token_hex(_SNAPSHOT_ID_RANDOM_BYTES)}",
@@ -78,16 +45,14 @@ def create_snapshot(
         note=note.strip(),
         created_at=created_at,
         parent_id=repository.state.head_snapshot_id,
-        manifest=manifest,
-        main_set_path=main_set.relative_path if main_set else None,
-        project_summary=project_summary,
-        change_summary=_summarize_against_head(repository, manifest, project_summary, main_set),
+        manifest=working.manifest,
+        main_set_path=working.main_set_path,
+        project_summary=working.set_summary,
+        change_summary=describe_changes_since_head(repository, working),
         is_automatic=is_automatic,
     )
     repository.add_snapshot(snapshot)
-    return SnapshotCreation(
-        snapshot, find_external_samples(repository.project_folder, project_summary)
-    )
+    return SnapshotCreation(snapshot, find_external_samples(working.folder, working.set_summary))
 
 
 def _store_files(repository: ProjectRepository, scanned_files: list[ScannedFile]) -> FileManifest:
@@ -102,21 +67,3 @@ def _store_files(repository: ProjectRepository, scanned_files: list[ScannedFile]
         entries[file.relative_path] = entry
     cache.save()
     return FileManifest(entries)
-
-
-def _summarize_against_head(
-    repository: ProjectRepository,
-    manifest: FileManifest,
-    summary: ProjectSummary | None,
-    main_set: ScannedFile | None,
-) -> ChangeSummary:
-    head = repository.head_snapshot()
-    if head is None:
-        return describe_initial_snapshot(summary, file_count=len(manifest))
-    return summarize_changes(
-        head.project_summary,
-        summary,
-        manifest.compare_to(head.manifest),
-        main_set.relative_path if main_set else None,
-        find_collected_samples(repository.project_folder, head.project_summary, summary, manifest),
-    )

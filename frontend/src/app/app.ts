@@ -1,38 +1,26 @@
 import { ChangeDetectionStrategy, Component, DestroyRef, inject } from "@angular/core";
 
-import { CopyDialog } from "./copy-dialog/copy-dialog";
-import { CopyDialogService } from "./copy-dialog/copy-dialog.service";
-import { ExternalSamplesDialog } from "./external-samples-dialog/external-samples-dialog";
-import { ExternalSamplesDialogService } from "./external-samples-dialog/external-samples-dialog.service";
+import { CopyDialogService } from "./dialogs/copy/copy-dialog.service";
+import { Dialogs } from "./dialogs/dialogs";
+import { ExternalSamplesDialogService } from "./dialogs/external-samples/external-samples-dialog.service";
+import { RestoreDialogService } from "./dialogs/restore/restore-dialog.service";
+import { SnapshotDialogService } from "./dialogs/snapshot/snapshot-dialog.service";
+import { UnsavedChangesDialogService } from "./dialogs/unsaved-changes/unsaved-changes-dialog.service";
 import { HeaderBar } from "./header-bar/header-bar";
 import { HistoryTree } from "./history-tree/history-tree";
 import { ProjectActions } from "./project/project-actions";
 import { ProjectStore } from "./project/project.store";
-import { RestoreDialog } from "./restore-dialog/restore-dialog";
-import { RestoreDialogService } from "./restore-dialog/restore-dialog.service";
 import { Toasts } from "./shared/toasts/toasts";
 import { SnapshotDetails } from "./snapshot-details/snapshot-details";
-import { SnapshotDialog } from "./snapshot-dialog/snapshot-dialog";
-import { SnapshotDialogService } from "./snapshot-dialog/snapshot-dialog.service";
-import { UnsavedChangesDialog } from "./unsaved-changes-dialog/unsaved-changes-dialog";
-import { UnsavedChangesDialogService } from "./unsaved-changes-dialog/unsaved-changes-dialog.service";
 import { WelcomeScreen } from "./welcome-screen/welcome-screen";
 
-/** The page: header on top, then either the welcome screen or the tree with its details panel. */
+/**
+ * The page: header on top, then either the welcome screen or the tree with its details panel,
+ * plus the open dialog. Clicks on the page open dialogs through their services.
+ */
 @Component({
   selector: "app-root",
-  imports: [
-    CopyDialog,
-    ExternalSamplesDialog,
-    HeaderBar,
-    HistoryTree,
-    RestoreDialog,
-    SnapshotDetails,
-    SnapshotDialog,
-    Toasts,
-    UnsavedChangesDialog,
-    WelcomeScreen,
-  ],
+  imports: [Dialogs, HeaderBar, HistoryTree, SnapshotDetails, Toasts, WelcomeScreen],
   templateUrl: "./app.html",
   styleUrl: "./app.scss",
   changeDetection: ChangeDetectionStrategy.OnPush,

@@ -1,0 +1,36 @@
+@if (unsavedChangesDialog.state(); as changesState) {
+  <app-unsaved-changes-dialog
+    [state]="changesState"
+    (saveSnapshot)="unsavedChangesDialog.saveSnapshot()"
+    (closed)="unsavedChangesDialog.close()"
+  />
+}
+
+@if (snapshotDialog.state(); as dialogState) {
+  <app-snapshot-dialog
+    [state]="dialogState"
+    (save)="snapshotDialog.save($event)"
+    (cancelled)="snapshotDialog.cancel()"
+  />
+}
+
+@if (restoreDialog.state(); as restoreState) {
+  <app-restore-dialog
+    [state]="restoreState"
+    (confirmed)="restoreDialog.confirm()"
+    (openInAbleton)="restoreDialog.openInAbleton()"
+    (cancelled)="restoreDialog.cancel()"
+  />
+}
+
+@if (copyDialog.state(); as copyState) {
+  <app-copy-dialog
+    [state]="copyState"
+    (openInAbleton)="copyDialog.openInAbleton()"
+    (closed)="copyDialog.close()"
+  />
+}
+
+@if (externalSamplesDialog.samples(); as samples) {
+  <app-external-samples-dialog [samples]="samples" (closed)="externalSamplesDialog.close()" />
+}

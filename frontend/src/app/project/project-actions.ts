@@ -2,6 +2,7 @@ import { Injectable, inject } from "@angular/core";
 
 import { BackendService } from "../backend/backend.service";
 import { ToastService } from "../shared/toasts/toast.service";
+import { ErrorUtils } from "../shared/utils/error.utils";
 import { ProjectStore } from "./project.store";
 
 /** What the user can do: call Python, update the store, and report problems as toasts. */
@@ -38,13 +39,10 @@ export class ProjectActions {
   }
 
   private async run(action: () => Promise<void>): Promise<void> {
-    this.store.setBusy(true);
     try {
-      await action();
+      await this.store.whileBusy(action);
     } catch (error) {
-      this.toasts.show(error instanceof Error ? error.message : String(error), "error");
-    } finally {
-      this.store.setBusy(false);
+      this.toasts.show(ErrorUtils.messageOf(error), "error");
     }
   }
 }

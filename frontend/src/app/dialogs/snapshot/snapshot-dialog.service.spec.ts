@@ -1,0 +1,98 @@
+import { TestBed } from "@angular/core/testing";
+
+import { BackendService } from "../../backend/backend.service";
+import { ProjectStore } from "../../project/project.store";
+import { ToastService } from "../../shared/toasts/toast.service";
+import { TestPayloads } from "../../testing/test-payloads";
+import { SnapshotDialogService } from "./snapshot-dialog.service";
+
+describe("SnapshotDialogService", () => {
+  const backend = { prepareSnapshot: vi.fn(), createSnapshot: vi.fn() };
+  let store: ProjectStore;
+  let dialog: SnapshotDialogService;
+
+  beforeEach(() => {
+    vi.resetAllMocks();
+    TestBed.configureTestingModule({ providers: [{ provide: BackendService, useValue: backend }] });
+    store = TestBed.inject(ProjectStore);
+    dialog = TestBed.inject(SnapshotDialogService);
+    store.setProject(TestPayloads.project());
+    backend.prepareSnapshot.mockResolvedValue({
+      suggestedLabel: "v1.1",
+      isModified: true,
+      changeSummary: ["Tempo 120 → 124 BPM"],
+      matchingVersion: null,
+    });
+  });
+
+  function shownToasts(): string[] {
+    return TestBed.inject(ToastService)
+      .toasts()
+      .map((toast) => `${toast.kind}: ${toast.message}`);
+  }
+
+  it("opens with the suggested name and what changed since the current version", async () => {
+    await dialog.open();
+    expect(dialog.state()).toEqual({
+      suggestedLabel: "v1.1",
+      headLabel: "v1.0",
+      isModified: true,
+      changeSummary: ["Tempo 120 → 124 BPM"],
+      matchingVersion: null,
+      isSaving: false,
+      errorMessage: null,
+    });
+  });
+
+  it("does not open without a project", async () => {
+    TestBed.resetTestingModule();
+    TestBed.configureTestingModule({ providers: [{ provide: BackendService, useValue: backend }] });
+    await TestBed.inject(SnapshotDialogService).open();
+    expect(backend.prepareSnapshot).not.toHaveBeenCalled();
+  });
+
+  it("saves, shows the new version selected and closes", async () => {
+    const newVersion = TestPayloads.snapshot({ id: "s2", label: "v1.1", parentId: "s1", row: 0 });
+    const project = TestPayloads.project({
+      snapshots: [newVersion, TestPayloads.snapshot({ row: 1 })],
+      status: TestPayloads.status({ headSnapshotId: "s2" }),
+    });
+    backend.createSnapshot.mockResolvedValue({
+      snapshotId: "s2",
+      externalSamplePaths: [],
+      project,
+    });
+    await dialog.open();
+    await dialog.save({ label: " v1.1 ", note: "Added bass" });
+    expect(backend.createSnapshot).toHaveBeenCalledWith(" v1.1 ", "Added bass");
+    expect(store.selectedSnapshot()?.label).toBe("v1.1");
+    expect(dialog.state()).toBeNull();
+    expect(shownToasts()).toEqual(["success: Saved v1.1"]);
+  });
+
+  it("warns when samples outside the project were not saved", async () => {
+    backend.createSnapshot.mockResolvedValue({
+      snapshotId: "s1",
+      externalSamplePaths: ["D:/Samples/snare.wav", "D:/Samples/kick.wav"],
+      project: TestPayloads.project(),
+    });
+    await dialog.open();
+    await dialog.save({ label: "v1.1", note: "" });
+    expect(shownToasts()[1]).toMatch(/^warning: 2 samples used by this set live outside/);
+  });
+
+  it("keeps the dialog open with Python's message when saving fails", async () => {
+    backend.createSnapshot.mockRejectedValue(new Error("A version named v1.0 already exists."));
+    await dialog.open();
+    await dialog.save({ label: "v1.0", note: "typed note" });
+    expect(dialog.state()?.errorMessage).toBe("A version named v1.0 already exists.");
+    expect(dialog.state()?.isSaving).toBe(false);
+    expect(store.isBusy()).toBe(false);
+  });
+
+  it("closes on cancel", async () => {
+    await dialog.open();
+    dialog.cancel();
+    expect(dialog.state()).toBeNull();
+  });
+});

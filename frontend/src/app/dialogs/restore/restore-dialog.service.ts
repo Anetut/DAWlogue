@@ -1,0 +1,72 @@
+import { Injectable, inject } from "@angular/core";
+
+import { AbletonService } from "../../ableton/ableton.service";
+import { BackendService } from "../../backend/backend.service";
+import { ProjectStore } from "../../project/project.store";
+import { ProjectUtils } from "../../project/utils/project.utils";
+import { DialogState } from "../../shared/dialog-state/dialog-state";
+import { ErrorUtils } from "../../shared/utils/error.utils";
+import type { RestoreDialogState } from "./models/restore-dialog-state";
+
+/**
+ * The "Restore" flow: confirm, put the version back into the project folder, then offer to open
+ * it in Ableton. A failure (a file Ableton keeps locked, say) keeps the dialog open with
+ * Python's message.
+ */
+@Injectable({ providedIn: "root" })
+export class RestoreDialogService {
+  private readonly backend = inject(BackendService);
+  private readonly ableton = inject(AbletonService);
+  private readonly store = inject(ProjectStore);
+  private readonly dialog = new DialogState<RestoreDialogState>();
+
+  readonly state = this.dialog.state;
+
+  async open(snapshotId: string): Promise<void> {
+    const project = this.store.project();
+    const snapshot = ProjectUtils.findSnapshot(project, snapshotId);
+    if (!project || !snapshot || this.dialog.isOpen) return;
+    this.dialog.open({
+      snapshotId,
+      label: snapshot.label,
+      isModified: project.status.isModified,
+      isAbletonRunning: await this.ableton.isRunning(),
+      isBusy: false,
+      errorMessage: null,
+      outcome: null,
+    });
+  }
+
+  async confirm(): Promise<void> {
+    await this.runStep(async (state) => {
+      const restored = await this.backend.restoreSnapshot(state.snapshotId);
+      this.store.setProject(restored.project, state.snapshotId);
+      this.dialog.update({ outcome: { safetySnapshotLabel: restored.safetySnapshotLabel } });
+    });
+  }
+
+  async openInAbleton(): Promise<void> {
+    await this.runStep(async () => {
+      await this.ableton.openWorkingSet();
+      this.dialog.close();
+    });
+  }
+
+  cancel(): void {
+    if (!this.state()?.isBusy) this.dialog.close();
+  }
+
+  /** Busy while the step runs; its error is shown in the dialog, which stays open. */
+  private async runStep(step: (state: RestoreDialogState) => Promise<void>): Promise<void> {
+    const state = this.state();
+    if (!state || state.isBusy) return;
+    this.dialog.update({ isBusy: true, errorMessage: null });
+    try {
+      await this.store.whileBusy(() => step(state));
+    } catch (error) {
+      this.dialog.update({ errorMessage: ErrorUtils.messageOf(error) });
+    } finally {
+      this.dialog.update({ isBusy: false });
+    }
+  }
+}

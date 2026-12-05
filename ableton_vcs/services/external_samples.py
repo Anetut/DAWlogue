@@ -11,8 +11,7 @@ from pathlib import Path, PureWindowsPath
 from ableton_vcs.core.models.file_manifest import FileManifest
 from ableton_vcs.core.models.project_summary import ProjectSummary
 from ableton_vcs.services.project.project_repository import ProjectRepository
-from ableton_vcs.services.project.project_scanner import find_main_set
-from ableton_vcs.services.set_summaries import read_set_summary_by_content
+from ableton_vcs.services.project.working_project import WorkingProject
 from ableton_vcs.storage.blobs.file_hashing import hash_file
 
 
@@ -39,23 +38,11 @@ def find_external_samples(project_folder: Path, summary: ProjectSummary | None) 
 
 def list_current_external_samples(repository: ProjectRepository) -> list[ExternalSample]:
     """The external samples of the set in the project folder now, and whether each still exists."""
-    summary = read_current_set_summary(repository)
+    working = WorkingProject.read(repository)
     return [
         ExternalSample(path, is_missing=not Path(path).is_file())
-        for path in find_external_samples(repository.project_folder, summary)
+        for path in find_external_samples(working.folder, working.set_summary)
     ]
-
-
-def read_current_set_summary(repository: ProjectRepository) -> ProjectSummary | None:
-    """The newest set in the project folder, read once per content (see set_summaries.py)."""
-    scanned_files = repository.scan_working_files()
-    main_set = find_main_set(scanned_files)
-    if main_set is None:
-        return None
-    manifest = repository.working_manifest(scanned_files)
-    return read_set_summary_by_content(
-        main_set.absolute_path, manifest.entries[main_set.relative_path].blob_hash
-    )
 
 
 def _is_inside_folder(sample_path: str, folder: str) -> bool:

@@ -6,7 +6,7 @@ import webview
 
 
 class PywebviewDialogs:
-    """Implements api.frontend_api.NativeDialogs. `attach_window` must be called before use."""
+    """Implements api.ports.NativeDialogs. `attach_window` must be called before use."""
 
     def __init__(self) -> None:
         self._window: webview.Window | None = None
