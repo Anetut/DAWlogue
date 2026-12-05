@@ -52,12 +52,35 @@ describe("ProjectActions", () => {
       expect(store.project()?.name).toBe("Song Project");
       expect(store.recentProjects()).toHaveLength(1);
       expect(store.isBusy()).toBe(false);
+      expect(store.loadingMessage()).toBeNull();
+    });
+
+    it("says which project it is opening while it loads", async () => {
+      backend.getAppInfo.mockResolvedValue({ name: "Ableton VCS", version: "1.0.0" });
+      backend.getRecentProjects.mockResolvedValue([TestPayloads.recentProject()]);
+      let messageWhileLoading: string | null = null;
+      backend.reopenLastProject.mockImplementation(() => {
+        messageWhileLoading = store.loadingMessage();
+        return Promise.resolve(TestPayloads.project());
+      });
+      await actions.start();
+      expect(messageWhileLoading).toBe("Opening Song Project…");
+    });
+
+    it("goes straight to the welcome screen when there is no last project", async () => {
+      backend.getAppInfo.mockResolvedValue({ name: "Ableton VCS", version: "1.0.0" });
+      backend.getRecentProjects.mockResolvedValue([]);
+      await actions.start();
+      expect(backend.reopenLastProject).not.toHaveBeenCalled();
+      expect(store.loadingMessage()).toBeNull();
+      expect(store.project()).toBeNull();
     });
 
     it("shows Python's error message instead of failing silently", async () => {
       backend.getAppInfo.mockRejectedValue(new Error("Settings file is damaged"));
       await actions.start();
       expect(shownToasts()).toEqual(["Settings file is damaged"]);
+      expect(store.loadingMessage()).toBeNull();
     });
   });
 
@@ -74,7 +97,17 @@ describe("ProjectActions", () => {
       backend.openRecentProject.mockResolvedValue(TestPayloads.project({ name: "Beat Project" }));
       const beat = TestPayloads.recentProject({ name: "Beat Project", isOpen: true });
       backend.getRecentProjects.mockResolvedValue([beat]);
+      store.setRecentProjects([
+        TestPayloads.recentProject({ name: "Beat Project", folder: "C:/Music/Beat Project" }),
+      ]);
+      let messageWhileLoading: string | null = null;
+      backend.openRecentProject.mockImplementation(() => {
+        messageWhileLoading = store.loadingMessage();
+        return Promise.resolve(TestPayloads.project({ name: "Beat Project" }));
+      });
       await actions.openRecentProject("C:/Music/Beat Project");
+      expect(messageWhileLoading).toBe("Opening Beat Project…");
+      expect(store.loadingMessage()).toBeNull();
       expect(backend.openRecentProject).toHaveBeenCalledWith("C:/Music/Beat Project");
       expect(store.project()?.name).toBe("Beat Project");
       expect(store.recentProjects()).toEqual([beat]);
@@ -117,6 +150,24 @@ describe("ProjectActions", () => {
       store.setProject(TestPayloads.project());
       await actions.refreshWorkingStatus();
       expect(shownToasts()).toEqual([]);
+    });
+
+    it("never runs two checks at once", async () => {
+      store.setProject(TestPayloads.project());
+      backend.getWorkingStatus.mockResolvedValue(TestPayloads.status());
+      await Promise.all([actions.refreshWorkingStatus(), actions.refreshWorkingStatus()]);
+      expect(backend.getWorkingStatus).toHaveBeenCalledOnce();
+    });
+
+    it("drops a result that arrives after switching to another project", async () => {
+      store.setProject(TestPayloads.project());
+      let answer: (status: unknown) => void = () => undefined;
+      backend.getWorkingStatus.mockReturnValue(new Promise((resolve) => (answer = resolve)));
+      const check = actions.refreshWorkingStatus();
+      store.setProject(TestPayloads.project({ folder: "C:/Music/Beat Project" }));
+      answer(TestPayloads.status({ isModified: true }));
+      await check;
+      expect(store.project()?.status.isModified).toBe(false);
     });
 
     it("waits while another action is busy", async () => {

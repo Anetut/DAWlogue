@@ -12,15 +12,23 @@ export class ProjectActions {
   private readonly backend = inject(BackendService);
   private readonly store = inject(ProjectStore);
   private readonly toasts = inject(ToastService);
+  private isCheckingStatus = false; // background checks never overlap
 
   /** On launch: show the app version and reopen the project from last time. */
   async start(): Promise<void> {
-    await this.run(async () => {
-      this.store.setAppInfo(await this.backend.getAppInfo());
-      const project = await this.backend.reopenLastProject();
-      if (project) this.store.setProject(project);
-      this.store.setRecentProjects(await this.backend.getRecentProjects());
-    });
+    try {
+      await this.run(async () => {
+        this.store.setAppInfo(await this.backend.getAppInfo());
+        const lastProject = (await this.backend.getRecentProjects())[0];
+        if (!lastProject?.isAvailable) return; // nothing to reopen: the welcome screen
+        this.store.setLoadingMessage(`Opening ${lastProject.name}…`);
+        const project = await this.backend.reopenLastProject();
+        if (project) this.store.setProject(project);
+        this.store.setRecentProjects(await this.backend.getRecentProjects());
+      });
+    } finally {
+      this.store.setLoadingMessage(null);
+    }
   }
 
   async openProject(): Promise<void> {
@@ -41,10 +49,16 @@ export class ProjectActions {
 
   /** Switch to a project from the recent list. */
   async openRecentProject(folder: string): Promise<void> {
-    await this.run(async () => {
-      this.store.setProject(await this.backend.openRecentProject(folder));
-      this.store.setRecentProjects(await this.backend.getRecentProjects());
-    });
+    const name = this.store.recentProjects().find((project) => project.folder === folder)?.name;
+    this.store.setLoadingMessage(`Opening ${name ?? "project"}…`);
+    try {
+      await this.run(async () => {
+        this.store.setProject(await this.backend.openRecentProject(folder));
+        this.store.setRecentProjects(await this.backend.getRecentProjects());
+      });
+    } finally {
+      this.store.setLoadingMessage(null);
+    }
   }
 
   async saveNote(edit: NoteEdit): Promise<void> {
@@ -80,11 +94,19 @@ export class ProjectActions {
 
   /** Background check whether files changed since the head snapshot; failures are ignored. */
   async refreshWorkingStatus(): Promise<void> {
-    if (!this.store.project() || this.store.isBusy()) return;
+    const project = this.store.project();
+    if (!project || this.store.isBusy() || this.isCheckingStatus) return;
+    this.isCheckingStatus = true;
     try {
-      this.store.setWorkingStatus(await this.backend.getWorkingStatus());
+      const status = await this.backend.getWorkingStatus();
+      // An action or another project may have arrived meanwhile with a newer status.
+      if (this.store.project()?.folder === project.folder && !this.store.isBusy()) {
+        this.store.setWorkingStatus(status);
+      }
     } catch {
       // The next check will try again; a transient error isn't worth interrupting the user.
+    } finally {
+      this.isCheckingStatus = false;
     }
   }
 

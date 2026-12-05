@@ -12,6 +12,8 @@ import { HistoryTree } from "./history-tree/history-tree";
 import { PreviewPlaybackService } from "./preview-playback/preview-playback.service";
 import { ProjectActions } from "./project/project-actions";
 import { ProjectStore } from "./project/project.store";
+import { WorkingStatusWatcher } from "./project/working-status-watcher.service";
+import { LoadingIndicator } from "./shared/loading-indicator/loading-indicator";
 import { Toasts } from "./shared/toasts/toasts";
 import { SnapshotDetails } from "./snapshot-details/snapshot-details";
 import { WelcomeScreen } from "./welcome-screen/welcome-screen";
@@ -22,15 +24,21 @@ import { WelcomeScreen } from "./welcome-screen/welcome-screen";
  */
 @Component({
   selector: "app-root",
-  imports: [Dialogs, HeaderBar, HistoryTree, SnapshotDetails, Toasts, WelcomeScreen],
+  imports: [
+    Dialogs,
+    HeaderBar,
+    HistoryTree,
+    LoadingIndicator,
+    SnapshotDetails,
+    Toasts,
+    WelcomeScreen,
+  ],
   templateUrl: "./app.html",
   styleUrl: "./app.scss",
   changeDetection: ChangeDetectionStrategy.OnPush,
   host: { "(document:keydown)": "onKeydown($event)" },
 })
 export class App {
-  private static readonly WORKING_STATUS_CHECK_INTERVAL_MS = 3000;
-
   protected readonly store = inject(ProjectStore);
   protected readonly actions = inject(ProjectActions);
   protected readonly snapshotDialog = inject(SnapshotDialogService);
@@ -43,7 +51,7 @@ export class App {
 
   constructor() {
     void this.actions.start();
-    this.checkWorkingStatusRegularly();
+    inject(WorkingStatusWatcher).start(inject(DestroyRef));
   }
 
   /** Ctrl+S saves a snapshot, like saving the set in Ableton. */
@@ -51,15 +59,5 @@ export class App {
     if (!event.ctrlKey || event.key.toLowerCase() !== "s") return;
     event.preventDefault();
     void this.snapshotDialog.open();
-  }
-
-  /** Keeps the "Modified on disk since …" badge current while the window is visible. */
-  private checkWorkingStatusRegularly(): void {
-    const timer = setInterval(() => {
-      if (document.visibilityState === "visible") void this.actions.refreshWorkingStatus();
-    }, App.WORKING_STATUS_CHECK_INTERVAL_MS);
-    inject(DestroyRef).onDestroy(() => {
-      clearInterval(timer);
-    });
   }
 }

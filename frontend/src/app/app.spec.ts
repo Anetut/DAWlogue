@@ -11,6 +11,8 @@ function provideBackend(project: ProjectPayload | null) {
     useValue: {
       getAppInfo: () => Promise.resolve({ name: "Ableton VCS", version: "1.0.0" }),
       reopenLastProject: () => Promise.resolve(project),
+      getRecentProjects: () =>
+        Promise.resolve(project ? [TestPayloads.recentProject({ isOpen: true })] : []),
       getWorkingStatus: () => Promise.resolve(project?.status),
       prepareSnapshot: () =>
         Promise.resolve({ suggestedLabel: "v1.1", isModified: false, changeSummary: [] }),
@@ -47,5 +49,36 @@ describe("App", () => {
     await fixture.whenStable();
     expect(keydown.defaultPrevented).toBe(true);
     expect(page.querySelector("app-snapshot-dialog input")).not.toBeNull();
+  });
+
+  it("shows which project is opening instead of an empty screen", async () => {
+    let finishOpening: (project: ProjectPayload) => void = () => undefined;
+    TestBed.configureTestingModule({
+      providers: [
+        {
+          provide: BackendService,
+          useValue: {
+            getAppInfo: () => Promise.resolve({ name: "Ableton VCS", version: "1.0.0" }),
+            getRecentProjects: () => Promise.resolve([TestPayloads.recentProject()]),
+            reopenLastProject: () =>
+              new Promise<ProjectPayload>((resolve) => (finishOpening = resolve)),
+            getWorkingStatus: () => Promise.resolve(TestPayloads.status()),
+          },
+        },
+      ],
+    });
+    const fixture = TestBed.createComponent(App);
+    const page = fixture.nativeElement as HTMLElement;
+    await new Promise((resolve) => setTimeout(resolve));
+    await fixture.whenStable();
+    expect(page.querySelector("app-loading-indicator")?.textContent).toContain(
+      "Opening Song Project…",
+    );
+    expect(page.querySelector("app-welcome-screen")).toBeNull();
+    finishOpening(TestPayloads.project());
+    await new Promise((resolve) => setTimeout(resolve));
+    await fixture.whenStable();
+    expect(page.querySelector("app-loading-indicator")).toBeNull();
+    expect(page.querySelectorAll(".snapshot-card")).toHaveLength(1);
   });
 });

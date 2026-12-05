@@ -10,7 +10,9 @@
   (viewExternalSamples)="externalSamplesDialog.open()"
 />
 
-@if (store.project(); as project) {
+@if (store.loadingMessage(); as loadingMessage) {
+  <app-loading-indicator [message]="loadingMessage" />
+} @else if (store.project(); as project) {
   <main class="workspace">
     <app-history-tree
       class="tree"

@@ -14,6 +14,8 @@ export class ProjectStore {
   private readonly recentProjectsState = signal<RecentProjectPayload[]>([]);
   private readonly selectedIdState = signal<string | null>(null);
   private readonly busyState = signal(false);
+  // The app starts by looking for the last project, so it is loading until start() says otherwise.
+  private readonly loadingMessageState = signal<string | null>("Starting…");
 
   readonly appInfo = this.appInfoState.asReadonly();
   readonly project = this.projectState.asReadonly();
@@ -21,6 +23,8 @@ export class ProjectStore {
   readonly selectedSnapshotId = this.selectedIdState.asReadonly();
   /** True while an action runs; the background status check waits for it. */
   readonly isBusy = this.busyState.asReadonly();
+  /** While a project opens: what to show instead of the welcome screen or the old project. */
+  readonly loadingMessage = this.loadingMessageState.asReadonly();
 
   readonly selectedSnapshot = computed(() =>
     ProjectUtils.findSnapshot(this.projectState(), this.selectedIdState()),
@@ -55,6 +59,10 @@ export class ProjectStore {
 
   select(snapshotId: string): void {
     this.selectedIdState.set(snapshotId);
+  }
+
+  setLoadingMessage(message: string | null): void {
+    this.loadingMessageState.set(message);
   }
 
   setBusy(isBusy: boolean): void {
