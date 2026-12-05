@@ -148,3 +148,15 @@ def test_no_matching_version_for_new_work(
     create_snapshot(repository, "v1.0", "")
     song_project.save_set(tempo=90, track_names=["Drums"])
     assert describe_unsaved_changes(repository).matching_version is None
+
+
+def test_saving_again_without_changes_is_described_as_such(
+    song_project: SongProject, repository: ProjectRepository
+) -> None:
+    create_snapshot(repository, "v1.0", "")
+    song_project.save_set_again()
+    unsaved = describe_unsaved_changes(repository)
+    assert unsaved.is_modified
+    assert unsaved.change_summary.lines == (
+        "Saved again in Live, but nothing the app tracks changed",
+    )

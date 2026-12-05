@@ -39,6 +39,7 @@ def serialize_working_status(status: WorkingStatus) -> WorkingStatusPayload:
         "headSnapshotId": status.head_snapshot_id,
         "isModified": status.is_modified,
         "changedFileCount": status.file_changes.total_count,
+        "hasTrackedChanges": status.is_modified and status.has_tracked_changes,
     }
 
 

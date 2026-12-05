@@ -2,10 +2,8 @@
 
 import secrets
 from dataclasses import dataclass
-from pathlib import Path, PureWindowsPath
+from pathlib import PureWindowsPath
 
-from ableton_vcs.als.als_reader import read_als_file
-from ableton_vcs.als.summary_extractor import extract_project_summary
 from ableton_vcs.constants import ABLETON_SET_EXTENSION
 from ableton_vcs.core.change_summarizer import describe_initial_snapshot, summarize_changes
 from ableton_vcs.core.models.change_summary import ChangeSummary
@@ -15,9 +13,9 @@ from ableton_vcs.core.models.snapshot import Snapshot
 from ableton_vcs.core.models.version_match import VersionMatch
 from ableton_vcs.core.version_label import suggest_next_version_label, validate_version_label
 from ableton_vcs.core.version_matcher import find_matching_version
-from ableton_vcs.errors import InvalidAbletonSetError
 from ableton_vcs.services.project.project_repository import ProjectRepository
 from ableton_vcs.services.project.project_scanner import ScannedFile
+from ableton_vcs.services.set_summaries import read_set_summary
 
 _SNAPSHOT_ID_RANDOM_BYTES = 3
 
@@ -49,7 +47,7 @@ def describe_unsaved_changes(repository: ProjectRepository) -> UnsavedChanges:
     scanned_files = repository.scan_working_files()
     manifest = repository.working_manifest(scanned_files)
     main_set = _find_most_recently_saved_set(scanned_files)
-    project_summary = _try_extract_summary(main_set.absolute_path) if main_set else None
+    project_summary = read_set_summary(main_set.absolute_path) if main_set else None
     head = repository.head_snapshot()
     if head is not None and manifest.compare_to(head.manifest).is_empty:
         return UnsavedChanges(is_modified=False, change_summary=ChangeSummary(lines=()))
@@ -60,7 +58,7 @@ def describe_unsaved_changes(repository: ProjectRepository) -> UnsavedChanges:
     ]
     return UnsavedChanges(
         is_modified=True,
-        change_summary=_summarize_against_head(repository, manifest, project_summary),
+        change_summary=_summarize_against_head(repository, manifest, project_summary, main_set),
         matching_version=find_matching_version(earlier_versions, manifest, project_summary),
     )
 
@@ -73,7 +71,7 @@ def create_snapshot(
     scanned_files = repository.scan_working_files()
     manifest = _store_files(repository, scanned_files)
     main_set = _find_most_recently_saved_set(scanned_files)
-    project_summary = _try_extract_summary(main_set.absolute_path) if main_set else None
+    project_summary = read_set_summary(main_set.absolute_path) if main_set else None
     created_at = repository.now()
     snapshot = Snapshot(
         snapshot_id=f"{created_at:%Y%m%dT%H%M%S}-{secrets.token_hex(_SNAPSHOT_ID_RANDOM_BYTES)}",
@@ -84,7 +82,7 @@ def create_snapshot(
         manifest=manifest,
         main_set_path=main_set.relative_path if main_set else None,
         project_summary=project_summary,
-        change_summary=_summarize_against_head(repository, manifest, project_summary),
+        change_summary=_summarize_against_head(repository, manifest, project_summary, main_set),
         is_automatic=is_automatic,
     )
     repository.add_snapshot(snapshot)
@@ -112,21 +110,21 @@ def _find_most_recently_saved_set(scanned_files: list[ScannedFile]) -> ScannedFi
     return max(live_sets, key=lambda file: file.status.modified_time_ns, default=None)
 
 
-def _try_extract_summary(als_path: Path) -> ProjectSummary | None:
-    """A set we can't parse is still snapshotted; it just gets no musical change summary."""
-    try:
-        return extract_project_summary(read_als_file(als_path))
-    except InvalidAbletonSetError:
-        return None
-
-
 def _summarize_against_head(
-    repository: ProjectRepository, manifest: FileManifest, summary: ProjectSummary | None
+    repository: ProjectRepository,
+    manifest: FileManifest,
+    summary: ProjectSummary | None,
+    main_set: ScannedFile | None,
 ) -> ChangeSummary:
     head = repository.head_snapshot()
     if head is None:
         return describe_initial_snapshot(summary, file_count=len(manifest))
-    return summarize_changes(head.project_summary, summary, manifest.compare_to(head.manifest))
+    return summarize_changes(
+        head.project_summary,
+        summary,
+        manifest.compare_to(head.manifest),
+        main_set.relative_path if main_set else None,
+    )
 
 
 def _find_external_samples(

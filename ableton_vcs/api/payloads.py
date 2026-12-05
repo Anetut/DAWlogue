@@ -43,6 +43,7 @@ class WorkingStatusPayload(TypedDict):
     headSnapshotId: str | None
     isModified: bool
     changedFileCount: int
+    hasTrackedChanges: bool  # False: only saved again in Live, nothing the app tracks changed
 
 
 class ProjectPayload(TypedDict):

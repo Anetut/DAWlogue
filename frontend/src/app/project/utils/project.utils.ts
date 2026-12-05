@@ -20,7 +20,8 @@ export class ProjectUtils {
     return (
       a.headSnapshotId === b.headSnapshotId &&
       a.isModified === b.isModified &&
-      a.changedFileCount === b.changedFileCount
+      a.changedFileCount === b.changedFileCount &&
+      a.hasTrackedChanges === b.hasTrackedChanges
     );
   }
 }

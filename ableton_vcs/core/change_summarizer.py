@@ -12,18 +12,43 @@ from ableton_vcs.core.models.change_summary import ChangeSummary
 from ableton_vcs.core.models.file_manifest import FileChanges
 from ableton_vcs.core.models.project_summary import ProjectSummary
 
+SAVED_AGAIN_LINE = "Saved again in Live, but nothing the app tracks changed"
+
 
 def summarize_changes(
     older: ProjectSummary | None,
     newer: ProjectSummary | None,
     file_changes: FileChanges,
+    main_set_path: str | None = None,
 ) -> ChangeSummary:
     """Combine musical (from .als) and file-level differences into one summary."""
+    if is_only_saved_again(older, newer, file_changes, main_set_path):
+        return ChangeSummary(lines=(SAVED_AGAIN_LINE,))
     lines: list[str] = []
     if older is not None and newer is not None:
         lines += describe_musical_changes(older, newer)
     lines += _describe_file_changes(file_changes)
     return ChangeSummary(lines=tuple(lines))
+
+
+def is_only_saved_again(
+    older: ProjectSummary | None,
+    newer: ProjectSummary | None,
+    file_changes: FileChanges,
+    main_set_path: str | None,
+) -> bool:
+    """Only the main set's file differs, and nothing the app reads from it changed.
+
+    Live rewrites the whole .als on every save: internal ids are renumbered and the selection,
+    playhead and scroll positions are stored too, so the bytes differ after an undo and redo.
+    """
+    return (
+        main_set_path is not None
+        and older is not None
+        and newer is not None
+        and file_changes == FileChanges(modified=(main_set_path,))
+        and not describe_musical_changes(older, newer)
+    )
 
 
 def describe_musical_changes(older: ProjectSummary, newer: ProjectSummary) -> list[str]:

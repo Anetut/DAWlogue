@@ -33,6 +33,15 @@ describe("HeaderBar", () => {
     );
   });
 
+  it("stays calm when the set was only saved again", async () => {
+    const status = TestPayloads.status({ isModified: true, hasTrackedChanges: false });
+    const header = await renderHeader(TestPayloads.project({ status }));
+    const badge = header.querySelector(".status-badge");
+    expect(badge?.textContent.trim()).toBe("On v1.0 · saved again, nothing tracked changed");
+    expect(badge?.classList).toContain("status-badge--clean");
+    expect(header.querySelector(".view-changes")).toBeNull();
+  });
+
   it("offers to view the changes only when something changed", async () => {
     expect((await renderHeader(TestPayloads.project())).querySelector(".view-changes")).toBeNull();
     const fixture = TestBed.createComponent(HeaderBar);

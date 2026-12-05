@@ -48,5 +48,8 @@ a track is in, track routing, frozen tracks.
 
 ## Ignored on purpose
 
-Solo, arm, folded tracks, zoom, scroll, selection and which view is open. Live saves these on
-almost every click, so listing them would bury the real changes.
+Solo, arm, folded tracks, zoom, scroll, selection, playhead position and which view is open. Live
+saves these on almost every click, so listing them would bury the real changes. Live also renumbers
+its internal ids on every save. So a set saved again with only such differences (after an undo and
+a redo, say) shows as `Saved again in Live, but nothing the app tracks changed`, and the header
+says `saved again, nothing tracked changed` instead of "Modified".

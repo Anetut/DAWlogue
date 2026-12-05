@@ -36,7 +36,14 @@ export class TestPayloads {
   }
 
   static status(overrides: Partial<WorkingStatusPayload> = {}): WorkingStatusPayload {
-    return { headSnapshotId: "s1", isModified: false, changedFileCount: 0, ...overrides };
+    const isModified = overrides.isModified ?? false;
+    return {
+      headSnapshotId: "s1",
+      isModified,
+      changedFileCount: 0,
+      hasTrackedChanges: isModified,
+      ...overrides,
+    };
   }
 
   static project(overrides: Partial<ProjectPayload> = {}): ProjectPayload {

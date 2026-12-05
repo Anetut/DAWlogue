@@ -1,5 +1,6 @@
 """A throwaway Ableton project folder on disk, for tests of services and the API."""
 
+import gzip
 import itertools
 from collections.abc import Callable
 from datetime import datetime, timedelta
@@ -26,6 +27,7 @@ class SongProject:
     def __init__(self, root: Path) -> None:
         self.root = root
         self.folder = root / PROJECT_FOLDER_NAME
+        self.saves_again = 0
         self.save_set(tempo=120, track_names=["Drums"])
         write_file(self.folder / "Samples" / "kick.wav", b"kick")
         write_file(self.folder / "Samples" / "kick.wav.asd", b"analysis")
@@ -40,6 +42,13 @@ class SongProject:
             make_track_xml("AudioTrack", index + 1, name) for index, name in enumerate(track_names)
         )
         write_als(self.folder / MAIN_SET_NAME, make_als_xml(tempo=tempo, tracks_xml=tracks_xml))
+
+    def save_set_again(self) -> None:
+        """Simulate an undo, a redo and Ctrl+S: the file changes, nothing musical does."""
+        set_path = self.folder / MAIN_SET_NAME
+        xml = gzip.decompress(set_path.read_bytes()).decode("utf-8")
+        self.saves_again += 1
+        write_als(set_path, f"{xml}<!-- selection and playhead, save {self.saves_again} -->")
 
     def write_set_xml(self, xml: str) -> None:
         write_als(self.folder / MAIN_SET_NAME, xml)

@@ -58,3 +58,19 @@ def test_a_sample_rendered_by_consolidate_is_not_a_new_sample() -> None:
         samples=("Samples/Recorded/take.wav", "Samples/Processed/Consolidate/take [1].wav")
     )
     assert summarize_changes(older, newer, FileChanges()).lines == ("No file changes",)
+
+
+def test_only_the_set_saved_again_is_one_line() -> None:
+    summary = make_project_summary(tempo=120)
+    changes = FileChanges(modified=("Song.als",))
+    assert summarize_changes(summary, summary, changes, main_set_path="Song.als").lines == (
+        "Saved again in Live, but nothing the app tracks changed",
+    )
+
+
+def test_saved_again_with_another_file_changed_lists_the_files() -> None:
+    summary = make_project_summary(tempo=120)
+    changes = FileChanges(modified=("Song.als", "Samples/kick.wav"))
+    assert summarize_changes(summary, summary, changes, main_set_path="Song.als").lines == (
+        "Files: 2 modified",
+    )

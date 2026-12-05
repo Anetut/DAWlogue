@@ -27,12 +27,21 @@ export class HeaderBar {
   protected readonly statusBadge = computed((): WorkingStatusBadge | null => {
     const project = this.project();
     if (!project) return null;
-    const { headSnapshotId, isModified, changedFileCount } = project.status;
+    const { headSnapshotId, isModified, changedFileCount, hasTrackedChanges } = project.status;
     const head = ProjectUtils.findSnapshot(project, headSnapshotId);
     const note = HeaderBar.DISK_ONLY_NOTE;
     if (!head) return { text: "No snapshots yet", isModified: true, details: note };
     if (!isModified) {
       return { text: `On ${head.label} · nothing changed on disk`, isModified, details: note };
+    }
+    if (!hasTrackedChanges) {
+      return {
+        text: `On ${head.label} · saved again, nothing tracked changed`,
+        isModified: false,
+        details:
+          `The set was saved again in Live, but nothing the app tracks changed since ${head.label}. ` +
+          `Live also stores things like the selection and playhead position. ${note}`,
+      };
     }
     const changedFiles = FormatUtils.pluralize(changedFileCount, "file");
     return {
