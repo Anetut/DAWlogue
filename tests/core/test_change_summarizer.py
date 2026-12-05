@@ -74,3 +74,11 @@ def test_saved_again_with_another_file_changed_lists_the_files() -> None:
     assert summarize_changes(summary, summary, changes, main_set_path="Song.als").lines == (
         "Files: 2 modified",
     )
+
+
+def test_collected_samples_are_one_line() -> None:
+    older = make_project_summary(samples=("D:/Library/snare.wav",))
+    newer = make_project_summary(samples=("Samples/Imported/snare.wav",))
+    collected = {"D:/Library/snare.wav": "Samples/Imported/snare.wav"}
+    lines = summarize_changes(older, newer, FileChanges(), collected_samples=collected).lines
+    assert lines == ("1 sample collected into the project", "No file changes")

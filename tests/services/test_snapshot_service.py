@@ -11,6 +11,7 @@ from ableton_vcs.services.snapshot_service import (
     suggest_next_label,
 )
 from tests.builders.als_files import make_als_xml, make_sample_clip_xml, make_track_xml
+from tests.builders.files import write_file
 from tests.builders.projects import SongProject
 
 
@@ -160,3 +161,39 @@ def test_saving_again_without_changes_is_described_as_such(
     assert unsaved.change_summary.lines == (
         "Saved again in Live, but nothing the app tracks changed",
     )
+
+
+def test_collecting_an_outside_sample_reads_as_collected(
+    song_project: SongProject, repository: ProjectRepository, tmp_path: Path
+) -> None:
+    outside = write_file(tmp_path / "Library" / "snare.wav", b"snare")
+    song_project.write_set_xml(set_with_sample(str(outside)))
+    create_snapshot(repository, "v1.0", "")
+    collected = write_file(song_project.folder / "Samples" / "Imported" / "snare.wav", b"snare")
+    clip = make_sample_clip_xml(
+        str(collected), relative_path_type=3, project_relative_path="Samples/Imported/snare.wav"
+    )
+    song_project.write_set_xml(
+        make_als_xml(tracks_xml=make_track_xml("AudioTrack", 1, "Drums", clips_xml=clip))
+    )
+    lines = create_snapshot(repository, "v1.1", "").snapshot.change_summary.lines
+    assert "1 sample collected into the project" in lines
+    assert not [line for line in lines if "new sample" in line or "no longer used" in line]
+
+
+def test_a_different_sample_with_the_same_name_is_not_collected(
+    song_project: SongProject, repository: ProjectRepository, tmp_path: Path
+) -> None:
+    outside = write_file(tmp_path / "Library" / "snare.wav", b"snare")
+    song_project.write_set_xml(set_with_sample(str(outside)))
+    create_snapshot(repository, "v1.0", "")
+    write_file(song_project.folder / "Samples" / "Imported" / "snare.wav", b"another snare")
+    clip = make_sample_clip_xml(
+        "", relative_path_type=3, project_relative_path="Samples/Imported/snare.wav"
+    )
+    song_project.write_set_xml(
+        make_als_xml(tracks_xml=make_track_xml("AudioTrack", 1, "Drums", clips_xml=clip))
+    )
+    lines = create_snapshot(repository, "v1.1", "").snapshot.change_summary.lines
+    assert "1 new sample used" in lines
+    assert "1 sample no longer used" in lines

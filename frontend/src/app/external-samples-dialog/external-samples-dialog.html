@@ -1,0 +1,36 @@
+<app-modal-dialog
+  [title]="title()"
+  confirmLabel="Close"
+  [cancelLabel]="null"
+  (confirmed)="closed.emit()"
+  (cancelled)="closed.emit()"
+>
+  <p>
+    Your set uses these files from outside the project folder. Snapshots cannot save them: a
+    restored or copied version only sounds right while they stay where they are.
+  </p>
+  @if (missingCount() > 0) {
+    <p class="warning">
+      {{ missingCount() }} of them {{ missingCount() === 1 ? "is" : "are" }} already missing, so
+      Live plays silence there.
+    </p>
+  }
+  <ul class="samples">
+    @for (sample of samples(); track sample.path) {
+      <li [class.samples__missing]="sample.isMissing">
+        {{ sample.path }}
+        @if (sample.isMissing) {
+          <span class="tag tag--modified">missing</span>
+        }
+      </li>
+    }
+  </ul>
+  <div class="steps">
+    <p>To make them part of your project:</p>
+    <ol>
+      <li>In Live, choose <strong>File › Collect All and Save</strong>.</li>
+      <li>Live copies them into the project's <code>Samples/Imported</code> folder.</li>
+      <li>Save a snapshot: from then on, snapshots include them.</li>
+    </ol>
+  </div>
+</app-modal-dialog>

@@ -17,6 +17,7 @@ from ableton_vcs import __version__
 from ableton_vcs.api.payloads import (
     AppInfo,
     CopiedPayload,
+    ExternalSamplePayload,
     PendingSnapshotPayload,
     ProjectPayload,
     RestoredPayload,
@@ -28,6 +29,7 @@ from ableton_vcs.api.serializers import serialize_project, serialize_working_sta
 from ableton_vcs.constants import ABLETON_SET_EXTENSION, APP_NAME
 from ableton_vcs.errors import AbletonVcsError
 from ableton_vcs.services.app_session import AppSession
+from ableton_vcs.services.external_samples import list_current_external_samples
 from ableton_vcs.services.restore_service import restore_as_copy, restore_into_working_project
 from ableton_vcs.services.snapshot_service import (
     create_snapshot,
@@ -159,6 +161,14 @@ class FrontendApi:
         if path.suffix.lower() != ABLETON_SET_EXTENSION or not path.is_file():
             raise AbletonVcsError(f"'{path.name}' is not an Ableton set that exists.")
         self._ableton.open_set(path)
+
+    @_exclusive_frontend_call
+    def get_external_samples(self) -> list[ExternalSamplePayload]:
+        """Samples the set on disk uses from outside the project folder."""
+        return [
+            {"path": sample.path, "isMissing": sample.is_missing}
+            for sample in list_current_external_samples(self._session.repository)
+        ]
 
     @_exclusive_frontend_call
     def is_ableton_running(self) -> bool:

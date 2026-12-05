@@ -2,9 +2,7 @@
 
 import secrets
 from dataclasses import dataclass
-from pathlib import PureWindowsPath
 
-from ableton_vcs.constants import ABLETON_SET_EXTENSION
 from ableton_vcs.core.change_summarizer import describe_initial_snapshot, summarize_changes
 from ableton_vcs.core.models.change_summary import ChangeSummary
 from ableton_vcs.core.models.file_manifest import FileManifest
@@ -13,8 +11,9 @@ from ableton_vcs.core.models.snapshot import Snapshot
 from ableton_vcs.core.models.version_match import VersionMatch
 from ableton_vcs.core.version_label import suggest_next_version_label, validate_version_label
 from ableton_vcs.core.version_matcher import find_matching_version
+from ableton_vcs.services.external_samples import find_collected_samples, find_external_samples
 from ableton_vcs.services.project.project_repository import ProjectRepository
-from ableton_vcs.services.project.project_scanner import ScannedFile
+from ableton_vcs.services.project.project_scanner import ScannedFile, find_main_set
 from ableton_vcs.services.set_summaries import read_set_summary
 
 _SNAPSHOT_ID_RANDOM_BYTES = 3
@@ -46,7 +45,7 @@ def describe_unsaved_changes(repository: ProjectRepository) -> UnsavedChanges:
     """What a snapshot taken now would record as changed, without storing anything."""
     scanned_files = repository.scan_working_files()
     manifest = repository.working_manifest(scanned_files)
-    main_set = _find_most_recently_saved_set(scanned_files)
+    main_set = find_main_set(scanned_files)
     project_summary = read_set_summary(main_set.absolute_path) if main_set else None
     head = repository.head_snapshot()
     if head is not None and manifest.compare_to(head.manifest).is_empty:
@@ -70,7 +69,7 @@ def create_snapshot(
     clean_label = validate_version_label(label, repository.history_graph().all_labels())
     scanned_files = repository.scan_working_files()
     manifest = _store_files(repository, scanned_files)
-    main_set = _find_most_recently_saved_set(scanned_files)
+    main_set = find_main_set(scanned_files)
     project_summary = read_set_summary(main_set.absolute_path) if main_set else None
     created_at = repository.now()
     snapshot = Snapshot(
@@ -86,7 +85,9 @@ def create_snapshot(
         is_automatic=is_automatic,
     )
     repository.add_snapshot(snapshot)
-    return SnapshotCreation(snapshot, _find_external_samples(repository, project_summary))
+    return SnapshotCreation(
+        snapshot, find_external_samples(repository.project_folder, project_summary)
+    )
 
 
 def _store_files(repository: ProjectRepository, scanned_files: list[ScannedFile]) -> FileManifest:
@@ -103,13 +104,6 @@ def _store_files(repository: ProjectRepository, scanned_files: list[ScannedFile]
     return FileManifest(entries)
 
 
-def _find_most_recently_saved_set(scanned_files: list[ScannedFile]) -> ScannedFile | None:
-    live_sets = [
-        file for file in scanned_files if file.relative_path.lower().endswith(ABLETON_SET_EXTENSION)
-    ]
-    return max(live_sets, key=lambda file: file.status.modified_time_ns, default=None)
-
-
 def _summarize_against_head(
     repository: ProjectRepository,
     manifest: FileManifest,
@@ -124,28 +118,5 @@ def _summarize_against_head(
         summary,
         manifest.compare_to(head.manifest),
         main_set.relative_path if main_set else None,
+        find_collected_samples(repository.project_folder, head.project_summary, summary, manifest),
     )
-
-
-def _find_external_samples(
-    repository: ProjectRepository, summary: ProjectSummary | None
-) -> tuple[str, ...]:
-    """Samples a copy of the project would miss: outside it and not from Ableton's own library.
-
-    The .als says how each sample is referenced; the folder check also catches a sample inside
-    the project that Live happened to reference by its full path.
-    """
-    if summary is None:
-        return ()
-    project_folder = str(repository.project_folder)
-    return tuple(
-        path
-        for path in summary.external_sample_paths
-        if not _is_inside_folder(path, project_folder)
-    )
-
-
-def _is_inside_folder(sample_path: str, folder: str) -> bool:
-    r"""Windows-style containment check (case-insensitive, / or \); relative paths are inside."""
-    sample = PureWindowsPath(sample_path)
-    return not sample.is_absolute() or sample.is_relative_to(PureWindowsPath(folder))

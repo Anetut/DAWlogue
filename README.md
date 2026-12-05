@@ -46,6 +46,10 @@ are not detected, so save your set before taking a snapshot or restoring.
 5. To look at an old version without touching your project, click **Open as copy…** and pick where
    to put it. The version is written into a new folder (`<project> v1.0`), which you can open in
    Ableton straight away.
+6. If your set uses samples from outside the project folder (a sample library, Downloads, another
+   project), the header shows **⚠ N samples outside the project**. Snapshots cannot save those
+   files; click the warning to see them, then use **File › Collect All and Save** in Live to copy
+   them into the project. The next snapshot then says `1 sample collected into the project`.
 
 ## Development (live-reloading frontend)
 ```

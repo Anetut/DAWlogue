@@ -1,3 +1,3 @@
 """Ableton VCS: local version control for Ableton Live projects."""
 
-__version__ = "0.12.0"
+__version__ = "0.13.0"

@@ -3,6 +3,7 @@ import { Injectable } from "@angular/core";
 import { BackendError } from "./backend-error";
 import type { AppInfo } from "./models/app-info";
 import type { CopiedPayload } from "./models/copied-payload";
+import type { ExternalSamplePayload } from "./models/external-sample-payload";
 import type { PendingSnapshotPayload } from "./models/pending-snapshot-payload";
 import type { ProjectPayload } from "./models/project-payload";
 import type { PythonApi } from "./models/python-api";
@@ -63,6 +64,11 @@ export class BackendService {
 
   async openSetInAbleton(setPath: string): Promise<void> {
     await this.call((api) => api.open_set_in_ableton(setPath));
+  }
+
+  /** Samples the set on disk uses from outside the project folder, and which are missing. */
+  getExternalSamples(): Promise<ExternalSamplePayload[]> {
+    return this.call((api) => api.get_external_samples());
   }
 
   isAbletonRunning(): Promise<boolean> {

@@ -6,6 +6,7 @@ from dataclasses import dataclass
 from pathlib import Path
 
 from ableton_vcs.constants import (
+    ABLETON_SET_EXTENSION,
     FILE_NAMES_EXCLUDED_FROM_SNAPSHOTS,
     FILE_SUFFIXES_EXCLUDED_FROM_SNAPSHOTS,
     FOLDERS_EXCLUDED_FROM_SNAPSHOTS,
@@ -61,3 +62,11 @@ def _scan_file(project_folder: Path, absolute_path: Path) -> ScannedFile:
         absolute_path=absolute_path,
         status=FileStatus.of(absolute_path),
     )
+
+
+def find_main_set(scanned_files: list[ScannedFile]) -> ScannedFile | None:
+    """The set saved most recently: the one being worked on when there are several."""
+    live_sets = [
+        file for file in scanned_files if file.relative_path.lower().endswith(ABLETON_SET_EXTENSION)
+    ]
+    return max(live_sets, key=lambda file: file.status.modified_time_ns, default=None)

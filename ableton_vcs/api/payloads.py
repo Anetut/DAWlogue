@@ -28,6 +28,7 @@ class SnapshotPayload(TypedDict):
     tempoBpm: float | None
     trackCount: int | None
     fileCount: int
+    externalSampleCount: int  # samples this version used from outside the project folder
     totalSizeBytes: int
 
 
@@ -44,6 +45,7 @@ class WorkingStatusPayload(TypedDict):
     isModified: bool
     changedFileCount: int
     hasTrackedChanges: bool  # False: only saved again in Live, nothing the app tracks changed
+    externalSampleCount: int  # samples the set uses from outside the project folder
 
 
 class ProjectPayload(TypedDict):
@@ -93,3 +95,8 @@ class CopiedPayload(TypedDict):
     label: str
     folder: str
     mainSetPath: str | None  # the copied set, to open in Ableton
+
+
+class ExternalSamplePayload(TypedDict):
+    path: str
+    isMissing: bool  # no longer at that path

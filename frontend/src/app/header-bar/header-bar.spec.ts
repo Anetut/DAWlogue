@@ -33,6 +33,26 @@ describe("HeaderBar", () => {
     );
   });
 
+  it("points out samples outside the project", async () => {
+    const fixture = TestBed.createComponent(HeaderBar);
+    const status = TestPayloads.status({ externalSampleCount: 3 });
+    fixture.componentRef.setInput("project", TestPayloads.project({ status }));
+    const viewed = vi.fn();
+    fixture.componentInstance.viewExternalSamples.subscribe(viewed);
+    await fixture.whenStable();
+    const chip = (fixture.nativeElement as HTMLElement).querySelector<HTMLElement>(
+      ".external-samples",
+    );
+    expect(chip?.textContent.trim()).toBe("⚠ 3 samples outside the project");
+    chip?.click();
+    expect(viewed).toHaveBeenCalledOnce();
+  });
+
+  it("shows no sample warning for a self-contained project", async () => {
+    const header = await renderHeader(TestPayloads.project());
+    expect(header.querySelector(".external-samples")).toBeNull();
+  });
+
   it("stays calm when the set was only saved again", async () => {
     const status = TestPayloads.status({ isModified: true, hasTrackedChanges: false });
     const header = await renderHeader(TestPayloads.project({ status }));

@@ -21,7 +21,8 @@ export class ProjectUtils {
       a.headSnapshotId === b.headSnapshotId &&
       a.isModified === b.isModified &&
       a.changedFileCount === b.changedFileCount &&
-      a.hasTrackedChanges === b.hasTrackedChanges
+      a.hasTrackedChanges === b.hasTrackedChanges &&
+      a.externalSampleCount === b.externalSampleCount
     );
   }
 }

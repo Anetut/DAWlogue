@@ -23,6 +23,12 @@ export class HeaderBar {
   readonly openProject = output();
   readonly createSnapshot = output();
   readonly viewChanges = output();
+  readonly viewExternalSamples = output();
+
+  protected readonly externalSamplesText = computed(() => {
+    const count = this.project()?.status.externalSampleCount ?? 0;
+    return count > 0 ? `${FormatUtils.pluralize(count, "sample")} outside the project` : null;
+  });
 
   protected readonly statusBadge = computed((): WorkingStatusBadge | null => {
     const project = this.project();

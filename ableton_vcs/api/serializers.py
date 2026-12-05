@@ -1,5 +1,7 @@
 """Convert core models and service results into the frontend payloads."""
 
+from pathlib import Path
+
 from ableton_vcs.api.payloads import (
     ProjectPayload,
     SnapshotPayload,
@@ -7,6 +9,7 @@ from ableton_vcs.api.payloads import (
 )
 from ableton_vcs.core.history_graph import HistoryGraph
 from ableton_vcs.core.models.graph_node import GraphNode
+from ableton_vcs.services.external_samples import find_external_samples
 from ableton_vcs.services.project.project_repository import ProjectRepository
 from ableton_vcs.services.working_status import WorkingStatus
 
@@ -19,7 +22,9 @@ def serialize_project(repository: ProjectRepository, status: WorkingStatus) -> P
         "name": repository.project_folder.name,
         "folder": str(repository.project_folder),
         "laneCount": max((node.lane for node in nodes), default=-1) + 1,
-        "snapshots": [_serialize_snapshot(graph, node) for node in nodes],
+        "snapshots": [
+            _serialize_snapshot(graph, node, repository.project_folder) for node in nodes
+        ],
         "branches": [
             {
                 "id": branch.branch_id,
@@ -40,10 +45,13 @@ def serialize_working_status(status: WorkingStatus) -> WorkingStatusPayload:
         "isModified": status.is_modified,
         "changedFileCount": status.file_changes.total_count,
         "hasTrackedChanges": status.is_modified and status.has_tracked_changes,
+        "externalSampleCount": status.external_sample_count,
     }
 
 
-def _serialize_snapshot(graph: HistoryGraph, node: GraphNode) -> SnapshotPayload:
+def _serialize_snapshot(
+    graph: HistoryGraph, node: GraphNode, project_folder: Path
+) -> SnapshotPayload:
     snapshot = graph.get_snapshot(node.snapshot_id)
     summary = snapshot.project_summary
     return {
@@ -63,5 +71,6 @@ def _serialize_snapshot(graph: HistoryGraph, node: GraphNode) -> SnapshotPayload
         "tempoBpm": summary.tempo_bpm if summary else None,
         "trackCount": summary.track_count if summary else None,
         "fileCount": len(snapshot.manifest),
+        "externalSampleCount": len(find_external_samples(project_folder, summary)),
         "totalSizeBytes": snapshot.manifest.total_size_bytes,
     }

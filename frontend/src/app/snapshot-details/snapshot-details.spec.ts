@@ -87,6 +87,15 @@ describe("SnapshotDetails", () => {
     expect(copied).toHaveBeenCalledWith("s3");
   });
 
+  it("says how many samples a version used from outside the project", async () => {
+    const fixture = TestBed.createComponent(SnapshotDetails);
+    fixture.componentRef.setInput("project", TestPayloads.project());
+    fixture.componentRef.setInput("snapshot", TestPayloads.snapshot({ externalSampleCount: 2 }));
+    await fixture.whenStable();
+    const facts = (fixture.nativeElement as HTMLElement).querySelector(".facts")?.textContent;
+    expect(facts).toContain("Outside the project2 samples, not in the snapshot");
+  });
+
   it("does not offer to restore the unchanged version you are on", async () => {
     const details = await renderDetails("s3");
     expect(details.querySelector(".restore")).toBeNull();

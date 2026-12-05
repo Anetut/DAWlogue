@@ -2,6 +2,8 @@ import { ChangeDetectionStrategy, Component, DestroyRef, inject } from "@angular
 
 import { CopyDialog } from "./copy-dialog/copy-dialog";
 import { CopyDialogService } from "./copy-dialog/copy-dialog.service";
+import { ExternalSamplesDialog } from "./external-samples-dialog/external-samples-dialog";
+import { ExternalSamplesDialogService } from "./external-samples-dialog/external-samples-dialog.service";
 import { HeaderBar } from "./header-bar/header-bar";
 import { HistoryTree } from "./history-tree/history-tree";
 import { ProjectActions } from "./project/project-actions";
@@ -21,6 +23,7 @@ import { WelcomeScreen } from "./welcome-screen/welcome-screen";
   selector: "app-root",
   imports: [
     CopyDialog,
+    ExternalSamplesDialog,
     HeaderBar,
     HistoryTree,
     RestoreDialog,
@@ -43,6 +46,7 @@ export class App {
   protected readonly snapshotDialog = inject(SnapshotDialogService);
   protected readonly restoreDialog = inject(RestoreDialogService);
   protected readonly copyDialog = inject(CopyDialogService);
+  protected readonly externalSamplesDialog = inject(ExternalSamplesDialogService);
   protected readonly unsavedChangesDialog = inject(UnsavedChangesDialogService);
 
   constructor() {

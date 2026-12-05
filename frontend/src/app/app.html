@@ -4,6 +4,7 @@
   (openProject)="actions.openProject()"
   (createSnapshot)="snapshotDialog.open()"
   (viewChanges)="unsavedChangesDialog.open()"
+  (viewExternalSamples)="externalSamplesDialog.open()"
 />
 
 @if (store.project(); as project) {
@@ -56,6 +57,10 @@
     (openInAbleton)="copyDialog.openInAbleton()"
     (closed)="copyDialog.close()"
   />
+}
+
+@if (externalSamplesDialog.samples(); as samples) {
+  <app-external-samples-dialog [samples]="samples" (closed)="externalSamplesDialog.close()" />
 }
 
 <app-toasts />

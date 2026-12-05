@@ -21,6 +21,17 @@
   }
 }
 
+@if (externalSamplesText(); as text) {
+  <button
+    type="button"
+    class="external-samples"
+    title="Snapshots cannot save these files. Click to see them and how to fix it."
+    (click)="viewExternalSamples.emit()"
+  >
+    ⚠ {{ text }}
+  </button>
+}
+
 <div class="actions">
   <button type="button" class="button button--ghost" (click)="openProject.emit()">
     Open project…

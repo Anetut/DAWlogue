@@ -4,6 +4,8 @@ Song-wide changes (tempo, time signature, samples, files) are described here; tr
 locators by their own modules in `core/changes/`.
 """
 
+from collections.abc import Mapping
+
 from ableton_vcs.core.changes.consolidation import is_consolidated_sample
 from ableton_vcs.core.changes.locators import describe_locator_changes
 from ableton_vcs.core.changes.tracks import describe_track_changes
@@ -20,13 +22,18 @@ def summarize_changes(
     newer: ProjectSummary | None,
     file_changes: FileChanges,
     main_set_path: str | None = None,
+    collected_samples: Mapping[str, str] | None = None,
 ) -> ChangeSummary:
-    """Combine musical (from .als) and file-level differences into one summary."""
+    """Combine musical (from .als) and file-level differences into one summary.
+
+    `collected_samples` maps samples that were outside the project to their identical copies now
+    inside it (Live's Collect All and Save), so they read as collected rather than replaced.
+    """
     if is_only_saved_again(older, newer, file_changes, main_set_path):
         return ChangeSummary(lines=(SAVED_AGAIN_LINE,))
     lines: list[str] = []
     if older is not None and newer is not None:
-        lines += describe_musical_changes(older, newer)
+        lines += describe_musical_changes(older, newer, collected_samples or {})
     lines += _describe_file_changes(file_changes)
     return ChangeSummary(lines=tuple(lines))
 
@@ -51,14 +58,18 @@ def is_only_saved_again(
     )
 
 
-def describe_musical_changes(older: ProjectSummary, newer: ProjectSummary) -> list[str]:
+def describe_musical_changes(
+    older: ProjectSummary,
+    newer: ProjectSummary,
+    collected_samples: Mapping[str, str] | None = None,
+) -> list[str]:
     """Only what the .als says: empty when the two sets sound and look the same."""
     return [
         *_describe_tempo_change(older, newer),
         *_describe_time_signature_change(older, newer),
         *describe_locator_changes(older, newer),
         *describe_track_changes(older, newer),
-        *_describe_sample_changes(older, newer),
+        *_describe_sample_changes(older, newer, collected_samples or {}),
     ]
 
 
@@ -87,15 +98,19 @@ def _describe_time_signature_change(older: ProjectSummary, newer: ProjectSummary
     return [f"Time signature {older.time_signature} → {newer.time_signature}"]
 
 
-def _describe_sample_changes(older: ProjectSummary, newer: ProjectSummary) -> list[str]:
+def _describe_sample_changes(
+    older: ProjectSummary, newer: ProjectSummary, collected_samples: Mapping[str, str]
+) -> list[str]:
     # Samples rendered by Consolidate are the new clips' audio, already described with the clips.
     added_count = sum(
         1
         for path in set(newer.sample_paths) - set(older.sample_paths)
-        if not is_consolidated_sample(path)
+        if not is_consolidated_sample(path) and path not in collected_samples.values()
     )
-    removed_count = len(set(older.sample_paths) - set(newer.sample_paths))
+    removed_count = len(set(older.sample_paths) - set(newer.sample_paths) - set(collected_samples))
     lines = []
+    if collected_samples:
+        lines.append(f"{count(len(collected_samples), 'sample')} collected into the project")
     if added_count:
         lines.append(f"{count(added_count, 'new sample')} used")
     if removed_count:

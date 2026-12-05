@@ -22,7 +22,8 @@ import {
 export class ModalDialog {
   readonly title = input.required<string>();
   readonly confirmLabel = input.required<string>();
-  readonly cancelLabel = input("Cancel");
+  /** null: only the confirm button, for dialogs that just inform. Escape still cancels. */
+  readonly cancelLabel = input<string | null>("Cancel");
   readonly isDangerous = input(false);
   /** While true, both buttons are disabled (the confirm action is running). */
   readonly isBusy = input(false);

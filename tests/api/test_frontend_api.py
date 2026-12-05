@@ -308,3 +308,30 @@ def test_only_existing_sets_are_opened(open_api: FrontendApi, tmp_path: Path) ->
     (tmp_path / "notes.txt").write_text("x")
     with pytest.raises(AbletonVcsError, match="not an Ableton set"):
         open_api.open_set_in_ableton(str(tmp_path / "notes.txt"))
+
+
+def test_lists_samples_outside_the_project_and_which_are_missing(
+    open_api: FrontendApi, song_project: SongProject, tmp_path: Path
+) -> None:
+    library_sample = tmp_path / "Library" / "snare.wav"
+    library_sample.parent.mkdir()
+    library_sample.write_bytes(b"snare")
+    clips = make_sample_clip_xml(str(library_sample)) + make_sample_clip_xml("D:/Gone/hat.wav")
+    song_project.write_set_xml(
+        make_als_xml(tracks_xml=make_track_xml("AudioTrack", 1, "Drums", clips_xml=clips))
+    )
+    samples = open_api.get_external_samples()
+    json.dumps(samples)
+    assert {(sample["path"], sample["isMissing"]) for sample in samples} == {
+        (str(library_sample), False),
+        ("D:/Gone/hat.wav", True),
+    }
+    assert open_api.get_working_status()["externalSampleCount"] == 2
+    open_api.create_snapshot("v1.0", "")
+    [snapshot] = open_api.get_project()["snapshots"]
+    assert snapshot["externalSampleCount"] == 2
+
+
+def test_a_self_contained_project_has_no_outside_samples(open_api: FrontendApi) -> None:
+    assert open_api.get_external_samples() == []
+    assert open_api.get_working_status()["externalSampleCount"] == 0

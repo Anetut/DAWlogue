@@ -16,5 +16,6 @@ export interface SnapshotPayload {
   tempoBpm: number | null;
   trackCount: number | null;
   fileCount: number;
+  externalSampleCount: number; // samples this version used from outside the project folder
   totalSizeBytes: number;
 }

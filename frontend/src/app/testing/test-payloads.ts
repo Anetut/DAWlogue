@@ -26,6 +26,7 @@ export class TestPayloads {
       tempoBpm: 120,
       trackCount: 1,
       fileCount: 1,
+      externalSampleCount: 0,
       totalSizeBytes: 2048,
       ...overrides,
     };
@@ -41,6 +42,7 @@ export class TestPayloads {
       headSnapshotId: "s1",
       isModified,
       changedFileCount: 0,
+      externalSampleCount: 0,
       hasTrackedChanges: isModified,
       ...overrides,
     };

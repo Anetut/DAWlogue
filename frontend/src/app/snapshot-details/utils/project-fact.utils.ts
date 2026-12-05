@@ -18,6 +18,10 @@ export class ProjectFactUtils {
       value: `${fileCount}, ${FormatUtils.formatBytes(snapshot.totalSizeBytes)}`,
     });
     if (snapshot.mainSetPath) facts.push({ term: "Set", value: snapshot.mainSetPath });
+    if (snapshot.externalSampleCount > 0) {
+      const samples = FormatUtils.pluralize(snapshot.externalSampleCount, "sample");
+      facts.push({ term: "Outside the project", value: `${samples}, not in the snapshot` });
+    }
     if (snapshot.liveVersion) facts.push({ term: "Saved with", value: snapshot.liveVersion });
     return facts;
   }
