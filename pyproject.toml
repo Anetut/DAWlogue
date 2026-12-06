@@ -3,6 +3,8 @@ name = "ableton-vcs"
 dynamic = ["version"]  # read from ableton_vcs/__init__.py, the single source
 description = "Local version control for Ableton Live projects: snapshots, history tree, rollback."
 readme = "README.md"
+license = "LicenseRef-Proprietary"
+license-files = ["LICENSE"]
 requires-python = ">=3.12"
 dependencies = ["pywebview>=6.2,<7"]
 
