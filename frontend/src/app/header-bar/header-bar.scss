@@ -15,8 +15,16 @@
 }
 
 .app-name {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-small);
+  align-self: center;
   color: var(--color-text-muted);
   font-size: var(--font-size-small);
+}
+
+.app-icon {
+  display: block;
 }
 
 .project-switcher {

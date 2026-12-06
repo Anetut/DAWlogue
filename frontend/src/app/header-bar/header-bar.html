@@ -1,5 +1,8 @@
 <div class="title">
-  <span class="app-name">{{ appInfo()?.name }}</span>
+  <span class="app-name">
+    <img class="app-icon" src="icon.svg" alt="" width="20" height="20" />
+    {{ appInfo()?.name }}
+  </span>
   @if (project(); as project) {
     <app-menu-button
       class="project-switcher"

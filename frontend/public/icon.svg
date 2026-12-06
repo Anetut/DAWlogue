@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" width="128" height="128" role="img" aria-label="DAWlogue">
+  <!-- A song's history as the app draws it: a line of versions (orange) and a branch (blue),
+       each version a short waveform. The ringed dot is "you are here". -->
+  <rect x="1" y="1" width="126" height="126" rx="27" fill="#18191c" stroke="#383a42" stroke-width="2"/>
+  <g fill="none" stroke-linecap="round" stroke-width="6">
+    <path d="M40 32 V96" stroke="#ff9f1c"/>
+    <path d="M40 64 C40 80 70 74 70 92" stroke="#4fb3ff"/>
+  </g>
+  <g stroke-linecap="round" stroke-width="4" opacity="0.6">
+    <path d="M60 26 v12 M68 22 v20 M76 28 v8 M84 24 v16 M92 29 v6 M100 26 v12" stroke="#ff9f1c"/>
+    <path d="M60 60 v8 M68 55 v18 M76 58 v12 M84 62 v4" stroke="#ff9f1c"/>
+    <path d="M92 86 v12 M100 82 v20 M108 88 v8" stroke="#4fb3ff"/>
+  </g>
+  <circle cx="40" cy="32" r="8" fill="#ff9f1c"/>
+  <circle cx="40" cy="64" r="8" fill="#ff9f1c"/>
+  <circle cx="40" cy="96" r="8" fill="#ff9f1c"/>
+  <circle cx="70" cy="92" r="8" fill="#4fb3ff"/>
+  <circle cx="70" cy="92" r="13" fill="none" stroke="#e8e8ea" stroke-width="3"/>
+</svg>

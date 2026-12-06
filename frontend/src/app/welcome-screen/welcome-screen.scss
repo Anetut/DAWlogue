@@ -9,6 +9,11 @@
   max-width: 520px;
   text-align: center;
 
+  .app-icon {
+    display: block;
+    margin: 0 auto var(--spacing-large);
+  }
+
   h1 {
     font-size: 1.5rem;
   }

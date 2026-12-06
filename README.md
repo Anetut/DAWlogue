@@ -1,4 +1,4 @@
-# DAWlogue
+# <img src="frontend/public/icon.svg" alt="" width="36" align="absmiddle"> DAWlogue
 
 Version control for Ableton Live projects. Save snapshots, browse your project's history as a tree, and roll back to any version. Everything stays local; samples are stored only once.
 
@@ -54,6 +54,8 @@ The full guide, including where the log file is when something goes wrong: [docs
 cd frontend && npm run dev          # terminal 1
 python -m dawlogue --dev         # terminal 2 (also enables the web inspector)
 ```
+
+The app icon is `frontend/public/icon.svg`. After changing it, run `python -m tools.render_icons` (on Windows) to redraw the window icons in `dawlogue/desktop/icons/`.
 
 ## Test and check
 Python (from the repository root, with the virtual environment active):

@@ -13,6 +13,7 @@ from dawlogue.desktop.frontend_location import resolve_frontend_url
 from dawlogue.desktop.log_folder import FileManagerLogFolder
 from dawlogue.desktop.native_dialogs import PywebviewDialogs
 from dawlogue.desktop.preview_media_server import PreviewMediaServer
+from dawlogue.desktop.window_icon import use_own_taskbar_entry, window_icon_path
 from dawlogue.services.app_session import AppSession
 from dawlogue.services.preview_service import get_preview_file
 
@@ -29,6 +30,7 @@ def run_app(use_dev_server: bool = False) -> None:
     log_folder = default_log_folder()
     configure_logging(log_folder)
     log_startup()
+    use_own_taskbar_entry()
     if old_folder:
         _logger.info("Moved the settings and logs from %s", old_folder)
     session = AppSession.create_default()
@@ -52,6 +54,6 @@ def run_app(use_dev_server: bool = False) -> None:
     dialogs.attach_window(window)
     previews.start()
     try:
-        webview.start(debug=use_dev_server)
+        webview.start(debug=use_dev_server, icon=str(window_icon_path()))
     finally:
         previews.stop()
