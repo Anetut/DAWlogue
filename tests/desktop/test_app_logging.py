@@ -6,8 +6,8 @@ from pathlib import Path
 
 import pytest
 
-from ableton_vcs.constants import LOG_FILE_NAME
-from ableton_vcs.desktop.app_logging import configure_logging, log_startup
+from dawlogue.constants import LOG_FILE_NAME
+from dawlogue.desktop.app_logging import configure_logging, log_startup
 
 
 @pytest.fixture
@@ -27,13 +27,13 @@ def _read(log_file: Path) -> str:
 
 
 def test_messages_go_to_the_log_file(log_file: Path) -> None:
-    logging.getLogger("ableton_vcs.test").info("snapshot v1.0 saved")
-    assert "INFO    MainThread ableton_vcs.test: snapshot v1.0 saved" in _read(log_file)
+    logging.getLogger("dawlogue.test").info("snapshot v1.0 saved")
+    assert "INFO    MainThread dawlogue.test: snapshot v1.0 saved" in _read(log_file)
 
 
 def test_startup_says_which_version_runs_where(log_file: Path) -> None:
     log_startup()
-    assert "Ableton VCS" in _read(log_file)
+    assert "DAWlogue" in _read(log_file)
     assert "Python" in _read(log_file)
 
 
@@ -53,7 +53,7 @@ def test_pywebview_does_not_repeat_errors_the_api_already_logged(log_file: Path)
     pywebview_logger = logging.getLogger("pywebview")
     expected_error = (
         "Traceback (most recent call last):\n  File x\n"
-        "ableton_vcs.errors.InvalidVersionLabelError: A version named 'v1.0' already exists.\n"
+        "dawlogue.errors.InvalidVersionLabelError: A version named 'v1.0' already exists.\n"
     )
     pywebview_logger.error(expected_error)
     pywebview_logger.error("Traceback (most recent call last):\n  File y\nOSError: disk full\n")

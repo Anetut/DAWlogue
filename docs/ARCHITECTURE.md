@@ -1,6 +1,6 @@
 # Architecture
 
-Ableton VCS is a Python app that opens a native window showing an Angular UI. All logic and all file access live in Python; the UI only displays data and forwards clicks. The history of a project is kept in a hidden folder next to it.
+DAWlogue is a Python app that opens a native window showing an Angular UI. All logic and all file access live in Python; the UI only displays data and forwards clicks. The history of a project is kept in a hidden folder next to it.
 
 ## Layers
 

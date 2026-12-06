@@ -9,7 +9,7 @@ import { defineConfig } from "eslint/config";
 import tseslint from "typescript-eslint";
 
 export default defineConfig(
-  { ignores: ["node_modules/", ".angular/", "../ableton_vcs/web/"] },
+  { ignores: ["node_modules/", ".angular/", "../dawlogue/web/"] },
   {
     files: ["**/*.ts"],
     extends: [

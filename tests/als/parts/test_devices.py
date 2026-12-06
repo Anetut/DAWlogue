@@ -1,7 +1,7 @@
 import xml.etree.ElementTree as ElementTree
 
-from ableton_vcs.als.parts.devices import summarize_devices
-from ableton_vcs.core.models.project_summary import DeviceSummary
+from dawlogue.als.parts.devices import summarize_devices
+from dawlogue.core.models.project_summary import DeviceSummary
 from tests.builders.als_files import (
     make_native_device_xml,
     make_parameter_xml,

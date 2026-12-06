@@ -1,5 +1,5 @@
-from ableton_vcs.core.changes.devices import describe_device_changes
-from ableton_vcs.core.models.project_summary import DeviceSummary
+from dawlogue.core.changes.devices import describe_device_changes
+from dawlogue.core.models.project_summary import DeviceSummary
 from tests.builders.summaries import make_track
 
 

@@ -1,10 +1,10 @@
 import pytest
 
-from ableton_vcs.errors import RestoreError
-from ableton_vcs.services.project.project_repository import ProjectRepository
-from ableton_vcs.services.restore_service import restore_as_copy, restore_into_working_project
-from ableton_vcs.services.snapshot_service import create_snapshot
-from ableton_vcs.services.working_status import get_working_status
+from dawlogue.errors import RestoreError
+from dawlogue.services.project.project_repository import ProjectRepository
+from dawlogue.services.restore_service import restore_as_copy, restore_into_working_project
+from dawlogue.services.snapshot_service import create_snapshot
+from dawlogue.services.working_status import get_working_status
 from tests.builders.files import write_file
 from tests.builders.projects import SongProject
 

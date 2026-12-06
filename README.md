@@ -1,4 +1,4 @@
-# Ableton VCS
+# DAWlogue
 
 Version control for Ableton Live projects. Save snapshots, browse your project's history as a tree, and roll back to any version. Everything stays local; samples are stored only once.
 
@@ -38,7 +38,7 @@ The GStreamer packages play the audio previews; `xdg-utils` opens sets and the l
 
 ## Run
 ```
-python -m ableton_vcs
+python -m dawlogue
 ```
 
 ## Using it
@@ -58,12 +58,12 @@ The app works with what Ableton has saved to disk. Changes you have not saved in
 
 ## If something goes wrong
 
-The app writes what it does to a log file, `ableton-vcs.log`, in `%APPDATA%\AbletonVCS\logs` on Windows, `~/Library/Application Support/AbletonVCS/logs` on macOS and `~/.config/AbletonVCS/logs` on Linux (the last five older ones are kept next to it, up to 1 MB each). Choose **⋮ › Open log folder** in the header to find it. Each line says what was done and how long it took; failures say why, and unexpected errors include the full technical details. The log contains file and folder names from your projects, but nothing is ever sent anywhere.
+The app writes what it does to a log file, `dawlogue.log`, in `%APPDATA%\DAWlogue\logs` on Windows, `~/Library/Application Support/DAWlogue/logs` on macOS and `~/.config/DAWlogue/logs` on Linux (the last five older ones are kept next to it, up to 1 MB each). Choose **⋮ › Open log folder** in the header to find it. Each line says what was done and how long it took; failures say why, and unexpected errors include the full technical details. The log contains file and folder names from your projects, but nothing is ever sent anywhere.
 
 ## Development (live-reloading frontend)
 ```
 cd frontend && npm run dev          # terminal 1
-python -m ableton_vcs --dev         # terminal 2 (also enables the web inspector)
+python -m dawlogue --dev         # terminal 2 (also enables the web inspector)
 ```
 
 ## Test and check
@@ -83,9 +83,9 @@ npm test                            # tests only (Vitest, via the Angular CLI)
 npm run format                      # fix formatting
 ```
 
-Tests live in `tests/`, which mirrors the package: `tests/core/test_version_label.py` tests `ableton_vcs/core/version_label.py`. They use pytest with plain `assert` statements; helpers that build test data are in `tests/builders/`. Any warning raised during the tests counts as a failure. Frontend tests follow the Angular convention and sit next to the code they test (`header-bar.spec.ts` next to `header-bar.ts`).
+Tests live in `tests/`, which mirrors the package: `tests/core/test_version_label.py` tests `dawlogue/core/version_label.py`. They use pytest with plain `assert` statements; helpers that build test data are in `tests/builders/`. Any warning raised during the tests counts as a failure. Frontend tests follow the Angular convention and sit next to the code they test (`header-bar.spec.ts` next to `header-bar.ts`).
 
-GitHub runs all of these checks on every push (`.github/workflows/checks.yml`), the Python ones on Windows, macOS and Linux, together with a version check: a `feat` commit must raise the minor version in `ableton_vcs/__init__.py`, a `fix` the patch version, and other commit types must leave it unchanged. Run it locally with `python -m tools.check_version_bump origin/main HEAD`.
+GitHub runs all of these checks on every push (`.github/workflows/checks.yml`), the Python ones on Windows, macOS and Linux, together with a version check: a `feat` commit must raise the minor version in `dawlogue/__init__.py`, a `fix` the patch version, and other commit types must leave it unchanged. Run it locally with `python -m tools.check_version_bump origin/main HEAD`.
 
 ## How it works
 Snapshots are kept in a hidden `.ableton-vcs/` folder inside your project. Every file is stored once by its content hash, so unchanged samples cost no extra disk space between versions.

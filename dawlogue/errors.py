@@ -1,0 +1,45 @@
+"""Exception hierarchy. The UI shows any DawlogueError to the user as a friendly message."""
+
+
+class DawlogueError(Exception):
+    """Base class for all expected, user-facing errors."""
+
+
+class NotAnAbletonProjectError(DawlogueError):
+    """The chosen folder does not contain an Ableton Live Set (.als)."""
+
+
+class HistoryStoreError(DawlogueError):
+    """The history store is missing, unreadable or inconsistent."""
+
+
+class HistoryFromNewerAppError(DawlogueError):
+    """The history was written by a newer app version; reading or writing it could damage it."""
+
+
+class InvalidAbletonSetError(DawlogueError):
+    """An .als file could not be decompressed or parsed."""
+
+
+class InvalidVersionLabelError(DawlogueError):
+    """A version label is empty, too long or already used."""
+
+
+class SnapshotNotFoundError(DawlogueError):
+    """No snapshot with the requested id exists."""
+
+
+class ProjectNotOpenError(DawlogueError):
+    """An action needs an open project, but none is open."""
+
+
+class RestoreError(DawlogueError):
+    """Restoring a snapshot into a folder failed."""
+
+
+class PreviewError(DawlogueError):
+    """An audio preview could not be attached, found or saved."""
+
+
+class FrontendNotBuiltError(DawlogueError):
+    """The compiled web frontend is missing; it must be built before running without --dev."""

@@ -5,8 +5,8 @@ from pathlib import Path
 
 import pytest
 
-from ableton_vcs.desktop.preview_media_server import PreviewMediaServer, _parse_range
-from ableton_vcs.errors import PreviewError
+from dawlogue.desktop.preview_media_server import PreviewMediaServer, _parse_range
+from dawlogue.errors import PreviewError
 
 PREVIEW_CONTENT = b"0123456789"
 

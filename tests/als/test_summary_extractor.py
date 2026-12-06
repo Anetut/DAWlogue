@@ -1,7 +1,7 @@
 import xml.etree.ElementTree as ElementTree
 
-from ableton_vcs.als.summary_extractor import extract_project_summary
-from ableton_vcs.core.models.project_summary import ProjectSummary
+from dawlogue.als.summary_extractor import extract_project_summary
+from dawlogue.core.models.project_summary import ProjectSummary
 from tests.builders.als_files import (
     make_als_xml,
     make_native_device_xml,

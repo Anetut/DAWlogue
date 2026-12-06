@@ -1,7 +1,7 @@
 import pytest
 
-from ableton_vcs.core.version_label import suggest_next_version_label, validate_version_label
-from ableton_vcs.errors import InvalidVersionLabelError
+from dawlogue.core.version_label import suggest_next_version_label, validate_version_label
+from dawlogue.errors import InvalidVersionLabelError
 
 
 @pytest.mark.parametrize(

@@ -1,4 +1,4 @@
-/** What deleting a version would do. Mirrors DeletionPlanPayload in ableton_vcs/api/payloads.py. */
+/** What deleting a version would do. Mirrors DeletionPlanPayload in dawlogue/api/payloads.py. */
 export interface DeletionPlanPayload {
   label: string;
   laterLabels: string[]; // versions saved from it, which stay

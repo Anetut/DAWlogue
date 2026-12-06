@@ -6,7 +6,7 @@ from collections.abc import Callable
 from datetime import datetime, timedelta
 from pathlib import Path
 
-from ableton_vcs.services.project.project_repository import ProjectRepository
+from dawlogue.services.project.project_repository import ProjectRepository
 from tests.builders.als_files import make_als_xml, make_track_xml, write_als
 from tests.builders.files import write_file
 from tests.builders.snapshots import BASE_TIME

@@ -1,14 +1,14 @@
 import pytest
 
-from ableton_vcs.errors import PreviewError, SnapshotNotFoundError
-from ableton_vcs.services.preview_service import (
+from dawlogue.errors import PreviewError, SnapshotNotFoundError
+from dawlogue.services.preview_service import (
     attach_preview,
     get_preview_file,
     remove_preview,
     save_preview_copy,
 )
-from ableton_vcs.services.project.project_repository import ProjectRepository
-from ableton_vcs.services.snapshot_service import create_snapshot
+from dawlogue.services.project.project_repository import ProjectRepository
+from dawlogue.services.snapshot_service import create_snapshot
 from tests.builders.files import write_file
 from tests.builders.projects import SongProject
 

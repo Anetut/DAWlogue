@@ -1,6 +1,6 @@
 """Check that every commit changes the app version the way its commit type requires.
 
-Commit subjects follow `type(scope): message`. The version lives in ableton_vcs/__init__.py:
+Commit subjects follow `type(scope): message`. The version lives in dawlogue/__init__.py:
 
     feat               next minor version   0.5.0 → 0.6.0
     fix, perf          next patch version   0.6.0 → 0.6.1
@@ -22,7 +22,7 @@ import sys
 from dataclasses import dataclass
 from enum import Enum
 
-VERSION_FILE = "ableton_vcs/__init__.py"
+VERSION_FILE = "dawlogue/__init__.py"
 _VERSION_PATTERN = re.compile(r'^__version__ = "(\d+)\.(\d+)\.(\d+)"$', re.MULTILINE)
 _SUBJECT_PATTERN = re.compile(r"^(?P<type>[a-z]+)(?:\([\w./-]+\))?(?P<breaking>!)?: \S")
 _ALLOWED_TYPES = frozenset(

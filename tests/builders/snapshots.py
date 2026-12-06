@@ -2,9 +2,9 @@
 
 from datetime import UTC, datetime, timedelta
 
-from ableton_vcs.core.models.change_summary import ChangeSummary
-from ableton_vcs.core.models.file_manifest import FileManifest
-from ableton_vcs.core.models.snapshot import Snapshot
+from dawlogue.core.models.change_summary import ChangeSummary
+from dawlogue.core.models.file_manifest import FileManifest
+from dawlogue.core.models.snapshot import Snapshot
 
 BASE_TIME = datetime(2026, 1, 1, 12, 0, tzinfo=UTC)
 

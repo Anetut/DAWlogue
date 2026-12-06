@@ -6,8 +6,8 @@ from typing import Any
 
 import pytest
 
-from ableton_vcs.desktop.default_app import open_with_default_app
-from ableton_vcs.errors import AbletonVcsError
+from dawlogue.desktop.default_app import open_with_default_app
+from dawlogue.errors import DawlogueError
 
 SET_PATH = Path("Song Project/Song.als")
 
@@ -44,7 +44,7 @@ def test_windows_without_a_program_for_sets_says_so(monkeypatch: pytest.MonkeyPa
 
     monkeypatch.setattr(sys, "platform", "win32")
     monkeypatch.setattr(os, "startfile", fail, raising=False)
-    with pytest.raises(AbletonVcsError, match="Is Ableton Live installed"):
+    with pytest.raises(DawlogueError, match="Is Ableton Live installed"):
         open_with_default_app(SET_PATH)
 
 
@@ -67,7 +67,7 @@ def test_macos_without_a_program_for_sets_says_so(monkeypatch: pytest.MonkeyPatc
 
     monkeypatch.setattr(sys, "platform", "darwin")
     monkeypatch.setattr(subprocess, "run", run)
-    with pytest.raises(AbletonVcsError, match="Is Ableton Live installed"):
+    with pytest.raises(DawlogueError, match="Is Ableton Live installed"):
         open_with_default_app(SET_PATH)
 
 
@@ -89,7 +89,7 @@ def test_linux_uses_xdg_open(monkeypatch: pytest.MonkeyPatch, exit_code: int | N
 def test_linux_without_a_program_for_sets_says_so(monkeypatch: pytest.MonkeyPatch) -> None:
     monkeypatch.setattr(sys, "platform", "linux")
     monkeypatch.setattr(subprocess, "Popen", FakeXdgOpen(exit_code=3))
-    with pytest.raises(AbletonVcsError, match="Is Ableton Live installed"):
+    with pytest.raises(DawlogueError, match="Is Ableton Live installed"):
         open_with_default_app(SET_PATH)
 
 
@@ -99,12 +99,12 @@ def test_linux_without_xdg_open_names_the_package(monkeypatch: pytest.MonkeyPatc
 
     monkeypatch.setattr(sys, "platform", "linux")
     monkeypatch.setattr(subprocess, "Popen", missing)
-    with pytest.raises(AbletonVcsError, match="xdg-utils"):
+    with pytest.raises(DawlogueError, match="xdg-utils"):
         open_with_default_app(SET_PATH)
 
 
 def test_a_folder_that_cannot_be_opened_is_named(monkeypatch: pytest.MonkeyPatch) -> None:
     monkeypatch.setattr(sys, "platform", "linux")
     monkeypatch.setattr(subprocess, "Popen", FakeXdgOpen(exit_code=4))
-    with pytest.raises(AbletonVcsError, match="Could not open 'logs'"):
-        open_with_default_app(Path("AbletonVCS/logs"))
+    with pytest.raises(DawlogueError, match="Could not open 'logs'"):
+        open_with_default_app(Path("DAWlogue/logs"))

@@ -1,6 +1,6 @@
 import type { ProjectPayload } from "./project-payload";
 
-/** Answer to "delete a version". Mirrors DeletedPayload in ableton_vcs/api/payloads.py. */
+/** Answer to "delete a version". Mirrors DeletedPayload in dawlogue/api/payloads.py. */
 export interface DeletedPayload {
   label: string;
   deletedCount: number;

@@ -1,6 +1,6 @@
 import pytest
 
-from ableton_vcs.core.models.file_manifest import FileEntry, FileManifest
+from dawlogue.core.models.file_manifest import FileEntry, FileManifest
 
 
 def test_compare_detects_added_removed_and_modified_files() -> None:

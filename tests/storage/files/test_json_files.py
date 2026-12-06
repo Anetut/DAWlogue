@@ -2,8 +2,8 @@ from pathlib import Path
 
 import pytest
 
-from ableton_vcs.errors import HistoryStoreError
-from ableton_vcs.storage.files.json_files import read_json_file, write_json_atomically
+from dawlogue.errors import HistoryStoreError
+from dawlogue.storage.files.json_files import read_json_file, write_json_atomically
 from tests.builders.files import write_file
 
 

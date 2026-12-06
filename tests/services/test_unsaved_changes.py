@@ -1,6 +1,6 @@
-from ableton_vcs.services.project.project_repository import ProjectRepository
-from ableton_vcs.services.snapshot_service import create_snapshot
-from ableton_vcs.services.unsaved_changes import describe_unsaved_changes
+from dawlogue.services.project.project_repository import ProjectRepository
+from dawlogue.services.snapshot_service import create_snapshot
+from dawlogue.services.unsaved_changes import describe_unsaved_changes
 from tests.builders.projects import SongProject
 
 

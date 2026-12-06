@@ -1,6 +1,6 @@
 from pathlib import Path
 
-from ableton_vcs.storage.files.atomic_write import copy_file_atomically, write_bytes_atomically
+from dawlogue.storage.files.atomic_write import copy_file_atomically, write_bytes_atomically
 from tests.builders.files import write_file
 
 

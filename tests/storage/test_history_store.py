@@ -3,7 +3,7 @@ from pathlib import Path
 
 import pytest
 
-from ableton_vcs.storage.history_store import HistoryStore
+from dawlogue.storage.history_store import HistoryStore
 
 _FILE_ATTRIBUTE_HIDDEN = 0x2
 

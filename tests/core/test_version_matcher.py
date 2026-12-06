@@ -1,9 +1,9 @@
 from dataclasses import replace
 
-from ableton_vcs.core.models.file_manifest import FileEntry, FileManifest
-from ableton_vcs.core.models.project_summary import ProjectSummary
-from ableton_vcs.core.models.snapshot import Snapshot
-from ableton_vcs.core.version_matcher import find_matching_version
+from dawlogue.core.models.file_manifest import FileEntry, FileManifest
+from dawlogue.core.models.project_summary import ProjectSummary
+from dawlogue.core.models.snapshot import Snapshot
+from dawlogue.core.version_matcher import find_matching_version
 from tests.builders.snapshots import make_snapshot
 from tests.builders.summaries import make_project_summary
 

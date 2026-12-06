@@ -1,10 +1,10 @@
 import pytest
 
-from ableton_vcs.errors import HistoryStoreError
-from ableton_vcs.services.delete_service import delete_version, plan_deletion
-from ableton_vcs.services.project.project_repository import ProjectRepository
-from ableton_vcs.services.restore_service import restore_into_working_project
-from ableton_vcs.services.snapshot_service import create_snapshot
+from dawlogue.errors import HistoryStoreError
+from dawlogue.services.delete_service import delete_version, plan_deletion
+from dawlogue.services.project.project_repository import ProjectRepository
+from dawlogue.services.restore_service import restore_into_working_project
+from dawlogue.services.snapshot_service import create_snapshot
 from tests.builders.files import write_file
 from tests.builders.projects import SongProject
 

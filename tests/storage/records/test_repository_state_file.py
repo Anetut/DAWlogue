@@ -2,9 +2,9 @@ from pathlib import Path
 
 import pytest
 
-from ableton_vcs.core.models.repository_state import RepositoryState
-from ableton_vcs.errors import HistoryFromNewerAppError, HistoryStoreError
-from ableton_vcs.storage.records.repository_state_file import RepositoryStateFile
+from dawlogue.core.models.repository_state import RepositoryState
+from dawlogue.errors import HistoryFromNewerAppError, HistoryStoreError
+from dawlogue.storage.records.repository_state_file import RepositoryStateFile
 from tests.builders.files import write_file
 
 

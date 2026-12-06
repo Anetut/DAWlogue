@@ -46,7 +46,7 @@ describe("ProjectActions", () => {
 
   describe("start", () => {
     it("loads the app info and reopens the last project", async () => {
-      backend.getAppInfo.mockResolvedValue({ name: "Ableton VCS", version: "1.0.0" });
+      backend.getAppInfo.mockResolvedValue({ name: "DAWlogue", version: "1.0.0" });
       backend.reopenLastProject.mockResolvedValue(TestPayloads.project());
       backend.getRecentProjects.mockResolvedValue([TestPayloads.recentProject()]);
       await actions.start();
@@ -58,7 +58,7 @@ describe("ProjectActions", () => {
     });
 
     it("says which project it is opening while it loads", async () => {
-      backend.getAppInfo.mockResolvedValue({ name: "Ableton VCS", version: "1.0.0" });
+      backend.getAppInfo.mockResolvedValue({ name: "DAWlogue", version: "1.0.0" });
       backend.getRecentProjects.mockResolvedValue([TestPayloads.recentProject()]);
       let messageWhileLoading: string | null = null;
       backend.reopenLastProject.mockImplementation(() => {
@@ -70,7 +70,7 @@ describe("ProjectActions", () => {
     });
 
     it("goes straight to the welcome screen when there is no last project", async () => {
-      backend.getAppInfo.mockResolvedValue({ name: "Ableton VCS", version: "1.0.0" });
+      backend.getAppInfo.mockResolvedValue({ name: "DAWlogue", version: "1.0.0" });
       backend.getRecentProjects.mockResolvedValue([]);
       await actions.start();
       expect(backend.reopenLastProject).not.toHaveBeenCalled();

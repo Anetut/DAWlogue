@@ -1,5 +1,5 @@
-from ableton_vcs.core.changes.clips import describe_clip_changes
-from ableton_vcs.core.models.project_summary import ClipSummary
+from dawlogue.core.changes.clips import describe_clip_changes
+from dawlogue.core.models.project_summary import ClipSummary
 from tests.builders.summaries import make_track
 
 INTRO = ClipSummary(start_beat=0, end_beat=16, gain=1.0, transpose=0.0, warp_fingerprint="w1")

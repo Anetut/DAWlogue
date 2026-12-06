@@ -2,7 +2,7 @@ import hashlib
 import io
 from pathlib import Path
 
-from ableton_vcs.storage.blobs.file_hashing import READ_CHUNK_SIZE_BYTES, hash_file
+from dawlogue.storage.blobs.file_hashing import READ_CHUNK_SIZE_BYTES, hash_file
 from tests.builders.files import write_file
 
 # Bigger than one read chunk, so the chunked loop is really exercised.

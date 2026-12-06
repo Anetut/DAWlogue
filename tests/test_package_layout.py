@@ -6,7 +6,7 @@ from pathlib import Path
 
 import pytest
 
-PACKAGE_ROOT = Path(__file__).resolve().parent.parent / "ableton_vcs"
+PACKAGE_ROOT = Path(__file__).resolve().parent.parent / "dawlogue"
 
 # Each layer may import only from the layers listed here (plus shared constants/errors).
 ALLOWED_LAYER_IMPORTS = {
@@ -39,7 +39,7 @@ def imported_layers(module_path: Path) -> set[str]:
     return {
         name.split(".")[1]
         for name in imported_modules
-        if name.startswith("ableton_vcs.") and name.split(".")[1] in ALLOWED_LAYER_IMPORTS
+        if name.startswith("dawlogue.") and name.split(".")[1] in ALLOWED_LAYER_IMPORTS
     }
 
 
@@ -50,4 +50,4 @@ def test_module_only_imports_from_lower_layers(layer: str, module_path: Path) ->
 
 
 def test_entry_point_imports() -> None:
-    importlib.import_module("ableton_vcs.__main__")
+    importlib.import_module("dawlogue.__main__")

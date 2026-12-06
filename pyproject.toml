@@ -1,6 +1,6 @@
 [project]
-name = "ableton-vcs"
-dynamic = ["version"]  # read from ableton_vcs/__init__.py, the single source
+name = "dawlogue"
+dynamic = ["version"]  # read from dawlogue/__init__.py, the single source
 description = "Local version control for Ableton Live projects: snapshots, history tree, rollback."
 readme = "README.md"
 license = "LicenseRef-Proprietary"
@@ -9,10 +9,10 @@ requires-python = ">=3.12"
 dependencies = ["pywebview>=6.2,<7"]
 
 [tool.setuptools.dynamic]
-version = { attr = "ableton_vcs.__version__" }
+version = { attr = "dawlogue.__version__" }
 
 [tool.setuptools.packages.find]
-include = ["ableton_vcs*"]  # tests/ and frontend/ are not part of the installed app
+include = ["dawlogue*"]  # tests/ and frontend/ are not part of the installed app
 
 [tool.ruff]
 line-length = 100
@@ -53,7 +53,7 @@ filterwarnings = ["error"]  # a warning in the tests is treated as a failure
 
 [tool.mypy]
 python_version = "3.12"
-files = ["ableton_vcs", "tools", "tests"]
+files = ["dawlogue", "tools", "tests"]
 strict = true
 warn_unreachable = true
 enable_error_code = [

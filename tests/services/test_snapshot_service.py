@@ -3,10 +3,10 @@ from pathlib import Path
 
 import pytest
 
-from ableton_vcs.errors import InvalidVersionLabelError, NotAnAbletonProjectError
-from ableton_vcs.services.project.project_repository import ProjectRepository
-from ableton_vcs.services.project.project_scanner import scan_project_files
-from ableton_vcs.services.snapshot_service import (
+from dawlogue.errors import InvalidVersionLabelError, NotAnAbletonProjectError
+from dawlogue.services.project.project_repository import ProjectRepository
+from dawlogue.services.project.project_scanner import scan_project_files
+from dawlogue.services.snapshot_service import (
     create_snapshot,
     suggest_next_label,
 )

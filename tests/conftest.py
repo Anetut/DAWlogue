@@ -4,7 +4,7 @@ from pathlib import Path
 
 import pytest
 
-from ableton_vcs.services.project.project_repository import ProjectRepository
+from dawlogue.services.project.project_repository import ProjectRepository
 from tests.builders.projects import SongProject
 
 

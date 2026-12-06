@@ -4,9 +4,9 @@ from pathlib import Path
 
 import pytest
 
-from ableton_vcs.core.models.change_summary import ChangeSummary
-from ableton_vcs.core.models.file_manifest import FileEntry, FileManifest
-from ableton_vcs.core.models.project_summary import (
+from dawlogue.core.models.change_summary import ChangeSummary
+from dawlogue.core.models.file_manifest import FileEntry, FileManifest
+from dawlogue.core.models.project_summary import (
     AutomationSummary,
     ClipSummary,
     DeviceSummary,
@@ -16,13 +16,13 @@ from ableton_vcs.core.models.project_summary import (
     TrackKind,
     TrackSummary,
 )
-from ableton_vcs.core.models.snapshot import PreviewAttachment, Snapshot
-from ableton_vcs.errors import HistoryFromNewerAppError
-from ableton_vcs.storage.records.project_summary_serialization import (
+from dawlogue.core.models.snapshot import PreviewAttachment, Snapshot
+from dawlogue.errors import HistoryFromNewerAppError
+from dawlogue.storage.records.project_summary_serialization import (
     project_summary_from_json,
     project_summary_to_json,
 )
-from ableton_vcs.storage.records.snapshot_records import SnapshotRecords
+from dawlogue.storage.records.snapshot_records import SnapshotRecords
 from tests.builders.files import write_file
 
 

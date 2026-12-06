@@ -1,7 +1,7 @@
 import xml.etree.ElementTree as ElementTree
 
-from ableton_vcs.als.parts.mixer import summarize_mixer
-from ableton_vcs.core.models.project_summary import MixerSummary
+from dawlogue.als.parts.mixer import summarize_mixer
+from dawlogue.core.models.project_summary import MixerSummary
 from tests.builders.als_files import make_parameter_xml, make_send_parameters_xml, make_track_xml
 
 VOLUME_TARGET_ID = 100

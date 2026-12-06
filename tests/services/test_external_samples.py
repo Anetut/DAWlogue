@@ -3,7 +3,7 @@ from pathlib import Path
 
 import pytest
 
-from ableton_vcs.services.external_samples import _is_inside_folder, find_external_samples
+from dawlogue.services.external_samples import _is_inside_folder, find_external_samples
 from tests.builders.summaries import make_project_summary
 
 

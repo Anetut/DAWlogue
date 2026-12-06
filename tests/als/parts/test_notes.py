@@ -1,11 +1,11 @@
 import xml.etree.ElementTree as ElementTree
 
-from ableton_vcs.als.parts.notes import (
+from dawlogue.als.parts.notes import (
     fingerprint_played_notes,
     read_clip_notes,
     read_session_notes,
 )
-from ableton_vcs.core.note_set_fingerprint import combine_note_set_fingerprints
+from dawlogue.core.note_set_fingerprint import combine_note_set_fingerprints
 from tests.builders.als_files import Note, make_midi_clip_xml, make_track_xml
 
 C4 = (60, 0.0, 1.0, 100)

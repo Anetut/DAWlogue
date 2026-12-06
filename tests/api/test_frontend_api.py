@@ -5,19 +5,19 @@ from pathlib import Path
 
 import pytest
 
-from ableton_vcs import __version__
-from ableton_vcs.api.frontend_api import FrontendApi
-from ableton_vcs.api.payloads import ProjectPayload
-from ableton_vcs.errors import (
-    AbletonVcsError,
+from dawlogue import __version__
+from dawlogue.api.frontend_api import FrontendApi
+from dawlogue.api.payloads import ProjectPayload
+from dawlogue.errors import (
+    DawlogueError,
     HistoryFromNewerAppError,
     InvalidVersionLabelError,
     NotAnAbletonProjectError,
     ProjectNotOpenError,
     SnapshotNotFoundError,
 )
-from ableton_vcs.services.app_session import AppSession
-from ableton_vcs.storage.app_settings_file import AppSettingsFile
+from dawlogue.services.app_session import AppSession
+from dawlogue.storage.app_settings_file import AppSettingsFile
 from tests.builders.als_files import make_als_xml, make_sample_clip_xml, make_track_xml
 from tests.builders.projects import SongProject
 
@@ -134,7 +134,7 @@ def test_unexpected_errors_become_friendly_errors(
     open_api: FrontendApi, caplog: pytest.LogCaptureFixture
 ) -> None:
     open_api._session.repository.history_graph = None  # type: ignore[method-assign,assignment]
-    with caplog.at_level(logging.ERROR, logger="ableton_vcs.api"), pytest.raises(AbletonVcsError):
+    with caplog.at_level(logging.ERROR, logger="dawlogue.api"), pytest.raises(DawlogueError):
         open_api.get_project()
     assert "get_project(): unexpected error" in caplog.text
 
@@ -261,7 +261,7 @@ def test_opens_the_restored_set_in_ableton(
 
 
 def test_opening_before_any_snapshot_is_a_readable_error(open_api: FrontendApi) -> None:
-    with pytest.raises(AbletonVcsError, match="no saved set"):
+    with pytest.raises(DawlogueError, match="no saved set"):
         open_api.open_working_set()
 
 
@@ -325,7 +325,7 @@ def test_opens_a_copied_set_in_ableton(
 
 def test_only_existing_sets_are_opened(open_api: FrontendApi, tmp_path: Path) -> None:
     (tmp_path / "notes.txt").write_text("x")
-    with pytest.raises(AbletonVcsError, match="not an Ableton set"):
+    with pytest.raises(DawlogueError, match="not an Ableton set"):
         open_api.open_set_in_ableton(str(tmp_path / "notes.txt"))
 
 
@@ -572,7 +572,7 @@ def test_deletes_a_version_with_the_versions_after_it(
 def test_each_call_is_logged_and_failures_say_why(
     open_api: FrontendApi, caplog: pytest.LogCaptureFixture
 ) -> None:
-    with caplog.at_level(logging.INFO, logger="ableton_vcs.api"):
+    with caplog.at_level(logging.INFO, logger="dawlogue.api"):
         open_api.create_snapshot("v1.0", "first idea")
         with pytest.raises(InvalidVersionLabelError):
             open_api.create_snapshot("v1.0", "")
@@ -586,7 +586,7 @@ def test_each_call_is_logged_and_failures_say_why(
 
 
 def test_frontend_errors_are_logged(api: FrontendApi, caplog: pytest.LogCaptureFixture) -> None:
-    with caplog.at_level(logging.ERROR, logger="ableton_vcs.frontend"):
+    with caplog.at_level(logging.ERROR, logger="dawlogue.frontend"):
         api.log_frontend_error("TypeError: x is undefined", "at HistoryTree")
     assert caplog.records[0].getMessage() == "TypeError: x is undefined\nat HistoryTree"
 

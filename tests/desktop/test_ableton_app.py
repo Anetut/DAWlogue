@@ -3,7 +3,7 @@ from typing import Any
 
 import pytest
 
-from ableton_vcs.desktop.ableton_app import AbletonLiveApp, is_live_in_process_list
+from dawlogue.desktop.ableton_app import AbletonLiveApp, is_live_in_process_list
 
 
 @pytest.mark.parametrize(

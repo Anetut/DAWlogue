@@ -16,7 +16,7 @@ python -m venv .venv
 pip install -r requirements.txt
 cd frontend && npm install && npm run build
 ```
-Start the app (with `.venv` active): `python -m ableton_vcs`
+Start the app (with `.venv` active): `python -m dawlogue`
 
 Shortcuts are written for Windows and Linux; on a Mac use ⌘ instead of Ctrl (⌘S, ⌘Return).
 
@@ -146,7 +146,7 @@ source .venv/bin/activate
 pip install -r requirements.txt -r requirements-dev.txt
 cd frontend && npm install && npm run build && cd ..
 pytest
-python -m ableton_vcs
+python -m dawlogue
 ```
 `pytest` should pass, with 3 Windows-only tests skipped.
 
@@ -155,7 +155,7 @@ python -m ableton_vcs
 **Check on Linux in particular**
 - Flows 1, 2, 4, 5, 6, 8, 9 and 10 work as on Windows, with the backup trick in place of Live.
 - **Open in Ableton** (unless Live runs under Wine) either says no program is set up to open Ableton sets, or opens the set in the program for compressed files, since an `.als` is a gzip file. Either way nothing else breaks.
-- **⋮ › Open log folder** opens `~/.config/AbletonVCS/logs` in the file manager.
+- **⋮ › Open log folder** opens `~/.config/DAWlogue/logs` in the file manager.
 - `.ableton-vcs/` is hidden in the file manager (Ctrl+H shows it).
 - Audio previews play (WAV, MP3, FLAC).
 - A project made on Windows lists its samples outside the project as missing (their `C:/...` paths don't exist on Linux).

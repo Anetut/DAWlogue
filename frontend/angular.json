@@ -7,7 +7,7 @@
   },
   "newProjectRoot": "projects",
   "projects": {
-    "ableton-vcs-frontend": {
+    "dawlogue-frontend": {
       "projectType": "application",
       "schematics": {
         "@schematics/angular:component": {
@@ -24,7 +24,7 @@
             "browser": "src/main.ts",
             "tsConfig": "tsconfig.app.json",
             "outputPath": {
-              "base": "../ableton_vcs/web",
+              "base": "../dawlogue/web",
               "browser": ""
             },
             "styles": ["src/styles.scss"],
@@ -61,10 +61,10 @@
           },
           "configurations": {
             "production": {
-              "buildTarget": "ableton-vcs-frontend:build:production"
+              "buildTarget": "dawlogue-frontend:build:production"
             },
             "development": {
-              "buildTarget": "ableton-vcs-frontend:build:development"
+              "buildTarget": "dawlogue-frontend:build:development"
             }
           },
           "defaultConfiguration": "development"

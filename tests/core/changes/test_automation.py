@@ -1,5 +1,5 @@
-from ableton_vcs.core.changes.automation import describe_automation_changes
-from ableton_vcs.core.models.project_summary import AutomationSummary
+from dawlogue.core.changes.automation import describe_automation_changes
+from dawlogue.core.models.project_summary import AutomationSummary
 from tests.builders.summaries import make_track
 
 

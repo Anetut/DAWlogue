@@ -1,7 +1,7 @@
 import xml.etree.ElementTree as ElementTree
 
-from ableton_vcs.als.parts.clips import summarize_arrangement_clips
-from ableton_vcs.core.models.project_summary import ClipSummary
+from dawlogue.als.parts.clips import summarize_arrangement_clips
+from dawlogue.core.models.project_summary import ClipSummary
 from tests.builders.als_files import (
     make_arrangement_audio_clip_xml,
     make_midi_clip_xml,

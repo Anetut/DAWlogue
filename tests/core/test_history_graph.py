@@ -1,7 +1,7 @@
 import pytest
 
-from ableton_vcs.core.history_graph import HistoryGraph
-from ableton_vcs.errors import SnapshotNotFoundError
+from dawlogue.core.history_graph import HistoryGraph
+from dawlogue.errors import SnapshotNotFoundError
 from tests.builders.snapshots import make_snapshot
 
 

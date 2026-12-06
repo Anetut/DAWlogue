@@ -1,5 +1,5 @@
-from ableton_vcs.core.changes.tracks import describe_track_changes
-from ableton_vcs.core.models.project_summary import MixerSummary, TrackKind, TrackSummary
+from dawlogue.core.changes.tracks import describe_track_changes
+from dawlogue.core.models.project_summary import MixerSummary, TrackKind, TrackSummary
 from tests.builders.summaries import make_project_summary, make_track
 
 

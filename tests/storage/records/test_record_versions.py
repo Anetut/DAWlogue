@@ -1,7 +1,7 @@
 import pytest
 
-from ableton_vcs.errors import HistoryFromNewerAppError, HistoryStoreError
-from ableton_vcs.storage.records.record_versions import JsonObject, upgrade_to_current
+from dawlogue.errors import HistoryFromNewerAppError, HistoryStoreError
+from dawlogue.storage.records.record_versions import JsonObject, upgrade_to_current
 
 
 def _rename_title_to_label(data: JsonObject) -> JsonObject:

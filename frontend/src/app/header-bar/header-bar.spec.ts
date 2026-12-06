@@ -6,7 +6,7 @@ import { HeaderBar } from "./header-bar";
 
 async function renderHeader(project: ProjectPayload | null): Promise<HTMLElement> {
   const fixture = TestBed.createComponent(HeaderBar);
-  fixture.componentRef.setInput("appInfo", { name: "Ableton VCS", version: "1.0.0" });
+  fixture.componentRef.setInput("appInfo", { name: "DAWlogue", version: "1.0.0" });
   fixture.componentRef.setInput("project", project);
   await fixture.whenStable();
   return fixture.nativeElement as HTMLElement;

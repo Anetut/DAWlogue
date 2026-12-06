@@ -3,8 +3,8 @@ from pathlib import Path
 
 import pytest
 
-from ableton_vcs.als.als_reader import parse_als_bytes, read_als_file
-from ableton_vcs.errors import InvalidAbletonSetError
+from dawlogue.als.als_reader import parse_als_bytes, read_als_file
+from dawlogue.errors import InvalidAbletonSetError
 from tests.builders.als_files import make_als_xml, write_als
 
 

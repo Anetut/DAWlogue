@@ -1,4 +1,4 @@
-/** A branch of the history tree. Mirrors BranchPayload in ableton_vcs/api/payloads.py. */
+/** A branch of the history tree. Mirrors BranchPayload in dawlogue/api/payloads.py. */
 export interface BranchPayload {
   id: string;
   name: string;

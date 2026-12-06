@@ -9,7 +9,7 @@ function provideBackend(project: ProjectPayload | null) {
   return {
     provide: BackendService,
     useValue: {
-      getAppInfo: () => Promise.resolve({ name: "Ableton VCS", version: "1.0.0" }),
+      getAppInfo: () => Promise.resolve({ name: "DAWlogue", version: "1.0.0" }),
       reopenLastProject: () => Promise.resolve(project),
       getRecentProjects: () =>
         Promise.resolve(project ? [TestPayloads.recentProject({ isOpen: true })] : []),
@@ -61,7 +61,7 @@ describe("App", () => {
         {
           provide: BackendService,
           useValue: {
-            getAppInfo: () => Promise.resolve({ name: "Ableton VCS", version: "1.0.0" }),
+            getAppInfo: () => Promise.resolve({ name: "DAWlogue", version: "1.0.0" }),
             getRecentProjects: () => Promise.resolve([TestPayloads.recentProject()]),
             reopenLastProject: () =>
               new Promise<ProjectPayload>((resolve) => (finishOpening = resolve)),

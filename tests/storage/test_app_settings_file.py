@@ -4,8 +4,8 @@ from pathlib import Path
 
 import pytest
 
-from ableton_vcs.constants import MAXIMUM_RECENT_PROJECTS
-from ableton_vcs.storage.app_settings_file import AppSettingsFile
+from dawlogue.constants import MAXIMUM_RECENT_PROJECTS
+from dawlogue.storage.app_settings_file import AppSettingsFile
 from tests.builders.files import write_file
 
 

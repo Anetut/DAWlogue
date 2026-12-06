@@ -1,4 +1,4 @@
-/** What "Clean up history" would free. Mirrors CleanupPlanPayload in ableton_vcs/api/payloads.py. */
+/** What "Clean up history" would free. Mirrors CleanupPlanPayload in dawlogue/api/payloads.py. */
 export interface CleanupPlanPayload {
   storedBytes: number; // the whole history's stored files
   unusedFileCount: number;

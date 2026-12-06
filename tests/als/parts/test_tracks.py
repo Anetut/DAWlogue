@@ -2,8 +2,8 @@ import xml.etree.ElementTree as ElementTree
 
 import pytest
 
-from ableton_vcs.als.parts.tracks import summarize_tracks
-from ableton_vcs.core.models.project_summary import TrackKind, TrackSummary
+from dawlogue.als.parts.tracks import summarize_tracks
+from dawlogue.core.models.project_summary import TrackKind, TrackSummary
 from tests.builders.als_files import (
     make_als_xml,
     make_automation_envelope_xml,

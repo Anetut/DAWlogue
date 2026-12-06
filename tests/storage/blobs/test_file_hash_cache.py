@@ -3,7 +3,7 @@ import os
 import time
 from pathlib import Path
 
-from ableton_vcs.storage.blobs.file_hash_cache import FileHashCache, FileStatus
+from dawlogue.storage.blobs.file_hash_cache import FileHashCache, FileStatus
 from tests.builders.files import write_file
 
 

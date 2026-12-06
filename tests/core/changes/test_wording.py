@@ -1,6 +1,6 @@
 import pytest
 
-from ableton_vcs.core.changes.wording import (
+from dawlogue.core.changes.wording import (
     count_differences,
     format_bar,
     format_decibels,

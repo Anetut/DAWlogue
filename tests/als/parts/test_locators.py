@@ -1,7 +1,7 @@
 import xml.etree.ElementTree as ElementTree
 
-from ableton_vcs.als.parts.locators import summarize_locators
-from ableton_vcs.core.models.project_summary import LocatorSummary
+from dawlogue.als.parts.locators import summarize_locators
+from dawlogue.core.models.project_summary import LocatorSummary
 from tests.builders.als_files import make_als_xml, make_locator_xml
 
 

@@ -1,6 +1,6 @@
-from ableton_vcs.core.change_summarizer import describe_initial_snapshot, summarize_changes
-from ableton_vcs.core.models.file_manifest import FileChanges
-from ableton_vcs.core.models.project_summary import LocatorSummary, ProjectSummary
+from dawlogue.core.change_summarizer import describe_initial_snapshot, summarize_changes
+from dawlogue.core.models.file_manifest import FileChanges
+from dawlogue.core.models.project_summary import LocatorSummary, ProjectSummary
 from tests.builders.summaries import make_project_summary, make_track
 
 NO_FILE_CHANGES = FileChanges()

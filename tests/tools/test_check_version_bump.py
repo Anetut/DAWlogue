@@ -62,7 +62,7 @@ def test_bumped_version(
 
 
 def test_reads_the_version_from_the_package_file() -> None:
-    content = '"""Ableton VCS."""\n\n__version__ = "0.6.1"\n'
+    content = '"""DAWlogue."""\n\n__version__ = "0.6.1"\n'
     assert parse_version(content) == (0, 6, 1)
     assert parse_version("no version here") is None
 

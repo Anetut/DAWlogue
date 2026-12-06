@@ -3,8 +3,8 @@ from pathlib import Path
 
 import pytest
 
-from ableton_vcs.errors import HistoryStoreError
-from ableton_vcs.storage.blobs.blob_store import BlobStore
+from dawlogue.errors import HistoryStoreError
+from dawlogue.storage.blobs.blob_store import BlobStore
 from tests.builders.files import write_file
 
 
