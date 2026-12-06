@@ -50,9 +50,20 @@ describe("HistoryTree", () => {
     const [first] = project.snapshots;
     if (first) first.note = "Half-time version";
     const { cards } = await renderTree(project);
-    const summaries = cards.map((card) => card.querySelector(".summary")?.textContent);
+    const summaries = cards.map((card) => card.querySelector(".summary-text")?.textContent);
     expect(summaries[0]).toBe("Half-time version");
     expect(summaries[1]).toBe("First snapshot: 1 track, 120 BPM, 1 file");
+  });
+
+  it("says how many more changes there are than the summary shows", async () => {
+    const project = TestPayloads.branchedProject();
+    const [first, second] = project.snapshots;
+    if (first) first.changeSummary = ["Tempo 120 → 124 BPM", "Added MIDI track 'Keys'", "a", "b"];
+    if (second) second.changeSummary = ["Tempo 120 → 124 BPM", "Added MIDI track 'Keys'"];
+    const { cards } = await renderTree(project);
+    const more = cards.map((card) => card.querySelector(".more-changes")?.textContent.trim());
+    expect(more[0]).toBe("+2 more");
+    expect(more[1]).toBeUndefined();
   });
 
   it("highlights the selected card and reports clicks and Enter", async () => {
@@ -88,7 +99,7 @@ describe("HistoryTree", () => {
     expect(selected).not.toHaveBeenCalled();
     fixture.componentRef.setInput("playingSnapshotId", "s1");
     await fixture.whenStable();
-    expect(play?.textContent.trim()).toBe("■");
+    expect(play?.querySelector(".play-icon rect")).not.toBeNull(); // the stop square
     expect(play?.getAttribute("aria-label")).toBe("Stop preview of v1.0");
   });
 

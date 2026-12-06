@@ -8,6 +8,7 @@ import type { CopiedPayload } from "./models/copied-payload";
 import type { DeletedPayload } from "./models/deleted-payload";
 import type { DeletionPlanPayload } from "./models/deletion-plan-payload";
 import type { ExternalSamplePayload } from "./models/external-sample-payload";
+import type { LayoutPayload } from "./models/layout-payload";
 import type { PendingSnapshotPayload } from "./models/pending-snapshot-payload";
 import type { ProjectPayload } from "./models/project-payload";
 import type { PythonApi } from "./models/python-api";
@@ -37,6 +38,15 @@ export class BackendService {
     return this.call((api) => api.get_app_info());
   }
 
+  /** How the window was arranged last time. */
+  getLayout(): Promise<LayoutPayload> {
+    return this.call((api) => api.get_layout());
+  }
+
+  async setDetailsPanelCollapsed(isCollapsed: boolean): Promise<void> {
+    await this.call((api) => api.set_details_panel_collapsed(isCollapsed));
+  }
+
   reopenLastProject(): Promise<ProjectPayload | null> {
     return this.call((api) => api.reopen_last_project());
   }
@@ -57,6 +67,11 @@ export class BackendService {
   /** Take a project off the recent list (nothing on disk changes); the updated list. */
   removeRecentProject(folder: string): Promise<RecentProjectPayload[]> {
     return this.call((api) => api.remove_recent_project(folder));
+  }
+
+  /** Close the open project (nothing on disk changes); the recent projects to show instead. */
+  closeProject(): Promise<RecentProjectPayload[]> {
+    return this.call((api) => api.close_project());
   }
 
   getProject(): Promise<ProjectPayload> {

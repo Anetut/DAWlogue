@@ -23,6 +23,7 @@ from dawlogue.api.payloads import (
     DeletedPayload,
     DeletionPlanPayload,
     ExternalSamplePayload,
+    LayoutPayload,
     PendingSnapshotPayload,
     ProjectPayload,
     RecentProjectPayload,
@@ -150,6 +151,15 @@ class FrontendApi:
         return {"name": APP_NAME, "version": __version__}
 
     @_exclusive_frontend_call
+    def get_layout(self) -> LayoutPayload:
+        """How the window was arranged last time (the details panel open or collapsed)."""
+        return {"isDetailsPanelCollapsed": self._session.is_details_panel_collapsed()}
+
+    @_exclusive_frontend_call
+    def set_details_panel_collapsed(self, is_collapsed: bool) -> None:
+        self._session.set_details_panel_collapsed(is_collapsed)
+
+    @_exclusive_frontend_call
     def reopen_last_project(self) -> ProjectPayload | None:
         return self._project_payload() if self._session.reopen_last_project() else None
 
@@ -170,6 +180,12 @@ class FrontendApi:
     def open_recent_project(self, folder: str) -> ProjectPayload:
         self._session.open_recent_project(Path(folder))
         return self._project_payload()
+
+    @_exclusive_frontend_call
+    def close_project(self) -> list[RecentProjectPayload]:
+        """Close the open project (nothing on disk changes); the recent projects to show."""
+        self._session.close_project()
+        return serialize_recent_projects(self._session.recent_projects())
 
     @_exclusive_frontend_call
     def remove_recent_project(self, folder: str) -> list[RecentProjectPayload]:

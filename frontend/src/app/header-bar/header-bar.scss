@@ -1,10 +1,29 @@
 :host {
+  position: relative;
   display: flex;
   align-items: center;
   gap: var(--spacing-medium);
   padding: var(--spacing-small) var(--spacing-medium);
   background: var(--color-surface);
   border-bottom: 1px solid var(--color-border);
+
+  // The logo's orange and blue, fading out along the bottom edge.
+  &::after {
+    content: "";
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: -1px;
+    height: 1px;
+    background: linear-gradient(
+      90deg,
+      var(--color-accent),
+      var(--color-accent-secondary) 30%,
+      transparent 75%
+    );
+    opacity: 0.7;
+    pointer-events: none;
+  }
 }
 
 .title {

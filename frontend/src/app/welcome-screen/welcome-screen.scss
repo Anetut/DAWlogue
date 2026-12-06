@@ -3,6 +3,13 @@
   display: grid;
   place-items: center;
   padding: var(--spacing-large);
+  // A faint glow behind the logo; the rest of the app stays plain so the tree is easy to read.
+  background: radial-gradient(
+    circle at 50% 35%,
+    color-mix(in srgb, var(--color-accent) 7%, transparent),
+    color-mix(in srgb, var(--color-accent-secondary) 3%, transparent) 25%,
+    transparent 50%
+  );
 }
 
 .welcome {

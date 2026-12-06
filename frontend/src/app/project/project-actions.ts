@@ -23,10 +23,15 @@ export class ProjectActions {
     try {
       await this.run(async () => {
         this.store.setAppInfo(await this.backend.getAppInfo());
-        const lastProject = (await this.backend.getRecentProjects())[0];
+        this.store.setDetailsPanelCollapsed(
+          (await this.backend.getLayout()).isDetailsPanelCollapsed,
+        );
+        const recentProjects = await this.backend.getRecentProjects();
+        this.store.setRecentProjects(recentProjects);
+        const lastProject = recentProjects[0];
         if (!lastProject?.isAvailable) return; // nothing to reopen: the welcome screen
         this.store.setLoadingMessage(`Opening ${lastProject.name}…`);
-        const project = await this.backend.reopenLastProject();
+        const project = await this.backend.reopenLastProject(); // null when it was closed
         if (project) this.showOpenedProject(project);
         this.store.setRecentProjects(await this.backend.getRecentProjects());
       });
@@ -42,6 +47,26 @@ export class ProjectActions {
       this.showOpenedProject(project);
       this.store.setRecentProjects(await this.backend.getRecentProjects());
     });
+  }
+
+  /** Back to the welcome screen; the project folder and its history stay as they are. */
+  async closeProject(): Promise<void> {
+    await this.run(async () => {
+      const recentProjects = await this.backend.closeProject();
+      this.store.clearProject();
+      this.store.setRecentProjects(recentProjects);
+    });
+  }
+
+  /** Collapse or open the details panel; the choice is remembered for the next start. */
+  async toggleDetailsPanel(): Promise<void> {
+    const isCollapsed = !this.store.isDetailsPanelCollapsed();
+    this.store.setDetailsPanelCollapsed(isCollapsed);
+    try {
+      await this.backend.setDetailsPanelCollapsed(isCollapsed);
+    } catch (error) {
+      this.toasts.show(ErrorUtils.messageOf(error), "error");
+    }
   }
 
   /** Only the list changes: the project folder and its history stay where they are. */

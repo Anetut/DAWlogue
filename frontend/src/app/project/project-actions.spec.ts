@@ -10,6 +10,9 @@ import { ProjectStore } from "./project.store";
 function createBackendMock() {
   return {
     getAppInfo: vi.fn(),
+    getLayout: vi.fn().mockResolvedValue({ isDetailsPanelCollapsed: false }),
+    setDetailsPanelCollapsed: vi.fn().mockResolvedValue(undefined),
+    closeProject: vi.fn(),
     reopenLastProject: vi.fn(),
     chooseAndOpenProject: vi.fn(),
     getRecentProjects: vi.fn(),
@@ -78,12 +81,48 @@ describe("ProjectActions", () => {
       expect(store.project()).toBeNull();
     });
 
+    it("lists the recent projects even when the last one is not available", async () => {
+      backend.getAppInfo.mockResolvedValue({ name: "DAWlogue", version: "1.0.0" });
+      backend.getRecentProjects.mockResolvedValue([
+        TestPayloads.recentProject({ isAvailable: false }),
+        TestPayloads.recentProject({ name: "Beat Project", folder: "C:/Music/Beat Project" }),
+      ]);
+      await actions.start();
+      expect(backend.reopenLastProject).not.toHaveBeenCalled();
+      expect(store.recentProjects()).toHaveLength(2);
+    });
+
+    it("collapses the details panel when it was collapsed last time", async () => {
+      backend.getAppInfo.mockResolvedValue({ name: "DAWlogue", version: "1.0.0" });
+      backend.getLayout.mockResolvedValue({ isDetailsPanelCollapsed: true });
+      backend.getRecentProjects.mockResolvedValue([]);
+      await actions.start();
+      expect(store.isDetailsPanelCollapsed()).toBe(true);
+    });
+
     it("shows Python's error message instead of failing silently", async () => {
       backend.getAppInfo.mockRejectedValue(new Error("Settings file is damaged"));
       await actions.start();
       expect(shownToasts()).toEqual(["Settings file is damaged"]);
       expect(store.loadingMessage()).toBeNull();
     });
+  });
+
+  it("closes the project and shows the recent projects", async () => {
+    store.setProject(TestPayloads.project());
+    backend.closeProject.mockResolvedValue([TestPayloads.recentProject({ isOpen: false })]);
+    await actions.closeProject();
+    expect(store.project()).toBeNull();
+    expect(store.selectedSnapshotId()).toBeNull();
+    expect(store.recentProjects()).toHaveLength(1);
+  });
+
+  it("collapses the details panel right away and remembers it", async () => {
+    await actions.toggleDetailsPanel();
+    expect(store.isDetailsPanelCollapsed()).toBe(true);
+    expect(backend.setDetailsPanelCollapsed).toHaveBeenCalledWith(true);
+    await actions.toggleDetailsPanel();
+    expect(store.isDetailsPanelCollapsed()).toBe(false);
   });
 
   it("keeps the current project when the folder dialog is cancelled", async () => {

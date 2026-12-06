@@ -10,6 +10,8 @@ function provideBackend(project: ProjectPayload | null) {
     provide: BackendService,
     useValue: {
       getAppInfo: () => Promise.resolve({ name: "DAWlogue", version: "1.0.0" }),
+      getLayout: () => Promise.resolve({ isDetailsPanelCollapsed: false }),
+      setDetailsPanelCollapsed: () => Promise.resolve(),
       reopenLastProject: () => Promise.resolve(project),
       getRecentProjects: () =>
         Promise.resolve(project ? [TestPayloads.recentProject({ isOpen: true })] : []),
@@ -42,6 +44,17 @@ describe("App", () => {
     expect(page.querySelector("app-snapshot-details .label")?.textContent).toBe("v1.0");
   });
 
+  it("collapses the details panel to a strip with the selected version, and opens it again", async () => {
+    const { fixture, page } = await renderApp(TestPayloads.project());
+    page.querySelector<HTMLElement>(".details-toggle")?.click();
+    await fixture.whenStable();
+    expect(page.querySelector("app-snapshot-details")).toBeNull();
+    expect(page.querySelector(".details-strip")?.textContent.trim()).toBe("v1.0");
+    page.querySelector<HTMLElement>(".details-strip")?.click();
+    await fixture.whenStable();
+    expect(page.querySelector("app-snapshot-details")).not.toBeNull();
+  });
+
   it.each([
     ["Ctrl+S", { ctrlKey: true }],
     ["⌘S on a Mac", { metaKey: true }],
@@ -62,6 +75,7 @@ describe("App", () => {
           provide: BackendService,
           useValue: {
             getAppInfo: () => Promise.resolve({ name: "DAWlogue", version: "1.0.0" }),
+            getLayout: () => Promise.resolve({ isDetailsPanelCollapsed: false }),
             getRecentProjects: () => Promise.resolve([TestPayloads.recentProject()]),
             reopenLastProject: () =>
               new Promise<ProjectPayload>((resolve) => (finishOpening = resolve)),

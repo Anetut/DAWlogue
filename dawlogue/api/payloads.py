@@ -11,6 +11,10 @@ class AppInfo(TypedDict):
     version: str
 
 
+class LayoutPayload(TypedDict):
+    isDetailsPanelCollapsed: bool
+
+
 class RecentProjectPayload(TypedDict):
     name: str
     folder: str

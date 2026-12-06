@@ -130,6 +130,40 @@ def test_last_project_is_reopened(
     assert reopened["name"] == "Song Project"
 
 
+def test_closing_the_project_keeps_it_in_the_recent_list_and_on_disk(
+    open_api: FrontendApi, song_project: SongProject
+) -> None:
+    recent = open_api.close_project()
+    assert [(project["name"], project["isOpen"]) for project in recent] == [("Song Project", False)]
+    assert (song_project.folder / ".dawlogue").is_dir()
+    with pytest.raises(ProjectNotOpenError):
+        open_api.get_project()
+
+
+def test_a_closed_project_is_not_reopened_on_the_next_start(
+    open_api: FrontendApi,
+    dialogs: FakeDialogs,
+    ableton: FakeAbletonApp,
+    settings_file: AppSettingsFile,
+) -> None:
+    open_api.close_project()
+    fresh_api = FrontendApi(AppSession(settings_file), dialogs, ableton, FakePreviewServer())
+    assert fresh_api.reopen_last_project() is None
+
+
+def test_opening_a_project_again_after_closing_reopens_it_on_the_next_start(
+    open_api: FrontendApi,
+    dialogs: FakeDialogs,
+    ableton: FakeAbletonApp,
+    settings_file: AppSettingsFile,
+    song_project: SongProject,
+) -> None:
+    open_api.close_project()
+    open_api.open_recent_project(str(song_project.folder))
+    fresh_api = FrontendApi(AppSession(settings_file), dialogs, ableton, FakePreviewServer())
+    assert fresh_api.reopen_last_project() is not None
+
+
 def test_unexpected_errors_become_friendly_errors(
     open_api: FrontendApi, caplog: pytest.LogCaptureFixture
 ) -> None:
@@ -606,3 +640,12 @@ def test_opens_the_log_folder(
     api = FrontendApi(AppSession(settings_file), dialogs, ableton, FakePreviewServer(), log_folder)
     api.open_log_folder()
     assert log_folder.opened == 1
+
+
+def test_the_details_panel_stays_collapsed_across_starts(
+    api: FrontendApi, dialogs: FakeDialogs, ableton: FakeAbletonApp, settings_file: AppSettingsFile
+) -> None:
+    assert api.get_layout() == {"isDetailsPanelCollapsed": False}
+    api.set_details_panel_collapsed(True)
+    fresh_api = FrontendApi(AppSession(settings_file), dialogs, ableton, FakePreviewServer())
+    assert fresh_api.get_layout() == {"isDetailsPanelCollapsed": True}

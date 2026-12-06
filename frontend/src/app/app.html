@@ -9,6 +9,7 @@
   (viewChanges)="unsavedChangesDialog.open()"
   (viewExternalSamples)="externalSamplesDialog.open()"
   (cleanUpHistory)="cleanupDialog.open()"
+  (closeProject)="actions.closeProject()"
   (openLogFolder)="actions.openLogFolder()"
 />
 
@@ -24,19 +25,45 @@
       (selectSnapshot)="store.select($event)"
       (togglePreview)="previewPlayback.toggle($event)"
     />
-    <app-snapshot-details
-      [project]="project"
-      [snapshot]="store.selectedSnapshot()"
-      (restore)="restoreDialog.open($event)"
-      (openAsCopy)="copyDialog.copy($event)"
-      (openInAbleton)="actions.openInAbleton()"
-      (saveNote)="actions.saveNote($event)"
-      (renameBranch)="renameBranchDialog.open($event)"
-      (choosePreview)="actions.choosePreview($event)"
-      (downloadPreview)="actions.downloadPreview($event)"
-      (removePreview)="actions.removePreview($event)"
-      (deleteVersion)="deleteVersionDialog.open($event)"
-    />
+    @let isCollapsed = store.isDetailsPanelCollapsed();
+    <aside class="details" [class.details--collapsed]="isCollapsed">
+      <button
+        type="button"
+        class="details-toggle"
+        [attr.aria-expanded]="!isCollapsed"
+        [attr.aria-label]="isCollapsed ? 'Show the details panel' : 'Hide the details panel'"
+        [title]="isCollapsed ? 'Show details' : 'Hide details'"
+        (click)="actions.toggleDetailsPanel()"
+      >
+        {{ isCollapsed ? "‹" : "›" }}
+      </button>
+      @if (isCollapsed) {
+        <!-- The whole strip opens the panel again; it shows which version is selected. -->
+        <button
+          type="button"
+          class="details-strip"
+          tabindex="-1"
+          [title]="'Show details of ' + (store.selectedSnapshot()?.label ?? 'the selected version')"
+          (click)="actions.toggleDetailsPanel()"
+        >
+          {{ store.selectedSnapshot()?.label }}
+        </button>
+      } @else {
+        <app-snapshot-details
+          [project]="project"
+          [snapshot]="store.selectedSnapshot()"
+          (restore)="restoreDialog.open($event)"
+          (openAsCopy)="copyDialog.copy($event)"
+          (openInAbleton)="actions.openInAbleton()"
+          (saveNote)="actions.saveNote($event)"
+          (renameBranch)="renameBranchDialog.open($event)"
+          (choosePreview)="actions.choosePreview($event)"
+          (downloadPreview)="actions.downloadPreview($event)"
+          (removePreview)="actions.removePreview($event)"
+          (deleteVersion)="deleteVersionDialog.open($event)"
+        />
+      }
+    </aside>
   </main>
 } @else {
   <app-welcome-screen

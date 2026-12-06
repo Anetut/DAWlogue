@@ -187,6 +187,21 @@ describe("HeaderBar", () => {
     expect(cleanUp).toHaveBeenCalledOnce();
   });
 
+  it("closes the project from the ⋮ menu", async () => {
+    const fixture = TestBed.createComponent(HeaderBar);
+    fixture.componentRef.setInput("project", TestPayloads.project());
+    const closed = vi.fn();
+    fixture.componentInstance.closeProject.subscribe(closed);
+    await fixture.whenStable();
+    const header = fixture.nativeElement as HTMLElement;
+    header.querySelector<HTMLElement>(".more .trigger")?.click();
+    await fixture.whenStable();
+    const items = [...header.querySelectorAll<HTMLElement>(".more .menu-item")];
+    const close = items.find((item) => item.textContent.includes("Close project"));
+    close?.click();
+    expect(closed).toHaveBeenCalledOnce();
+  });
+
   it("offers the log folder, even without a project", async () => {
     const fixture = TestBed.createComponent(HeaderBar);
     const opened = vi.fn();

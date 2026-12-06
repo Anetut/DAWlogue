@@ -55,8 +55,10 @@ What the app must do. Each flow below says which ones it checks.
 2. Close and restart the app.
 3. Open a second project from the project name at the top left › **Open project folder…**, then switch back via the list.
 4. Click **×** next to a project in the list.
+5. Open a project, choose **⋮ › Close project**, then restart the app.
+6. Collapse the details panel with the arrow in its corner, restart, then open it again.
 
-Expect: the tree shows "No snapshots yet"; after restart the same project opens; the list shows both projects; **×** only removes it from the list (the folder and its `.dawlogue/` stay).
+Expect: the tree shows "No snapshots yet"; after restart the same project opens; the list shows both projects; **×** only removes it from the list (the folder and its `.dawlogue/` stay). Closing goes back to the start screen with the project still in the recent list, and the app starts there next time. The panel stays collapsed after the restart, showing the selected version's name.
 
 ### 2. Save snapshots (R2, R3, R5, R6)
 1. Click **Save snapshot**. Name is `v1.0`; save it.

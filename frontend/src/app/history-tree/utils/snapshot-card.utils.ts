@@ -22,6 +22,9 @@ export class SnapshotCardUtils {
         summary:
           snapshot.note ||
           snapshot.changeSummary.slice(0, SnapshotCardUtils.SUMMARY_LINE_COUNT).join(" · "),
+        hiddenChangeCount: snapshot.note
+          ? 0
+          : Math.max(0, snapshot.changeSummary.length - SnapshotCardUtils.SUMMARY_LINE_COUNT),
       };
     });
   }

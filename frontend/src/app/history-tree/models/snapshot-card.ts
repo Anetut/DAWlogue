@@ -10,4 +10,5 @@ export interface SnapshotCard {
   isModifiedHead: boolean;
   relativeTime: string;
   summary: string; // the note, or else the first lines of what changed
+  hiddenChangeCount: number; // lines of what changed that did not fit in the summary ("+3 more")
 }

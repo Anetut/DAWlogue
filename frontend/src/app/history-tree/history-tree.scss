@@ -83,17 +83,29 @@
   justify-content: center;
   gap: var(--spacing-tiny);
   padding: 0 var(--spacing-medium);
-  border-radius: var(--radius-medium);
+  // Square on the left, where the card meets its colored edge; rounded only on the right.
+  border-radius: 0 var(--radius-medium) var(--radius-medium) 0;
   border-left: 3px solid transparent;
   cursor: pointer;
+  // A soft wash of the branch's color, so each card shows which line it belongs to.
+  background-image: linear-gradient(
+    90deg,
+    color-mix(in srgb, var(--lane-color) 9%, transparent),
+    transparent 55%
+  );
 
   &:hover,
   &--hovered {
-    background: var(--color-surface);
+    background-color: var(--color-surface);
   }
 
   &--selected {
-    background: var(--color-surface-raised);
+    background-color: var(--color-surface-raised);
+    background-image: linear-gradient(
+      90deg,
+      color-mix(in srgb, var(--lane-color) 18%, transparent),
+      transparent 70%
+    );
     border-left-color: var(--lane-color);
   }
 
@@ -120,10 +132,26 @@
   }
 
   .summary {
+    display: flex;
+    align-items: baseline;
+    gap: var(--spacing-small);
+    min-width: 0;
     color: var(--color-text-muted);
     font-size: var(--font-size-small);
+  }
+
+  .summary-text {
+    min-width: 0;
     overflow: hidden;
     text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .more-changes {
+    flex-shrink: 0;
+    padding: 0 6px;
+    border-radius: var(--radius-small);
+    background: var(--color-surface-raised);
     white-space: nowrap;
   }
 }
@@ -139,10 +167,13 @@
   border-radius: 50%;
   background: transparent;
   color: var(--color-accent);
-  font: inherit;
-  font-size: 0.65rem;
-  line-height: 1;
   cursor: pointer;
+
+  .play-icon {
+    width: 10px;
+    height: 10px;
+    fill: currentcolor;
+  }
 
   &:hover,
   &:focus-visible,

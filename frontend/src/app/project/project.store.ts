@@ -14,6 +14,7 @@ export class ProjectStore {
   private readonly recentProjectsState = signal<RecentProjectPayload[]>([]);
   private readonly selectedIdState = signal<string | null>(null);
   private readonly busyState = signal(false);
+  private readonly detailsPanelCollapsedState = signal(false);
   // The app starts by looking for the last project, so it is loading until start() says otherwise.
   private readonly loadingMessageState = signal<string | null>("Starting…");
 
@@ -23,6 +24,7 @@ export class ProjectStore {
   readonly selectedSnapshotId = this.selectedIdState.asReadonly();
   /** True while an action runs; the background status check waits for it. */
   readonly isBusy = this.busyState.asReadonly();
+  readonly isDetailsPanelCollapsed = this.detailsPanelCollapsedState.asReadonly();
   /** While a project opens: what to show instead of the welcome screen or the old project. */
   readonly loadingMessage = this.loadingMessageState.asReadonly();
 
@@ -48,6 +50,16 @@ export class ProjectStore {
     const keepsSelection = ProjectUtils.findSnapshot(project, preferredId) !== undefined;
     this.projectState.set(project);
     this.selectedIdState.set(keepsSelection ? preferredId : ProjectUtils.defaultSelection(project));
+  }
+
+  /** No project open: the welcome screen. */
+  clearProject(): void {
+    this.projectState.set(null);
+    this.selectedIdState.set(null);
+  }
+
+  setDetailsPanelCollapsed(isCollapsed: boolean): void {
+    this.detailsPanelCollapsedState.set(isCollapsed);
   }
 
   /** Update the status of the open project; unchanged statuses don't trigger a redraw. */

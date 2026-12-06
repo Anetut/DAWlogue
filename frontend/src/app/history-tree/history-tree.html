@@ -103,12 +103,28 @@
                 (keydown.enter)="$event.stopPropagation()"
                 (keydown.space)="$event.stopPropagation()"
               >
-                {{ isPlaying ? "■" : "▶" }}
+                <!-- Drawn rather than typed: the ▶ and ■ characters sit off-center in most fonts. -->
+                <svg class="play-icon" viewBox="0 0 10 10" aria-hidden="true">
+                  @if (isPlaying) {
+                    <rect x="2" y="2" width="6" height="6" rx="0.5" />
+                  } @else {
+                    <!-- A triangle's visual center is left of its box's center: shifted right. -->
+                    <path d="M3 1.5 L8.8 5 L3 8.5 Z" />
+                  }
+                </svg>
               </button>
             }
             <span class="time">{{ card.relativeTime }}</span>
           </div>
-          <div class="summary">{{ card.summary }}</div>
+          <div class="summary">
+            <span class="summary-text">{{ card.summary }}</span>
+            @if (card.hiddenChangeCount > 0) {
+              <!-- Its own label, so it stays visible when a long summary is cut off. -->
+              <span class="more-changes" title="Select the version to see everything that changed"
+                >+{{ card.hiddenChangeCount }} more</span
+              >
+            }
+          </div>
         </li>
       }
     </ol>

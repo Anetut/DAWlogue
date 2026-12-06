@@ -54,3 +54,22 @@ def test_forgets_a_project_folder(tmp_path: Path) -> None:
     settings.remember_project_folder(Path("C:/Music/Beat"))
     settings.forget_project_folder(Path("C:/Music/Song"))
     assert settings.load_recent_project_folders() == [Path("C:/Music/Beat")]
+
+
+def test_closing_a_project_is_remembered_until_one_is_opened(tmp_path: Path) -> None:
+    settings = AppSettingsFile(tmp_path / "settings.json")
+    assert settings.should_reopen_last_project()
+    settings.remember_project_folder(Path("C:/Music/Song"))
+    settings.remember_project_closed()
+    assert not settings.should_reopen_last_project()
+    assert settings.load_recent_project_folders() == [Path("C:/Music/Song")]
+    settings.remember_project_folder(Path("C:/Music/Beat"))
+    assert settings.should_reopen_last_project()
+
+
+def test_changing_the_recent_list_keeps_the_other_settings(tmp_path: Path) -> None:
+    settings = AppSettingsFile(tmp_path / "settings.json")
+    settings.remember_project_folder(Path("C:/Music/Song"))
+    settings.remember_project_closed()
+    settings.forget_project_folder(Path("C:/Music/Song"))
+    assert not settings.should_reopen_last_project()

@@ -28,6 +28,7 @@ export class HeaderBar {
     `Only what is saved to disk counts: changes you have not saved in Ableton (${KeyboardUtils.saveShortcut()}) ` +
     "are not detected.";
   private static readonly CLEAN_UP_ITEM_ID = "clean-up";
+  private static readonly CLOSE_PROJECT_ITEM_ID = "close-project";
   private static readonly LOG_FOLDER_ITEM_ID = "log-folder";
 
   readonly appInfo = input<AppInfo | null>(null);
@@ -40,10 +41,20 @@ export class HeaderBar {
   readonly viewChanges = output();
   readonly viewExternalSamples = output();
   readonly cleanUpHistory = output();
+  readonly closeProject = output();
   readonly openLogFolder = output();
 
   protected readonly moreItems = computed((): MenuItem[] => [
-    ...(this.project() ? [{ id: HeaderBar.CLEAN_UP_ITEM_ID, label: "Clean up history…" }] : []),
+    ...(this.project()
+      ? [
+          { id: HeaderBar.CLEAN_UP_ITEM_ID, label: "Clean up history…" },
+          {
+            id: HeaderBar.CLOSE_PROJECT_ITEM_ID,
+            label: "Close project",
+            detail: "Back to the start screen; nothing on disk changes",
+          },
+        ]
+      : []),
     {
       id: HeaderBar.LOG_FOLDER_ITEM_ID,
       label: "Open log folder",
@@ -95,6 +106,7 @@ export class HeaderBar {
 
   protected onMoreItem(itemId: string): void {
     if (itemId === HeaderBar.CLEAN_UP_ITEM_ID) this.cleanUpHistory.emit();
+    else if (itemId === HeaderBar.CLOSE_PROJECT_ITEM_ID) this.closeProject.emit();
     else if (itemId === HeaderBar.LOG_FOLDER_ITEM_ID) this.openLogFolder.emit();
   }
 }

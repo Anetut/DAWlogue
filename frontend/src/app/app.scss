@@ -7,8 +7,70 @@
 .workspace {
   flex: 1;
   display: grid;
-  grid-template-columns: minmax(0, 1fr) 360px;
+  grid-template-columns: minmax(0, 1fr) auto;
   min-height: 0;
+}
+
+// The details panel, or a thin strip with the selected version's name when collapsed.
+.details {
+  position: relative;
+  display: flex;
+  width: 360px;
+  min-height: 0;
+
+  app-snapshot-details {
+    flex: 1;
+  }
+
+  &--collapsed {
+    width: 36px;
+    background: var(--color-surface);
+    border-left: 1px solid var(--color-border);
+  }
+}
+
+// In the panel's top-right corner, clear of the tree's scrollbar and of the version name.
+.details-toggle {
+  position: absolute;
+  top: var(--spacing-small);
+  right: 6px;
+  z-index: 1;
+  display: grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  padding: 0;
+  border: 1px solid var(--color-border);
+  border-radius: 50%;
+  background: var(--color-surface-raised);
+  color: var(--color-text-muted);
+  font: inherit;
+  line-height: 1;
+  cursor: pointer;
+
+  &:hover,
+  &:focus-visible {
+    color: var(--color-text);
+    border-color: var(--color-text-muted);
+  }
+}
+
+.details-strip {
+  flex: 1;
+  padding: 56px 0 var(--spacing-medium);
+  border: none;
+  background: transparent;
+  color: var(--color-text-muted);
+  font: inherit;
+  font-weight: 600;
+  writing-mode: vertical-rl;
+  text-align: start;
+  cursor: pointer;
+
+  &:hover {
+    color: var(--color-text);
+    background: var(--color-surface-hover);
+  }
 }
 
 .tree {
