@@ -1,0 +1,76 @@
+﻿; Inno Setup script for the Windows installer, DAWlogue-<version>-Setup.exe.
+; Build it with `python -m tools.build_app`, which passes the defines below; only the person
+; building needs Inno Setup, people installing DAWlogue just run the setup file.
+
+#ifndef AppVersion
+  #error Build with `python -m tools.build_app`, which passes AppVersion and the other defines
+#endif
+
+[Setup]
+; Never change AppId: Windows uses it to recognise updates and to uninstall.
+AppId={{19D8C73C-D946-44B9-8D9B-B4A14DFEB889}
+AppName=DAWlogue
+AppVersion={#AppVersion}
+AppVerName=DAWlogue {#AppVersion}
+AppPublisher=Aneta Șuța-Noje
+AppCopyright=© 2026 Aneta Șuța-Noje
+; Installs for the current user without asking for administrator rights; people with those rights
+; may choose "all users" instead.
+PrivilegesRequired=lowest
+PrivilegesRequiredOverridesAllowed=dialog
+DefaultDirName={autopf}\DAWlogue
+DisableProgramGroupPage=yes
+LicenseFile={#RepositoryRoot}\EULA.md
+OutputDir={#RepositoryRoot}\dist
+OutputBaseFilename=DAWlogue-{#AppVersion}-Setup
+SetupIconFile={#RepositoryRoot}\dawlogue\desktop\icons\dawlogue.ico
+UninstallDisplayIcon={app}\DAWlogue.exe
+UninstallDisplayName=DAWlogue
+WizardStyle=modern
+Compression=lzma2
+SolidCompression=yes
+ArchitecturesAllowed=x64compatible
+ArchitecturesInstallIn64BitMode=x64compatible
+#ifdef SignCommand
+SignTool=dawlogue
+SignedUninstaller=yes
+#endif
+
+[Tasks]
+Name: "desktopicon"; Description: "Create a desktop shortcut"; Flags: unchecked
+
+[Files]
+Source: "{#AppFolder}\*"; DestDir: "{app}"; Flags: recursesubdirs ignoreversion
+Source: "{#WebView2Installer}"; DestDir: "{tmp}"; Flags: deleteafterinstall; Check: NeedsWebView2
+
+[Icons]
+Name: "{autoprograms}\DAWlogue"; Filename: "{app}\DAWlogue.exe"
+Name: "{autodesktop}\DAWlogue"; Filename: "{app}\DAWlogue.exe"; Tasks: desktopicon
+
+[Run]
+; The app's window needs Microsoft Edge WebView2. Windows 11 always has it; some Windows 10
+; machines do not, and then Microsoft's own installer (downloaded while installing) adds it.
+Filename: "{tmp}\MicrosoftEdgeWebview2Setup.exe"; Parameters: "/silent /install"; \
+  StatusMsg: "Installing Microsoft Edge WebView2 (needs an internet connection)…"; \
+  Check: NeedsWebView2; Flags: waituntilterminated
+Filename: "{app}\DAWlogue.exe"; Description: "Start DAWlogue"; Flags: nowait postinstall skipifsilent
+
+[Code]
+const
+  WebView2ClientKey = 'Microsoft\EdgeUpdate\Clients\{F3017226-FE2A-4295-8BDF-00C3A9A7E4C5}';
+
+function HasWebView2In(RootKey: Integer; SubKey: String): Boolean;
+var
+  Version: String;
+begin
+  Result := RegQueryStringValue(RootKey, SubKey, 'pv', Version)
+    and (Version <> '') and (Version <> '0.0.0.0');
+end;
+
+{ Where Microsoft's documentation says to look for an installed WebView2 runtime. }
+function NeedsWebView2: Boolean;
+begin
+  Result := not (HasWebView2In(HKLM, 'SOFTWARE\WOW6432Node\' + WebView2ClientKey)
+    or HasWebView2In(HKLM, 'SOFTWARE\' + WebView2ClientKey)
+    or HasWebView2In(HKCU, 'Software\' + WebView2ClientKey));
+end;

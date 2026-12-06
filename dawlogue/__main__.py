@@ -1,4 +1,4 @@
-"""Entry point: `python -m dawlogue [--dev]`."""
+"""Entry point: `python -m dawlogue [--dev]`; the packaged app starts here too (packaging/)."""
 
 import argparse
 
@@ -16,5 +16,9 @@ def parse_arguments() -> argparse.Namespace:
     return parser.parse_args()
 
 
-if __name__ == "__main__":
+def main() -> None:
     run_app(use_dev_server=parse_arguments().dev)
+
+
+if __name__ == "__main__":
+    main()

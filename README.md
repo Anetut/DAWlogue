@@ -57,6 +57,17 @@ python -m dawlogue --dev         # terminal 2 (also enables the web inspector)
 
 The app icon is `frontend/public/icon.svg`. After changing it, run `python -m tools.render_icons` (on Windows) to redraw the window icons in `dawlogue/desktop/icons/`.
 
+## Build the app
+To build the app people install, run this on the system you build for (Windows builds Windows, a Mac builds macOS):
+```
+python -m tools.build_app
+```
+It needs python.org's Python 3.13, never Anaconda's (Windows: `winget install Python.Python.3.13 --scope user`), and on Windows Inno Setup 6 (`winget install JRSoftware.InnoSetup --scope user`). Only the person building needs these; people installing DAWlogue just run the setup file.
+
+The script makes a clean build environment in `build/venv` with only the app's packages, builds the frontend, regenerates `THIRD_PARTY_NOTICES.md` from that environment and packages everything with PyInstaller (`packaging/dawlogue.spec`) into `dist/DAWlogue/`. On Windows it then makes `dist/DAWlogue-<version>-Setup.exe` with Inno Setup (`packaging/dawlogue.iss`). The installer shows the license agreement, installs for the current user without administrator rights, adds a Start-menu entry and an uninstaller, and installs Microsoft Edge WebView2 where it is missing (some Windows 10 machines).
+
+Without a code-signing certificate, Windows warns before the first start ("Windows protected your PC" › **More info** › **Run anyway**). With one, set `DAWLOGUE_SIGN_COMMAND` to its signing command, with `$f` for the file (for example `signtool sign /fd SHA256 /a /tr http://timestamp.digicert.com /td SHA256 $f`), and the build signs the app and its installer.
+
 ## Test and check
 Python (from the repository root, with the virtual environment active):
 ```
