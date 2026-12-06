@@ -47,7 +47,7 @@ python -m dawlogue
 3. Restore any version, or open it as a copy next to your project. Every new idea after a restore becomes its own branch.
 4. Attach an exported mix to a version to listen to it later.
 
-The full guide, including where the log file is when something goes wrong: [docs/USER_GUIDE.md](docs/USER_GUIDE.md)
+The full guide, including where the log file is when something goes wrong: [docs/USER_GUIDE.md](docs/USER_GUIDE.md). The app shows the same guide under **⋮ › How to use DAWlogue**.
 
 ## Development (live-reloading frontend)
 ```
@@ -88,3 +88,5 @@ Snapshots are kept in a hidden `.dawlogue/` folder inside your project. Every fi
 
 ## License
 All rights reserved. You may not use, copy, modify or distribute this code without written permission. See [LICENSE](LICENSE).
+
+The released app may be installed and used under the [End-User License Agreement](EULA.md). What it stores and where (it sends nothing anywhere): [privacy notice](PRIVACY.md). The app shows the license agreement, the privacy notice and the third-party notices under **⋮ › License and privacy**. It includes open-source components under their own licenses: [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md) for the Python side (regenerate it with `python -m tools.third_party_notices` on each system before packaging), and `dawlogue/web/3rdpartylicenses.txt`, written by the frontend build, for the app window.

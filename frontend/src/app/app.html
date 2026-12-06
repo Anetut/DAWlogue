@@ -11,6 +11,8 @@
   (cleanUpHistory)="cleanupDialog.open()"
   (closeProject)="actions.closeProject()"
   (openLogFolder)="actions.openLogFolder()"
+  (openUserGuide)="documentDialog.open(documents.userGuide())"
+  (openLicenseAndPrivacy)="documentDialog.open(documents.licenseAndPrivacy())"
 />
 
 @if (store.loadingMessage(); as loadingMessage) {

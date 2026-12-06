@@ -1,0 +1,60 @@
+<app-modal-dialog
+  [title]="title()"
+  confirmLabel="Close"
+  [cancelLabel]="null"
+  [isWide]="true"
+  (confirmed)="closed.emit()"
+  (cancelled)="closed.emit()"
+>
+  <div class="document">
+    @for (block of blocks(); track $index) {
+      @switch (block.kind) {
+        @case ("heading") {
+          @if (block.level === 1) {
+            <h3 class="document-title">{{ block.text }}</h3>
+          } @else {
+            <h4>{{ block.text }}</h4>
+          }
+        }
+        @case ("paragraph") {
+          <p><ng-container *ngTemplateOutlet="line; context: { $implicit: block.segments }" /></p>
+        }
+        @case ("list") {
+          @if (block.isNumbered) {
+            <ol>
+              @for (item of block.items; track $index) {
+                <li><ng-container *ngTemplateOutlet="line; context: { $implicit: item }" /></li>
+              }
+            </ol>
+          } @else {
+            <ul>
+              @for (item of block.items; track $index) {
+                <li><ng-container *ngTemplateOutlet="line; context: { $implicit: item }" /></li>
+              }
+            </ul>
+          }
+        }
+        @case ("preformatted") {
+          <pre>{{ block.text }}</pre>
+        }
+      }
+    }
+  </div>
+</app-modal-dialog>
+
+<ng-template #line let-segments>
+  @for (segment of segments; track $index) {
+    @switch (segment.style) {
+      @case ("bold") {
+        <strong>{{ segment.text }}</strong>
+      }
+      @case ("code") {
+        <code>{{ segment.text }}</code>
+      }
+      @default {
+        <!-- In its own element: bare text here would pick up a space before punctuation. -->
+        <span>{{ segment.text }}</span>
+      }
+    }
+  }
+</ng-template>

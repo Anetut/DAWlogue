@@ -1,0 +1,58 @@
+.document {
+  user-select: text;
+
+  // A document's own title, separating it from the one before when several are shown.
+  .document-title {
+    margin: var(--spacing-large) 0 var(--spacing-small);
+    padding-top: var(--spacing-medium);
+    border-top: 1px solid var(--color-border);
+    font-size: 1.1rem;
+
+    &:first-child {
+      margin-top: 0;
+      padding-top: 0;
+      border-top: none;
+    }
+  }
+
+  h4 {
+    margin: var(--spacing-medium) 0 var(--spacing-small);
+    font-size: 1rem;
+
+    &:first-child {
+      margin-top: 0;
+    }
+  }
+
+  p {
+    margin: 0 0 var(--spacing-small);
+  }
+
+  ol,
+  ul {
+    margin: 0 0 var(--spacing-small);
+    padding-left: var(--spacing-large);
+  }
+
+  li + li {
+    margin-top: var(--spacing-small);
+  }
+
+  code {
+    padding: 0 4px;
+    border-radius: var(--radius-small);
+    background: var(--color-surface-raised);
+    font-size: 0.9em;
+  }
+
+  // License texts: kept as written, but wrapped to fit the dialog.
+  pre {
+    margin: 0 0 var(--spacing-small);
+    padding: var(--spacing-small) var(--spacing-medium);
+    border-radius: var(--radius-small);
+    background: var(--color-surface-raised);
+    color: var(--color-text-muted);
+    font-size: 0.8rem;
+    white-space: pre-wrap;
+  }
+}

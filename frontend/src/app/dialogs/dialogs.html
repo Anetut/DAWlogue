@@ -59,3 +59,11 @@
     (cancelled)="deleteVersionDialog.cancel()"
   />
 }
+
+@if (documentDialog.state(); as documentState) {
+  <app-document-dialog
+    [title]="documentState.title"
+    [blocks]="documentState.blocks"
+    (closed)="documentDialog.close()"
+  />
+}

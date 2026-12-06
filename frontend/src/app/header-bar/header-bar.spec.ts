@@ -187,6 +187,31 @@ describe("HeaderBar", () => {
     expect(cleanUp).toHaveBeenCalledOnce();
   });
 
+  it("opens the user guide from the ⋮ menu", async () => {
+    const fixture = TestBed.createComponent(HeaderBar);
+    const help = vi.fn();
+    fixture.componentInstance.openUserGuide.subscribe(help);
+    await fixture.whenStable();
+    const header = fixture.nativeElement as HTMLElement;
+    header.querySelector<HTMLElement>(".more .trigger")?.click();
+    await fixture.whenStable();
+    header.querySelector<HTMLElement>(".more .menu-item")?.click();
+    expect(help).toHaveBeenCalledOnce();
+  });
+
+  it("opens the license and privacy notice from the ⋮ menu", async () => {
+    const fixture = TestBed.createComponent(HeaderBar);
+    const opened = vi.fn();
+    fixture.componentInstance.openLicenseAndPrivacy.subscribe(opened);
+    await fixture.whenStable();
+    const header = fixture.nativeElement as HTMLElement;
+    header.querySelector<HTMLElement>(".more .trigger")?.click();
+    await fixture.whenStable();
+    const items = [...header.querySelectorAll<HTMLElement>(".more .menu-item")];
+    items.find((item) => item.textContent.includes("License and privacy"))?.click();
+    expect(opened).toHaveBeenCalledOnce();
+  });
+
   it("closes the project from the ⋮ menu", async () => {
     const fixture = TestBed.createComponent(HeaderBar);
     fixture.componentRef.setInput("project", TestPayloads.project());
@@ -202,7 +227,7 @@ describe("HeaderBar", () => {
     expect(closed).toHaveBeenCalledOnce();
   });
 
-  it("offers the log folder, even without a project", async () => {
+  it("offers the user guide, the license and the log folder, even without a project", async () => {
     const fixture = TestBed.createComponent(HeaderBar);
     const opened = vi.fn();
     fixture.componentInstance.openLogFolder.subscribe(opened);
@@ -212,9 +237,11 @@ describe("HeaderBar", () => {
     await fixture.whenStable();
     const items = [...header.querySelectorAll<HTMLElement>(".more .menu-item")];
     expect(items.map((item) => item.querySelector(".menu-item-label")?.textContent)).toEqual([
+      "How to use DAWlogue",
+      "License and privacy",
       "Open log folder",
     ]);
-    items[0]?.click();
+    items[2]?.click();
     expect(opened).toHaveBeenCalledOnce();
   });
 });

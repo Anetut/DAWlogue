@@ -1,7 +1,5 @@
 # DAWlogue user guide
 
-How to use the app, step by step. To install and start it, see the [README](../README.md).
-
 ## Before you start
 The app works with what Ableton has saved to disk. Changes you have not saved in Ableton (Ctrl+S, ⌘S on a Mac) are not detected, so save your set before taking a snapshot or restoring.
 

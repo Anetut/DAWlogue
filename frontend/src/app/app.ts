@@ -5,6 +5,8 @@ import { CopyDialogService } from "./dialogs/copy/copy-dialog.service";
 import { DeleteVersionDialogService } from "./dialogs/delete-version/delete-version-dialog.service";
 import { Dialogs } from "./dialogs/dialogs";
 import { ExternalSamplesDialogService } from "./dialogs/external-samples/external-samples-dialog.service";
+import { DocumentDialogService } from "./dialogs/document/document-dialog.service";
+import { AppDocumentsUtils } from "./dialogs/document/utils/app-documents.utils";
 import { RenameBranchDialogService } from "./dialogs/rename-branch/rename-branch-dialog.service";
 import { RestoreDialogService } from "./dialogs/restore/restore-dialog.service";
 import { SnapshotDialogService } from "./dialogs/snapshot/snapshot-dialog.service";
@@ -53,6 +55,8 @@ export class App {
   protected readonly cleanupDialog = inject(CleanupDialogService);
   protected readonly deleteVersionDialog = inject(DeleteVersionDialogService);
   protected readonly previewPlayback = inject(PreviewPlaybackService);
+  protected readonly documentDialog = inject(DocumentDialogService);
+  protected readonly documents = AppDocumentsUtils;
 
   constructor() {
     void this.actions.start();

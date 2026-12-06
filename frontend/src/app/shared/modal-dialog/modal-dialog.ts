@@ -25,6 +25,8 @@ export class ModalDialog {
   /** null: only the confirm button, for dialogs that just inform. Escape still cancels. */
   readonly cancelLabel = input<string | null>("Cancel");
   readonly isDangerous = input(false);
+  /** For long reading, like the user guide: wider, with a scrolling body. */
+  readonly isWide = input(false);
   /** While true, both buttons are disabled (the confirm action is running). */
   readonly isBusy = input(false);
   readonly errorMessage = input<string | null>(null);

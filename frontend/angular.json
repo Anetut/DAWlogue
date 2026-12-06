@@ -34,7 +34,10 @@
                 "glob": "**/*",
                 "input": "public"
               }
-            ]
+            ],
+            "loader": {
+              ".md": "text"
+            }
           },
           "configurations": {
             "production": {

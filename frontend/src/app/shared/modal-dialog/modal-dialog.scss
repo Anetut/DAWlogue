@@ -10,6 +10,16 @@
   &::backdrop {
     background: rgb(0 0 0 / 55%);
   }
+
+  &--wide {
+    width: min(720px, calc(100vw - 32px));
+
+    .body {
+      max-height: calc(100vh - 220px);
+      overflow: auto;
+      padding-right: var(--spacing-small);
+    }
+  }
 }
 
 .form {

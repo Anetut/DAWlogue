@@ -30,6 +30,8 @@ export class HeaderBar {
   private static readonly CLEAN_UP_ITEM_ID = "clean-up";
   private static readonly CLOSE_PROJECT_ITEM_ID = "close-project";
   private static readonly LOG_FOLDER_ITEM_ID = "log-folder";
+  private static readonly USER_GUIDE_ITEM_ID = "user-guide";
+  private static readonly LICENSE_ITEM_ID = "license";
 
   readonly appInfo = input<AppInfo | null>(null);
   readonly project = input<ProjectPayload | null>(null);
@@ -43,6 +45,8 @@ export class HeaderBar {
   readonly cleanUpHistory = output();
   readonly closeProject = output();
   readonly openLogFolder = output();
+  readonly openUserGuide = output();
+  readonly openLicenseAndPrivacy = output();
 
   protected readonly moreItems = computed((): MenuItem[] => [
     ...(this.project()
@@ -56,10 +60,20 @@ export class HeaderBar {
         ]
       : []),
     {
+      id: HeaderBar.USER_GUIDE_ITEM_ID,
+      label: "How to use DAWlogue",
+      detail: "The user guide, step by step",
+      hasDividerBefore: this.project() !== null,
+    },
+    {
+      id: HeaderBar.LICENSE_ITEM_ID,
+      label: "License and privacy",
+      detail: "What you may do with the app, and what it stores",
+    },
+    {
       id: HeaderBar.LOG_FOLDER_ITEM_ID,
       label: "Open log folder",
       detail: "What the app did, to look at when something went wrong",
-      hasDividerBefore: this.project() !== null,
     },
   ]);
 
@@ -108,5 +122,7 @@ export class HeaderBar {
     if (itemId === HeaderBar.CLEAN_UP_ITEM_ID) this.cleanUpHistory.emit();
     else if (itemId === HeaderBar.CLOSE_PROJECT_ITEM_ID) this.closeProject.emit();
     else if (itemId === HeaderBar.LOG_FOLDER_ITEM_ID) this.openLogFolder.emit();
+    else if (itemId === HeaderBar.USER_GUIDE_ITEM_ID) this.openUserGuide.emit();
+    else if (itemId === HeaderBar.LICENSE_ITEM_ID) this.openLicenseAndPrivacy.emit();
   }
 }
