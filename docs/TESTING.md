@@ -1,6 +1,6 @@
 # Testing by hand
 
-A checklist for testing the app. If something looks wrong, note the steps and attach the log (**⋮ › Open log folder**).
+A checklist for testing the app. How each feature is meant to work is in the [user guide](USER_GUIDE.md). If something looks wrong, note the steps and attach the log (**⋮ › Open log folder**).
 
 ## What you need
 - Windows 10/11, macOS or Linux.
