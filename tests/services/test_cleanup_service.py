@@ -43,7 +43,7 @@ def test_leftovers_of_an_interrupted_save_are_removed(
 ) -> None:
     create_snapshot(repository, "v1.0", "")
     leftover = write_file(
-        song_project.folder / ".ableton-vcs" / "objects" / "incoming" / "tmp1", b"half"
+        song_project.folder / ".dawlogue" / "objects" / "incoming" / "tmp1", b"half"
     )
     assert clean_up(repository).freed_bytes == len(b"half")
     assert not leftover.exists()
@@ -55,7 +55,7 @@ def test_nothing_is_removed_while_a_version_cannot_be_read(
     snapshot = create_snapshot(repository, "v1.0", "").snapshot
     attach_preview(repository, snapshot.snapshot_id, write_file(song_project.root / "a.wav", b"1"))
     attach_preview(repository, snapshot.snapshot_id, write_file(song_project.root / "b.wav", b"2"))
-    records = song_project.folder / ".ableton-vcs" / "snapshots"
+    records = song_project.folder / ".dawlogue" / "snapshots"
     write_file(records / "20990101T000000-bad.json", "{")
     reopened = ProjectRepository.open(song_project.folder)
     assert plan_cleanup(reopened).unreadable_version_count == 1

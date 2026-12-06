@@ -88,7 +88,7 @@ Tests live in `tests/`, which mirrors the package: `tests/core/test_version_labe
 GitHub runs all of these checks on every push (`.github/workflows/checks.yml`), the Python ones on Windows, macOS and Linux, together with a version check: a `feat` commit must raise the minor version in `dawlogue/__init__.py`, a `fix` the patch version, and other commit types must leave it unchanged. Run it locally with `python -m tools.check_version_bump origin/main HEAD`.
 
 ## How it works
-Snapshots are kept in a hidden `.ableton-vcs/` folder inside your project. Every file is stored once by its content hash, so unchanged samples cost no extra disk space between versions.
+Snapshots are kept in a hidden `.dawlogue/` folder inside your project. Every file is stored once by its content hash, so unchanged samples cost no extra disk space between versions.
 
 - How the code is organised, with diagrams: [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md)
 - Which Ableton changes the summary can describe: [docs/ABLETON_FEATURES.md](docs/ABLETON_FEATURES.md)

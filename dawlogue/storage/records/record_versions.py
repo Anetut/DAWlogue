@@ -1,6 +1,6 @@
 """Record format versions: refuse history written by a newer app, upgrade older records.
 
-Every JSON file in `.ableton-vcs/` carries a "schema_version". When the format changes, the new
+Every JSON file in `.dawlogue/` carries a "schema_version". When the format changes, the new
 app gets one upgrade step per version (n → n + 1) here; reading applies the steps in order, so a
 record of any older version reaches the current format. The file itself is only rewritten when
 that record is saved again (e.g. a note edit), so reading never changes the history on disk.

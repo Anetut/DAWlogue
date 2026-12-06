@@ -135,7 +135,7 @@ export class ProjectActions {
     this.toasts.show(
       `${FormatUtils.pluralize(unreadable.length, "version")} of ${project.name} could not be ` +
         `read and ${unreadable.length === 1 ? "is" : "are"} hidden: ${unreadable.join(", ")}. ` +
-        "The files were left untouched in .ableton-vcs/snapshots.",
+        "The files were left untouched in .dawlogue/snapshots.",
       "warning",
     );
   }

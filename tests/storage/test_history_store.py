@@ -10,7 +10,7 @@ _FILE_ATTRIBUTE_HIDDEN = 0x2
 
 def test_history_folder_is_created_inside_project(tmp_path: Path) -> None:
     HistoryStore.open_or_create(tmp_path)
-    assert (tmp_path / ".ableton-vcs").is_dir()
+    assert (tmp_path / ".dawlogue").is_dir()
 
 
 def test_opening_again_reuses_the_existing_history(tmp_path: Path) -> None:
@@ -25,5 +25,5 @@ def test_history_folder_is_hidden_in_explorer(tmp_path: Path) -> None:
     if sys.platform == "win32":  # tells mypy that windll exists here
         import ctypes
 
-        attributes = ctypes.windll.kernel32.GetFileAttributesW(str(tmp_path / ".ableton-vcs"))
+        attributes = ctypes.windll.kernel32.GetFileAttributesW(str(tmp_path / ".dawlogue"))
         assert attributes & _FILE_ATTRIBUTE_HIDDEN

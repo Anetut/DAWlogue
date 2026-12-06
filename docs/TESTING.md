@@ -45,7 +45,7 @@ What the app must do. Each flow below says which ones it checks.
 | R12 | Notes and branch names can be changed and are kept after a restart. |
 | R13 | Deleting a version never deletes the current one and never touches the project folder. |
 | R14 | Clean up removes only stored data no version needs. |
-| R15 | Everything stays on the computer, in the project's hidden `.ableton-vcs/` folder; problems are written to the log. |
+| R15 | Everything stays on the computer, in the project's hidden `.dawlogue/` folder; problems are written to the log. |
 | R16 | Works the same on Windows, macOS and Linux; on a Mac the shortcuts and their text use ⌘. |
 
 ## Flows
@@ -56,7 +56,7 @@ What the app must do. Each flow below says which ones it checks.
 3. Open a second project from the project name at the top left › **Open project folder…**, then switch back via the list.
 4. Click **×** next to a project in the list.
 
-Expect: the tree shows "No snapshots yet"; after restart the same project opens; the list shows both projects; **×** only removes it from the list (the folder and its `.ableton-vcs/` stay).
+Expect: the tree shows "No snapshots yet"; after restart the same project opens; the list shows both projects; **×** only removes it from the list (the folder and its `.dawlogue/` stay).
 
 ### 2. Save snapshots (R2, R3, R5, R6)
 1. Click **Save snapshot**. Name is `v1.0`; save it.
@@ -156,7 +156,7 @@ python -m dawlogue
 - Flows 1, 2, 4, 5, 6, 8, 9 and 10 work as on Windows, with the backup trick in place of Live.
 - **Open in Ableton** (unless Live runs under Wine) either says no program is set up to open Ableton sets, or opens the set in the program for compressed files, since an `.als` is a gzip file. Either way nothing else breaks.
 - **⋮ › Open log folder** opens `~/.config/DAWlogue/logs` in the file manager.
-- `.ableton-vcs/` is hidden in the file manager (Ctrl+H shows it).
+- `.dawlogue/` is hidden in the file manager (Ctrl+H shows it).
 - Audio previews play (WAV, MP3, FLAC).
 - A project made on Windows lists its samples outside the project as missing (their `C:/...` paths don't exist on Linux).
 

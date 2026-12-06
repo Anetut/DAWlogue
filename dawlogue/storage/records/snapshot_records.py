@@ -1,4 +1,4 @@
-"""One JSON file per snapshot in `.ableton-vcs/snapshots/`."""
+"""One JSON file per snapshot in `.dawlogue/snapshots/`."""
 
 from dataclasses import dataclass
 from pathlib import Path

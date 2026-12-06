@@ -1,4 +1,4 @@
-"""Load and save the RepositoryState (`.ableton-vcs/state.json`)."""
+"""Load and save the RepositoryState (`.dawlogue/state.json`)."""
 
 from pathlib import Path
 

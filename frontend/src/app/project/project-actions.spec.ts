@@ -103,7 +103,7 @@ describe("ProjectActions", () => {
     expect(store.project()?.name).toBe("Song Project");
     expect(shownToasts()).toEqual([
       "1 version of Song Project could not be read and is hidden: 20261205T150920-77e4e1.json. " +
-        "The files were left untouched in .ableton-vcs/snapshots.",
+        "The files were left untouched in .dawlogue/snapshots.",
     ]);
   });
 

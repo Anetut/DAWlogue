@@ -17,7 +17,7 @@ from dawlogue.storage.records.snapshot_records import SnapshotRecords
 
 
 class HistoryStore:
-    """`<project>/.ableton-vcs/` with its blobs, snapshot records, state and hash cache."""
+    """`<project>/.dawlogue/` with its blobs, snapshot records, state and hash cache."""
 
     def __init__(self, root: Path) -> None:
         self.root = root

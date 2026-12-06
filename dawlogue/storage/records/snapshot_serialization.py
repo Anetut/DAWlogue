@@ -1,4 +1,4 @@
-"""Convert snapshots to and from the JSON stored in `.ableton-vcs/snapshots/<id>.json`."""
+"""Convert snapshots to and from the JSON stored in `.dawlogue/snapshots/<id>.json`."""
 
 from datetime import datetime
 

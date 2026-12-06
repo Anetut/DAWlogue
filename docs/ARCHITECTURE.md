@@ -30,7 +30,7 @@ Each layer may only import the layers below it; `tests/test_package_layout.py` c
 |---|---|
 | `core/` | Pure rules, no files: history tree and branches, version labels, change summaries (`core/changes/`). `core/models/` holds the immutable data everything passes around. |
 | `als/` | Unzips an `.als` (gzipped XML) and reads it into a `ProjectSummary`. One module per piece of a set in `als/parts/`. |
-| `storage/` | The hidden `.ableton-vcs/` folder: file contents, snapshot records, state. |
+| `storage/` | The hidden `.dawlogue/` folder: file contents, snapshot records, state. |
 | `services/` | One module per thing the user can do; combines core, als and storage. `services/project/` is the open project they all work on: its history, and `WorkingProject`, the folder as it is on disk, read once per question. |
 | `api/` | `FrontendApi`: thin methods that call a service and return plain dictionaries (`serializers.py` builds them, `payloads.py` describes them, mirrored in `frontend/src/app/backend/models/`). `ports.py` lists what the API needs from the outside (folder and audio file pickers, Ableton, preview links), which `desktop/` provides. |
 | `desktop/` | Creates everything and opens the window. The only place that knows how the pieces connect. It sets up the log file (`app_logging.py`: every API call, warnings for expected errors, tracebacks for unexpected ones, errors from the window) and also runs `preview_media_server.py`, a tiny server on 127.0.0.1 that streams audio previews to the player (a random secret in every link keeps other programs out). It is also the only place that differs per system: `default_app.py` opens files like a double-click and `ableton_app.py` finds Live in the process list (Windows, macOS, or Wine on Linux). |
@@ -98,7 +98,7 @@ Your next snapshot after a restore starts a **new branch** automatically: v1.0 a
 
 ```
 <your project>/
-  .ableton-vcs/                  hidden
+  .dawlogue/                  hidden
     objects/ab/cdef…             file contents, named by their SHA-256 hash
     snapshots/<id>.json          one record per snapshot: label, note, file list, summary
     state.json                   head (where you are), branch names

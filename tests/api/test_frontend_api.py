@@ -480,7 +480,7 @@ def test_removing_a_recent_project_leaves_it_on_disk(
     open_api.choose_and_open_project()
     recent = open_api.remove_recent_project(str(song_project.folder))
     assert [project["name"] for project in recent] == ["Beat Project"]
-    assert (song_project.folder / ".ableton-vcs").is_dir()
+    assert (song_project.folder / ".dawlogue").is_dir()
     assert open_api.get_project()["name"] == "Beat Project"
 
 
@@ -500,7 +500,7 @@ def test_a_damaged_version_is_hidden_and_reported(
     open_api.create_snapshot("v1.0", "")
     song_project.save_set(tempo=124, track_names=["Drums"])
     second = open_api.create_snapshot("v1.1", "")["snapshotId"]
-    (song_project.folder / ".ableton-vcs" / "snapshots" / f"{second}.json").write_text("{")
+    (song_project.folder / ".dawlogue" / "snapshots" / f"{second}.json").write_text("{")
     reopened = FrontendApi(
         AppSession(settings_file), FakeDialogs(), FakeAbletonApp(), FakePreviewServer()
     ).reopen_last_project()
@@ -513,7 +513,7 @@ def test_history_from_a_newer_app_is_not_opened(
     open_api: FrontendApi, dialogs: FakeDialogs, song_project: SongProject
 ) -> None:
     open_api.create_snapshot("v1.0", "")
-    state_path = song_project.folder / ".ableton-vcs" / "state.json"
+    state_path = song_project.folder / ".dawlogue" / "state.json"
     state = json.loads(state_path.read_text(encoding="utf-8"))
     state_path.write_text(json.dumps({**state, "schema_version": 99}), encoding="utf-8")
     dialogs.next_folder = song_project.folder
