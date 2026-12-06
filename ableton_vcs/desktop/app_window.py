@@ -4,10 +4,10 @@ import webview
 
 from ableton_vcs.api.frontend_api import FrontendApi
 from ableton_vcs.constants import APP_NAME
-from ableton_vcs.desktop.ableton_app import WindowsAbletonApp
+from ableton_vcs.desktop.ableton_app import AbletonLiveApp
 from ableton_vcs.desktop.app_logging import configure_logging, default_log_folder, log_startup
 from ableton_vcs.desktop.frontend_location import resolve_frontend_url
-from ableton_vcs.desktop.log_folder import ExplorerLogFolder
+from ableton_vcs.desktop.log_folder import FileManagerLogFolder
 from ableton_vcs.desktop.native_dialogs import PywebviewDialogs
 from ableton_vcs.desktop.preview_media_server import PreviewMediaServer
 from ableton_vcs.services.app_session import AppSession
@@ -32,7 +32,7 @@ def run_app(use_dev_server: bool = False) -> None:
         APP_NAME,
         url=resolve_frontend_url(use_dev_server),
         js_api=FrontendApi(
-            session, dialogs, WindowsAbletonApp(), previews, ExplorerLogFolder(log_folder)
+            session, dialogs, AbletonLiveApp(), previews, FileManagerLogFolder(log_folder)
         ),
         width=INITIAL_WINDOW_WIDTH,
         height=INITIAL_WINDOW_HEIGHT,

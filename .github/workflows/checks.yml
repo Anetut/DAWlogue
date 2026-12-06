@@ -1,4 +1,5 @@
-# Runs on every push and pull request, on a clean Windows machine (the app is Windows-only).
+# Runs on every push and pull request, on clean machines. The Python checks run on Windows,
+# macOS and Linux, since the app runs on all three.
 # A ✗ next to a commit on GitHub means one of these jobs failed; click it to see which line.
 
 name: Checks
@@ -12,10 +13,12 @@ permissions:
 
 jobs:
   python:
-    name: Python ${{ matrix.python-version }}
-    runs-on: windows-latest
+    name: Python ${{ matrix.python-version }} on ${{ matrix.os }}
+    runs-on: ${{ matrix.os }}
     strategy:
+      fail-fast: false # a failure on one system should not hide the result on the others
       matrix:
+        os: [windows-latest, macos-latest, ubuntu-latest]
         python-version: ["3.12", "3.13"] # the oldest supported version and the one we develop on
     steps:
       - uses: actions/checkout@v7

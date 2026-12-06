@@ -5,14 +5,18 @@ or copied version only sounds right while they are still there. Live's File > Co
 copies them into the project, after which snapshots include them.
 """
 
+import re
 from dataclasses import dataclass
-from pathlib import Path, PureWindowsPath
+from pathlib import Path, PurePath, PurePosixPath, PureWindowsPath
 
 from ableton_vcs.core.models.file_manifest import FileManifest
 from ableton_vcs.core.models.project_summary import ProjectSummary
 from ableton_vcs.services.project.project_repository import ProjectRepository
 from ableton_vcs.services.project.working_project import WorkingProject
 from ableton_vcs.storage.blobs.file_hashing import hash_file
+
+# A drive letter (C:/ or C:\) or a network share (\\server\share or //server/share).
+_WINDOWS_PATH = re.compile(r"^([A-Za-z]:[\\/]|\\\\|//)")
 
 
 @dataclass(frozen=True, slots=True)
@@ -46,9 +50,17 @@ def list_current_external_samples(repository: ProjectRepository) -> list[Externa
 
 
 def _is_inside_folder(sample_path: str, folder: str) -> bool:
-    r"""Windows-style containment check (case-insensitive, / or \); relative paths are inside."""
-    sample = PureWindowsPath(sample_path)
-    return not sample.is_absolute() or sample.is_relative_to(PureWindowsPath(folder))
+    """Relative paths are inside. Each path is read the way the system that wrote it reads it:
+    Live on Windows writes C:/... (case and slash direction do not matter), on macOS /Users/...
+    A Windows path is never inside a macOS folder, and the other way round."""
+    sample, project_folder = _pure_path(sample_path), _pure_path(folder)
+    if not sample.is_absolute():
+        return True
+    return type(sample) is type(project_folder) and sample.is_relative_to(project_folder)
+
+
+def _pure_path(path: str) -> PurePath:
+    return PureWindowsPath(path) if _WINDOWS_PATH.match(path) else PurePosixPath(path)
 
 
 def find_collected_samples(

@@ -12,6 +12,7 @@ import {
 import { ChangeList } from "../../shared/change-list/change-list";
 import { MatchingVersionHint } from "../../shared/matching-version-hint/matching-version-hint";
 import { ModalDialog } from "../../shared/modal-dialog/modal-dialog";
+import { KeyboardUtils } from "../../shared/utils/keyboard.utils";
 import type { SnapshotDialogState } from "./models/snapshot-dialog-state";
 import type { SnapshotDraft } from "./models/snapshot-draft";
 
@@ -24,6 +25,7 @@ import type { SnapshotDraft } from "./models/snapshot-draft";
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class SnapshotDialog {
+  protected readonly saveShortcut = KeyboardUtils.saveShortcut();
   private static readonly MAXIMUM_LABEL_LENGTH = 60;
 
   readonly state = input.required<SnapshotDialogState>();

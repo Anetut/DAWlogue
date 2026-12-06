@@ -1,10 +1,11 @@
-"""The folder with the log files, opened in Windows Explorer."""
+"""The folder with the log files, opened in Explorer, Finder or the Linux file manager."""
 
-import os
 from pathlib import Path
 
+from ableton_vcs.desktop.default_app import open_with_default_app
 
-class ExplorerLogFolder:
+
+class FileManagerLogFolder:
     """Implements api.ports.LogFolder."""
 
     def __init__(self, folder: Path) -> None:
@@ -12,4 +13,4 @@ class ExplorerLogFolder:
 
     def open(self) -> None:
         self._folder.mkdir(parents=True, exist_ok=True)
-        os.startfile(self._folder)
+        open_with_default_app(self._folder)

@@ -1,6 +1,7 @@
 import { ChangeDetectionStrategy, Component, computed, input, output } from "@angular/core";
 
 import type { RecentProjectPayload } from "../backend/models/recent-project-payload";
+import { KeyboardUtils } from "../shared/utils/keyboard.utils";
 
 /** Shown when no project is open: open a folder, or one of the recent projects. */
 @Component({
@@ -10,6 +11,7 @@ import type { RecentProjectPayload } from "../backend/models/recent-project-payl
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class WelcomeScreen {
+  protected readonly saveShortcut = KeyboardUtils.saveShortcut();
   readonly recentProjects = input<RecentProjectPayload[]>([]);
   readonly openProject = output();
   readonly openRecentProject = output<string>(); // the project folder

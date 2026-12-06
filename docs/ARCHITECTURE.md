@@ -33,7 +33,7 @@ Each layer may only import the layers below it; `tests/test_package_layout.py` c
 | `storage/` | The hidden `.ableton-vcs/` folder: file contents, snapshot records, state. |
 | `services/` | One module per thing the user can do; combines core, als and storage. `services/project/` is the open project they all work on: its history, and `WorkingProject`, the folder as it is on disk, read once per question. |
 | `api/` | `FrontendApi`: thin methods that call a service and return plain dictionaries (`serializers.py` builds them, `payloads.py` describes them, mirrored in `frontend/src/app/backend/models/`). `ports.py` lists what the API needs from the outside (folder and audio file pickers, Ableton, preview links), which `desktop/` provides. |
-| `desktop/` | Creates everything and opens the window. The only place that knows how the pieces connect. It sets up the log file (`app_logging.py`: every API call, warnings for expected errors, tracebacks for unexpected ones, errors from the window) and also runs `preview_media_server.py`, a tiny server on 127.0.0.1 that streams audio previews to the player (a random secret in every link keeps other programs out). |
+| `desktop/` | Creates everything and opens the window. The only place that knows how the pieces connect. It sets up the log file (`app_logging.py`: every API call, warnings for expected errors, tracebacks for unexpected ones, errors from the window) and also runs `preview_media_server.py`, a tiny server on 127.0.0.1 that streams audio previews to the player (a random secret in every link keeps other programs out). It is also the only place that differs per system: `default_app.py` opens files like a double-click and `ableton_app.py` finds Live in the process list (Windows, macOS, or Wine on Linux). |
 | `frontend/` | Angular. A click calls `ProjectActions` or a dialog's service (`dialogs/`) → `BackendService` (the only code talking to Python) → the answer goes into `ProjectStore` (signals) or the dialog's state → components redraw. |
 
 ## Taking a snapshot
@@ -107,6 +107,7 @@ Your next snapshot after a restore starts a **new branch** automatically: v1.0 a
 
 ## Key decisions
 
+- **One code base for Windows, macOS and Linux.** Everything that differs per system sits in `desktop/` (opening files, finding Live) and `app_data_folder.py` (where settings and logs go). Sample paths in a set are read the way the system that saved it reads them (`services/external_samples.py`): `C:/...` ignores case, `/Users/...` does not.
 - **Files are stored by content hash.** A sample used by ten snapshots is stored once, as in Git. Nothing in `objects/` is deleted except by **Clean up history** (`services/cleanup_service.py`), which removes only files no snapshot or preview refers to, and does nothing while any snapshot record is unreadable. Deleting a version (`services/delete_service.py`) either re-links its children to its parent (recalculating their change summaries and moving a custom branch name along) or removes it with all its descendants, newest first; then it runs that cleanup.
 - **A hash cache instead of re-reading files.** Checking for changes costs one `stat` per file, not reading gigabytes of audio.
 - **Atomic writes.** Every file is written to a temporary name and then swapped in, so a crash never leaves a half-written record.

@@ -1,6 +1,7 @@
 import { ChangeDetectionStrategy, Component, computed, input, output, signal } from "@angular/core";
 
 import type { ProjectPayload } from "../backend/models/project-payload";
+import { KeyboardUtils } from "../shared/utils/keyboard.utils";
 import { GraphGeometryUtils } from "./utils/graph-geometry.utils";
 import { SnapshotCardUtils } from "./utils/snapshot-card.utils";
 
@@ -17,6 +18,7 @@ import { SnapshotCardUtils } from "./utils/snapshot-card.utils";
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class HistoryTree {
+  protected readonly saveShortcut = KeyboardUtils.saveShortcut();
   readonly project = input.required<ProjectPayload>();
   readonly selectedSnapshotId = input<string | null>(null);
   readonly playingSnapshotId = input<string | null>(null);

@@ -34,4 +34,12 @@ describe("NoteEditor", () => {
     expect(saved).toHaveBeenCalledWith("");
     expect(cancelled).toHaveBeenCalledOnce();
   });
+
+  it("saves on ⌘Return on a Mac", async () => {
+    const { editor, textArea } = await renderEditor("");
+    const saved = vi.fn();
+    editor.save.subscribe(saved);
+    textArea.dispatchEvent(new KeyboardEvent("keydown", { key: "Enter", metaKey: true }));
+    expect(saved).toHaveBeenCalledOnce();
+  });
 });

@@ -1,7 +1,5 @@
 """Which project the app currently has open, and the recent ones; remembered across launches."""
 
-import os
-import sys
 from dataclasses import dataclass
 from pathlib import Path
 
@@ -70,11 +68,3 @@ class AppSession:
             RecentProject(folder, is_open=folder == open_folder, is_available=folder.is_dir())
             for folder in self._settings_file.load_recent_project_folders()
         ]
-
-
-def open_with_default_app(path: Path) -> None:
-    """Open a file with its associated program (an .als opens in Ableton Live)."""
-    if not path.exists():
-        raise AbletonVcsError(f"'{path.name}' does not exist.")
-    if sys.platform == "win32":
-        os.startfile(path)

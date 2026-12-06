@@ -22,7 +22,7 @@ class AbletonApp(Protocol):
 
 class LogFolder(Protocol):
     def open(self) -> None:
-        """Show the folder with the log files (in Windows Explorer)."""
+        """Show the folder with the log files (in Explorer, Finder or the Linux file manager)."""
         ...
 
 

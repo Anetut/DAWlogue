@@ -1,12 +1,11 @@
-r"""The log file: what the app did and what went wrong, to look at when something breaks.
+"""The log file: what the app did and what went wrong, to look at when something breaks.
 
-`%APPDATA%\AbletonVCS\logs\ableton-vcs.log`, rolled over at 1 MB with the last five kept, so
-it never grows without limit. Uncaught errors (also in background threads) end up there with
-their traceback.
+`logs/ableton-vcs.log` in the app data folder (see app_data_folder.py), rolled over at 1 MB with
+the last five kept, so it never grows without limit. Uncaught errors (also in background threads)
+end up there with their traceback.
 """
 
 import logging
-import os
 import platform
 import sys
 import threading
@@ -16,7 +15,8 @@ from pathlib import Path
 from types import TracebackType
 
 from ableton_vcs import __version__
-from ableton_vcs.constants import APP_SETTINGS_FOLDER_NAME, LOG_FILE_NAME, LOG_FOLDER_NAME
+from ableton_vcs.app_data_folder import app_data_folder
+from ableton_vcs.constants import LOG_FILE_NAME, LOG_FOLDER_NAME
 
 MAXIMUM_LOG_FILE_BYTES = 1_000_000
 KEPT_OLD_LOG_FILES = 5
@@ -26,8 +26,7 @@ _logger = logging.getLogger(__name__)
 
 
 def default_log_folder() -> Path:
-    base_folder = Path(os.environ.get("APPDATA") or Path.home())
-    return base_folder / APP_SETTINGS_FOLDER_NAME / LOG_FOLDER_NAME
+    return app_data_folder() / LOG_FOLDER_NAME
 
 
 def configure_logging(log_folder: Path) -> logging.Handler:

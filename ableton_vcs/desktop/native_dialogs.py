@@ -1,4 +1,4 @@
-"""Native Windows dialogs, opened through the pywebview window."""
+"""The system's own file and folder dialogs, opened through the pywebview window."""
 
 from pathlib import Path
 

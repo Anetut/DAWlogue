@@ -6,7 +6,9 @@
   (confirmed)="saveDraft()"
   (cancelled)="cancelled.emit()"
 >
-  <p class="hint">Save your set in Ableton (Ctrl+S) first — the snapshot copies what is on disk.</p>
+  <p class="hint">
+    Save your set in Ableton ({{ saveShortcut }}) first — the snapshot copies what is on disk.
+  </p>
 
   @if (state().isModified) {
     @if (state().matchingVersion; as match) {

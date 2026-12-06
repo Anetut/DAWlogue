@@ -3,13 +3,13 @@
 A checklist for testing the app. If something looks wrong, note the steps and attach the log (**⋮ › Open log folder**).
 
 ## What you need
-- Windows 10/11 (the app uses the built-in Edge WebView2).
-- Ableton Live 10 or newer.
+- Windows 10/11, macOS or Linux.
+- Ableton Live 10 or newer (Windows and macOS only; for Linux see [Testing on Linux in a VM](#testing-on-linux-in-a-vm)).
 - Python 3.12+.
 - Node.js 22.22+ or 24.15+ (only to build the frontend).
 
 ## Setup
-From the repository folder, once:
+From the repository folder, once (on macOS use `python3` and `source .venv/bin/activate`):
 ```
 python -m venv .venv
 .venv\Scripts\activate
@@ -17,6 +17,8 @@ pip install -r requirements.txt
 cd frontend && npm install && npm run build
 ```
 Start the app (with `.venv` active): `python -m ableton_vcs`
+
+Shortcuts are written for Windows and Linux; on a Mac use ⌘ instead of Ctrl (⌘S, ⌘Return).
 
 ## Test project
 - Use a **copy** of an Ableton project, never your only copy. A small one (a few tracks, a few samples) is enough for most flows; one large project (1 GB+) is useful for checking speed.
@@ -44,6 +46,7 @@ What the app must do. Each flow below says which ones it checks.
 | R13 | Deleting a version never deletes the current one and never touches the project folder. |
 | R14 | Clean up removes only stored data no version needs. |
 | R15 | Everything stays on the computer, in the project's hidden `.ableton-vcs/` folder; problems are written to the log. |
+| R16 | Works the same on Windows, macOS and Linux; on a Mac the shortcuts and their text use ⌘. |
 
 ## Flows
 
@@ -122,5 +125,40 @@ Expect: the dialog shows the space each choice frees; kept versions reattach to 
 - Rename or move the project folder, then open it again.
 - A very large project: saving the first snapshot can be slow; later ones should be fast.
 
+## Testing on Linux in a VM
+Ableton Live does not run on Linux, so on Linux you test everything except Live itself.
+
+**Prerequisites**
+- A VM app: VirtualBox or VMware (Windows), UTM or Parallels (Mac).
+- Ubuntu 24.04 Desktop or newer, with at least 2 CPUs, 4 GB RAM and 30 GB disk.
+- Internet in the VM, and a way to get files in: a shared folder, a USB stick or a download.
+- One or two Ableton projects made on Windows or a Mac, **with their `Backup` folder** (Live keeps your last saves there).
+
+**Install** (in a terminal in the VM)
+```
+sudo apt update
+sudo apt install git python3-venv python3-gi python3-gi-cairo gir1.2-gtk-3.0 gir1.2-webkit2-4.1 gstreamer1.0-plugins-good gstreamer1.0-libav xdg-utils
+```
+Install Node.js 24 from nodejs.org (Ubuntu's own `nodejs` package is too old). Then get the code into the VM and, in its folder:
+```
+python3 -m venv --system-site-packages .venv
+source .venv/bin/activate
+pip install -r requirements.txt -r requirements-dev.txt
+cd frontend && npm install && npm run build && cd ..
+pytest
+python -m ableton_vcs
+```
+`pytest` should pass, with 3 Windows-only tests skipped.
+
+**Instead of saving in Live**, copy an older set from the project's `Backup` folder over the main set (for example `Backup/Song [2026-12-01 101010].als` → `Song.als`). To the app that looks exactly like a save in Live. Adding or deleting a file in `Samples/` works too.
+
+**Check on Linux in particular**
+- Flows 1, 2, 4, 5, 6, 8, 9 and 10 work as on Windows, with the backup trick in place of Live.
+- **Open in Ableton** (unless Live runs under Wine) either says no program is set up to open Ableton sets, or opens the set in the program for compressed files, since an `.als` is a gzip file. Either way nothing else breaks.
+- **⋮ › Open log folder** opens `~/.config/AbletonVCS/logs` in the file manager.
+- `.ableton-vcs/` is hidden in the file manager (Ctrl+H shows it).
+- Audio previews play (WAV, MP3, FLAC).
+- A project made on Windows lists its samples outside the project as missing (their `C:/...` paths don't exist on Linux).
+
 ## What to report
-The steps, what you expected, what happened, a screenshot, and the log file.
+The system (Windows, macOS or Linux), the steps, what you expected, what happened, a screenshot, and the log file.

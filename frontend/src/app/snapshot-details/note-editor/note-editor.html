@@ -9,7 +9,7 @@
     (keydown)="onKeydown($event)"
   ></textarea>
   <div class="note-editor__actions">
-    <span class="note-editor__hint">Ctrl+Enter to save, Escape to cancel</span>
+    <span class="note-editor__hint">{{ confirmShortcut }} to save, Escape to cancel</span>
     <button type="button" class="button button--ghost cancel" (click)="cancelled.emit()">
       Cancel
     </button>

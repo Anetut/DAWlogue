@@ -1,3 +1,4 @@
+import sys
 from pathlib import Path
 
 import pytest
@@ -91,6 +92,7 @@ def test_samples_from_abletons_own_library_are_not_external(
     assert create_snapshot(repository, "v1.0", "").external_sample_paths == ()
 
 
+@pytest.mark.skipif(sys.platform != "win32", reason="only Windows paths ignore case")
 def test_samples_inside_the_project_count_regardless_of_case_or_slashes(
     song_project: SongProject, repository: ProjectRepository
 ) -> None:

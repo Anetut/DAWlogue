@@ -1,6 +1,7 @@
 import { ChangeDetectionStrategy, Component, input, output } from "@angular/core";
 
 import { ModalDialog } from "../../shared/modal-dialog/modal-dialog";
+import { KeyboardUtils } from "../../shared/utils/keyboard.utils";
 import type { RestoreDialogState } from "./models/restore-dialog-state";
 
 /**
@@ -15,6 +16,7 @@ import type { RestoreDialogState } from "./models/restore-dialog-state";
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class RestoreDialog {
+  protected readonly saveShortcut = KeyboardUtils.saveShortcut();
   readonly state = input.required<RestoreDialogState>();
   readonly confirmed = output();
   readonly openInAbleton = output();

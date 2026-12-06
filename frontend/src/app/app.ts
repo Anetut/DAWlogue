@@ -17,6 +17,7 @@ import { ProjectStore } from "./project/project.store";
 import { WorkingStatusWatcher } from "./project/working-status-watcher.service";
 import { LoadingIndicator } from "./shared/loading-indicator/loading-indicator";
 import { Toasts } from "./shared/toasts/toasts";
+import { KeyboardUtils } from "./shared/utils/keyboard.utils";
 import { SnapshotDetails } from "./snapshot-details/snapshot-details";
 import { WelcomeScreen } from "./welcome-screen/welcome-screen";
 
@@ -58,9 +59,9 @@ export class App {
     inject(WorkingStatusWatcher).start(inject(DestroyRef));
   }
 
-  /** Ctrl+S saves a snapshot, like saving the set in Ableton. */
+  /** Ctrl+S (⌘S on a Mac) saves a snapshot, like saving the set in Ableton. */
   protected onKeydown(event: KeyboardEvent): void {
-    if (!event.ctrlKey || event.key.toLowerCase() !== "s") return;
+    if (!KeyboardUtils.hasCommandKey(event) || event.key.toLowerCase() !== "s") return;
     event.preventDefault();
     void this.snapshotDialog.open();
   }

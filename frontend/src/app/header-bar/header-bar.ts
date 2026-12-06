@@ -7,6 +7,7 @@ import { ProjectUtils } from "../project/utils/project.utils";
 import { MenuButton } from "../shared/menu-button/menu-button";
 import type { MenuItem } from "../shared/menu-button/models/menu-item";
 import { FormatUtils } from "../shared/utils/format.utils";
+import { KeyboardUtils } from "../shared/utils/keyboard.utils";
 import type { WorkingStatusBadge } from "./models/working-status-badge";
 import { ProjectSwitcherUtils } from "./utils/project-switcher.utils";
 
@@ -22,8 +23,9 @@ import { ProjectSwitcherUtils } from "./utils/project-switcher.utils";
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class HeaderBar {
+  protected readonly saveShortcut = KeyboardUtils.saveShortcut();
   private static readonly DISK_ONLY_NOTE =
-    "Only what is saved to disk counts: changes you have not saved in Ableton (Ctrl+S) " +
+    `Only what is saved to disk counts: changes you have not saved in Ableton (${KeyboardUtils.saveShortcut()}) ` +
     "are not detected.";
   private static readonly CLEAN_UP_ITEM_ID = "clean-up";
   private static readonly LOG_FOLDER_ITEM_ID = "log-folder";

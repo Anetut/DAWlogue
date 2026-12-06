@@ -28,7 +28,7 @@ export class BackendService {
     await this.call((api) => api.log_frontend_error(message, details));
   }
 
-  /** Show the folder with the log files in Windows Explorer. */
+  /** Show the folder with the log files (Explorer, Finder or the Linux file manager). */
   async openLogFolder(): Promise<void> {
     await this.call((api) => api.open_log_folder());
   }

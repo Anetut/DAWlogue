@@ -21,8 +21,9 @@ def test_opening_again_reuses_the_existing_history(tmp_path: Path) -> None:
 
 @pytest.mark.skipif(sys.platform != "win32", reason="the hidden attribute only exists on Windows")
 def test_history_folder_is_hidden_in_explorer(tmp_path: Path) -> None:
-    import ctypes
-
     HistoryStore.open_or_create(tmp_path)
-    attributes = ctypes.windll.kernel32.GetFileAttributesW(str(tmp_path / ".ableton-vcs"))
-    assert attributes & _FILE_ATTRIBUTE_HIDDEN
+    if sys.platform == "win32":  # tells mypy that windll exists here
+        import ctypes
+
+        attributes = ctypes.windll.kernel32.GetFileAttributesW(str(tmp_path / ".ableton-vcs"))
+        assert attributes & _FILE_ATTRIBUTE_HIDDEN

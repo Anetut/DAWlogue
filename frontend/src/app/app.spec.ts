@@ -42,9 +42,12 @@ describe("App", () => {
     expect(page.querySelector("app-snapshot-details .label")?.textContent).toBe("v1.0");
   });
 
-  it("opens the save snapshot dialog on Ctrl+S", async () => {
+  it.each([
+    ["Ctrl+S", { ctrlKey: true }],
+    ["⌘S on a Mac", { metaKey: true }],
+  ])("opens the save snapshot dialog on %s", async (_name, modifier) => {
     const { fixture, page } = await renderApp(TestPayloads.project());
-    const keydown = new KeyboardEvent("keydown", { key: "s", ctrlKey: true, cancelable: true });
+    const keydown = new KeyboardEvent("keydown", { key: "s", ...modifier, cancelable: true });
     document.dispatchEvent(keydown);
     await fixture.whenStable();
     expect(keydown.defaultPrevented).toBe(true);

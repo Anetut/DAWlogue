@@ -1,5 +1,8 @@
 import json
+import sys
 from pathlib import Path
+
+import pytest
 
 from ableton_vcs.constants import MAXIMUM_RECENT_PROJECTS
 from ableton_vcs.storage.app_settings_file import AppSettingsFile
@@ -14,6 +17,7 @@ def test_remembers_recent_project_folders_newest_first(tmp_path: Path) -> None:
     assert settings.load_recent_project_folders() == [Path("C:/Music/Beat"), Path("C:/Music/Song")]
 
 
+@pytest.mark.skipif(sys.platform != "win32", reason="only Windows paths ignore case")
 def test_reopening_a_project_moves_it_to_the_top_without_duplicates(tmp_path: Path) -> None:
     settings = AppSettingsFile(tmp_path / "settings.json")
     settings.remember_project_folder(Path("C:/Music/Song"))
@@ -48,5 +52,5 @@ def test_forgets_a_project_folder(tmp_path: Path) -> None:
     settings = AppSettingsFile(tmp_path / "settings.json")
     settings.remember_project_folder(Path("C:/Music/Song"))
     settings.remember_project_folder(Path("C:/Music/Beat"))
-    settings.forget_project_folder(Path("c:/music/song"))
+    settings.forget_project_folder(Path("C:/Music/Song"))
     assert settings.load_recent_project_folders() == [Path("C:/Music/Beat")]

@@ -8,7 +8,9 @@ import {
   viewChild,
 } from "@angular/core";
 
-/** Edit a version's note in place: Save (or Ctrl+Enter) and Cancel (or Escape). */
+import { KeyboardUtils } from "../../shared/utils/keyboard.utils";
+
+/** Edit a version's note in place: Save (or Ctrl+Enter / ⌘Return) and Cancel (or Escape). */
 @Component({
   selector: "app-note-editor",
   templateUrl: "./note-editor.html",
@@ -16,6 +18,7 @@ import {
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class NoteEditor {
+  protected readonly confirmShortcut = KeyboardUtils.confirmShortcut();
   readonly note = input.required<string>();
   readonly save = output<string>();
   readonly cancelled = output();
@@ -38,7 +41,7 @@ export class NoteEditor {
     if (event.key === "Escape") {
       event.preventDefault();
       this.cancelled.emit();
-    } else if (event.key === "Enter" && event.ctrlKey) {
+    } else if (event.key === "Enter" && KeyboardUtils.hasCommandKey(event)) {
       event.preventDefault();
       this.saveNote();
     }

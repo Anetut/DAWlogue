@@ -1,14 +1,11 @@
-"""Per-user app settings (e.g. the recently opened projects), stored in %APPDATA%\\AbletonVCS."""
+"""Per-user app settings (e.g. the recently opened projects), stored in the app data folder."""
 
 import os
 from pathlib import Path
 from typing import Any
 
-from ableton_vcs.constants import (
-    APP_SETTINGS_FILE_NAME,
-    APP_SETTINGS_FOLDER_NAME,
-    MAXIMUM_RECENT_PROJECTS,
-)
+from ableton_vcs.app_data_folder import app_data_folder
+from ableton_vcs.constants import APP_SETTINGS_FILE_NAME, MAXIMUM_RECENT_PROJECTS
 from ableton_vcs.errors import HistoryStoreError
 from ableton_vcs.storage.files.json_files import read_json_file, write_json_atomically
 
@@ -17,12 +14,11 @@ _LAST_PROJECT_FOLDER_KEY = "last_project_folder"  # the only key before version 
 
 
 def default_app_settings_path() -> Path:
-    base_folder = Path(os.environ.get("APPDATA") or Path.home())
-    return base_folder / APP_SETTINGS_FOLDER_NAME / APP_SETTINGS_FILE_NAME
+    return app_data_folder() / APP_SETTINGS_FILE_NAME
 
 
 class AppSettingsFile:
-    """Per-user settings in %APPDATA%; not part of any project's history."""
+    """Per-user settings in the app data folder; not part of any project's history."""
 
     def __init__(self, path: Path) -> None:
         self._path = path
@@ -66,5 +62,5 @@ class AppSettingsFile:
 
 
 def _is_same_folder(first: Path, second: Path) -> bool:
-    """Windows paths ignore case and slash direction: C:/Music/Song is c:\\music\\song."""
+    """On Windows, paths ignore case and slash direction: C:/Music/Song is c:\\music\\song."""
     return os.path.normcase(os.path.normpath(first)) == os.path.normcase(os.path.normpath(second))

@@ -1,7 +1,7 @@
 @if (cards().length === 0) {
   <div class="empty">
     <p>No snapshots yet.</p>
-    <p>Save your set in Ableton (Ctrl+S), then click “Save snapshot”.</p>
+    <p>Save your set in Ableton ({{ saveShortcut }}), then click “Save snapshot”.</p>
   </div>
 } @else {
   <!-- One box for both, so each dot sits exactly on its card's row. -->
