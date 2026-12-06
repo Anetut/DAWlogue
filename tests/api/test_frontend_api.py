@@ -77,10 +77,13 @@ def settings_file(tmp_path: Path) -> AppSettingsFile:
 
 
 @pytest.fixture
-def api(
-    dialogs: FakeDialogs, ableton: FakeAbletonApp, settings_file: AppSettingsFile
-) -> FrontendApi:
-    return FrontendApi(AppSession(settings_file), dialogs, ableton, FakePreviewServer())
+def session(settings_file: AppSettingsFile) -> AppSession:
+    return AppSession(settings_file)
+
+
+@pytest.fixture
+def api(dialogs: FakeDialogs, ableton: FakeAbletonApp, session: AppSession) -> FrontendApi:
+    return FrontendApi(session, dialogs, ableton, FakePreviewServer())
 
 
 @pytest.fixture
@@ -122,8 +125,12 @@ def test_working_status_shows_unsaved_changes(
 
 @pytest.mark.usefixtures("open_api")
 def test_last_project_is_reopened(
-    dialogs: FakeDialogs, ableton: FakeAbletonApp, settings_file: AppSettingsFile
+    dialogs: FakeDialogs,
+    ableton: FakeAbletonApp,
+    settings_file: AppSettingsFile,
+    session: AppSession,
 ) -> None:
+    session.shut_down()  # the app quits
     fresh_api = FrontendApi(AppSession(settings_file), dialogs, ableton, FakePreviewServer())
     reopened = fresh_api.reopen_last_project()
     assert reopened is not None
@@ -160,6 +167,7 @@ def test_opening_a_project_again_after_closing_reopens_it_on_the_next_start(
 ) -> None:
     open_api.close_project()
     open_api.open_recent_project(str(song_project.folder))
+    open_api._session.shut_down()  # the app quits
     fresh_api = FrontendApi(AppSession(settings_file), dialogs, ableton, FakePreviewServer())
     assert fresh_api.reopen_last_project() is not None
 
@@ -535,6 +543,7 @@ def test_a_damaged_version_is_hidden_and_reported(
     song_project.save_set(tempo=124, track_names=["Drums"])
     second = open_api.create_snapshot("v1.1", "")["snapshotId"]
     (song_project.folder / ".dawlogue" / "snapshots" / f"{second}.json").write_text("{")
+    open_api._session.shut_down()  # the app quits
     reopened = FrontendApi(
         AppSession(settings_file), FakeDialogs(), FakeAbletonApp(), FakePreviewServer()
     ).reopen_last_project()

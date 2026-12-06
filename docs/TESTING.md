@@ -126,6 +126,7 @@ Expect: the dialog shows the space each choice frees; kept versions reattach to 
 - Restore or snapshot while Live is saving, or quit the app mid-snapshot: no version should be lost or damaged.
 - A project with several `.als` files, or from Live 10.
 - Rename or move the project folder, then open it again.
+- Start DAWlogue twice and open the same project in both: the second window refuses with a message. Close the first window and the second can open it.
 - A very large project: saving the first snapshot can be slow; later ones should be fast.
 
 ## Testing on Linux in a VM

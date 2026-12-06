@@ -60,3 +60,18 @@ def test_pywebview_does_not_repeat_errors_the_api_already_logged(log_file: Path)
     content = _read(log_file)
     assert "already exists" not in content
     assert "OSError: disk full" in content
+
+
+def test_without_a_console_only_the_file_is_written(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    root = logging.getLogger()
+    monkeypatch.setattr(root, "handlers", [])  # restored after the test
+    monkeypatch.setattr(sys, "stderr", None)  # how a packaged app without a console starts
+    old_hooks = (sys.excepthook, threading.excepthook)
+    file_handler = configure_logging(tmp_path / "logs")
+    try:
+        assert root.handlers == [file_handler]
+    finally:
+        file_handler.close()
+        sys.excepthook, threading.excepthook = old_hooks

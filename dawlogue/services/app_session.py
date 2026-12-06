@@ -3,9 +3,15 @@
 from dataclasses import dataclass
 from pathlib import Path
 
-from dawlogue.errors import DawlogueError, NotAnAbletonProjectError, ProjectNotOpenError
+from dawlogue.errors import (
+    DawlogueError,
+    NotAnAbletonProjectError,
+    ProjectInUseError,
+    ProjectNotOpenError,
+)
 from dawlogue.services.project.project_repository import ProjectRepository
 from dawlogue.storage.app_settings_file import AppSettingsFile, default_app_settings_path
+from dawlogue.storage.files.project_lock import ProjectLock
 
 
 @dataclass(frozen=True, slots=True)
@@ -19,6 +25,7 @@ class AppSession:
     def __init__(self, settings_file: AppSettingsFile) -> None:
         self._settings_file = settings_file
         self._repository: ProjectRepository | None = None
+        self._lock: ProjectLock | None = None  # held while _repository is open
 
     @classmethod
     def create_default(cls) -> "AppSession":
@@ -35,9 +42,16 @@ class AppSession:
         return self._repository is not None
 
     def open_project(self, project_folder: Path) -> ProjectRepository:
-        self._repository = ProjectRepository.open(project_folder)
+        """Raises ProjectInUseError when another DAWlogue window has it open; the project open
+        until then stays open."""
+        repository = ProjectRepository.open(project_folder)  # first: is it a project at all?
+        if self._repository and self._repository.project_folder == repository.project_folder:
+            self._release_lock()  # reopening the same project: this window holds its lock
+        lock = ProjectLock.acquire(repository.store.root)
+        self._release_lock()
+        self._repository, self._lock = repository, lock
         self._settings_file.remember_project_folder(project_folder)
-        return self._repository
+        return repository
 
     def open_recent_project(self, project_folder: Path) -> ProjectRepository:
         if not project_folder.is_dir():
@@ -49,17 +63,26 @@ class AppSession:
 
     def close_project(self) -> None:
         """Back to no open project; the next start does not reopen it either."""
+        self._release_lock()
         self._repository = None
         self._settings_file.remember_project_closed()
 
+    def shut_down(self) -> None:
+        """The app is quitting: let another window open the project. Settings stay as they are,
+        so the next start reopens it."""
+        self._release_lock()
+
     def reopen_last_project(self) -> ProjectRepository | None:
         """Reopen the previous session's project, unless it was closed; silently skip it if it
-        moved or vanished."""
+        moved or vanished. Raises ProjectInUseError when another window has it open: unlike a
+        moved project, that needs explaining."""
         recent_folders = self._settings_file.load_recent_project_folders()
         if not recent_folders or not self._settings_file.should_reopen_last_project():
             return None
         try:
             return self.open_project(recent_folders[0])
+        except ProjectInUseError:
+            raise
         except DawlogueError:
             return None
 
@@ -69,6 +92,11 @@ class AppSession:
     def set_details_panel_collapsed(self, is_collapsed: bool) -> None:
         """Remembered across launches, like the recent projects."""
         self._settings_file.remember_details_panel_collapsed(is_collapsed)
+
+    def _release_lock(self) -> None:
+        if self._lock:
+            self._lock.release()
+            self._lock = None
 
     def forget_recent_project(self, project_folder: Path) -> None:
         """Remove it from the recent list only: the project folder and its history stay."""

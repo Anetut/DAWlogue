@@ -33,6 +33,10 @@ class ProjectNotOpenError(DawlogueError):
     """An action needs an open project, but none is open."""
 
 
+class ProjectInUseError(DawlogueError):
+    """Another DAWlogue window already has this project open."""
+
+
 class RestoreError(DawlogueError):
     """Restoring a snapshot into a folder failed."""
 

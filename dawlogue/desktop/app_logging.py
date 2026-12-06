@@ -43,7 +43,9 @@ def configure_logging(log_folder: Path) -> logging.Handler:
     root = logging.getLogger()
     root.setLevel(logging.INFO)
     root.addHandler(file_handler)
-    if not any(type(handler) is logging.StreamHandler for handler in root.handlers):
+    # The packaged app has no console (sys.stderr is None): then the file is the only log.
+    has_console = sys.stderr is not None
+    if has_console and not any(type(handler) is logging.StreamHandler for handler in root.handlers):
         root.addHandler(logging.StreamHandler())
     logging.getLogger("pywebview").addFilter(_skip_repeated_api_errors)
     sys.excepthook = _log_uncaught_error
