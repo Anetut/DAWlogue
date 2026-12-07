@@ -90,11 +90,13 @@ def make_parameter_xml(tag: str, target_id: int, value: float = 0) -> str:
     return f'<{tag}><Manual Value="{value}" /><AutomationTarget Id="{target_id}" /></{tag}>'
 
 
-def make_plugin_parameter_xml(name: str, target_id: int) -> str:
+def make_plugin_parameter_xml(name: str, target_id: int, value: float = 0) -> str:
     return f"""
       <PluginFloatParameter Id="0">
         <ParameterName Value="{name}" />
-        <ParameterValue><Manual Value="0" /><AutomationTarget Id="{target_id}" /></ParameterValue>
+        <ParameterValue>
+          <Manual Value="{value}" /><AutomationTarget Id="{target_id}" />
+        </ParameterValue>
       </PluginFloatParameter>"""
 
 

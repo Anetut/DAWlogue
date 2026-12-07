@@ -6,10 +6,12 @@ from tests.builders.als_files import (
     make_native_device_xml,
     make_parameter_xml,
     make_plugin_device_xml,
+    make_plugin_parameter_xml,
     make_track_xml,
 )
 
 ROOM_SIZE_TARGET_ID = 300
+CUTOFF_TARGET_ID = 400
 
 
 def summarize_track_devices(
@@ -26,13 +28,43 @@ def test_built_in_devices_get_the_names_live_shows() -> None:
     assert [device.name for device in devices] == ["EQ Eight", "Ambience"]
 
 
-def plugin_fingerprint(state_buffer: str, preset_id: int = 2) -> str | None:
-    [device] = summarize_track_devices(make_plugin_device_xml("Serum", state_buffer, preset_id))
+def plugin_fingerprint(
+    state_buffer: str,
+    preset_id: int = 2,
+    parameters_xml: str = "",
+    automated_target_ids: frozenset[str] = frozenset(),
+) -> str | None:
+    plugin_xml = make_plugin_device_xml("Serum", state_buffer, preset_id, parameters_xml)
+    [device] = summarize_track_devices(plugin_xml, automated_target_ids)
     assert device.name == "Serum"
     return device.settings_fingerprint
 
 
-def test_plugin_fingerprint_changes_only_with_plugin_state() -> None:
+def cutoff_xml(value: float) -> str:
+    return make_plugin_parameter_xml("Cutoff", CUTOFF_TARGET_ID, value)
+
+
+def test_plugin_fingerprint_follows_the_parameters_live_shows() -> None:
+    assert plugin_fingerprint("AAAA", parameters_xml=cutoff_xml(0.5)) != plugin_fingerprint(
+        "AAAA", parameters_xml=cutoff_xml(0.8)
+    )
+
+
+def test_plugin_fingerprint_ignores_saved_state_when_parameters_are_shown() -> None:
+    # Seen in a real set: Addictive Drums 2 saved AudioRec_Recording 1 → 0, nothing else changed.
+    assert plugin_fingerprint("AAAA", parameters_xml=cutoff_xml(0.5)) == plugin_fingerprint(
+        "BBBB", parameters_xml=cutoff_xml(0.5)
+    )
+
+
+def test_plugin_fingerprint_ignores_automated_parameters() -> None:
+    automated = frozenset({str(CUTOFF_TARGET_ID)})
+    assert plugin_fingerprint(
+        "AAAA", parameters_xml=cutoff_xml(0.5), automated_target_ids=automated
+    ) == plugin_fingerprint("AAAA", parameters_xml=cutoff_xml(0.8), automated_target_ids=automated)
+
+
+def test_plugin_without_parameters_is_judged_by_its_saved_state() -> None:
     assert plugin_fingerprint("AAAA") == plugin_fingerprint("AAAA")
     assert plugin_fingerprint("AAAA") != plugin_fingerprint("BBBB")
 

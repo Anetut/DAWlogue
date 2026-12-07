@@ -3,8 +3,9 @@
 Built-in devices' XML tags differ from the names Live shows ("Eq8" is "EQ Eight"). Their settings
 are the parameters a user can automate: elements holding both a <Manual> value and an
 <AutomationTarget>. Everything else in a device is view state (which panel is open) that changes
-without the sound changing. Third-party plugin state is an opaque binary blob: we can tell *that*
-it changed, not *how*.
+without the sound changing. Third-party plugins are judged the same way, by the parameters Live
+shows for them. Their own saved state is an opaque binary blob that also changes without the sound
+changing, so it only counts for a plugin that shows Live no parameters.
 """
 
 import re
@@ -77,7 +78,7 @@ def _summarize_device(
     device_element: ElementTree.Element, automated_target_ids: frozenset[str]
 ) -> DeviceSummary:
     if device_element.tag in _PLUGIN_DEVICE_XML_TAGS:
-        settings_fingerprint = _fingerprint_plugin_state(device_element)
+        settings_fingerprint = _fingerprint_plugin(device_element, automated_target_ids)
     else:
         settings_fingerprint = _fingerprint_parameters(device_element, automated_target_ids)
     return DeviceSummary(
@@ -100,6 +101,20 @@ def _read_plugin_name(device_element: ElementTree.Element) -> str:
         if plugin_name:
             return plugin_name
     return "Unknown plugin"
+
+
+def _fingerprint_plugin(
+    device_element: ElementTree.Element, automated_target_ids: frozenset[str]
+) -> str:
+    """The values of the plugin's parameters, or its saved state when Live shows none.
+
+    The saved state changes without the sound changing: Addictive Drums 2 stores in it whether its
+    built-in audio recorder is running, which flips whenever the song plays or stops.
+    """
+    parameter_list = device_element.find("ParameterList")
+    if parameter_list is None or len(parameter_list) == 0:
+        return _fingerprint_plugin_state(device_element)
+    return _fingerprint_parameters(parameter_list, automated_target_ids)
 
 
 def _fingerprint_plugin_state(device_element: ElementTree.Element) -> str:
