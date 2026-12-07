@@ -40,8 +40,9 @@ def test_puts_tracks_devices_and_samples_together() -> None:
     assert summary.sample_paths == ("C:/Music/Song Project/Samples/kick.wav",)
 
 
-def test_track_count_excludes_main_track() -> None:
-    summary = summarize(make_als_xml(tracks_xml=make_track_xml("AudioTrack", 1, "Vox")))
+def test_track_count_excludes_main_and_return_tracks() -> None:
+    tracks_xml = make_track_xml("AudioTrack", 1, "Vox") + make_track_xml("ReturnTrack", 2, "Reverb")
+    summary = summarize(make_als_xml(tracks_xml=tracks_xml))
     assert summary.track_count == 1
 
 

@@ -109,4 +109,7 @@ class ProjectSummary:
 
     @property
     def track_count(self) -> int:
-        return sum(1 for track in self.tracks if track.kind is not TrackKind.MAIN)
+        """The tracks a musician counts: return tracks and the main track are not among them."""
+        return sum(
+            1 for track in self.tracks if track.kind not in (TrackKind.MAIN, TrackKind.RETURN)
+        )
