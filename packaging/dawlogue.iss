@@ -74,3 +74,21 @@ begin
     or HasWebView2In(HKLM, 'SOFTWARE\' + WebView2ClientKey)
     or HasWebView2In(HKCU, 'Software\' + WebView2ClientKey));
 end;
+
+{ After uninstalling, ask whether to remove the app's own settings and logs as well. The projects'
+  version history (their hidden .dawlogue folders) is the user's work and always stays. A silent
+  uninstall, and "No", the default, keep everything. }
+procedure CurUninstallStepChanged(CurUninstallStep: TUninstallStep);
+var
+  AppDataFolder: String;
+begin
+  if (CurUninstallStep <> usPostUninstall) or UninstallSilent then
+    Exit;
+  AppDataFolder := ExpandConstant('{userappdata}\DAWlogue');
+  if not DirExists(AppDataFolder) then
+    Exit;
+  if MsgBox('Also remove DAWlogue''s settings and log files?' + #13#10#13#10 +
+      'Your projects and their version history are not affected.',
+      mbConfirmation, MB_YESNO or MB_DEFBUTTON2) = IDYES then
+    DelTree(AppDataFolder, True, True, True);
+end;

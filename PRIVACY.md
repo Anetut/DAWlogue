@@ -18,7 +18,7 @@ Data leaves your computer only when you move it yourself: for example when you c
 ## Removing your data
 - **One version or unused data:** **Delete this version…** or **⋮ › Clean up history…** in the app.
 - **A project's whole history:** delete its hidden `.dawlogue` folder. Your project's own files are not affected.
-- **Settings and logs:** delete the `DAWlogue` folder listed above.
+- **Settings and logs:** delete the `DAWlogue` folder listed above. On Windows, uninstalling DAWlogue asks whether to remove them; it never touches your projects or their history.
 
 ## Changes
 If a future version ever needs to connect to the internet, for example to check for updates, this notice will say so first, and the change will be in the app's release notes.
