@@ -70,8 +70,10 @@
   }
 }
 
-// The cards on the right, one per version.
+// The cards on the right, one per version. On a wide screen they stop growing, so the date stays
+// close to the version it belongs to.
 .rows {
+  max-width: 960px;
   list-style: none;
   margin: 0;
   padding: 0 var(--spacing-medium) 0 0;
@@ -121,10 +123,28 @@
   }
 
   .label {
+    flex-shrink: 0;
     font-weight: 600;
   }
 
+  // In a narrow window the tags shorten ("branch from v1…") instead of pushing the date out of
+  // the card; the branch name gives way first, "You are here" last.
+  .tag {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .tag--branch {
+    flex-shrink: 4;
+  }
+
+  .tag--head {
+    flex-shrink: 0;
+  }
+
   .time {
+    flex-shrink: 0;
     margin-left: auto;
     color: var(--color-text-muted);
     font-size: var(--font-size-small);

@@ -15,7 +15,8 @@
 .details {
   position: relative;
   display: flex;
-  width: 360px;
+  // Narrower in a small window, so the tree keeps room for its cards; a little wider on a big one.
+  width: clamp(280px, 30vw, 400px);
   min-height: 0;
 
   app-snapshot-details {

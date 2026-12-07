@@ -1,7 +1,13 @@
 :host {
   flex: 1;
   display: grid;
+  // One row exactly as tall as the window below the header, so the page never scrolls as a whole:
+  // a long list of recent projects scrolls on its own and the button stays in view.
+  grid-template-rows: minmax(0, 1fr);
   place-items: center;
+  min-height: 0;
+  // In a very short window even the text does not fit: then the page scrolls below the header.
+  overflow-y: auto;
   padding: var(--spacing-large);
   // A faint glow behind the logo; the rest of the app stays plain so the tree is easy to read.
   background: radial-gradient(
@@ -13,8 +19,20 @@
 }
 
 .welcome {
+  display: flex;
+  flex-direction: column;
   max-width: 520px;
+  max-height: 100%;
   text-align: center;
+
+  // Only the list of recent projects gives way when the window is short.
+  > :not(.recent-list) {
+    flex-shrink: 0;
+  }
+
+  .open-folder {
+    align-self: center;
+  }
 
   .app-icon {
     display: block;
@@ -42,8 +60,11 @@
 }
 
 .recent-list {
+  // At least about two projects stay visible; the rest scroll inside the list.
+  min-height: 100px;
   margin: 0;
   padding: 0;
+  overflow-y: auto;
   list-style: none;
   text-align: left;
 }
@@ -103,4 +124,21 @@
   white-space: nowrap;
   color: var(--color-text-muted);
   font-size: var(--font-size-small);
+}
+
+// A short window: a smaller logo and less space, so the recent projects still show.
+@media (max-height: 640px) {
+  :host {
+    padding: var(--spacing-medium);
+  }
+
+  .welcome .app-icon {
+    width: 56px;
+    height: 56px;
+    margin-bottom: var(--spacing-medium);
+  }
+
+  .welcome p {
+    margin-bottom: var(--spacing-medium);
+  }
 }

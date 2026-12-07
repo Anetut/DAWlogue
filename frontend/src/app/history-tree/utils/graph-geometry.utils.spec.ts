@@ -18,6 +18,19 @@ describe("GraphGeometryUtils", () => {
     expect(branched.width).toBeGreaterThan(single.width);
   });
 
+  it("squeezes the lanes together when there are many, so the cards keep their room", () => {
+    const withLanes = (laneCount: number) =>
+      GraphGeometryUtils.compute(
+        TestPayloads.project({
+          laneCount,
+          snapshots: [TestPayloads.snapshot({ id: "s1", lane: laneCount - 1 })],
+        }),
+      );
+    expect(withLanes(7).nodes[0]?.x).toBe(18 + 6 * 22); // six extra lanes: full spacing
+    expect(withLanes(9).nodes[0]?.x).toBe(18 + 8 * 16.5); // they share the same room
+    expect(withLanes(21).nodes[0]?.x).toBe(18 + 20 * 14); // but never closer than 14 px
+  });
+
   it("draws a line to every parent: straight on a lane, curved where a branch starts", () => {
     const { lines } = GraphGeometryUtils.compute(TestPayloads.branchedProject());
     expect(lines).toHaveLength(2);

@@ -3,8 +3,11 @@
     type="button"
     class="toast toast--{{ toast.kind }}"
     [attr.role]="toast.kind === 'error' ? 'alert' : 'status'"
+    title="Click to close"
     (click)="toastService.dismiss(toast.id)"
   >
-    {{ toast.message }}
+    <span class="toast-message">{{ toast.message }}</span>
+    <!-- Shows that a click closes it, so a message never seems stuck over the window. -->
+    <span class="toast-close" aria-hidden="true">×</span>
   </button>
 }

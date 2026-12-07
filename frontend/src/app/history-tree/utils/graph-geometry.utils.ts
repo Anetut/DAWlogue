@@ -11,7 +11,11 @@ import type { GraphNode } from "../models/graph-node";
 export class GraphGeometryUtils {
   static readonly ROW_HEIGHT_PX = 68;
   static readonly HIT_RADIUS_PX = 12; // around a dot, for pointing at it
+  // Lanes squeeze together when there are many, so the graph leaves room for the cards in a
+  // narrow window: up to this width they keep the full spacing, beyond it they share it.
   private static readonly LANE_WIDTH_PX = 22;
+  private static readonly MIN_LANE_WIDTH_PX = 14;
+  private static readonly LANES_AT_FULL_WIDTH = 6;
   private static readonly GRAPH_PADDING_PX = 18;
   private static readonly NODE_RADIUS_PX = 6;
   private static readonly HEAD_NODE_RADIUS_PX = 8;
@@ -20,17 +24,22 @@ export class GraphGeometryUtils {
 
   static compute(project: ProjectPayload): GraphGeometry {
     const snapshotsById = new Map(project.snapshots.map((snapshot) => [snapshot.id, snapshot]));
+    const laneCount = Math.max(project.laneCount - 1, 0);
+    const laneWidth = GraphGeometryUtils.laneWidth(laneCount);
     const lines: GraphLine[] = [];
     for (const snapshot of project.snapshots) {
       const parent = snapshot.parentId ? snapshotsById.get(snapshot.parentId) : undefined;
-      if (parent) lines.push(GraphGeometryUtils.connect(parent, snapshot));
+      if (parent) lines.push(GraphGeometryUtils.connect(parent, snapshot, laneWidth));
     }
-    const laneCount = Math.max(project.laneCount - 1, 0);
     return {
-      width: GraphGeometryUtils.GRAPH_PADDING_PX * 2 + laneCount * GraphGeometryUtils.LANE_WIDTH_PX,
+      width: GraphGeometryUtils.GRAPH_PADDING_PX * 2 + laneCount * laneWidth,
       height: project.snapshots.length * GraphGeometryUtils.ROW_HEIGHT_PX,
       nodes: project.snapshots.map((snapshot) =>
-        GraphGeometryUtils.toNode(snapshot, snapshot.id === project.status.headSnapshotId),
+        GraphGeometryUtils.toNode(
+          snapshot,
+          snapshot.id === project.status.headSnapshotId,
+          laneWidth,
+        ),
       ),
       lines,
     };
@@ -41,10 +50,22 @@ export class GraphGeometryUtils {
     return `lane-color-${lane % GraphGeometryUtils.LANE_COLOR_COUNT}`;
   }
 
+  /** The spacing between lanes: full up to six extra lanes, then narrower, never below 14 px. */
+  private static laneWidth(laneCount: number): number {
+    const fullWidth = GraphGeometryUtils.LANE_WIDTH_PX;
+    if (laneCount <= GraphGeometryUtils.LANES_AT_FULL_WIDTH) return fullWidth;
+    const shared = (GraphGeometryUtils.LANES_AT_FULL_WIDTH * fullWidth) / laneCount;
+    return Math.max(shared, GraphGeometryUtils.MIN_LANE_WIDTH_PX);
+  }
+
   /** A straight line on the same lane; a branch leaves its parent's lane with a curve. */
-  private static connect(parent: SnapshotPayload, child: SnapshotPayload): GraphLine {
-    const [parentX, parentY] = GraphGeometryUtils.nodeCenter(parent);
-    const [childX, childY] = GraphGeometryUtils.nodeCenter(child);
+  private static connect(
+    parent: SnapshotPayload,
+    child: SnapshotPayload,
+    laneWidth: number,
+  ): GraphLine {
+    const [parentX, parentY] = GraphGeometryUtils.nodeCenter(parent, laneWidth);
+    const [childX, childY] = GraphGeometryUtils.nodeCenter(child, laneWidth);
     const curveMiddleY = parentY - GraphGeometryUtils.ROW_HEIGHT_PX / 2;
     const curveTopY = parentY - GraphGeometryUtils.ROW_HEIGHT_PX;
     const path =
@@ -56,8 +77,8 @@ export class GraphGeometryUtils {
     return { path, laneColorClass: GraphGeometryUtils.laneColorClass(child.lane) };
   }
 
-  private static toNode(snapshot: SnapshotPayload, isHead: boolean): GraphNode {
-    const [x, y] = GraphGeometryUtils.nodeCenter(snapshot);
+  private static toNode(snapshot: SnapshotPayload, isHead: boolean, laneWidth: number): GraphNode {
+    const [x, y] = GraphGeometryUtils.nodeCenter(snapshot, laneWidth);
     return {
       snapshotId: snapshot.id,
       x,
@@ -71,9 +92,9 @@ export class GraphGeometryUtils {
     };
   }
 
-  private static nodeCenter(snapshot: SnapshotPayload): [number, number] {
+  private static nodeCenter(snapshot: SnapshotPayload, laneWidth: number): [number, number] {
     return [
-      GraphGeometryUtils.GRAPH_PADDING_PX + snapshot.lane * GraphGeometryUtils.LANE_WIDTH_PX,
+      GraphGeometryUtils.GRAPH_PADDING_PX + snapshot.lane * laneWidth,
       snapshot.row * GraphGeometryUtils.ROW_HEIGHT_PX + GraphGeometryUtils.ROW_HEIGHT_PX / 2,
     ];
   }

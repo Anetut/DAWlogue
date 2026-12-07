@@ -10,6 +10,9 @@
 }
 
 .toast {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--spacing-medium);
   padding: 10px 14px;
   border: none;
   border-radius: var(--radius-medium);
@@ -20,6 +23,16 @@
   font: inherit;
   text-align: left;
   cursor: pointer;
+
+  .toast-close {
+    color: var(--color-text-muted);
+    font-size: 1.1rem;
+    line-height: 1;
+  }
+
+  &:hover .toast-close {
+    color: var(--color-text);
+  }
 
   &--success {
     border-left-color: var(--color-success);
