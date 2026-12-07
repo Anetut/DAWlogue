@@ -10,4 +10,5 @@
 *.aif binary
 *.aiff binary
 *.png binary
+*.mp4 binary
 *.ico binary

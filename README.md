@@ -2,6 +2,18 @@
 
 Version control for Ableton Live projects. Save snapshots, browse your project's history as a tree, and roll back to any version. Everything stays local; samples are stored only once.
 
+## See it in action
+
+A song grows from a drum groove to two piano ideas on their own branches. Each version can be listened to, restored or opened as a copy (2:40, with sound):
+
+https://github.com/user-attachments/assets/88e07f41-9516-4fad-a4ac-6224b5b768f5
+
+<br>
+
+The history tree with its branches, and a version selected: what changed, in words, and the buttons to restore it or open it as a copy.
+
+![A version selected: the history tree with its branches, and what changed in words, with the buttons to restore it or open it as a copy](docs/images/version-details.png)
+
 ## Requirements
 - Windows 10/11, macOS or Linux. The window uses the system's own web view: Edge WebView2 on Windows, WebKit on macOS, WebKitGTK on Linux.
 - Python 3.13+
