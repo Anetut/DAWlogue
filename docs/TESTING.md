@@ -5,7 +5,7 @@ A checklist for testing the app. How each feature is meant to work is in the [us
 ## What you need
 - Windows 10/11, macOS or Linux.
 - Ableton Live 10 or newer (Windows and macOS only; for Linux see [Testing on Linux in a VM](#testing-on-linux-in-a-vm)).
-- Python 3.12+.
+- Python 3.13+.
 - Node.js 22.22+ or 24.15+ (only to build the frontend).
 
 ## Setup
@@ -134,7 +134,7 @@ Ableton Live does not run on Linux, so on Linux you test everything except Live 
 
 **Prerequisites**
 - A VM app: VirtualBox or VMware (Windows), UTM or Parallels (Mac).
-- Ubuntu 24.04 Desktop or newer, with at least 2 CPUs, 4 GB RAM and 30 GB disk.
+- Ubuntu 25.04 Desktop or newer (or Debian 13), which comes with Python 3.13, with at least 2 CPUs, 4 GB RAM and 30 GB disk.
 - Internet in the VM, and a way to get files in: a shared folder, a USB stick or a download.
 - One or two Ableton projects made on Windows or a Mac, **with their `Backup` folder** (Live keeps your last saves there).
 

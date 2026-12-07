@@ -5,7 +5,7 @@ description = "Local version control for Ableton Live projects: snapshots, histo
 readme = "README.md"
 license = "LicenseRef-Proprietary"
 license-files = ["LICENSE"]
-requires-python = ">=3.12"
+requires-python = ">=3.13"
 dependencies = ["pywebview>=6.2,<7"]
 
 [tool.setuptools.dynamic]
@@ -16,7 +16,7 @@ include = ["dawlogue*"]  # tests/ and frontend/ are not part of the installed ap
 
 [tool.ruff]
 line-length = 100
-target-version = "py312"
+target-version = "py313"
 
 [tool.ruff.format]
 docstring-code-format = true
@@ -52,7 +52,7 @@ xfail_strict = true
 filterwarnings = ["error"]  # a warning in the tests is treated as a failure
 
 [tool.mypy]
-python_version = "3.12"
+python_version = "3.13"
 files = ["dawlogue", "tools", "tests"]
 strict = true
 warn_unreachable = true

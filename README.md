@@ -4,7 +4,7 @@ Version control for Ableton Live projects. Save snapshots, browse your project's
 
 ## Requirements
 - Windows 10/11, macOS or Linux. The window uses the system's own web view: Edge WebView2 on Windows, WebKit on macOS, WebKitGTK on Linux.
-- Python 3.12+
+- Python 3.13+
 - Node.js 22.22+ or 24.15+ (only for building the Angular frontend)
 
 Ableton Live itself runs on Windows and macOS only. On Linux the app tracks, restores and copies projects, but **Open in Ableton** only works if a program (for example Live under Wine) is set up to open `.als` files.
@@ -26,7 +26,7 @@ pip install -r requirements.txt -r requirements-dev.txt
 cd frontend && npm install && npm run build
 ```
 
-Linux (Ubuntu/Debian; other distributions have the same packages under similar names). The window needs WebKitGTK from the system, so the virtual environment must see the system's Python packages:
+Linux (Ubuntu 25.04+ or Debian 13+, which come with Python 3.13; other distributions have the same packages under similar names). The window needs WebKitGTK from the system, so the virtual environment must see the system's Python packages:
 ```
 sudo apt install python3-venv python3-gi python3-gi-cairo gir1.2-gtk-3.0 gir1.2-webkit2-4.1 gstreamer1.0-plugins-good gstreamer1.0-libav xdg-utils
 python3 -m venv --system-site-packages .venv
