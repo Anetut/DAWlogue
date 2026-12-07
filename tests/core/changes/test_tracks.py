@@ -59,6 +59,20 @@ def test_repeated_track_names_get_the_track_type_and_then_a_number() -> None:
     ]
 
 
+def test_sends_are_named_after_the_return_tracks_in_lives_order() -> None:
+    def tracks(send_a: float, send_b: float) -> tuple[TrackSummary, ...]:
+        return (
+            make_track("1", "Vox", mixer=MixerSummary(sends=(send_a, send_b))),
+            make_track("2", "A-Reverb", TrackKind.RETURN),
+            make_track("3", "Slap Delay", TrackKind.RETURN),
+        )
+
+    assert track_lines(tracks(0.0, 0.0), tracks(1.0, 0.5)) == [
+        "'Vox': send to 'A-Reverb' -inf → 0.0 dB",
+        "'Vox': send to 'Slap Delay' -inf → -6.0 dB",
+    ]
+
+
 def test_same_name_with_different_types_gets_just_the_type() -> None:
     old_tracks = (make_track("1", "Bass", TrackKind.GROUP), make_track("2", "Bass", TrackKind.MIDI))
     new_tracks = (

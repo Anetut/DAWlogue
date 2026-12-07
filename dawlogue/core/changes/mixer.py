@@ -1,4 +1,8 @@
-"""Describe mixer changes on one track: volume, pan and sends, as Live displays them."""
+"""Describe mixer changes on one track: volume, pan and sends, as Live displays them.
+
+A send is named after the return track it feeds ("send to 'A-Reverb'"), because people rename
+their returns and "Send A" alone does not say where the sound goes.
+"""
 
 from collections.abc import Callable
 
@@ -6,8 +10,13 @@ from dawlogue.core.changes.wording import format_decibels, format_pan
 from dawlogue.core.models.project_summary import TrackSummary
 
 
-def describe_mixer_changes(old: TrackSummary, new: TrackSummary, track_label: str) -> list[str]:
-    """Automated settings (None) are skipped: the automation line describes those."""
+def describe_mixer_changes(
+    old: TrackSummary, new: TrackSummary, track_label: str, return_labels: tuple[str, ...] = ()
+) -> list[str]:
+    """`return_labels` name the return tracks in send order: "'A-Reverb'", "'B-Delay'".
+
+    Automated settings (None) are skipped: the automation line describes those.
+    """
     lines = []
     volume = _describe_change(old.mixer.volume, new.mixer.volume, format_decibels)
     if volume:
@@ -20,8 +29,15 @@ def describe_mixer_changes(old: TrackSummary, new: TrackSummary, track_label: st
     for index, (old_send, new_send) in enumerate(sends):
         send = _describe_change(old_send, new_send, format_decibels)
         if send:
-            lines.append(f"{track_label}: Send {chr(ord('A') + index)} {send} dB")
+            lines.append(f"{track_label}: {_name_send(index, return_labels)} {send} dB")
     return lines
+
+
+def _name_send(index: int, return_labels: tuple[str, ...]) -> str:
+    """ "send to 'A-Reverb'", or Live's knob name "Send A" when the return track is unknown."""
+    if index < len(return_labels):
+        return f"send to {return_labels[index]}"
+    return f"Send {chr(ord('A') + index)}"
 
 
 def _describe_change(

@@ -16,7 +16,7 @@ Tested with sets from Live 10.1 and Live 12.4.
 | Devices added or removed | `'Bass': added EQ Eight` |
 | Device settings, built-in and plugins (that they changed, not what) | `'Lead': EQ Eight settings changed` |
 | Device on/off | `'Bass': EQ Eight turned off` |
-| Mixer volume, pan, sends | `'Vox': volume -3.0 → -6.0 dB`, `'Vox': pan C → 25L` |
+| Mixer volume, pan, sends (named after their return track) | `'Vox': volume -3.0 → -6.0 dB`, `'Vox': pan C → 25L`, `'Vox': send to 'A-Reverb' -inf → -12.0 dB` |
 | Number of clips, deactivated clips | `'Vox': clips 4 → 6` |
 | Clips moved or resized in the arrangement | `'Drums': 2 clips moved or resized` |
 | Clip edits: gain, transpose, warp markers | `'Vox': gain changed on 1 clip` |

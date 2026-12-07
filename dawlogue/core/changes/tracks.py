@@ -31,10 +31,16 @@ def describe_track_changes(older: ProjectSummary, newer: ProjectSummary) -> list
         if track_id not in new_tracks
     ]
     labels = _label_tracks(newer.tracks)
+    # Sends follow the return tracks in Live's order: Send A feeds the first return track.
+    return_labels = tuple(
+        labels[track.track_id] for track in newer.tracks if track.kind is TrackKind.RETURN
+    )
     for track_id, new_track in new_tracks.items():
         if track_id in old_tracks:
             old_track = old_tracks[track_id]
-            lines += _describe_single_track_changes(old_track, new_track, labels[track_id])
+            lines += _describe_single_track_changes(
+                old_track, new_track, labels[track_id], return_labels
+            )
     return lines
 
 
@@ -57,7 +63,7 @@ def _label_tracks(tracks: tuple[TrackSummary, ...]) -> dict[str, str]:
 
 
 def _describe_single_track_changes(
-    old: TrackSummary, new: TrackSummary, track_label: str
+    old: TrackSummary, new: TrackSummary, track_label: str, return_labels: tuple[str, ...]
 ) -> list[str]:
     lines = []
     if old.name != new.name:
@@ -67,7 +73,7 @@ def _describe_single_track_changes(
     if old.color is not None and new.color is not None and old.color != new.color:
         lines.append(f"{track_label}: color changed")
     lines += describe_device_changes(old, new, track_label)
-    lines += describe_mixer_changes(old, new, track_label)
+    lines += describe_mixer_changes(old, new, track_label, return_labels)
     lines += describe_clip_changes(old, new, track_label)
     lines += describe_automation_changes(old, new, track_label)
     return lines
