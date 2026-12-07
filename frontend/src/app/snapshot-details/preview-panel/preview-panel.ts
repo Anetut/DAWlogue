@@ -1,25 +1,26 @@
 import {
   ChangeDetectionStrategy,
   Component,
-  type ElementRef,
+  computed,
   effect,
   inject,
   input,
   linkedSignal,
   output,
-  viewChild,
 } from "@angular/core";
 
 import type { SnapshotPayload } from "../../backend/models/snapshot-payload";
 import { PreviewPlaybackService } from "../../preview-playback/preview-playback.service";
 import { MenuButton } from "../../shared/menu-button/menu-button";
 import type { MenuItem } from "../../shared/menu-button/models/menu-item";
+import { FormatUtils } from "../../shared/utils/format.utils";
 
 /**
  * A version's audio preview: a player with a ⋮ menu (replace, download, remove) when it has one,
  * otherwise a button to attach an audio file (a mix exported from Ableton). Removing asks first,
- * right in the panel. Python streams the audio, so long files play and seek smoothly. Starting this
- * player stops the tree's ▶ playback, and the other way round.
+ * right in the panel. Python streams the audio, so long files play and seek smoothly. The player is
+ * the app's one preview player (PreviewPlaybackService): a preview started with the tree's ▶ plays
+ * and moves here too.
  */
 @Component({
   selector: "app-preview-panel",
@@ -47,12 +48,41 @@ export class PreviewPanel {
     source: () => this.snapshot().id,
     computation: () => false,
   });
-  private readonly player = viewChild<ElementRef<HTMLAudioElement>>("player");
+  /** This version's preview is the one loaded in the player (playing or paused). */
+  private readonly isActive = computed(
+    () => this.playback.activeSnapshotId() === this.snapshot().id,
+  );
+  protected readonly isPlaying = computed(() =>
+    this.playback.isPlayingSnapshot(this.snapshot().id),
+  );
+  protected readonly position = computed(() =>
+    this.isActive() ? this.playback.positionSeconds() : 0,
+  );
+  protected readonly duration = computed(() => {
+    const previewUrl = this.snapshot().previewUrl;
+    const probed = previewUrl ? this.playback.durationOf(previewUrl) : null;
+    return (this.isActive() ? this.playback.durationSeconds() : null) ?? probed;
+  });
+  protected readonly timeText = computed(() => {
+    const duration = this.duration();
+    const position = FormatUtils.formatDuration(this.position());
+    return duration === null ? position : `${position} / ${FormatUtils.formatDuration(duration)}`;
+  });
 
   constructor() {
     effect(() => {
-      if (this.playback.playingSnapshotId() !== null) this.player()?.nativeElement.pause();
+      const previewUrl = this.snapshot().previewUrl;
+      if (previewUrl) this.playback.probeDuration(previewUrl);
     });
+  }
+
+  protected togglePlayback(): void {
+    this.playback.toggle(this.snapshot().id);
+  }
+
+  protected onSeek(event: Event): void {
+    const seconds = Number((event.target as HTMLInputElement).value);
+    this.playback.seek(this.snapshot().id, seconds);
   }
 
   protected onMenuItem(itemId: string): void {

@@ -2,10 +2,13 @@ import { ApplicationRef } from "@angular/core";
 import { TestBed } from "@angular/core/testing";
 
 import type { SnapshotPayload } from "../../backend/models/snapshot-payload";
+import { PreviewPlaybackService } from "../../preview-playback/preview-playback.service";
+import { ProjectStore } from "../../project/project.store";
 import { TestPayloads } from "../../testing/test-payloads";
 import { PreviewPanel } from "./preview-panel";
 
 async function renderPanel(snapshot: SnapshotPayload) {
+  TestBed.inject(ProjectStore).setProject(TestPayloads.project({ snapshots: [snapshot] }));
   const fixture = TestBed.createComponent(PreviewPanel);
   fixture.componentRef.setInput("snapshot", snapshot);
   await fixture.whenStable();
@@ -16,7 +19,12 @@ async function renderPanel(snapshot: SnapshotPayload) {
     const items = [...page.querySelectorAll<HTMLElement>("app-menu-button .menu-item")];
     items.find((item) => item.textContent.trim() === label)?.click();
   };
-  return { panel: fixture.componentInstance, page, chooseFromMenu };
+  return {
+    panel: fixture.componentInstance,
+    page,
+    chooseFromMenu,
+    stable: () => fixture.whenStable(),
+  };
 }
 
 const withPreview = TestPayloads.snapshot({
@@ -25,13 +33,51 @@ const withPreview = TestPayloads.snapshot({
 });
 
 describe("PreviewPanel", () => {
-  it("plays an attached preview, without the player's own download", async () => {
-    const { page } = await renderPanel(withPreview);
-    const audio = page.querySelector("audio");
-    expect(audio?.getAttribute("src")).toBe(withPreview.previewUrl);
-    expect(audio?.getAttribute("controlslist")).toContain("nodownload");
+  beforeEach(() => {
+    vi.spyOn(HTMLMediaElement.prototype, "play").mockResolvedValue(undefined);
+    vi.spyOn(HTMLMediaElement.prototype, "pause").mockImplementation(() => undefined);
+  });
+
+  afterEach(() => {
+    vi.restoreAllMocks();
+  });
+
+  it("plays and pauses the attached preview in the app's one player", async () => {
+    const { page, stable } = await renderPanel(withPreview);
+    const playback = TestBed.inject(PreviewPlaybackService);
     expect(page.querySelector(".file-name")?.textContent).toBe("mix.wav");
     expect(page.querySelector(".attach")).toBeNull();
+    page.querySelector<HTMLElement>(".play-pause")?.click();
+    await stable();
+    expect(playback.playingSnapshotId()).toBe(withPreview.id);
+    expect(page.querySelector(".play-pause")?.getAttribute("aria-label")).toBe("Pause preview");
+    page.querySelector<HTMLElement>(".play-pause")?.click();
+    await stable();
+    expect(playback.isPlaying()).toBe(false);
+    expect(playback.activeSnapshotId()).toBe(withPreview.id);
+  });
+
+  it("moves with a preview started from the tree", async () => {
+    const { page, stable } = await renderPanel(withPreview);
+    const playback = TestBed.inject(PreviewPlaybackService);
+    playback.toggle(withPreview.id);
+    playback.seek(withPreview.id, 42);
+    await stable();
+    expect(page.querySelector(".play-pause")?.getAttribute("aria-label")).toBe("Pause preview");
+    expect(page.querySelector(".time")?.textContent.trim()).toBe("0:42");
+  });
+
+  it("seeks when the slider is dragged", async () => {
+    const { page } = await renderPanel(withPreview);
+    const playback = TestBed.inject(PreviewPlaybackService);
+    const seek = vi.spyOn(playback, "seek");
+    const slider = page.querySelector<HTMLInputElement>(".seek");
+    if (!slider) throw new Error("no slider");
+    slider.disabled = false;
+    slider.max = "100";
+    slider.value = "30";
+    slider.dispatchEvent(new Event("input"));
+    expect(seek).toHaveBeenCalledWith(withPreview.id, 30);
   });
 
   it("replaces the preview from the ⋮ menu", async () => {
@@ -80,7 +126,7 @@ describe("PreviewPanel", () => {
     const { panel, page } = await renderPanel(TestPayloads.snapshot());
     const chosen = vi.fn();
     panel.choosePreview.subscribe(chosen);
-    expect(page.querySelector("audio")).toBeNull();
+    expect(page.querySelector(".player")).toBeNull();
     expect(page.querySelector("app-menu-button")).toBeNull();
     page.querySelector<HTMLElement>(".attach")?.click();
     expect(chosen).toHaveBeenCalledOnce();

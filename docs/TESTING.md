@@ -103,9 +103,10 @@ Expect: the warning lists the file; after collecting it disappears and the snaps
 ### 8. Audio previews (R11)
 1. Export a mix from Live. Select a version › **Attach audio file…**, pick the export, then delete the export file.
 2. Click **▶** on the card, then **▶** on another card.
-3. Use **⋮ › Replace audio file…**, **Download preview…**, **Remove preview…**.
+3. Click **▶** on the selected version's card, pause it with **❚❚** in the details panel, drag the slider, then click **▶** on the card again.
+4. Use **⋮ › Replace audio file…**, **Download preview…**, **Remove preview…**.
 
-Expect: the preview still plays after the export is deleted; only one plays at a time; download saves a working file; remove asks first.
+Expect: the preview still plays after the export is deleted; only one plays at a time; both buttons show **❚❚** while playing; the panel's player moves while the tree's ▶ plays; playing again resumes where it was paused; download saves a working file; remove asks first.
 
 ### 9. Notes and branch names (R12)
 1. **Add a note** / **Edit note** on a version; save with Ctrl+Enter, cancel with Escape.

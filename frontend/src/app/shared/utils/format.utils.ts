@@ -38,6 +38,16 @@ export class FormatUtils {
     return `${value.toFixed(digits)} ${FormatUtils.BYTE_UNITS[unitIndex] ?? ""}`;
   }
 
+  /** Seconds of audio: 7 → "0:07", 135.4 → "2:15", 3725 → "1:02:05". */
+  static formatDuration(seconds: number): string {
+    const whole = Math.max(0, Math.floor(seconds));
+    const hours = Math.floor(whole / 3600);
+    const minutes = Math.floor((whole % 3600) / 60);
+    const secondsPart = String(whole % 60).padStart(2, "0");
+    if (hours > 0) return `${hours}:${String(minutes).padStart(2, "0")}:${secondsPart}`;
+    return `${minutes}:${secondsPart}`;
+  }
+
   /** 1 → "1 file", 2 → "2 files". */
   static pluralize(count: number, noun: string): string {
     return `${count} ${noun}${count === 1 ? "" : "s"}`;

@@ -33,13 +33,14 @@ describe("PreviewPlaybackService", () => {
     vi.restoreAllMocks();
   });
 
-  it("plays a version's preview, and stops it on the second click", () => {
+  it("plays a version's preview, and pauses it on the second click", () => {
     playback.toggle("s1");
     expect(play).toHaveBeenCalledOnce();
     expect(playback.playingSnapshotId()).toBe("s1");
     playback.toggle("s1");
     expect(pause).toHaveBeenCalled();
     expect(playback.playingSnapshotId()).toBeNull();
+    expect(playback.activeSnapshotId()).toBe("s1");
   });
 
   it("switches to another version's preview", () => {
@@ -60,7 +61,48 @@ describe("PreviewPlaybackService", () => {
     playback.toggle("s1");
     store.setProject(TestPayloads.project({ name: "Other Project" }));
     await TestBed.inject(ApplicationRef).whenStable();
+    expect(playback.activeSnapshotId()).toBeNull();
+  });
+
+  it("resumes a paused preview where it was paused", () => {
+    playback.toggle("s1");
+    playback.seek("s1", 42);
+    playback.toggle("s1");
+    expect(pause).toHaveBeenCalled();
+    expect(playback.isPlaying()).toBe(false);
+    expect(playback.activeSnapshotId()).toBe("s1");
     expect(playback.playingSnapshotId()).toBeNull();
+    expect(playback.positionSeconds()).toBe(42);
+    playback.toggle("s1");
+    expect(playback.playingSnapshotId()).toBe("s1");
+    expect(playback.positionSeconds()).toBe(42);
+  });
+
+  it("seeking a version that is not playing loads it paused at that position", () => {
+    playback.toggle("s2");
+    playback.seek("s1", 10);
+    expect(playback.activeSnapshotId()).toBe("s1");
+    expect(playback.isPlaying()).toBe(false);
+    expect(playback.positionSeconds()).toBe(10);
+  });
+
+  it("follows the audio's position and length", () => {
+    playback.toggle("s1");
+    const audio = play.mock.contexts[0] as HTMLAudioElement;
+    Object.defineProperty(audio, "duration", { value: 135, configurable: true });
+    audio.dispatchEvent(new Event("loadedmetadata"));
+    audio.currentTime = 12;
+    audio.dispatchEvent(new Event("timeupdate"));
+    expect(playback.durationSeconds()).toBe(135);
+    expect(playback.positionSeconds()).toBe(12);
+  });
+
+  it("stops at the end of the preview", () => {
+    playback.toggle("s1");
+    const audio = play.mock.contexts[0] as HTMLAudioElement;
+    audio.dispatchEvent(new Event("ended"));
+    expect(playback.activeSnapshotId()).toBeNull();
+    expect(playback.positionSeconds()).toBe(0);
   });
 
   it("reports a preview that cannot be played", async () => {

@@ -1,19 +1,40 @@
 <section class="preview">
   <h3 class="section-title">Audio preview</h3>
 
-  @if (snapshot().previewUrl; as previewUrl) {
+  @if (snapshot().previewUrl) {
     <div class="player-row">
-      <!-- The player's own ⋮ menu is hidden: its Download cannot work in the app window. -->
-      <audio
-        #player
-        class="player"
-        controls
-        controlslist="nodownload noplaybackrate noremoteplayback"
-        disableremoteplayback
-        preload="metadata"
-        [src]="previewUrl"
-        (play)="playback.stop()"
-      ></audio>
+      <div class="player">
+        <button
+          type="button"
+          class="play-pause"
+          [class.play-pause--playing]="isPlaying()"
+          [attr.aria-label]="isPlaying() ? 'Pause preview' : 'Play preview'"
+          [title]="isPlaying() ? 'Pause' : 'Play'"
+          (click)="togglePlayback()"
+        >
+          <!-- The same drawn icons as the tree's ▶/❚❚ button. -->
+          <svg class="play-pause-icon" viewBox="0 0 10 10" aria-hidden="true">
+            @if (isPlaying()) {
+              <rect x="2" y="1.5" width="2.2" height="7" rx="0.4" />
+              <rect x="5.8" y="1.5" width="2.2" height="7" rx="0.4" />
+            } @else {
+              <path d="M3 1.5 L8.8 5 L3 8.5 Z" />
+            }
+          </svg>
+        </button>
+        <input
+          type="range"
+          class="seek"
+          aria-label="Position in the preview"
+          min="0"
+          step="0.1"
+          [max]="duration() ?? 0"
+          [value]="position()"
+          [disabled]="duration() === null"
+          (input)="onSeek($event)"
+        />
+        <span class="time">{{ timeText() }}</span>
+      </div>
       <app-menu-button
         label="Preview actions"
         [items]="menuItems"

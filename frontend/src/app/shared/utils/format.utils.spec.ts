@@ -12,6 +12,18 @@ describe("FormatUtils", () => {
     });
   });
 
+  describe("formatDuration", () => {
+    it.each([
+      [0, "0:00"],
+      [7, "0:07"],
+      [135.4, "2:15"],
+      [3725, "1:02:05"],
+      [-3, "0:00"],
+    ])("%d seconds → %s", (seconds, expected) => {
+      expect(FormatUtils.formatDuration(seconds)).toBe(expected);
+    });
+  });
+
   describe("formatRelativeTime", () => {
     const now = new Date("2026-01-10T12:00:00Z").getTime();
 

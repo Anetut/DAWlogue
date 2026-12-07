@@ -7,7 +7,7 @@ import { SnapshotCardUtils } from "./utils/snapshot-card.utils";
 
 /**
  * The version tree, git-graph style: an SVG with lanes and connecting lines on the left, one
- * card per snapshot on the right. A version with an audio preview has a ▶/■ button on its card.
+ * card per snapshot on the right. A version with an audio preview has a ▶/❚❚ button on its card.
  * Pointing at a card or a dot highlights both and the row between them; clicking a dot selects its
  * card.
  */

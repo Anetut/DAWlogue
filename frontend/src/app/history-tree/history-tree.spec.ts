@@ -99,8 +99,8 @@ describe("HistoryTree", () => {
     expect(selected).not.toHaveBeenCalled();
     fixture.componentRef.setInput("playingSnapshotId", "s1");
     await fixture.whenStable();
-    expect(play?.querySelector(".play-icon rect")).not.toBeNull(); // the stop square
-    expect(play?.getAttribute("aria-label")).toBe("Stop preview of v1.0");
+    expect(play?.querySelectorAll(".play-icon rect")).toHaveLength(2); // the pause bars
+    expect(play?.getAttribute("aria-label")).toBe("Pause preview of v1.0");
   });
 
   it("shows no play button for a version without a preview", async () => {
