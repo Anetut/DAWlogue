@@ -97,7 +97,7 @@ npm test                            # tests only (Vitest, via the Angular CLI)
 npm run format                      # fix formatting
 ```
 
-Tests live in `tests/`, which mirrors the package: `tests/core/test_version_label.py` tests `dawlogue/core/version_label.py`. They use pytest with plain `assert` statements; helpers that build test data are in `tests/builders/`. Any warning raised during the tests counts as a failure. Frontend tests follow the Angular convention and sit next to the code they test (`header-bar.spec.ts` next to `header-bar.ts`).
+Tests live in `tests/`, which mirrors the package: `tests/core/test_version_label.py` tests `dawlogue/core/version_label.py`. They use pytest with plain `assert` statements; helpers that build test data are in `tests/builders/`. Besides sets built in code, `tests/fixtures/live_12_project/` holds four saves of a small project that Ableton Live 12 really wrote, with its samples, so the tests also read, snapshot and restore real sets (`tests/builders/live_12_project.py` lists what changed in each save). Any warning raised during the tests counts as a failure. Frontend tests follow the Angular convention and sit next to the code they test (`header-bar.spec.ts` next to `header-bar.ts`).
 
 GitHub runs all of these checks on every push (`.github/workflows/checks.yml`), the Python ones on Windows, macOS and Linux, together with a version check: a `feat` commit must raise the minor version in `dawlogue/__init__.py`, a `fix` the patch version, and other commit types must leave it unchanged. Run it locally with `python -m tools.check_version_bump origin/main HEAD`.
 
