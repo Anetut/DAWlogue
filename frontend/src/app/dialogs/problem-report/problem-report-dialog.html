@@ -1,0 +1,155 @@
+@if (state().step === "send") {
+  <app-modal-dialog
+    [title]="state().preparedReport ? 'Report saved' : 'Write the email'"
+    confirmLabel="Done"
+    cancelLabel="Back"
+    [isBusy]="state().isWorking"
+    [errorMessage]="state().errorMessage"
+    (confirmed)="closed.emit()"
+    (cancelled)="back.emit()"
+  >
+    @if (state().preparedReport; as report) {
+      <p>
+        Saved <strong class="file-name">{{ report.fileName }}</strong>&ngsp;
+        <span class="size">({{ reportSize() }})</span>, selected in the folder that opened.
+      </p>
+      @if (report.isTooBigForEmail) {
+        <p class="warning">
+          Too big for most email services. Go back and leave out some screenshots, or share the file
+          through a cloud drive link.
+        </p>
+      }
+    }
+    <ol class="steps">
+      <li>
+        Open a new email in:
+        <div class="services">
+          <button
+            type="button"
+            class="button button--primary write-gmail"
+            title="Opens in your browser"
+            [disabled]="state().isWorking"
+            (click)="writeEmail.emit('gmail')"
+          >
+            Gmail
+          </button>
+          <button
+            type="button"
+            class="button button--secondary write-outlook"
+            title="Outlook.com or Hotmail, in your browser"
+            [disabled]="state().isWorking"
+            (click)="writeEmail.emit('outlook')"
+          >
+            Outlook.com
+          </button>
+          <button
+            type="button"
+            class="button button--secondary write-email-program"
+            title="Outlook, Mail or Thunderbird on this computer"
+            [disabled]="state().isWorking"
+            (click)="writeEmail.emit('email-program')"
+          >
+            Email program
+          </button>
+        </div>
+      </li>
+      @if (state().preparedReport) {
+        <li>Drag the report file into it.</li>
+      }
+      <li>Press Send.</li>
+    </ol>
+
+    @if (state().emailAddress; as address) {
+      <p class="address">
+        Or write to <strong>{{ address }}</strong> yourself
+        <button
+          type="button"
+          class="button button--ghost copy-address"
+          (click)="copyAddress.emit()"
+        >
+          Copy address
+        </button>
+      </p>
+    }
+  </app-modal-dialog>
+} @else {
+  <app-modal-dialog
+    title="Report a problem"
+    confirmLabel="Save report"
+    [isBusy]="state().isWorking"
+    [errorMessage]="state().errorMessage"
+    (confirmed)="prepareReport.emit()"
+    (cancelled)="closed.emit()"
+  >
+    <label class="field">
+      <span class="field__label">What happened?</span>
+      <textarea
+        class="input"
+        rows="4"
+        placeholder="What did you do, and what went wrong?"
+        [value]="state().description"
+        (input)="describeFrom($event)"
+      ></textarea>
+    </label>
+
+    <div class="field">
+      <span class="field__label">Screenshots (optional)</span>
+      @if (screenshots().length > 0) {
+        <ul class="screenshots">
+          @for (screenshot of screenshots(); track screenshot.path) {
+            <li>
+              <span class="screenshots__name" [title]="screenshot.path">{{ screenshot.name }}</span>
+              <button
+                type="button"
+                class="button button--ghost"
+                [attr.aria-label]="'Remove ' + screenshot.name"
+                [disabled]="state().isWorking"
+                (click)="removeScreenshot.emit(screenshot.path)"
+              >
+                Remove
+              </button>
+            </li>
+          }
+        </ul>
+      }
+      <div>
+        <button
+          type="button"
+          class="button button--secondary add-screenshots"
+          [disabled]="state().isWorking"
+          (click)="addScreenshots.emit()"
+        >
+          Add screenshots…
+        </button>
+      </div>
+    </div>
+
+    <div class="field">
+      <span class="field__label">Added for you</span>
+      <ul class="included">
+        @for (line of setupLines(); track $index) {
+          <li>{{ line }}</li>
+        }
+        <li>
+          Log files
+          <span class="included__note"
+            >What the app did. Names your projects and samples, no audio.</span
+          >
+        </li>
+      </ul>
+      <span class="field__hint">Nothing is sent until you press Send.</span>
+    </div>
+
+    <div class="plain-email">
+      <span>Rather not attach anything?</span>
+      <button
+        type="button"
+        class="button button--ghost write-plain-email"
+        [disabled]="state().isWorking"
+        (click)="choosePlainEmail.emit()"
+      >
+        Write a plain email
+      </button>
+    </div>
+  </app-modal-dialog>
+}

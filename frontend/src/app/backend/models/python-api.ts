@@ -4,9 +4,12 @@ import type { CleanupResultPayload } from "./cleanup-result-payload";
 import type { CopiedPayload } from "./copied-payload";
 import type { DeletedPayload } from "./deleted-payload";
 import type { DeletionPlanPayload } from "./deletion-plan-payload";
+import type { EmailService } from "./email-service";
 import type { ExternalSamplePayload } from "./external-sample-payload";
 import type { LayoutPayload } from "./layout-payload";
 import type { PendingSnapshotPayload } from "./pending-snapshot-payload";
+import type { PreparedReportPayload } from "./prepared-report-payload";
+import type { ProblemReportInfoPayload } from "./problem-report-info-payload";
 import type { ProjectPayload } from "./project-payload";
 import type { RecentProjectPayload } from "./recent-project-payload";
 import type { RestoredPayload } from "./restored-payload";
@@ -19,6 +22,17 @@ export interface PythonApi {
   get_app_info(): Promise<AppInfo>;
   log_frontend_error(message: string, details: string): Promise<null>;
   open_log_folder(): Promise<null>;
+  get_problem_report_info(): Promise<ProblemReportInfoPayload>;
+  choose_report_screenshots(): Promise<string[]>;
+  prepare_problem_report(
+    description: string,
+    screenshot_paths: string[],
+  ): Promise<PreparedReportPayload>;
+  write_problem_email(
+    service: EmailService,
+    description: string,
+    report_file_name: string | null,
+  ): Promise<boolean>;
   get_layout(): Promise<LayoutPayload>;
   set_details_panel_collapsed(is_collapsed: boolean): Promise<null>;
   reopen_last_project(): Promise<ProjectPayload | null>;

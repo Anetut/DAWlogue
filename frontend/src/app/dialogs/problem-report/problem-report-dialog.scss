@@ -1,0 +1,88 @@
+p {
+  margin: 0;
+}
+
+.warning {
+  color: var(--color-warning);
+}
+
+.size {
+  white-space: nowrap;
+}
+
+.file-name {
+  overflow-wrap: anywhere;
+  user-select: text;
+}
+
+.screenshots {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-tiny);
+  margin: 0 0 var(--spacing-small);
+  padding: 0;
+  list-style: none;
+
+  li {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--spacing-small);
+  }
+
+  &__name {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    font-size: var(--font-size-small);
+  }
+}
+
+.included {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-tiny);
+  margin: 0;
+  padding: var(--spacing-small);
+  list-style: none;
+  background: var(--color-background);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-small);
+  font-size: var(--font-size-small);
+  overflow-wrap: anywhere;
+  user-select: text;
+
+  &__note {
+    display: block;
+    color: var(--color-text-muted);
+  }
+}
+
+.services {
+  display: flex;
+  margin-top: var(--spacing-tiny);
+  flex-wrap: wrap;
+  gap: var(--spacing-small);
+}
+
+.plain-email,
+.address {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--spacing-small);
+  font-size: var(--font-size-small);
+  color: var(--color-text-muted);
+}
+
+.address strong {
+  user-select: text;
+}
+
+.steps {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-small);
+  margin: 0;
+  padding-left: var(--spacing-large);
+}

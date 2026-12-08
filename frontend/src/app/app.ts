@@ -7,6 +7,7 @@ import { Dialogs } from "./dialogs/dialogs";
 import { ExternalSamplesDialogService } from "./dialogs/external-samples/external-samples-dialog.service";
 import { DocumentDialogService } from "./dialogs/document/document-dialog.service";
 import { AppDocumentsUtils } from "./dialogs/document/utils/app-documents.utils";
+import { ProblemReportDialogService } from "./dialogs/problem-report/problem-report-dialog.service";
 import { RenameBranchDialogService } from "./dialogs/rename-branch/rename-branch-dialog.service";
 import { RestoreDialogService } from "./dialogs/restore/restore-dialog.service";
 import { SnapshotDialogService } from "./dialogs/snapshot/snapshot-dialog.service";
@@ -56,6 +57,7 @@ export class App {
   protected readonly deleteVersionDialog = inject(DeleteVersionDialogService);
   protected readonly previewPlayback = inject(PreviewPlaybackService);
   protected readonly documentDialog = inject(DocumentDialogService);
+  protected readonly problemReportDialog = inject(ProblemReportDialogService);
   protected readonly documents = AppDocumentsUtils;
 
   constructor() {

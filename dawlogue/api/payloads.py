@@ -144,3 +144,14 @@ class CopiedPayload(TypedDict):
 class ExternalSamplePayload(TypedDict):
     path: str
     isMissing: bool  # no longer at that path
+
+
+class ProblemReportInfoPayload(TypedDict):
+    emailAddress: str
+    setup: str  # app version, system, the set's Live version: added to every report
+
+
+class PreparedReportPayload(TypedDict):
+    fileName: str
+    sizeBytes: int
+    isTooBigForEmail: bool

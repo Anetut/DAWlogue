@@ -11,6 +11,10 @@ class FileManagerLogFolder:
     def __init__(self, folder: Path) -> None:
         self._folder = folder
 
+    @property
+    def folder(self) -> Path:
+        return self._folder
+
     def open(self) -> None:
         self._folder.mkdir(parents=True, exist_ok=True)
         open_with_default_app(self._folder)

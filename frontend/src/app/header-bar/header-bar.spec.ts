@@ -227,10 +227,12 @@ describe("HeaderBar", () => {
     expect(closed).toHaveBeenCalledOnce();
   });
 
-  it("offers the user guide, the license and the log folder, even without a project", async () => {
+  it("offers the guide, the license, the logs and reporting, even without a project", async () => {
     const fixture = TestBed.createComponent(HeaderBar);
     const opened = vi.fn();
+    const reported = vi.fn();
     fixture.componentInstance.openLogFolder.subscribe(opened);
+    fixture.componentInstance.reportProblem.subscribe(reported);
     await fixture.whenStable();
     const header = fixture.nativeElement as HTMLElement;
     header.querySelector<HTMLElement>(".more .trigger")?.click();
@@ -240,8 +242,11 @@ describe("HeaderBar", () => {
       "How to use DAWlogue",
       "License and privacy",
       "Open log folder",
+      "Report a problem…",
     ]);
     items[2]?.click();
     expect(opened).toHaveBeenCalledOnce();
+    items[3]?.click();
+    expect(reported).toHaveBeenCalledOnce();
   });
 });

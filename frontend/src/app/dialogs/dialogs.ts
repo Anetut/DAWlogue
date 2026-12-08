@@ -10,6 +10,8 @@ import { ExternalSamplesDialog } from "./external-samples/external-samples-dialo
 import { ExternalSamplesDialogService } from "./external-samples/external-samples-dialog.service";
 import { DocumentDialog } from "./document/document-dialog";
 import { DocumentDialogService } from "./document/document-dialog.service";
+import { ProblemReportDialog } from "./problem-report/problem-report-dialog";
+import { ProblemReportDialogService } from "./problem-report/problem-report-dialog.service";
 import { RenameBranchDialog } from "./rename-branch/rename-branch-dialog";
 import { RenameBranchDialogService } from "./rename-branch/rename-branch-dialog.service";
 import { RestoreDialog } from "./restore/restore-dialog";
@@ -31,6 +33,7 @@ import { UnsavedChangesDialogService } from "./unsaved-changes/unsaved-changes-d
     DeleteVersionDialog,
     DocumentDialog,
     ExternalSamplesDialog,
+    ProblemReportDialog,
     RenameBranchDialog,
     RestoreDialog,
     SnapshotDialog,
@@ -49,4 +52,5 @@ export class Dialogs {
   protected readonly renameBranchDialog = inject(RenameBranchDialogService);
   protected readonly cleanupDialog = inject(CleanupDialogService);
   protected readonly deleteVersionDialog = inject(DeleteVersionDialogService);
+  protected readonly problemReportDialog = inject(ProblemReportDialogService);
 }

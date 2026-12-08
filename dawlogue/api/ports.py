@@ -13,6 +13,10 @@ class NativeDialogs(Protocol):
 
     def choose_save_path(self, suggested_file_name: str) -> Path | None: ...
 
+    def choose_image_files(self) -> list[Path]:
+        """Screenshots for a problem report; empty when the user cancels."""
+        ...
+
 
 class AbletonApp(Protocol):
     def is_running(self) -> bool: ...
@@ -21,6 +25,9 @@ class AbletonApp(Protocol):
 
 
 class LogFolder(Protocol):
+    @property
+    def folder(self) -> Path: ...
+
     def open(self) -> None:
         """Show the folder with the log files (in Explorer, Finder or the Linux file manager)."""
         ...
@@ -29,4 +36,17 @@ class LogFolder(Protocol):
 class PreviewServer(Protocol):
     def url_for(self, snapshot_id: str, version: str) -> str:
         """A link the <audio> player can stream from; `version` changes with each new preview."""
+        ...
+
+
+class SystemShell(Protocol):
+    """What the problem report needs from the operating system."""
+
+    def show_file(self, path: Path) -> None:
+        """Open the file's folder with the file selected (Explorer, Finder, file manager)."""
+        ...
+
+    def open_link(self, link: str) -> bool:
+        """Open a web address in the browser, or a mailto link in the email program; False when
+        nothing could open it."""
         ...

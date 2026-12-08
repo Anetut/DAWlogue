@@ -2,12 +2,14 @@ import json
 import logging
 import shutil
 from pathlib import Path
+from urllib.parse import unquote
 
 import pytest
 
 from dawlogue import __version__
 from dawlogue.api.frontend_api import FrontendApi
 from dawlogue.api.payloads import ProjectPayload
+from dawlogue.constants import PROBLEM_REPORT_EMAIL
 from dawlogue.errors import (
     DawlogueError,
     HistoryFromNewerAppError,
@@ -29,6 +31,7 @@ class FakeDialogs:
         self.next_folder: Path | None = None
         self.next_file: Path | None = None
         self.next_save_path: Path | None = None
+        self.next_images: list[Path] = []
         self.suggested_file_names: list[str] = []
 
     def choose_folder(self) -> Path | None:
@@ -40,6 +43,9 @@ class FakeDialogs:
     def choose_save_path(self, suggested_file_name: str) -> Path | None:
         self.suggested_file_names.append(suggested_file_name)
         return self.next_save_path
+
+    def choose_image_files(self) -> list[Path]:
+        return self.next_images
 
 
 class FakeAbletonApp:
@@ -54,6 +60,33 @@ class FakeAbletonApp:
 
     def open_set(self, set_path: Path) -> None:
         self.opened_sets.append(set_path)
+
+
+class FakeLogFolder:
+    """Stands in for the log folder: counts how often the app asked to open it."""
+
+    def __init__(self, folder: Path = Path("logs")) -> None:
+        self.folder = folder
+        self.opened = 0
+
+    def open(self) -> None:
+        self.opened += 1
+
+
+class FakeShell:
+    """Stands in for Explorer and the browser: remembers what the app asked them to do."""
+
+    def __init__(self) -> None:
+        self.can_open_links = True
+        self.shown_files: list[Path] = []
+        self.links: list[str] = []
+
+    def show_file(self, path: Path) -> None:
+        self.shown_files.append(path)
+
+    def open_link(self, link: str) -> bool:
+        self.links.append(link)
+        return self.can_open_links
 
 
 class FakePreviewServer:
@@ -634,14 +667,6 @@ def test_frontend_errors_are_logged(api: FrontendApi, caplog: pytest.LogCaptureF
     assert caplog.records[0].getMessage() == "TypeError: x is undefined\nat HistoryTree"
 
 
-class FakeLogFolder:
-    def __init__(self) -> None:
-        self.opened = 0
-
-    def open(self) -> None:
-        self.opened += 1
-
-
 def test_opens_the_log_folder(
     dialogs: FakeDialogs, ableton: FakeAbletonApp, settings_file: AppSettingsFile
 ) -> None:
@@ -658,3 +683,90 @@ def test_the_details_panel_stays_collapsed_across_starts(
     api.set_details_panel_collapsed(True)
     fresh_api = FrontendApi(AppSession(settings_file), dialogs, ableton, FakePreviewServer())
     assert fresh_api.get_layout() == {"isDetailsPanelCollapsed": True}
+
+
+@pytest.fixture
+def shell() -> FakeShell:
+    return FakeShell()
+
+
+@pytest.fixture
+def reporting_api(
+    dialogs: FakeDialogs,
+    ableton: FakeAbletonApp,
+    session: AppSession,
+    shell: FakeShell,
+    tmp_path: Path,
+) -> FrontendApi:
+    """The API with a log folder, a shell and a Downloads folder for problem reports."""
+    log_folder = tmp_path / "logs"
+    log_folder.mkdir()
+    (log_folder / "dawlogue.log").write_text("started", encoding="utf-8")
+    return FrontendApi(
+        session,
+        dialogs,
+        ableton,
+        FakePreviewServer(),
+        FakeLogFolder(log_folder),
+        shell,
+        tmp_path / "Downloads",
+    )
+
+
+def test_problem_report_info_names_the_address_and_the_version(reporting_api: FrontendApi) -> None:
+    info = reporting_api.get_problem_report_info()
+    assert info["emailAddress"] == PROBLEM_REPORT_EMAIL
+    assert info["setup"].startswith(f"DAWlogue {__version__}")
+
+
+def test_chosen_screenshots_are_returned_as_paths(
+    reporting_api: FrontendApi, dialogs: FakeDialogs, tmp_path: Path
+) -> None:
+    dialogs.next_images = [tmp_path / "a.png", tmp_path / "b.jpg"]
+    assert reporting_api.choose_report_screenshots() == [
+        str(tmp_path / "a.png"),
+        str(tmp_path / "b.jpg"),
+    ]
+
+
+def test_preparing_a_report_saves_it_and_shows_it_without_opening_an_email(
+    reporting_api: FrontendApi, shell: FakeShell, tmp_path: Path
+) -> None:
+    screenshot = tmp_path / "tree.png"
+    screenshot.write_bytes(b"png")
+    prepared = reporting_api.prepare_problem_report("The tree is empty", [str(screenshot)])
+    report_path = tmp_path / "Downloads" / prepared["fileName"]
+    assert report_path.is_file()
+    assert prepared["sizeBytes"] == report_path.stat().st_size
+    assert not prepared["isTooBigForEmail"]
+    assert shell.shown_files == [report_path]
+    assert shell.links == []
+
+
+def test_the_email_opens_in_gmail_and_asks_for_the_report_file(
+    reporting_api: FrontendApi, shell: FakeShell
+) -> None:
+    assert reporting_api.write_problem_email("gmail", "It froze", "DAWlogue-report.zip")
+    assert shell.links[0].startswith("https://mail.google.com/")
+    assert "Please attach DAWlogue-report.zip" in unquote(shell.links[0])
+
+
+def test_a_plain_email_has_no_report_file(
+    reporting_api: FrontendApi, shell: FakeShell, tmp_path: Path
+) -> None:
+    shell.can_open_links = False
+    assert not reporting_api.write_problem_email("email-program", "It froze", None)
+    assert "It froze" in unquote(shell.links[0])
+    assert "attach" not in unquote(shell.links[0])
+    assert not (tmp_path / "Downloads").exists()
+
+
+def test_an_unknown_email_service_is_refused(reporting_api: FrontendApi, shell: FakeShell) -> None:
+    with pytest.raises(DawlogueError, match="carrier pigeon"):
+        reporting_api.write_problem_email("carrier pigeon", "", None)
+    assert shell.links == []
+
+
+def test_problem_reports_need_the_desktop_tools(api: FrontendApi) -> None:
+    with pytest.raises(DawlogueError, match="not available"):
+        api.write_problem_email("gmail", "", None)

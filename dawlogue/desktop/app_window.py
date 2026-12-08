@@ -6,10 +6,12 @@ from dawlogue.api.frontend_api import FrontendApi
 from dawlogue.constants import APP_NAME
 from dawlogue.desktop.ableton_app import AbletonLiveApp
 from dawlogue.desktop.app_logging import configure_logging, default_log_folder, log_startup
+from dawlogue.desktop.downloads_folder import problem_report_folder
 from dawlogue.desktop.frontend_location import resolve_frontend_url
 from dawlogue.desktop.log_folder import FileManagerLogFolder
 from dawlogue.desktop.native_dialogs import PywebviewDialogs
 from dawlogue.desktop.preview_media_server import PreviewMediaServer
+from dawlogue.desktop.system_shell import DesktopShell
 from dawlogue.desktop.window_icon import use_own_taskbar_entry, window_icon_path
 from dawlogue.services.app_session import AppSession
 from dawlogue.services.preview_service import get_preview_file
@@ -34,7 +36,13 @@ def run_app(use_dev_server: bool = False) -> None:
         APP_NAME,
         url=resolve_frontend_url(use_dev_server),
         js_api=FrontendApi(
-            session, dialogs, AbletonLiveApp(), previews, FileManagerLogFolder(log_folder)
+            session,
+            dialogs,
+            AbletonLiveApp(),
+            previews,
+            FileManagerLogFolder(log_folder),
+            DesktopShell(),
+            problem_report_folder(),
         ),
         width=INITIAL_WINDOW_WIDTH,
         height=INITIAL_WINDOW_HEIGHT,

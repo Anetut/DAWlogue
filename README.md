@@ -59,7 +59,7 @@ python -m dawlogue
 3. Restore any version, or open it as a copy next to your project. Every new idea after a restore becomes its own branch.
 4. Attach an exported mix to a version to listen to it later.
 
-The full guide, including where the log file is when something goes wrong: [docs/USER_GUIDE.md](docs/USER_GUIDE.md). The app shows the same guide under **⋮ › How to use DAWlogue**.
+The full guide, including where the log file is and how to report a problem: [docs/USER_GUIDE.md](docs/USER_GUIDE.md). The app shows the same guide under **⋮ › How to use DAWlogue**.
 
 ## Development (live-reloading frontend)
 ```

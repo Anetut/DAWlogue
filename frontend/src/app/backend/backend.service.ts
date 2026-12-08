@@ -7,9 +7,12 @@ import type { CleanupResultPayload } from "./models/cleanup-result-payload";
 import type { CopiedPayload } from "./models/copied-payload";
 import type { DeletedPayload } from "./models/deleted-payload";
 import type { DeletionPlanPayload } from "./models/deletion-plan-payload";
+import type { EmailService } from "./models/email-service";
 import type { ExternalSamplePayload } from "./models/external-sample-payload";
 import type { LayoutPayload } from "./models/layout-payload";
 import type { PendingSnapshotPayload } from "./models/pending-snapshot-payload";
+import type { PreparedReportPayload } from "./models/prepared-report-payload";
+import type { ProblemReportInfoPayload } from "./models/problem-report-info-payload";
 import type { ProjectPayload } from "./models/project-payload";
 import type { PythonApi } from "./models/python-api";
 import type { RecentProjectPayload } from "./models/recent-project-payload";
@@ -32,6 +35,36 @@ export class BackendService {
   /** Show the folder with the log files (Explorer, Finder or the Linux file manager). */
   async openLogFolder(): Promise<void> {
     await this.call((api) => api.open_log_folder());
+  }
+
+  /** Where problem reports go, and the setup details every report includes. */
+  getProblemReportInfo(): Promise<ProblemReportInfoPayload> {
+    return this.call((api) => api.get_problem_report_info());
+  }
+
+  /** Pick screenshots for a problem report; empty when cancelled. */
+  chooseReportScreenshots(): Promise<string[]> {
+    return this.call((api) => api.choose_report_screenshots());
+  }
+
+  /** Save the report zip and show it in its folder. */
+  prepareProblemReport(
+    description: string,
+    screenshotPaths: string[],
+  ): Promise<PreparedReportPayload> {
+    return this.call((api) => api.prepare_problem_report(description, screenshotPaths));
+  }
+
+  /**
+   * Open a new email to the report address in Gmail, Outlook.com or the email program, asking for
+   * the report file when there is one. False: nothing could open it.
+   */
+  writeProblemEmail(
+    service: EmailService,
+    description: string,
+    reportFileName: string | null,
+  ): Promise<boolean> {
+    return this.call((api) => api.write_problem_email(service, description, reportFileName));
   }
 
   getAppInfo(): Promise<AppInfo> {

@@ -26,3 +26,9 @@ FILE_SUFFIXES_EXCLUDED_FROM_SNAPSHOTS = frozenset({".asd"})
 FILE_NAMES_EXCLUDED_FROM_SNAPSHOTS = frozenset({"desktop.ini", "thumbs.db", ".ds_store"})
 
 PREVIEW_AUDIO_SUFFIXES = frozenset({".wav", ".mp3", ".flac", ".ogg", ".aif", ".aiff", ".m4a"})
+
+# "Report a problem": where reports go. A throwaway inbox for the test group; change it only here.
+PROBLEM_REPORT_EMAIL = "test.testovicit@gmail.com"
+PROBLEM_REPORT_IMAGE_SUFFIXES = frozenset({".png", ".jpg", ".jpeg", ".gif", ".webp", ".bmp"})
+# Most email services refuse attachments over about 25 MB; warn a little before that.
+PROBLEM_REPORT_EMAIL_SIZE_LIMIT_BYTES = 20 * 1024 * 1024

@@ -6,6 +6,7 @@
 - **Your project's history**, in a hidden `.dawlogue` folder inside each project you open: copies of the project's files as they were in each version, the names and notes you give versions, the change summaries, and audio previews you attach.
 - **App settings**, in `%APPDATA%\DAWlogue` on Windows, `~/Library/Application Support/DAWlogue` on macOS and `~/.config/DAWlogue` on Linux: the folders of your last 10 projects, whether to reopen the last one, and whether the details panel is collapsed.
 - **A log file**, in the `logs` folder next to the settings: what the app did and any errors, including the names of your project files and folders. At most six files of 1 MB are kept; older lines are deleted automatically.
+- **Problem reports**, only when you make one with **⋮ › Report a problem…**: a zip in your Downloads folder with what you wrote, the screenshots you added, the log files, and the versions of the app, your system and Ableton Live. It stays there until you delete it.
 
 ## What DAWlogue sends
 Nothing. The app does not connect to the internet. To play audio previews it runs a small server that only accepts connections from your own computer (127.0.0.1) and only with a secret that changes every time the app starts.
@@ -13,7 +14,7 @@ Nothing. The app does not connect to the internet. To play audio previews it run
 The app's window is drawn by a component of your operating system (Microsoft Edge WebView2 on Windows, WebKit on macOS and Linux). DAWlogue only shows its own built-in pages in it, never web pages, but that component follows the privacy settings of its maker and your system.
 
 ## Sharing
-Data leaves your computer only when you move it yourself: for example when you copy a project folder (its `.dawlogue` history goes with it), use **Download preview…**, or send someone your log file.
+Data leaves your computer only when you move it yourself: for example when you copy a project folder (its `.dawlogue` history goes with it), use **Download preview…**, or send someone your log file. **Report a problem…** opens a new email to the app's report address in Gmail or Outlook.com in your browser, or in your email program, whichever you choose; it is sent only if you press Send, with only what you attach.
 
 ## Removing your data
 - **One version or unused data:** **Delete this version…** or **⋮ › Clean up history…** in the app.

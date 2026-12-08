@@ -1,0 +1,32 @@
+"""Show a file in Explorer, Finder or the Linux file manager, and open links."""
+
+import subprocess
+import sys
+import webbrowser
+from pathlib import Path
+
+from dawlogue.desktop.default_app import open_with_default_app
+from dawlogue.errors import DawlogueError
+
+
+class DesktopShell:
+    """Implements api.ports.SystemShell."""
+
+    def show_file(self, path: Path) -> None:
+        if sys.platform == "win32":
+            # Explorer reports exit code 1 even when it worked, so its result is not checked.
+            subprocess.Popen(["explorer", f"/select,{path}"])
+        elif sys.platform == "darwin":
+            try:
+                subprocess.run(["open", "-R", str(path)], capture_output=True, check=True)
+            except (OSError, subprocess.CalledProcessError) as error:
+                raise DawlogueError(f"Could not show '{path.name}' in Finder.") from error
+        else:
+            # Linux file managers have no common way to select a file: open its folder.
+            open_with_default_app(path.parent)
+
+    def open_link(self, link: str) -> bool:
+        # Web addresses go to the default browser, mailto links to the email program set up for
+        # them. True only means the system took the link: on Windows a mailto link can start an
+        # email program that never shows a window, which is why the browser is offered first.
+        return webbrowser.open(link)

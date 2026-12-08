@@ -60,6 +60,21 @@
   />
 }
 
+@if (problemReportDialog.state(); as reportState) {
+  <app-problem-report-dialog
+    [state]="reportState"
+    (describe)="problemReportDialog.describe($event)"
+    (addScreenshots)="problemReportDialog.addScreenshots()"
+    (removeScreenshot)="problemReportDialog.removeScreenshot($event)"
+    (prepareReport)="problemReportDialog.prepareReport()"
+    (choosePlainEmail)="problemReportDialog.choosePlainEmail()"
+    (writeEmail)="problemReportDialog.writeEmail($event)"
+    (copyAddress)="problemReportDialog.copyAddress()"
+    (back)="problemReportDialog.back()"
+    (closed)="problemReportDialog.close()"
+  />
+}
+
 @if (documentDialog.state(); as documentState) {
   <app-document-dialog
     [title]="documentState.title"

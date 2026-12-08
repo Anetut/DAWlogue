@@ -32,6 +32,7 @@ export class HeaderBar {
   private static readonly LOG_FOLDER_ITEM_ID = "log-folder";
   private static readonly USER_GUIDE_ITEM_ID = "user-guide";
   private static readonly LICENSE_ITEM_ID = "license";
+  private static readonly REPORT_PROBLEM_ITEM_ID = "report-problem";
 
   readonly appInfo = input<AppInfo | null>(null);
   readonly project = input<ProjectPayload | null>(null);
@@ -47,6 +48,7 @@ export class HeaderBar {
   readonly openLogFolder = output();
   readonly openUserGuide = output();
   readonly openLicenseAndPrivacy = output();
+  readonly reportProblem = output();
 
   protected readonly moreItems = computed((): MenuItem[] => [
     ...(this.project()
@@ -74,6 +76,11 @@ export class HeaderBar {
       id: HeaderBar.LOG_FOLDER_ITEM_ID,
       label: "Open log folder",
       detail: "What the app did, to look at when something went wrong",
+    },
+    {
+      id: HeaderBar.REPORT_PROBLEM_ITEM_ID,
+      label: "Report a problem…",
+      detail: "Email what went wrong, with the logs and screenshots",
     },
   ]);
 
@@ -124,5 +131,6 @@ export class HeaderBar {
     else if (itemId === HeaderBar.LOG_FOLDER_ITEM_ID) this.openLogFolder.emit();
     else if (itemId === HeaderBar.USER_GUIDE_ITEM_ID) this.openUserGuide.emit();
     else if (itemId === HeaderBar.LICENSE_ITEM_ID) this.openLicenseAndPrivacy.emit();
+    else if (itemId === HeaderBar.REPORT_PROBLEM_ITEM_ID) this.reportProblem.emit();
   }
 }
