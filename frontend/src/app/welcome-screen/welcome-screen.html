@@ -37,7 +37,7 @@
             [title]="'Remove ' + project.name + ' from this list'"
             (click)="removeRecentProject.emit(project.folder)"
           >
-            ×
+            <app-icon name="close" />
           </button>
         </li>
       }

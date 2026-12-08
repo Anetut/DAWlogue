@@ -13,7 +13,7 @@
       (removed)="removeRecentProject.emit($event)"
     >
       <span class="project-name">{{ project.name }}</span>
-      <span class="chevron" aria-hidden="true">▾</span>
+      <app-icon class="chevron" name="chevron-down" />
     </app-menu-button>
   }
 </div>
@@ -41,7 +41,8 @@
     title="Snapshots cannot save these files. Click to see them and how to fix it."
     (click)="viewExternalSamples.emit()"
   >
-    ⚠ {{ text }}
+    <app-icon name="warning" />
+    {{ text }}
   </button>
 }
 

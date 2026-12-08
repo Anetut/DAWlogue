@@ -99,7 +99,7 @@ describe("HistoryTree", () => {
     expect(selected).not.toHaveBeenCalled();
     fixture.componentRef.setInput("playingSnapshotId", "s1");
     await fixture.whenStable();
-    expect(play?.querySelectorAll(".play-icon rect")).toHaveLength(2); // the pause bars
+    expect(play?.querySelector(".play-icon")?.getAttribute("data-icon")).toBe("pause");
     expect(play?.getAttribute("aria-label")).toBe("Pause preview of v1.0");
   });
 

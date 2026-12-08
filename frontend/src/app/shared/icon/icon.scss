@@ -1,0 +1,10 @@
+:host {
+  display: inline-block;
+  flex-shrink: 0;
+  width: 1em;
+  height: 1em;
+  vertical-align: -0.125em;
+  background-color: currentcolor;
+  -webkit-mask: var(--icon-url) center / contain no-repeat; // WebKit on macOS and Linux
+  mask: var(--icon-url) center / contain no-repeat;
+}

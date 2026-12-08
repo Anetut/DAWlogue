@@ -103,16 +103,8 @@
                 (keydown.enter)="$event.stopPropagation()"
                 (keydown.space)="$event.stopPropagation()"
               >
-                <!-- Drawn rather than typed: the ▶ and ❚❚ characters sit off-center in most fonts. -->
-                <svg class="play-icon" viewBox="0 0 10 10" aria-hidden="true">
-                  @if (isPlaying) {
-                    <rect x="2" y="1.5" width="2.2" height="7" rx="0.4" />
-                    <rect x="5.8" y="1.5" width="2.2" height="7" rx="0.4" />
-                  } @else {
-                    <!-- A triangle's visual center is left of its box's center: shifted right. -->
-                    <path d="M3 1.5 L8.8 5 L3 8.5 Z" />
-                  }
-                </svg>
+                <!-- SVGs rather than ▶ and ❚❚, which sit off-center in most fonts. -->
+                <app-icon class="play-icon" [name]="isPlaying ? 'pause' : 'play'" />
               </button>
             }
             <span class="time">{{ card.relativeTime }}</span>

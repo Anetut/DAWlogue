@@ -8,7 +8,7 @@
   [title]="label()"
   (click)="toggle()"
 >
-  <ng-content>⋮</ng-content>
+  <ng-content><app-icon name="more" /></ng-content>
 </button>
 
 @if (isOpen()) {
@@ -31,9 +31,13 @@
           class="menu-item"
           role="menuitem"
           [disabled]="menuItem.isDisabled"
-          [title]="menuItem.detail ?? ''"
+          [class.menu-item--with-icon]="menuItem.icon"
+          [title]="menuItem.hint ?? menuItem.detail ?? ''"
           (click)="choose(menuItem)"
         >
+          @if (menuItem.icon; as icon) {
+            <app-icon class="menu-item-icon" [name]="icon" />
+          }
           <span class="menu-item-label">{{ menuItem.label }}</span>
           @if (menuItem.detail) {
             <span class="menu-item-detail">{{ menuItem.detail }}</span>
@@ -49,7 +53,7 @@
             [title]="removeLabel"
             (click)="remove(menuItem)"
           >
-            ×
+            <app-icon name="close" />
           </button>
         }
       </div>

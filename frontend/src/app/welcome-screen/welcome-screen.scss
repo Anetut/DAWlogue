@@ -75,13 +75,15 @@
 }
 
 .remove {
+  display: grid;
+  place-items: center;
   width: 32px;
   border: none;
   border-radius: var(--radius-small);
   background: transparent;
   color: var(--color-text-muted);
   font: inherit;
-  font-size: 1.1rem;
+  font-size: 0.9rem;
   cursor: pointer;
 
   &:hover {

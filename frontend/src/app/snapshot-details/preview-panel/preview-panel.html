@@ -12,15 +12,7 @@
           [title]="isPlaying() ? 'Pause' : 'Play'"
           (click)="togglePlayback()"
         >
-          <!-- The same drawn icons as the tree's ▶/❚❚ button. -->
-          <svg class="play-pause-icon" viewBox="0 0 10 10" aria-hidden="true">
-            @if (isPlaying()) {
-              <rect x="2" y="1.5" width="2.2" height="7" rx="0.4" />
-              <rect x="5.8" y="1.5" width="2.2" height="7" rx="0.4" />
-            } @else {
-              <path d="M3 1.5 L8.8 5 L3 8.5 Z" />
-            }
-          </svg>
+          <app-icon class="play-pause-icon" [name]="isPlaying() ? 'pause' : 'play'" />
         </button>
         <input
           type="range"

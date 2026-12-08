@@ -38,7 +38,7 @@
         [title]="isCollapsed ? 'Show details' : 'Hide details'"
         (click)="actions.toggleDetailsPanel()"
       >
-        {{ isCollapsed ? "‹" : "›" }}
+        <app-icon [name]="isCollapsed ? 'chevron-left' : 'chevron-right'" />
       </button>
       @if (isCollapsed) {
         <!-- The whole strip opens the panel again; it shows which version is selected. -->

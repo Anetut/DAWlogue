@@ -4,6 +4,7 @@ import type { AppInfo } from "../backend/models/app-info";
 import type { ProjectPayload } from "../backend/models/project-payload";
 import type { RecentProjectPayload } from "../backend/models/recent-project-payload";
 import { ProjectUtils } from "../project/utils/project.utils";
+import { Icon } from "../shared/icon/icon";
 import { MenuButton } from "../shared/menu-button/menu-button";
 import type { MenuItem } from "../shared/menu-button/models/menu-item";
 import { FormatUtils } from "../shared/utils/format.utils";
@@ -17,7 +18,7 @@ import { ProjectSwitcherUtils } from "./utils/project-switcher.utils";
  */
 @Component({
   selector: "app-header-bar",
-  imports: [MenuButton],
+  imports: [Icon, MenuButton],
   templateUrl: "./header-bar.html",
   styleUrl: "./header-bar.scss",
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -50,39 +51,59 @@ export class HeaderBar {
   readonly openLicenseAndPrivacy = output();
   readonly reportProblem = output();
 
-  protected readonly moreItems = computed((): MenuItem[] => [
-    ...(this.project()
-      ? [
-          { id: HeaderBar.CLEAN_UP_ITEM_ID, label: "Clean up history…" },
-          {
-            id: HeaderBar.CLOSE_PROJECT_ITEM_ID,
-            label: "Close project",
-            detail: "Back to the start screen; nothing on disk changes",
-          },
-        ]
-      : []),
+  /** Only while a project is open. */
+  private static readonly PROJECT_ITEMS: MenuItem[] = [
+    {
+      id: HeaderBar.CLEAN_UP_ITEM_ID,
+      label: "Clean up history…",
+      icon: "clean-up",
+      hint: "Delete versions you no longer need, to free disk space",
+    },
+    {
+      id: HeaderBar.CLOSE_PROJECT_ITEM_ID,
+      label: "Close project",
+      icon: "close-project",
+      hint: "Back to the start screen; nothing on disk changes",
+    },
+  ];
+  /** Always: help first, then what to do when something went wrong. */
+  private static readonly HELP_ITEMS: MenuItem[] = [
     {
       id: HeaderBar.USER_GUIDE_ITEM_ID,
       label: "How to use DAWlogue",
-      detail: "The user guide, step by step",
-      hasDividerBefore: this.project() !== null,
+      icon: "user-guide",
+      hint: "The user guide, step by step",
     },
     {
       id: HeaderBar.LICENSE_ITEM_ID,
       label: "License and privacy",
-      detail: "What you may do with the app, and what it stores",
+      icon: "license",
+      hint: "What you may do with the app, and what it stores",
     },
     {
       id: HeaderBar.LOG_FOLDER_ITEM_ID,
       label: "Open log folder",
-      detail: "What the app did, to look at when something went wrong",
+      icon: "log-folder",
+      hint: "What the app did, to look at when something went wrong",
+      hasDividerBefore: true,
     },
     {
       id: HeaderBar.REPORT_PROBLEM_ITEM_ID,
       label: "Report a problem…",
-      detail: "Email what went wrong, with the logs and screenshots",
+      icon: "report-problem",
+      hint: "Email what went wrong, with the logs and screenshots",
     },
-  ]);
+  ];
+
+  protected readonly moreItems = computed((): MenuItem[] => {
+    if (!this.project()) return HeaderBar.HELP_ITEMS;
+    const [firstHelpItem, ...otherHelpItems] = HeaderBar.HELP_ITEMS;
+    return [
+      ...HeaderBar.PROJECT_ITEMS,
+      ...(firstHelpItem ? [{ ...firstHelpItem, hasDividerBefore: true }] : []),
+      ...otherHelpItems,
+    ];
+  });
 
   protected readonly switcherItems = computed(() =>
     ProjectSwitcherUtils.menuItems(this.recentProjects()),

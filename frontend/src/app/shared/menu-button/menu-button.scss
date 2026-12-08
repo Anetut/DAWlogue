@@ -12,7 +12,7 @@
   background: transparent;
   color: var(--color-text-muted);
   font: inherit;
-  font-size: 1.2rem;
+  font-size: 1.1rem;
   line-height: 1;
   cursor: pointer;
 
@@ -82,6 +82,28 @@
   }
 }
 
+// An icon on the left, the label next to it: a grid, so a detail line sits under the label.
+.menu-item--with-icon {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  align-items: center;
+  column-gap: 10px;
+
+  .menu-item-detail {
+    grid-column: 2;
+  }
+}
+
+.menu-item-icon {
+  color: var(--color-text-muted);
+  font-size: 1rem;
+}
+
+.menu-item:hover .menu-item-icon,
+.menu-item:focus-visible .menu-item-icon {
+  color: var(--color-text);
+}
+
 .menu-item-detail {
   overflow: hidden;
   text-overflow: ellipsis;
@@ -90,13 +112,15 @@
 }
 
 .remove {
+  display: grid;
+  place-items: center;
   width: 28px;
   border: none;
   border-radius: var(--radius-small);
   background: transparent;
   color: var(--color-text-muted);
   font: inherit;
-  font-size: 1.1rem;
+  font-size: 0.9rem;
   cursor: pointer;
 
   &:hover,

@@ -11,6 +11,7 @@ import {
 
 import type { SnapshotPayload } from "../../backend/models/snapshot-payload";
 import { PreviewPlaybackService } from "../../preview-playback/preview-playback.service";
+import { Icon } from "../../shared/icon/icon";
 import { MenuButton } from "../../shared/menu-button/menu-button";
 import type { MenuItem } from "../../shared/menu-button/models/menu-item";
 import { FormatUtils } from "../../shared/utils/format.utils";
@@ -24,7 +25,7 @@ import { FormatUtils } from "../../shared/utils/format.utils";
  */
 @Component({
   selector: "app-preview-panel",
-  imports: [MenuButton],
+  imports: [Icon, MenuButton],
   templateUrl: "./preview-panel.html",
   styleUrl: "./preview-panel.scss",
   changeDetection: ChangeDetectionStrategy.OnPush,

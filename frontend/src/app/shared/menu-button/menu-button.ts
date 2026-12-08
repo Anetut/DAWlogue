@@ -13,17 +13,19 @@ import {
   viewChildren,
 } from "@angular/core";
 
+import { Icon } from "../icon/icon";
 import type { MenuAlignment } from "./models/menu-alignment";
 import type { MenuItem } from "./models/menu-item";
 
 /**
- * A button that opens a short list of actions: ⋮ by default, or whatever is put inside it
- * (`<app-menu-button>Song ▾</app-menu-button>`). Works like a native menu: the first item gets
+ * A button that opens a short list of actions: a ⋮ icon by default, or whatever is put inside it
+ * (`<app-menu-button>Song <app-icon name="chevron-down" /></app-menu-button>`). Works like a native menu: the first item gets
  * focus, arrow keys move, Enter chooses, Escape or a click elsewhere closes. Items with a
  * `removeLabel` get a × that emits `removed`; the menu stays open for the updated list.
  */
 @Component({
   selector: "app-menu-button",
+  imports: [Icon],
   templateUrl: "./menu-button.html",
   styleUrl: "./menu-button.scss",
   changeDetection: ChangeDetectionStrategy.OnPush,

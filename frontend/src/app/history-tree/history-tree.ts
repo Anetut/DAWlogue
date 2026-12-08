@@ -1,6 +1,7 @@
 import { ChangeDetectionStrategy, Component, computed, input, output, signal } from "@angular/core";
 
 import type { ProjectPayload } from "../backend/models/project-payload";
+import { Icon } from "../shared/icon/icon";
 import { KeyboardUtils } from "../shared/utils/keyboard.utils";
 import { GraphGeometryUtils } from "./utils/graph-geometry.utils";
 import { SnapshotCardUtils } from "./utils/snapshot-card.utils";
@@ -13,6 +14,7 @@ import { SnapshotCardUtils } from "./utils/snapshot-card.utils";
  */
 @Component({
   selector: "app-history-tree",
+  imports: [Icon],
   templateUrl: "./history-tree.html",
   styleUrl: "./history-tree.scss",
   changeDetection: ChangeDetectionStrategy.OnPush,

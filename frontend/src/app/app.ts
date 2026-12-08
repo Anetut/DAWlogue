@@ -18,6 +18,7 @@ import { PreviewPlaybackService } from "./preview-playback/preview-playback.serv
 import { ProjectActions } from "./project/project-actions";
 import { ProjectStore } from "./project/project.store";
 import { WorkingStatusWatcher } from "./project/working-status-watcher.service";
+import { Icon } from "./shared/icon/icon";
 import { LoadingIndicator } from "./shared/loading-indicator/loading-indicator";
 import { Toasts } from "./shared/toasts/toasts";
 import { KeyboardUtils } from "./shared/utils/keyboard.utils";
@@ -34,6 +35,7 @@ import { WelcomeScreen } from "./welcome-screen/welcome-screen";
     Dialogs,
     HeaderBar,
     HistoryTree,
+    Icon,
     LoadingIndicator,
     SnapshotDetails,
     Toasts,

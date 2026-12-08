@@ -43,7 +43,8 @@ describe("HeaderBar", () => {
     const chip = (fixture.nativeElement as HTMLElement).querySelector<HTMLElement>(
       ".external-samples",
     );
-    expect(chip?.textContent.trim()).toBe("⚠ 3 samples outside the project");
+    expect(chip?.textContent.trim()).toBe("3 samples outside the project");
+    expect(chip?.querySelector("app-icon")?.getAttribute("data-icon")).toBe("warning");
     chip?.click();
     expect(viewed).toHaveBeenCalledOnce();
   });
@@ -244,6 +245,10 @@ describe("HeaderBar", () => {
       "Open log folder",
       "Report a problem…",
     ]);
+    // Each item is an icon and a short title; what it does shows only on hover.
+    expect(items[3]?.querySelector("app-icon")?.getAttribute("data-icon")).toBe("report-problem");
+    expect(items[3]?.title).toBe("Email what went wrong, with the logs and screenshots");
+    expect(items[3]?.querySelector(".menu-item-detail")).toBeNull();
     items[2]?.click();
     expect(opened).toHaveBeenCalledOnce();
     items[3]?.click();
