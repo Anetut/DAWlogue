@@ -11,9 +11,9 @@ PACKAGE_ROOT = Path(__file__).resolve().parent.parent / "dawlogue"
 # Each layer may import only from the layers listed here (plus shared constants/errors).
 ALLOWED_LAYER_IMPORTS = {
     "core": set(),
-    "als": {"core"},
+    "daws": {"core"},
     "storage": {"core"},
-    "services": {"core", "als", "storage"},
+    "services": {"core", "daws", "storage"},
     "api": {"core", "services"},
     # desktop is the composition root: it wires services into the api and the window.
     "desktop": {"api", "services", "core"},

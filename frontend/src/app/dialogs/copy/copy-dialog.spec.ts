@@ -9,7 +9,8 @@ async function renderDialog(state: Partial<CopyDialogState> = {}) {
     label: "v1.0",
     folder: "D:/Copies/Song Project v1.0",
     mainSetPath: "D:/Copies/Song Project v1.0/Song.als",
-    isAbletonRunning: false,
+    dawShortName: "Ableton",
+    isDawRunning: false,
     isBusy: false,
     errorMessage: null,
     ...state,
@@ -27,14 +28,15 @@ describe("CopyDialog", () => {
   });
 
   it("explains Live's question when Live is open", async () => {
-    const { page } = await renderDialog({ isAbletonRunning: true });
+    const { page } = await renderDialog({ isDawRunning: true });
     expect(page.querySelector(".hint")?.textContent).toContain("choose Save");
   });
 
-  it("opens the copy in Ableton on submit", async () => {
+  it("opens the copy in the project's DAW on submit", async () => {
     const { dialog, page } = await renderDialog();
+    expect(page.querySelector("button[type=submit]")?.textContent).toContain("Open in Ableton");
     const opened = vi.fn();
-    dialog.openInAbleton.subscribe(opened);
+    dialog.openInDaw.subscribe(opened);
     page.querySelector("form")?.dispatchEvent(new Event("submit", { cancelable: true }));
     expect(opened).toHaveBeenCalledOnce();
   });

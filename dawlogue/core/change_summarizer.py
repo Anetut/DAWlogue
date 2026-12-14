@@ -20,7 +20,7 @@ from dawlogue.core.models.change_summary import ChangeSummary
 from dawlogue.core.models.file_manifest import FileChanges
 from dawlogue.core.models.project_summary import ProjectSummary
 
-SAVED_AGAIN_LINE = "Saved again in Live, but nothing the app tracks changed"
+SAVED_AGAIN_LINE = "Set saved again, but nothing the app tracks changed"
 
 
 def summarize_changes(
@@ -30,7 +30,7 @@ def summarize_changes(
     main_set_path: str | None = None,
     collected_samples: Mapping[str, str] | None = None,
 ) -> ChangeSummary:
-    """Combine musical (from .als) and file-level differences into one summary.
+    """Combine musical (from the set file) and file-level differences into one summary.
 
     `collected_samples` maps samples that were outside the project to their identical copies now
     inside it (Live's Collect All and Save), so they read as collected rather than replaced.
@@ -69,7 +69,7 @@ def describe_musical_changes(
     newer: ProjectSummary,
     collected_samples: Mapping[str, str] | None = None,
 ) -> list[str]:
-    """Only what the .als says: empty when the two sets sound and look the same."""
+    """Only what the set file says: empty when the two sets sound and look the same."""
     return [
         *describe_tempo_change(older, newer),
         *describe_time_signature_change(older, newer),

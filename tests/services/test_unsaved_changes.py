@@ -55,6 +55,4 @@ def test_saving_again_without_changes_is_described_as_such(
     song_project.save_set_again()
     unsaved = describe_unsaved_changes(repository)
     assert unsaved.is_modified
-    assert unsaved.change_summary.lines == (
-        "Saved again in Live, but nothing the app tracks changed",
-    )
+    assert unsaved.change_summary.lines == ("Set saved again, but nothing the app tracks changed",)

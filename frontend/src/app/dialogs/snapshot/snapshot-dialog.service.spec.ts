@@ -36,6 +36,7 @@ describe("SnapshotDialogService", () => {
     expect(dialog.state()).toEqual({
       suggestedLabel: "v1.1",
       headLabel: "v1.0",
+      dawShortName: "Ableton",
       isModified: true,
       changeSummary: ["Tempo 120 → 124 BPM"],
       matchingVersion: null,

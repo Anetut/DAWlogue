@@ -23,7 +23,7 @@ export class TestPayloads {
       isTip: true,
       changeSummary: ["First snapshot: 1 track, 120 BPM, 1 file"],
       mainSetPath: "Song.als",
-      liveVersion: "Ableton Live 12.1",
+      savedWith: "Ableton Live 12.1",
       tempoBpm: 120,
       trackCount: 1,
       fileCount: 1,
@@ -55,6 +55,7 @@ export class TestPayloads {
     return {
       name: "Song Project",
       folder: "C:/Music/Song Project",
+      daw: { name: "Ableton Live", shortName: "Ableton" },
       laneCount: 1,
       unreadableSnapshotRecords: [],
       snapshots: [TestPayloads.snapshot()],

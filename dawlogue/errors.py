@@ -5,8 +5,8 @@ class DawlogueError(Exception):
     """Base class for all expected, user-facing errors."""
 
 
-class NotAnAbletonProjectError(DawlogueError):
-    """The chosen folder does not contain an Ableton Live Set (.als)."""
+class NotADawProjectError(DawlogueError):
+    """The chosen folder holds no set of a supported DAW (and no history)."""
 
 
 class HistoryStoreError(DawlogueError):
@@ -17,8 +17,8 @@ class HistoryFromNewerAppError(DawlogueError):
     """The history was written by a newer app version; reading or writing it could damage it."""
 
 
-class InvalidAbletonSetError(DawlogueError):
-    """An .als file could not be decompressed or parsed."""
+class InvalidSetError(DawlogueError):
+    """A DAW's set file could not be read or parsed."""
 
 
 class InvalidVersionLabelError(DawlogueError):

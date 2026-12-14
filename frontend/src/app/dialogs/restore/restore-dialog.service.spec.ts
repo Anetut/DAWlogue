@@ -6,7 +6,7 @@ import { TestPayloads } from "../../testing/test-payloads";
 import { RestoreDialogService } from "./restore-dialog.service";
 
 describe("RestoreDialogService", () => {
-  const backend = { restoreSnapshot: vi.fn(), isAbletonRunning: vi.fn(), openWorkingSet: vi.fn() };
+  const backend = { restoreSnapshot: vi.fn(), isDawRunning: vi.fn(), openWorkingSet: vi.fn() };
   const older = TestPayloads.snapshot({ id: "s1", label: "v1.0", row: 1 });
   const newer = TestPayloads.snapshot({ id: "s2", label: "v1.1", parentId: "s1", row: 0 });
   let store: ProjectStore;
@@ -19,7 +19,7 @@ describe("RestoreDialogService", () => {
     dialog = TestBed.inject(RestoreDialogService);
     const status = TestPayloads.status({ headSnapshotId: "s2", isModified: true });
     store.setProject(TestPayloads.project({ snapshots: [newer, older], status }), "s2");
-    backend.isAbletonRunning.mockResolvedValue(true);
+    backend.isDawRunning.mockResolvedValue(true);
   });
 
   async function restoreOlder(): Promise<void> {
@@ -38,8 +38,9 @@ describe("RestoreDialogService", () => {
     expect(dialog.state()).toEqual({
       snapshotId: "s1",
       label: "v1.0",
+      dawShortName: "Ableton",
       isModified: true,
-      isAbletonRunning: true,
+      isDawRunning: true,
       isBusy: false,
       errorMessage: null,
       outcome: null,
@@ -47,9 +48,9 @@ describe("RestoreDialogService", () => {
   });
 
   it("does not warn about Ableton when that check fails", async () => {
-    backend.isAbletonRunning.mockRejectedValue(new Error("no process list"));
+    backend.isDawRunning.mockRejectedValue(new Error("no process list"));
     await dialog.open("s1");
-    expect(dialog.state()?.isAbletonRunning).toBe(false);
+    expect(dialog.state()?.isDawRunning).toBe(false);
   });
 
   it("restores, selects the restored version and says where unsnapshotted changes went", async () => {
@@ -63,7 +64,7 @@ describe("RestoreDialogService", () => {
 
   it("opens the restored set in Ableton and closes", async () => {
     await restoreOlder();
-    await dialog.openInAbleton();
+    await dialog.openInDaw();
     expect(backend.openWorkingSet).toHaveBeenCalledOnce();
     expect(dialog.state()).toBeNull();
   });

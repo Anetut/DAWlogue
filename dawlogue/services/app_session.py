@@ -5,7 +5,7 @@ from pathlib import Path
 
 from dawlogue.errors import (
     DawlogueError,
-    NotAnAbletonProjectError,
+    NotADawProjectError,
     ProjectInUseError,
     ProjectNotOpenError,
 )
@@ -34,7 +34,7 @@ class AppSession:
     @property
     def repository(self) -> ProjectRepository:
         if self._repository is None:
-            raise ProjectNotOpenError("Open an Ableton project folder first.")
+            raise ProjectNotOpenError("Open a project folder first.")
         return self._repository
 
     @property
@@ -55,7 +55,7 @@ class AppSession:
 
     def open_recent_project(self, project_folder: Path) -> ProjectRepository:
         if not project_folder.is_dir():
-            raise NotAnAbletonProjectError(
+            raise NotADawProjectError(
                 f"'{project_folder.name}' is no longer in {project_folder.parent}. It may have "
                 "been moved, renamed or deleted, or its drive is not connected."
             )

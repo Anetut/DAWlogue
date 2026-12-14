@@ -23,6 +23,7 @@ def clip_lines(old: tuple[ClipSummary, ...], new: tuple[ClipSummary, ...]) -> li
         make_track(clip_count=len(old), arrangement_clips=old),
         make_track(clip_count=len(new), arrangement_clips=new),
         "'Vox'",
+        rendered_sample_paths={CONSOLIDATED_SAMPLE},
     )
 
 

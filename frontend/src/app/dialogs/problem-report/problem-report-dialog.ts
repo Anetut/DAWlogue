@@ -34,7 +34,7 @@ export class ProblemReportDialog {
       name: ProblemReportDialog.fileName(path),
     })),
   );
-  /** App version, system and Live version, one per line; empty until Python has answered. */
+  /** App version, system and what the set was saved with, one per line; empty until Python has answered. */
   protected readonly setupLines = computed(() => this.state().setup?.split("\n") ?? []);
   protected readonly reportSize = computed(() => {
     const report = this.state().preparedReport;

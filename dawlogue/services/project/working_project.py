@@ -9,6 +9,7 @@ import functools
 from dataclasses import dataclass
 from pathlib import Path
 
+from dawlogue.core.daw import DawFormat
 from dawlogue.core.models.file_manifest import FileManifest
 from dawlogue.core.models.project_summary import ProjectSummary
 from dawlogue.services.project.project_repository import ProjectRepository
@@ -19,6 +20,7 @@ from dawlogue.services.set_summaries import read_set_summary_by_content
 @dataclass(frozen=True)
 class WorkingProject:
     folder: Path
+    daw: DawFormat
     files: list[ScannedFile]
     manifest: FileManifest  # path → content hash of every file in `files`
     main_set: ScannedFile | None  # the set saved most recently
@@ -26,14 +28,15 @@ class WorkingProject:
     @classmethod
     def read(cls, repository: ProjectRepository) -> "WorkingProject":
         files = repository.scan_working_files()
-        return cls.from_files(repository.project_folder, files, repository.working_manifest(files))
+        return cls.from_files(repository, files, repository.working_manifest(files))
 
     @classmethod
     def from_files(
-        cls, folder: Path, files: list[ScannedFile], manifest: FileManifest
+        cls, repository: ProjectRepository, files: list[ScannedFile], manifest: FileManifest
     ) -> "WorkingProject":
         """For a manifest built elsewhere: creating a snapshot hashes files while storing them."""
-        return cls(folder, files, manifest, find_main_set(files))
+        daw = repository.daw
+        return cls(repository.project_folder, daw, files, manifest, find_main_set(files, daw))
 
     @property
     def main_set_path(self) -> str | None:
@@ -45,4 +48,4 @@ class WorkingProject:
         if self.main_set is None:
             return None
         content_hash = self.manifest.entries[self.main_set.relative_path].blob_hash
-        return read_set_summary_by_content(self.main_set.absolute_path, content_hash)
+        return read_set_summary_by_content(self.daw, self.main_set.absolute_path, content_hash)

@@ -2,5 +2,5 @@
 export interface CopiedPayload {
   label: string;
   folder: string;
-  mainSetPath: string | null; // the copied set, to open in Ableton
+  mainSetPath: string | null; // the copied set, to open in the project's DAW
 }

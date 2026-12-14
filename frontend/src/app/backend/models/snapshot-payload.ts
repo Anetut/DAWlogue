@@ -12,7 +12,7 @@ export interface SnapshotPayload {
   isTip: boolean;
   changeSummary: string[];
   mainSetPath: string | null;
-  liveVersion: string | null;
+  savedWith: string | null; // "Ableton Live 12.1": the program and version that saved the set
   tempoBpm: number | null;
   trackCount: number | null;
   fileCount: number;

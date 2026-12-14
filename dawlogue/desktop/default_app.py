@@ -13,7 +13,7 @@ _XDG_OPEN_WAIT_SECONDS = 3
 
 
 def open_with_default_app(path: Path) -> None:
-    """A set opens in Ableton Live, a folder in Explorer, Finder or the Linux file manager."""
+    """A set opens in its DAW, a folder in Explorer, Finder or the Linux file manager."""
     if sys.platform == "win32":
         try:
             os.startfile(path)
@@ -53,9 +53,9 @@ def _open_on_linux(path: Path) -> None:
 
 
 def _cannot_open(path: Path) -> DawlogueError:
-    if path.suffix.lower() == ".als":
+    if path.suffix:  # a file (a set): a folder always opens in the file manager
         return DawlogueError(
-            f"Could not open '{path.name}': no program is set up to open Ableton sets "
-            "on this computer. Is Ableton Live installed?"
+            f"Could not open '{path.name}': no program on this computer is set up to open "
+            f"{path.suffix} files. Is the music program installed?"
         )
     return DawlogueError(f"Could not open '{path.name}'.")

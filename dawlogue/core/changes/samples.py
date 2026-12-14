@@ -1,12 +1,11 @@
 """Describe which samples the set uses: new ones, dropped ones and ones collected into the project.
 
-Samples rendered by Consolidate are the new clips' audio, already described with the clips, so
-they are not counted as new samples here.
+Samples the DAW rendered itself (Live's Consolidate) are the new clips' audio, already described
+with the clips, so they are not counted as new samples here.
 """
 
 from collections.abc import Mapping
 
-from dawlogue.core.changes.consolidation import is_consolidated_sample
 from dawlogue.core.changes.wording import count
 from dawlogue.core.models.project_summary import ProjectSummary
 
@@ -18,7 +17,7 @@ def describe_sample_changes(
     added_count = sum(
         1
         for path in set(newer.sample_paths) - set(older.sample_paths)
-        if not is_consolidated_sample(path) and path not in collected_samples.values()
+        if path not in newer.rendered_sample_paths and path not in collected_samples.values()
     )
     removed_count = len(set(older.sample_paths) - set(newer.sample_paths) - set(collected_samples))
     lines = []

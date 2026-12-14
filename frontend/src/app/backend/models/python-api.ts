@@ -55,10 +55,10 @@ export interface PythonApi {
   clean_up_history(): Promise<CleanupResultPayload>;
   restore_snapshot(snapshot_id: string): Promise<RestoredPayload>;
   restore_snapshot_as_copy(snapshot_id: string): Promise<CopiedPayload | null>;
-  open_set_in_ableton(set_path: string): Promise<null>;
+  open_set_in_daw(set_path: string): Promise<null>;
   update_note(snapshot_id: string, note: string): Promise<ProjectPayload>;
   rename_branch(branch_id: string, name: string): Promise<ProjectPayload>;
   get_external_samples(): Promise<ExternalSamplePayload[]>;
-  is_ableton_running(): Promise<boolean>;
+  is_daw_running(): Promise<boolean>;
   open_working_set(): Promise<null>;
 }

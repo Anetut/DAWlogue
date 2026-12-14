@@ -14,7 +14,7 @@ class WorkingStatus:
     head_snapshot_id: str | None
     file_changes: FileChanges
     # False when the only difference is the set saved again with nothing the app tracks changed
-    # (Live rewrites the file on every save). Meaningless when nothing is modified.
+    # (DAWs like Live rewrite the file on every save). Meaningless when nothing is modified.
     has_tracked_changes: bool = True
     # Samples the set on disk uses from outside the project folder: snapshots cannot store them.
     external_sample_count: int = 0

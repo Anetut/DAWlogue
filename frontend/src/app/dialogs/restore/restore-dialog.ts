@@ -6,7 +6,7 @@ import type { RestoreDialogState } from "./models/restore-dialog-state";
 
 /**
  * Restoring in two steps: "Restore v1.0?" (the folder will be replaced), then "Restored v1.0"
- * with a button that opens the restored set in Ableton.
+ * with a button that opens the restored set in the project's DAW.
  */
 @Component({
   selector: "app-restore-dialog",
@@ -19,6 +19,6 @@ export class RestoreDialog {
   protected readonly saveShortcut = KeyboardUtils.saveShortcut();
   readonly state = input.required<RestoreDialogState>();
   readonly confirmed = output();
-  readonly openInAbleton = output();
+  readonly openInDaw = output();
   readonly cancelled = output();
 }

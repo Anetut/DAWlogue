@@ -1,11 +1,12 @@
-"""Assemble the application (session, preview server, API, dialogs, Ableton) and run the window."""
+"""Assemble the application (session, preview server, API, dialogs, DAW programs) and run the
+window."""
 
 import webview
 
 from dawlogue.api.frontend_api import FrontendApi
 from dawlogue.constants import APP_NAME
-from dawlogue.desktop.ableton_app import AbletonLiveApp
 from dawlogue.desktop.app_logging import configure_logging, default_log_folder, log_startup
+from dawlogue.desktop.daw_programs import SystemDawPrograms
 from dawlogue.desktop.downloads_folder import problem_report_folder
 from dawlogue.desktop.frontend_location import resolve_frontend_url
 from dawlogue.desktop.log_folder import FileManagerLogFolder
@@ -38,7 +39,7 @@ def run_app(use_dev_server: bool = False) -> None:
         js_api=FrontendApi(
             session,
             dialogs,
-            AbletonLiveApp(),
+            SystemDawPrograms(),
             previews,
             FileManagerLogFolder(log_folder),
             DesktopShell(),

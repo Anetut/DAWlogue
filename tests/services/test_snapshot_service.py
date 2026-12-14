@@ -3,7 +3,8 @@ from pathlib import Path
 
 import pytest
 
-from dawlogue.errors import InvalidVersionLabelError, NotAnAbletonProjectError
+from dawlogue.daws.ableton.ableton_live import AbletonLive
+from dawlogue.errors import InvalidVersionLabelError, NotADawProjectError
 from dawlogue.services.project.project_repository import ProjectRepository
 from dawlogue.services.project.project_scanner import scan_project_files
 from dawlogue.services.snapshot_service import (
@@ -20,13 +21,13 @@ def set_with_sample(sample_path: str, relative_path_type: int = 1) -> str:
     return make_als_xml(tracks_xml=make_track_xml("AudioTrack", 1, "Drums", clips_xml=clips))
 
 
-def test_folder_without_live_set_is_rejected(tmp_path: Path) -> None:
-    with pytest.raises(NotAnAbletonProjectError):
+def test_folder_without_a_set_is_rejected(tmp_path: Path) -> None:
+    with pytest.raises(NotADawProjectError, match=r"No Ableton Live set \(\.als\) found"):
         ProjectRepository.open(tmp_path)
 
 
 def test_scanner_skips_backups_history_and_analysis_files(song_project: SongProject) -> None:
-    paths = [file.relative_path for file in scan_project_files(song_project.folder)]
+    paths = [file.relative_path for file in scan_project_files(song_project.folder, AbletonLive())]
     assert paths == ["Samples/kick.wav", "Song.als"]
 
 

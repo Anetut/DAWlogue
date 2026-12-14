@@ -25,9 +25,6 @@ import { ProjectSwitcherUtils } from "./utils/project-switcher.utils";
 })
 export class HeaderBar {
   protected readonly saveShortcut = KeyboardUtils.saveShortcut();
-  private static readonly DISK_ONLY_NOTE =
-    `Only what is saved to disk counts: changes you have not saved in Ableton (${KeyboardUtils.saveShortcut()}) ` +
-    "are not detected.";
   private static readonly CLEAN_UP_ITEM_ID = "clean-up";
   private static readonly CLOSE_PROJECT_ITEM_ID = "close-project";
   private static readonly LOG_FOLDER_ITEM_ID = "log-folder";
@@ -119,7 +116,7 @@ export class HeaderBar {
     if (!project) return null;
     const { headSnapshotId, isModified, changedFileCount, hasTrackedChanges } = project.status;
     const head = ProjectUtils.findSnapshot(project, headSnapshotId);
-    const note = HeaderBar.DISK_ONLY_NOTE;
+    const note = HeaderBar.diskOnlyNote(project.daw.shortName);
     if (!head) return { text: "No snapshots yet", isModified: true, details: note };
     if (!isModified) {
       return { text: `On ${head.label} · nothing changed on disk`, isModified, details: note };
@@ -129,8 +126,8 @@ export class HeaderBar {
         text: `On ${head.label} · saved again, nothing tracked changed`,
         isModified: false,
         details:
-          `The set was saved again in Live, but nothing the app tracks changed since ${head.label}. ` +
-          `Live also stores things like the selection and playhead position. ${note}`,
+          `The set was saved again in ${project.daw.shortName}, but nothing the app tracks changed ` +
+          `since ${head.label}. It also stores things like the selection and playhead position. ${note}`,
       };
     }
     const changedFiles = FormatUtils.pluralize(changedFileCount, "file");
@@ -140,6 +137,13 @@ export class HeaderBar {
       details: `${changedFiles} changed since ${head.label}. ${note}`,
     };
   });
+
+  private static diskOnlyNote(dawShortName: string): string {
+    return (
+      `Only what is saved to disk counts: changes you have not saved in ${dawShortName} ` +
+      `(${KeyboardUtils.saveShortcut()}) are not detected.`
+    );
+  }
 
   protected onSwitcherItem(itemId: string): void {
     if (itemId === ProjectSwitcherUtils.OPEN_FOLDER_ITEM_ID) this.openProject.emit();

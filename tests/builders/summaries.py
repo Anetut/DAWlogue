@@ -17,14 +17,16 @@ def make_project_summary(
     samples: tuple[str, ...] = (),
     locators: tuple[LocatorSummary, ...] = (),
     time_signature: str = "4/4",
+    rendered_samples: tuple[str, ...] = (),
 ) -> ProjectSummary:
     return ProjectSummary(
-        live_version="12.1",
+        saved_with="12.1",
         tempo_bpm=tempo,
         time_signature=time_signature,
         tracks=tracks,
         sample_paths=samples,
         locators=locators,
+        rendered_sample_paths=rendered_samples,
     )
 
 

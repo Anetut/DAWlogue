@@ -65,7 +65,7 @@ class SnapshotPayload(TypedDict):
     isTip: bool
     changeSummary: list[str]
     mainSetPath: str | None
-    liveVersion: str | None
+    savedWith: str | None
     tempoBpm: float | None
     trackCount: int | None
     fileCount: int
@@ -87,13 +87,21 @@ class WorkingStatusPayload(TypedDict):
     headSnapshotId: str | None
     isModified: bool
     changedFileCount: int
-    hasTrackedChanges: bool  # False: only saved again in Live, nothing the app tracks changed
+    hasTrackedChanges: bool  # False: only the set saved again, nothing the app tracks changed
     externalSampleCount: int  # samples the set uses from outside the project folder
+
+
+class DawPayload(TypedDict):
+    """The music program the project is for."""
+
+    name: str  # "Ableton Live"
+    shortName: str  # "Ableton", for buttons: "Open in Ableton"
 
 
 class ProjectPayload(TypedDict):
     name: str
     folder: str
+    daw: DawPayload
     laneCount: int
     unreadableSnapshotRecords: list[str]  # damaged record files, hidden from the tree
     snapshots: list[SnapshotPayload]  # newest first
@@ -138,7 +146,7 @@ class CopiedPayload(TypedDict):
 
     label: str
     folder: str
-    mainSetPath: str | None  # the copied set, to open in Ableton
+    mainSetPath: str | None  # the copied set, to open in the project's DAW
 
 
 class ExternalSamplePayload(TypedDict):
@@ -148,7 +156,7 @@ class ExternalSamplePayload(TypedDict):
 
 class ProblemReportInfoPayload(TypedDict):
     emailAddress: str
-    setup: str  # app version, system, the set's Live version: added to every report
+    setup: str  # app version, system, what the set was saved with: added to every report
 
 
 class PreparedReportPayload(TypedDict):

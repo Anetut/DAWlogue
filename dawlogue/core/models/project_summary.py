@@ -1,4 +1,8 @@
-"""Musical facts extracted from an Ableton Live Set, used to describe what changed."""
+"""Musical facts extracted from a DAW's set file, used to describe what changed.
+
+The model is DAW-neutral: each format in dawlogue/daws/ fills in what its files record and
+leaves the rest empty. Some comments name Ableton Live, the first DAW, to explain a field.
+"""
 
 from dataclasses import dataclass
 from enum import StrEnum
@@ -94,9 +98,9 @@ class LocatorSummary:
 
 @dataclass(frozen=True, slots=True)
 class ProjectSummary:
-    """Everything we know about one saved .als file."""
+    """Everything we know about one saved set file."""
 
-    live_version: str | None
+    saved_with: str | None  # the program and version that saved the set: "Ableton Live 12.1"
     tempo_bpm: float | None
     time_signature: str | None
     tracks: tuple[TrackSummary, ...]
@@ -106,6 +110,9 @@ class ProjectSummary:
     # if this project were opened on another computer ("Collect All and Save" fixes that).
     external_sample_paths: tuple[str, ...] = ()
     locators: tuple[LocatorSummary, ...] = ()
+    # Samples the DAW rendered itself from other material (Live's Consolidate): a clip playing
+    # one of them replaced the clips it was rendered from. Empty in records older than the field.
+    rendered_sample_paths: tuple[str, ...] = ()
 
     @property
     def track_count(self) -> int:

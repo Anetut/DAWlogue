@@ -2,7 +2,8 @@
 
 Keys are required when reading: a missing key means a damaged record, and the caller turns the
 KeyError into a HistoryStoreError. The exception: keys added after a record format was in use
-("sample", "notes" and "played" on clips, since 0.10.0) are optional, so older records still load.
+("sample", "notes" and "played" on clips, since 0.10.0; "rendered_sample_paths", added with the
+DAW interface) are optional, so older records still load.
 """
 
 from typing import Any
@@ -23,11 +24,12 @@ JsonObject = dict[str, Any]
 
 def project_summary_to_json(summary: ProjectSummary) -> JsonObject:
     return {
-        "live_version": summary.live_version,
+        "live_version": summary.saved_with,  # the key from before other DAWs: kept as it is
         "tempo_bpm": summary.tempo_bpm,
         "time_signature": summary.time_signature,
         "sample_paths": list(summary.sample_paths),
         "external_sample_paths": list(summary.external_sample_paths),
+        "rendered_sample_paths": list(summary.rendered_sample_paths),
         "locators": [
             {"id": locator.locator_id, "name": locator.name, "time": locator.time_beats}
             for locator in summary.locators
@@ -38,11 +40,12 @@ def project_summary_to_json(summary: ProjectSummary) -> JsonObject:
 
 def project_summary_from_json(data: JsonObject) -> ProjectSummary:
     return ProjectSummary(
-        live_version=data["live_version"],
+        saved_with=data["live_version"],
         tempo_bpm=data["tempo_bpm"],
         time_signature=data["time_signature"],
         sample_paths=tuple(data["sample_paths"]),
         external_sample_paths=tuple(data["external_sample_paths"]),
+        rendered_sample_paths=tuple(data.get("rendered_sample_paths", ())),
         locators=tuple(
             LocatorSummary(
                 locator_id=locator["id"], name=locator["name"], time_beats=locator["time"]

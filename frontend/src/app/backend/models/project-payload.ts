@@ -1,4 +1,5 @@
 import type { BranchPayload } from "./branch-payload";
+import type { DawPayload } from "./daw-payload";
 import type { SnapshotPayload } from "./snapshot-payload";
 import type { WorkingStatusPayload } from "./working-status-payload";
 
@@ -6,6 +7,7 @@ import type { WorkingStatusPayload } from "./working-status-payload";
 export interface ProjectPayload {
   name: string;
   folder: string;
+  daw: DawPayload;
   laneCount: number;
   unreadableSnapshotRecords: string[]; // damaged record files, hidden from the tree
   snapshots: SnapshotPayload[]; // newest first

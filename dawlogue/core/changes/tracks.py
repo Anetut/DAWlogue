@@ -9,6 +9,7 @@ the track type, and a number in Live's top-to-bottom order when the type repeats
 """
 
 from collections import Counter
+from collections.abc import Collection
 
 from dawlogue.core.changes.automation import describe_automation_changes
 from dawlogue.core.changes.clips import describe_clip_changes
@@ -31,7 +32,7 @@ def describe_track_changes(older: ProjectSummary, newer: ProjectSummary) -> list
         if track_id not in new_tracks
     ]
     labels = _label_tracks(newer.tracks)
-    # Sends follow the return tracks in Live's order: Send A feeds the first return track.
+    # Sends follow the return tracks in the set's order: Send A feeds the first return track.
     return_labels = tuple(
         labels[track.track_id] for track in newer.tracks if track.kind is TrackKind.RETURN
     )
@@ -39,7 +40,11 @@ def describe_track_changes(older: ProjectSummary, newer: ProjectSummary) -> list
         if track_id in old_tracks:
             old_track = old_tracks[track_id]
             lines += _describe_single_track_changes(
-                old_track, new_track, labels[track_id], return_labels
+                old_track,
+                new_track,
+                labels[track_id],
+                return_labels,
+                newer.rendered_sample_paths,
             )
     return lines
 
@@ -63,7 +68,11 @@ def _label_tracks(tracks: tuple[TrackSummary, ...]) -> dict[str, str]:
 
 
 def _describe_single_track_changes(
-    old: TrackSummary, new: TrackSummary, track_label: str, return_labels: tuple[str, ...]
+    old: TrackSummary,
+    new: TrackSummary,
+    track_label: str,
+    return_labels: tuple[str, ...],
+    rendered_sample_paths: Collection[str],
 ) -> list[str]:
     lines = []
     if old.name != new.name:
@@ -74,7 +83,7 @@ def _describe_single_track_changes(
         lines.append(f"{track_label}: color changed")
     lines += describe_device_changes(old, new, track_label)
     lines += describe_mixer_changes(old, new, track_label, return_labels)
-    lines += describe_clip_changes(old, new, track_label)
+    lines += describe_clip_changes(old, new, track_label, rendered_sample_paths)
     lines += describe_automation_changes(old, new, track_label)
     return lines
 

@@ -26,9 +26,9 @@ class ExternalSample:
 
 
 def find_external_samples(project_folder: Path, summary: ProjectSummary | None) -> tuple[str, ...]:
-    """Samples a copy of the project would miss: outside it and not from Ableton's own library.
+    """Samples a copy of the project would miss: outside it and not from the DAW's own library.
 
-    The .als says how each sample is referenced; the folder check also catches a sample inside
+    The set file says how each sample is referenced; the folder check also catches a sample inside
     the project that Live happened to reference by its full path.
     """
     if summary is None:

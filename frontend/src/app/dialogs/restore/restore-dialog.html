@@ -1,21 +1,21 @@
 @if (state().outcome; as outcome) {
   <app-modal-dialog
     [title]="'Restored ' + state().label"
-    confirmLabel="Open in Ableton"
+    [confirmLabel]="'Open in ' + state().dawShortName"
     cancelLabel="Close"
     [isBusy]="state().isBusy"
     [errorMessage]="state().errorMessage"
-    (confirmed)="openInAbleton.emit()"
+    (confirmed)="openInDaw.emit()"
     (cancelled)="cancelled.emit()"
   >
     <p>The project folder now contains {{ state().label }}.</p>
     @if (outcome.safetySnapshotLabel; as safetyLabel) {
       <p>The changes that were not in a snapshot yet are saved as {{ safetyLabel }}.</p>
     }
-    @if (state().isAbletonRunning) {
+    @if (state().isDawRunning) {
       <p class="warning">
-        When Live asks whether to save the current set, choose <strong>Don't Save</strong>: saving
-        would write the old set over the restored one.
+        When {{ state().dawShortName }} asks whether to save the current set, choose
+        <strong>Don't Save</strong>: saving would write the old set over the restored one.
       </p>
     }
   </app-modal-dialog>
@@ -38,16 +38,19 @@
     } @else {
       <p>Everything in the project folder is already in a snapshot, so nothing is lost.</p>
     }
-    @if (state().isAbletonRunning) {
+    @if (state().isDawRunning) {
       <div class="steps">
-        <p class="warning">Ableton is open. To keep what you changed in Live:</p>
+        <p class="warning">{{ state().dawShortName }} is open. To keep what you changed in it:</p>
         <ol>
           <li>
-            Save your set in Live (<strong>{{ saveShortcut }}</strong
-            >) first. Changes not saved in Live are not on disk, so they would be lost.
+            Save your set in {{ state().dawShortName }} (<strong>{{ saveShortcut }}</strong
+            >) first. Changes not saved there are not on disk, so they would be lost.
           </li>
           <li>Click <strong>Restore</strong>: what you saved goes into an automatic snapshot.</li>
-          <li>Open the restored set from here and choose <strong>Don't Save</strong> in Live.</li>
+          <li>
+            Open the restored set from here and choose <strong>Don't Save</strong> in
+            {{ state().dawShortName }}.
+          </li>
         </ol>
       </div>
     }

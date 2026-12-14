@@ -35,7 +35,9 @@ def restore_into_working_project(repository: ProjectRepository, snapshot_id: str
         )
         _write_files_that_differ(repository, working_manifest, target.manifest)
     except OSError as error:
-        raise RestoreError(_describe_write_failure(error, safety_snapshot)) from error
+        raise RestoreError(
+            _describe_write_failure(error, safety_snapshot, repository.daw.name)
+        ) from error
     repository.working_manifest()  # refresh the hash cache with the restored files
     repository.set_head(target.snapshot_id)
     folder = repository.project_folder
@@ -110,10 +112,10 @@ def _main_set_path(folder: Path, snapshot: Snapshot) -> Path | None:
     return folder / snapshot.main_set_path if snapshot.main_set_path else None
 
 
-def _describe_write_failure(error: OSError, safety_snapshot: Snapshot | None) -> str:
+def _describe_write_failure(error: OSError, safety_snapshot: Snapshot | None, daw_name: str) -> str:
     message = (
         f"Restoring stopped because a file could not be written ({error.strerror}: "
-        f"{error.filename}). Close the set in Ableton and try again."
+        f"{error.filename}). Close the set in {daw_name} and try again."
     )
     if safety_snapshot is not None:
         message += f" Changes that were not in a snapshot are safe in {safety_snapshot.label}."

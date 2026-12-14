@@ -1,0 +1,58 @@
+"""What the app needs to know about a music program (DAW) and its project format.
+
+Everything that differs between DAWs sits behind this interface: which files are its sets, which
+folders and files are its own caches, how to read a set's musical facts and how to recognise the
+program among the running ones. The rest of the app (history, snapshots, change summaries) works
+with any DAW that implements it; the implementations live in dawlogue/daws/, one per DAW.
+"""
+
+from collections.abc import Hashable
+from pathlib import Path
+from typing import Protocol
+
+from dawlogue.core.models.project_summary import ProjectSummary
+
+
+class DawFormat(Hashable, Protocol):
+    """One DAW: Ableton Live today (dawlogue/daws/ableton/). Hashable, so results can be cached
+    per DAW (services/set_summaries.py)."""
+
+    @property
+    def daw_id(self) -> str:
+        """Stable id stored in a project's history ("ableton-live"); never change it."""
+        ...
+
+    @property
+    def name(self) -> str:
+        """The program's full name, for messages: "Ableton Live"."""
+        ...
+
+    @property
+    def short_name(self) -> str:
+        """For buttons and short labels: "Ableton" (as in "Open in Ableton")."""
+        ...
+
+    @property
+    def set_file_extension(self) -> str:
+        """The extension of its set files, lower case with the dot: ".als"."""
+        ...
+
+    @property
+    def excluded_folder_names(self) -> frozenset[str]:
+        """Folders directly in the project folder that the DAW writes for itself (backups) and
+        that snapshots therefore leave out."""
+        ...
+
+    @property
+    def excluded_file_suffixes(self) -> frozenset[str]:
+        """Lower-case suffixes of cache files the DAW regenerates when missing."""
+        ...
+
+    def read_set_summary(self, set_path: Path) -> ProjectSummary:
+        """The musical facts of a set on disk. Raises InvalidSetError when it can't be read."""
+        ...
+
+    def is_running_in(self, process_list: str, platform: str) -> bool:
+        """Whether the program appears in a process list, as the desktop layer lists processes
+        on `platform` (sys.platform): see desktop/daw_programs.py for the format per system."""
+        ...

@@ -1,6 +1,6 @@
 import { Injectable, inject } from "@angular/core";
 
-import { AbletonService } from "../../ableton/ableton.service";
+import { DawService } from "../../daw/daw.service";
 import { BackendService } from "../../backend/backend.service";
 import { ProjectStore } from "../../project/project.store";
 import { DialogState } from "../../shared/dialog-state/dialog-state";
@@ -10,12 +10,13 @@ import type { CopyDialogState } from "./models/copy-dialog-state";
 
 /**
  * "Open as copy": Python asks where to put it and writes the version into a new folder; this
- * then shows where it went and can open it in Ableton. The project itself is never touched.
+ * then shows where it went and can open it in the project's DAW. The project itself is never
+ * touched.
  */
 @Injectable({ providedIn: "root" })
 export class CopyDialogService {
   private readonly backend = inject(BackendService);
-  private readonly ableton = inject(AbletonService);
+  private readonly daw = inject(DawService);
   private readonly store = inject(ProjectStore);
   private readonly toasts = inject(ToastService);
   private readonly dialog = new DialogState<CopyDialogState>();
@@ -28,10 +29,12 @@ export class CopyDialogService {
       const copied = await this.store.whileBusy(() =>
         this.backend.restoreSnapshotAsCopy(snapshotId),
       );
-      if (!copied) return; // the folder choice was cancelled
+      const project = this.store.project();
+      if (!copied || !project) return; // the folder choice was cancelled
       this.dialog.open({
         ...copied,
-        isAbletonRunning: await this.ableton.isRunning(),
+        dawShortName: project.daw.shortName,
+        isDawRunning: await this.daw.isRunning(),
         isBusy: false,
         errorMessage: null,
       });
@@ -40,7 +43,7 @@ export class CopyDialogService {
     }
   }
 
-  async openInAbleton(): Promise<void> {
+  async openInDaw(): Promise<void> {
     const state = this.state();
     if (!state || state.isBusy) return;
     if (!state.mainSetPath) {
@@ -49,7 +52,7 @@ export class CopyDialogService {
     }
     this.dialog.update({ isBusy: true, errorMessage: null });
     try {
-      await this.ableton.openSet(state.mainSetPath);
+      await this.daw.openSet(state.mainSetPath);
       this.dialog.close();
     } catch (error) {
       this.dialog.update({ isBusy: false, errorMessage: ErrorUtils.messageOf(error) });

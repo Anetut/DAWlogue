@@ -21,7 +21,7 @@ class Snapshot:
     """Immutable project content (manifest) plus descriptive metadata.
 
     `change_summary` is relative to the parent snapshot and computed once at creation.
-    `main_set_path` is the .als that was saved most recently when the snapshot was taken.
+    `main_set_path` is the set file saved most recently when the snapshot was taken.
     """
 
     snapshot_id: str

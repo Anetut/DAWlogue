@@ -24,12 +24,14 @@ export class SnapshotDialogService {
   readonly state = this.dialog.state;
 
   async open(): Promise<void> {
-    if (!this.store.project() || this.dialog.isOpen) return;
+    const project = this.store.project();
+    if (!project || this.dialog.isOpen) return;
     try {
       const pending = await this.backend.prepareSnapshot();
       this.dialog.open({
         ...pending,
         headLabel: this.store.headSnapshot()?.label ?? null,
+        dawShortName: project.daw.shortName,
         isSaving: false,
         errorMessage: null,
       });

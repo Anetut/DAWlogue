@@ -6,6 +6,7 @@ import { SnapshotDialog } from "./snapshot-dialog";
 const OPEN_STATE: SnapshotDialogState = {
   suggestedLabel: "v1.1",
   headLabel: "v1.0",
+  dawShortName: "Ableton",
   isModified: true,
   changeSummary: ["Tempo 120 → 124 BPM", "Added MIDI track 'Bass'"],
   matchingVersion: null,

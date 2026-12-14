@@ -10,11 +10,12 @@ from dawlogue import __version__
 from dawlogue.api.frontend_api import FrontendApi
 from dawlogue.api.payloads import ProjectPayload
 from dawlogue.constants import PROBLEM_REPORT_EMAIL
+from dawlogue.core.daw import DawFormat
 from dawlogue.errors import (
     DawlogueError,
     HistoryFromNewerAppError,
     InvalidVersionLabelError,
-    NotAnAbletonProjectError,
+    NotADawProjectError,
     ProjectNotOpenError,
     SnapshotNotFoundError,
 )
@@ -48,14 +49,16 @@ class FakeDialogs:
         return self.next_images
 
 
-class FakeAbletonApp:
-    """Stands in for Ableton Live: remembers which sets the app asked it to open."""
+class FakeDawPrograms:
+    """Stands in for the DAW programs: remembers which sets the app asked to open."""
 
     def __init__(self) -> None:
         self.is_open = False
+        self.asked_about: list[str] = []
         self.opened_sets: list[Path] = []
 
-    def is_running(self) -> bool:
+    def is_running(self, daw: DawFormat) -> bool:
+        self.asked_about.append(daw.daw_id)
         return self.is_open
 
     def open_set(self, set_path: Path) -> None:
@@ -100,8 +103,8 @@ def dialogs() -> FakeDialogs:
 
 
 @pytest.fixture
-def ableton() -> FakeAbletonApp:
-    return FakeAbletonApp()
+def daw_programs() -> FakeDawPrograms:
+    return FakeDawPrograms()
 
 
 @pytest.fixture
@@ -115,8 +118,8 @@ def session(settings_file: AppSettingsFile) -> AppSession:
 
 
 @pytest.fixture
-def api(dialogs: FakeDialogs, ableton: FakeAbletonApp, session: AppSession) -> FrontendApi:
-    return FrontendApi(session, dialogs, ableton, FakePreviewServer())
+def api(dialogs: FakeDialogs, daw_programs: FakeDawPrograms, session: AppSession) -> FrontendApi:
+    return FrontendApi(session, dialogs, daw_programs, FakePreviewServer())
 
 
 @pytest.fixture
@@ -159,12 +162,12 @@ def test_working_status_shows_unsaved_changes(
 @pytest.mark.usefixtures("open_api")
 def test_last_project_is_reopened(
     dialogs: FakeDialogs,
-    ableton: FakeAbletonApp,
+    daw_programs: FakeDawPrograms,
     settings_file: AppSettingsFile,
     session: AppSession,
 ) -> None:
     session.shut_down()  # the app quits
-    fresh_api = FrontendApi(AppSession(settings_file), dialogs, ableton, FakePreviewServer())
+    fresh_api = FrontendApi(AppSession(settings_file), dialogs, daw_programs, FakePreviewServer())
     reopened = fresh_api.reopen_last_project()
     assert reopened is not None
     assert reopened["name"] == "Song Project"
@@ -183,25 +186,25 @@ def test_closing_the_project_keeps_it_in_the_recent_list_and_on_disk(
 def test_a_closed_project_is_not_reopened_on_the_next_start(
     open_api: FrontendApi,
     dialogs: FakeDialogs,
-    ableton: FakeAbletonApp,
+    daw_programs: FakeDawPrograms,
     settings_file: AppSettingsFile,
 ) -> None:
     open_api.close_project()
-    fresh_api = FrontendApi(AppSession(settings_file), dialogs, ableton, FakePreviewServer())
+    fresh_api = FrontendApi(AppSession(settings_file), dialogs, daw_programs, FakePreviewServer())
     assert fresh_api.reopen_last_project() is None
 
 
 def test_opening_a_project_again_after_closing_reopens_it_on_the_next_start(
     open_api: FrontendApi,
     dialogs: FakeDialogs,
-    ableton: FakeAbletonApp,
+    daw_programs: FakeDawPrograms,
     settings_file: AppSettingsFile,
     song_project: SongProject,
 ) -> None:
     open_api.close_project()
     open_api.open_recent_project(str(song_project.folder))
     open_api._session.shut_down()  # the app quits
-    fresh_api = FrontendApi(AppSession(settings_file), dialogs, ableton, FakePreviewServer())
+    fresh_api = FrontendApi(AppSession(settings_file), dialogs, daw_programs, FakePreviewServer())
     assert fresh_api.reopen_last_project() is not None
 
 
@@ -318,21 +321,32 @@ def test_restoring_an_unknown_version_is_a_readable_error(open_api: FrontendApi)
         open_api.restore_snapshot("missing")
 
 
-def test_says_whether_ableton_is_running(api: FrontendApi, ableton: FakeAbletonApp) -> None:
-    assert not api.is_ableton_running()
-    ableton.is_open = True
-    assert api.is_ableton_running()
+def test_without_a_project_no_daw_counts_as_running(
+    api: FrontendApi, daw_programs: FakeDawPrograms
+) -> None:
+    daw_programs.is_open = True
+    assert not api.is_daw_running()
+    assert daw_programs.asked_about == []
+
+
+def test_says_whether_the_projects_daw_is_running(
+    open_api: FrontendApi, daw_programs: FakeDawPrograms
+) -> None:
+    assert not open_api.is_daw_running()
+    daw_programs.is_open = True
+    assert open_api.is_daw_running()
+    assert daw_programs.asked_about == ["ableton-live", "ableton-live"]
 
 
 def test_opens_the_restored_set_in_ableton(
-    open_api: FrontendApi, ableton: FakeAbletonApp, song_project: SongProject
+    open_api: FrontendApi, daw_programs: FakeDawPrograms, song_project: SongProject
 ) -> None:
     first = open_api.create_snapshot("v1.0", "")["snapshotId"]
     song_project.save_set(tempo=124, track_names=["Drums"])
     open_api.create_snapshot("v1.1", "")
     open_api.restore_snapshot(first)
     open_api.open_working_set()
-    assert ableton.opened_sets == [song_project.folder / "Song.als"]
+    assert daw_programs.opened_sets == [song_project.folder / "Song.als"]
 
 
 def test_opening_before_any_snapshot_is_a_readable_error(open_api: FrontendApi) -> None:
@@ -387,21 +401,21 @@ def test_labels_become_valid_folder_names(
 
 
 def test_opens_a_copied_set_in_ableton(
-    open_api: FrontendApi, dialogs: FakeDialogs, ableton: FakeAbletonApp, tmp_path: Path
+    open_api: FrontendApi, dialogs: FakeDialogs, daw_programs: FakeDawPrograms, tmp_path: Path
 ) -> None:
     first = open_api.create_snapshot("v1.0", "")["snapshotId"]
     dialogs.next_folder = tmp_path
     copied = open_api.restore_snapshot_as_copy(first)
     assert copied is not None
     assert copied["mainSetPath"] is not None
-    open_api.open_set_in_ableton(copied["mainSetPath"])
-    assert ableton.opened_sets == [Path(copied["mainSetPath"])]
+    open_api.open_set_in_daw(copied["mainSetPath"])
+    assert daw_programs.opened_sets == [Path(copied["mainSetPath"])]
 
 
 def test_only_existing_sets_are_opened(open_api: FrontendApi, tmp_path: Path) -> None:
     (tmp_path / "notes.txt").write_text("x")
-    with pytest.raises(DawlogueError, match="not an Ableton set"):
-        open_api.open_set_in_ableton(str(tmp_path / "notes.txt"))
+    with pytest.raises(DawlogueError, match=r"not an existing set \(\.als\)"):
+        open_api.open_set_in_daw(str(tmp_path / "notes.txt"))
 
 
 def test_lists_samples_outside_the_project_and_which_are_missing(
@@ -543,7 +557,7 @@ def test_a_moved_recent_project_is_marked_and_explained(
     shutil.rmtree(second_project)
     beat = next(p for p in open_api.get_recent_projects() if p["name"] == "Beat Project")
     assert not beat["isAvailable"]
-    with pytest.raises(NotAnAbletonProjectError, match="no longer in"):
+    with pytest.raises(NotADawProjectError, match="no longer in"):
         open_api.open_recent_project(beat["folder"])
     assert open_api.get_project()["name"] == "Song Project"  # still open
 
@@ -578,7 +592,7 @@ def test_a_damaged_version_is_hidden_and_reported(
     (song_project.folder / ".dawlogue" / "snapshots" / f"{second}.json").write_text("{")
     open_api._session.shut_down()  # the app quits
     reopened = FrontendApi(
-        AppSession(settings_file), FakeDialogs(), FakeAbletonApp(), FakePreviewServer()
+        AppSession(settings_file), FakeDialogs(), FakeDawPrograms(), FakePreviewServer()
     ).reopen_last_project()
     assert reopened is not None
     assert [snapshot["label"] for snapshot in reopened["snapshots"]] == ["v1.0"]
@@ -668,20 +682,25 @@ def test_frontend_errors_are_logged(api: FrontendApi, caplog: pytest.LogCaptureF
 
 
 def test_opens_the_log_folder(
-    dialogs: FakeDialogs, ableton: FakeAbletonApp, settings_file: AppSettingsFile
+    dialogs: FakeDialogs, daw_programs: FakeDawPrograms, settings_file: AppSettingsFile
 ) -> None:
     log_folder = FakeLogFolder()
-    api = FrontendApi(AppSession(settings_file), dialogs, ableton, FakePreviewServer(), log_folder)
+    api = FrontendApi(
+        AppSession(settings_file), dialogs, daw_programs, FakePreviewServer(), log_folder
+    )
     api.open_log_folder()
     assert log_folder.opened == 1
 
 
 def test_the_details_panel_stays_collapsed_across_starts(
-    api: FrontendApi, dialogs: FakeDialogs, ableton: FakeAbletonApp, settings_file: AppSettingsFile
+    api: FrontendApi,
+    dialogs: FakeDialogs,
+    daw_programs: FakeDawPrograms,
+    settings_file: AppSettingsFile,
 ) -> None:
     assert api.get_layout() == {"isDetailsPanelCollapsed": False}
     api.set_details_panel_collapsed(True)
-    fresh_api = FrontendApi(AppSession(settings_file), dialogs, ableton, FakePreviewServer())
+    fresh_api = FrontendApi(AppSession(settings_file), dialogs, daw_programs, FakePreviewServer())
     assert fresh_api.get_layout() == {"isDetailsPanelCollapsed": True}
 
 
@@ -693,7 +712,7 @@ def shell() -> FakeShell:
 @pytest.fixture
 def reporting_api(
     dialogs: FakeDialogs,
-    ableton: FakeAbletonApp,
+    daw_programs: FakeDawPrograms,
     session: AppSession,
     shell: FakeShell,
     tmp_path: Path,
@@ -705,7 +724,7 @@ def reporting_api(
     return FrontendApi(
         session,
         dialogs,
-        ableton,
+        daw_programs,
         FakePreviewServer(),
         FakeLogFolder(log_folder),
         shell,

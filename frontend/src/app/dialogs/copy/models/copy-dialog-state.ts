@@ -3,7 +3,8 @@ export interface CopyDialogState {
   label: string;
   folder: string;
   mainSetPath: string | null;
-  isAbletonRunning: boolean; // Live will ask about the set that is open now
-  isBusy: boolean; // asking Ableton to open the copy
+  dawShortName: string; // "Ableton": the button reads "Open in Ableton"
+  isDawRunning: boolean; // the DAW will ask about the set that is open now
+  isBusy: boolean; // asking the DAW to open the copy
   errorMessage: string | null;
 }

@@ -6,7 +6,7 @@ Consolidated clips are described once and then left out of everything else.
 """
 
 from collections import Counter
-from collections.abc import Hashable, Iterable
+from collections.abc import Collection, Hashable, Iterable
 from dataclasses import replace
 
 from dawlogue.core.changes.consolidation import Consolidation, find_consolidations
@@ -21,8 +21,13 @@ _CLIP_EDIT_NAME_BY_FIELD = {
 }
 
 
-def describe_clip_changes(old: TrackSummary, new: TrackSummary, track_label: str) -> list[str]:
-    consolidations = find_consolidations(old.arrangement_clips, new.arrangement_clips)
+def describe_clip_changes(
+    old: TrackSummary, new: TrackSummary, track_label: str, rendered_sample_paths: Collection[str]
+) -> list[str]:
+    """`rendered_sample_paths`: the newer set's samples the DAW rendered itself (Consolidate)."""
+    consolidations = find_consolidations(
+        old.arrangement_clips, new.arrangement_clips, rendered_sample_paths
+    )
     lines = [
         f"{track_label}: {count(len(consolidation.merged), 'clip')} consolidated into 1"
         for consolidation in consolidations

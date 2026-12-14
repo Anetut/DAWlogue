@@ -14,7 +14,7 @@ from dawlogue.services.project.working_project import WorkingProject
 class UnsavedChanges:
     is_modified: bool  # False when the project folder still matches the current snapshot
     change_summary: ChangeSummary
-    # An earlier version the project is back at, e.g. after undoing in Ableton (a hint only).
+    # An earlier version the project is back at, e.g. after undoing in the DAW (a hint only).
     matching_version: VersionMatch | None = None
 
 

@@ -11,6 +11,9 @@ class RepositoryState:
     """Head = the snapshot the working project was last saved as or restored from."""
 
     head_snapshot_id: str | None = None
+    # Which DAW the project is for (core.daw.DawFormat.daw_id). None in histories older than the
+    # field: the app then works it out from the folder and records it.
+    daw_id: str | None = None
     branch_names: Mapping[str, str] = field(default_factory=dict)
 
     def __post_init__(self) -> None:
@@ -18,6 +21,9 @@ class RepositoryState:
 
     def with_head(self, snapshot_id: str) -> "RepositoryState":
         return dataclasses.replace(self, head_snapshot_id=snapshot_id)
+
+    def with_daw_id(self, daw_id: str) -> "RepositoryState":
+        return dataclasses.replace(self, daw_id=daw_id)
 
     def with_branch_name(self, branch_id: str, name: str) -> "RepositoryState":
         return dataclasses.replace(self, branch_names={**self.branch_names, branch_id: name})

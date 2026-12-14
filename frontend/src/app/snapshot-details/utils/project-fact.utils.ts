@@ -22,7 +22,7 @@ export class ProjectFactUtils {
       const samples = FormatUtils.pluralize(snapshot.externalSampleCount, "sample");
       facts.push({ term: "Outside the project", value: `${samples}, not in the snapshot` });
     }
-    if (snapshot.liveVersion) facts.push({ term: "Saved with", value: snapshot.liveVersion });
+    if (snapshot.savedWith) facts.push({ term: "Saved with", value: snapshot.savedWith });
     return facts;
   }
 }

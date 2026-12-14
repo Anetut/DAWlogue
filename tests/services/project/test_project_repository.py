@@ -1,0 +1,109 @@
+import json
+from pathlib import Path
+
+import pytest
+
+from dawlogue.constants import HISTORY_STORE_FOLDER_NAME
+from dawlogue.core.models.project_summary import ProjectSummary
+from dawlogue.daws import registry
+from dawlogue.errors import HistoryStoreError, NotADawProjectError
+from dawlogue.services.project.project_repository import ProjectRepository
+from dawlogue.services.snapshot_service import create_snapshot
+from tests.builders.files import write_file
+from tests.builders.projects import SongProject
+
+
+class OtherDaw:
+    """A second DAW, so tests can mix up projects of two programs."""
+
+    daw_id = "other-daw"
+    name = "Other DAW"
+    short_name = "Other"
+    set_file_extension = ".oth"
+    excluded_folder_names: frozenset[str] = frozenset()
+    excluded_file_suffixes: frozenset[str] = frozenset()
+
+    def read_set_summary(self, set_path: Path) -> ProjectSummary:
+        raise NotImplementedError
+
+    def is_running_in(self, process_list: str, platform: str) -> bool:
+        return False
+
+
+@pytest.fixture
+def other_daw(monkeypatch: pytest.MonkeyPatch) -> OtherDaw:
+    daw = OtherDaw()
+    monkeypatch.setattr(registry, "SUPPORTED_DAWS", (*registry.SUPPORTED_DAWS, daw))
+    return daw
+
+
+def state_file(project: SongProject) -> Path:
+    return project.folder / HISTORY_STORE_FOLDER_NAME / "state.json"
+
+
+def rewrite_state(project: SongProject, **changes: object) -> None:
+    data = json.loads(state_file(project).read_text(encoding="utf-8"))
+    state_file(project).write_text(json.dumps({**data, **changes}), encoding="utf-8")
+
+
+def test_opening_a_project_records_its_daw(song_project: SongProject) -> None:
+    repository = song_project.open_repository()
+    assert repository.daw.daw_id == "ableton-live"
+    assert json.loads(state_file(song_project).read_text(encoding="utf-8"))["daw_id"] == (
+        "ableton-live"
+    )
+
+
+def test_a_history_from_before_daws_were_recorded_gets_its_daw_filled_in(
+    song_project: SongProject,
+) -> None:
+    song_project.open_repository()
+    rewrite_state(song_project, daw_id=None)  # as DAWlogue 0.31.1 and older wrote it
+    assert song_project.open_repository().daw.daw_id == "ableton-live"
+    assert json.loads(state_file(song_project).read_text(encoding="utf-8"))["daw_id"] == (
+        "ableton-live"
+    )
+
+
+def test_an_old_history_whose_set_is_gone_takes_the_daw_from_its_snapshots(
+    song_project: SongProject,
+) -> None:
+    create_snapshot(song_project.open_repository(), "v1.0", "")
+    rewrite_state(song_project, daw_id=None)
+    (song_project.folder / "Song.als").unlink()
+    assert song_project.open_repository().daw.daw_id == "ableton-live"
+
+
+def test_a_history_for_a_daw_this_version_does_not_know_asks_for_an_update(
+    song_project: SongProject,
+) -> None:
+    song_project.open_repository()
+    rewrite_state(song_project, daw_id="future-daw")
+    with pytest.raises(HistoryStoreError, match="Update the app"):
+        song_project.open_repository()
+
+
+def test_a_folder_without_a_set_or_a_history_is_not_a_project(tmp_path: Path) -> None:
+    with pytest.raises(NotADawProjectError, match=r"No Ableton Live set \(\.als\) found"):
+        ProjectRepository.open(tmp_path)
+
+
+def test_a_history_copied_next_to_another_daws_project_is_refused(
+    song_project: SongProject, other_daw: OtherDaw
+) -> None:
+    song_project.open_repository()
+    rewrite_state(song_project, daw_id=other_daw.daw_id)  # .dawlogue copied from an Other project
+    with pytest.raises(
+        HistoryStoreError,
+        match=r"is for Other DAW, but the folder holds Ableton Live sets \(\.als\)",
+    ):
+        song_project.open_repository()
+
+
+def test_a_folder_with_sets_of_both_daws_opens_as_the_one_the_history_recorded(
+    song_project: SongProject, other_daw: OtherDaw
+) -> None:
+    song_project.open_repository()
+    rewrite_state(song_project, daw_id=other_daw.daw_id)
+    write_file(song_project.folder / "Song.oth", b"other set")
+    assert song_project.open_repository().daw is other_daw

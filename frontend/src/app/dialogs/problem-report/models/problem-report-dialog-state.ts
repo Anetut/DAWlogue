@@ -4,7 +4,7 @@ import type { PreparedReportPayload } from "../../../backend/models/prepared-rep
 export interface ProblemReportDialogState {
   step: "describe" | "send"; // first what happened, then where to write the email
   emailAddress: string | null; // null until Python has answered
-  setup: string | null; // app version, system and Live version, added to every report
+  setup: string | null; // app version, system and what the set was saved with, added to every report
   description: string;
   screenshotPaths: string[];
   isWorking: boolean;

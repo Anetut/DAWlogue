@@ -40,6 +40,7 @@ def serialize_project(
     return {
         "name": repository.project_folder.name,
         "folder": str(repository.project_folder),
+        "daw": {"name": repository.daw.name, "shortName": repository.daw.short_name},
         "laneCount": max((node.lane for node in nodes), default=-1) + 1,
         "unreadableSnapshotRecords": list(repository.unreadable_snapshot_records),
         "snapshots": [
@@ -176,7 +177,7 @@ def _serialize_snapshot(
         "isTip": graph.is_tip(snapshot.snapshot_id),
         "changeSummary": list(snapshot.change_summary.lines),
         "mainSetPath": snapshot.main_set_path,
-        "liveVersion": summary.live_version if summary else None,
+        "savedWith": summary.saved_with if summary else None,
         "tempoBpm": summary.tempo_bpm if summary else None,
         "trackCount": summary.track_count if summary else None,
         "fileCount": len(snapshot.manifest),

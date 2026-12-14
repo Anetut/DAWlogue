@@ -18,7 +18,7 @@
   <app-restore-dialog
     [state]="restoreState"
     (confirmed)="restoreDialog.confirm()"
-    (openInAbleton)="restoreDialog.openInAbleton()"
+    (openInDaw)="restoreDialog.openInDaw()"
     (cancelled)="restoreDialog.cancel()"
   />
 }
@@ -26,7 +26,7 @@
 @if (copyDialog.state(); as copyState) {
   <app-copy-dialog
     [state]="copyState"
-    (openInAbleton)="copyDialog.openInAbleton()"
+    (openInDaw)="copyDialog.openInDaw()"
     (closed)="copyDialog.close()"
   />
 }

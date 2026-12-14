@@ -152,10 +152,11 @@ describe("ProjectActions", () => {
     expect(backend.openLogFolder).toHaveBeenCalledOnce();
   });
 
-  describe("openInAbleton", () => {
-    it("opens the project's own set in Live", async () => {
+  describe("openInDaw", () => {
+    it("opens the project's own set in its DAW, naming the DAW", async () => {
+      store.setProject(TestPayloads.project());
       backend.openWorkingSet.mockResolvedValue(undefined);
-      await actions.openInAbleton();
+      await actions.openInDaw();
       expect(backend.openWorkingSet).toHaveBeenCalledOnce();
       expect(shownToasts()).toEqual(["Opening the set in Ableton Live…"]);
     });
@@ -164,7 +165,7 @@ describe("ProjectActions", () => {
       backend.openWorkingSet.mockRejectedValue(
         new Error("'Song.als' is missing from the project folder."),
       );
-      await actions.openInAbleton();
+      await actions.openInDaw();
       expect(shownToasts()).toEqual(["'Song.als' is missing from the project folder."]);
     });
   });

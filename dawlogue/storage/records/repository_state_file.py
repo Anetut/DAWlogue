@@ -10,7 +10,10 @@ from dawlogue.storage.records.record_versions import STATE_FILE_UPGRADES, upgrad
 
 
 class RepositoryStateFile:
-    """`state.json`: where the working project is (head) and branch names."""
+    """`state.json`: where the working project is (head), branch names and the DAW.
+
+    "daw_id" came later than the other keys, so it is optional when reading: older histories load.
+    """
 
     def __init__(self, path: Path) -> None:
         self._path = path
@@ -25,6 +28,7 @@ class RepositoryStateFile:
         try:
             return RepositoryState(
                 head_snapshot_id=data["head_snapshot_id"],
+                daw_id=data.get("daw_id"),
                 branch_names=data["branch_names"],
             )
         except (KeyError, TypeError) as error:
@@ -36,6 +40,7 @@ class RepositoryStateFile:
             {
                 "schema_version": HISTORY_SCHEMA_VERSION,
                 "head_snapshot_id": state.head_snapshot_id,
+                "daw_id": state.daw_id,
                 "branch_names": dict(state.branch_names),
             },
         )

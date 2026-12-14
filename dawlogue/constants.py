@@ -16,13 +16,7 @@ MAXIMUM_RECENT_PROJECTS = 10  # in the project switcher
 
 HISTORY_SCHEMA_VERSION = 1
 
-ABLETON_SET_EXTENSION = ".als"
-ABLETON_BACKUP_FOLDER_NAME = "Backup"
-
-# Never copied into snapshots: Ableton's own auto-backups and our history store.
-FOLDERS_EXCLUDED_FROM_SNAPSHOTS = frozenset({ABLETON_BACKUP_FOLDER_NAME, HISTORY_STORE_FOLDER_NAME})
-# .asd files are Ableton's waveform/warp analysis cache; Live regenerates them when missing.
-FILE_SUFFIXES_EXCLUDED_FROM_SNAPSHOTS = frozenset({".asd"})
+# Never copied into snapshots, whatever the DAW (each DAW adds its own: core.daw.DawFormat).
 FILE_NAMES_EXCLUDED_FROM_SNAPSHOTS = frozenset({"desktop.ini", "thumbs.db", ".ds_store"})
 
 PREVIEW_AUDIO_SUFFIXES = frozenset({".wav", ".mp3", ".flac", ".ogg", ".aif", ".aiff", ".m4a"})

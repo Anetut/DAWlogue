@@ -5,6 +5,8 @@ tests pass fakes.
 from pathlib import Path
 from typing import Protocol
 
+from dawlogue.core.daw import DawFormat
+
 
 class NativeDialogs(Protocol):
     def choose_folder(self) -> Path | None: ...
@@ -18,10 +20,16 @@ class NativeDialogs(Protocol):
         ...
 
 
-class AbletonApp(Protocol):
-    def is_running(self) -> bool: ...
+class DawPrograms(Protocol):
+    """The DAW programs on this computer."""
 
-    def open_set(self, set_path: Path) -> None: ...
+    def is_running(self, daw: DawFormat) -> bool:
+        """False when it can't be told: the app then just skips advice about the DAW."""
+        ...
+
+    def open_set(self, set_path: Path) -> None:
+        """Like a double-click: starts the DAW, or makes the running one switch to this set."""
+        ...
 
 
 class LogFolder(Protocol):

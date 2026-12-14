@@ -1,6 +1,6 @@
 import { Injectable, inject } from "@angular/core";
 
-import { AbletonService } from "../../ableton/ableton.service";
+import { DawService } from "../../daw/daw.service";
 import { BackendService } from "../../backend/backend.service";
 import { ProjectStore } from "../../project/project.store";
 import { ProjectUtils } from "../../project/utils/project.utils";
@@ -10,13 +10,13 @@ import type { RestoreDialogState } from "./models/restore-dialog-state";
 
 /**
  * The "Restore" flow: confirm, put the version back into the project folder, then offer to open
- * it in Ableton. A failure (a file Ableton keeps locked, say) keeps the dialog open with
+ * it in the project's DAW. A failure (a file the DAW keeps locked, say) keeps the dialog open with
  * Python's message.
  */
 @Injectable({ providedIn: "root" })
 export class RestoreDialogService {
   private readonly backend = inject(BackendService);
-  private readonly ableton = inject(AbletonService);
+  private readonly daw = inject(DawService);
   private readonly store = inject(ProjectStore);
   private readonly dialog = new DialogState<RestoreDialogState>();
 
@@ -29,8 +29,9 @@ export class RestoreDialogService {
     this.dialog.open({
       snapshotId,
       label: snapshot.label,
+      dawShortName: project.daw.shortName,
       isModified: project.status.isModified,
-      isAbletonRunning: await this.ableton.isRunning(),
+      isDawRunning: await this.daw.isRunning(),
       isBusy: false,
       errorMessage: null,
       outcome: null,
@@ -45,9 +46,9 @@ export class RestoreDialogService {
     });
   }
 
-  async openInAbleton(): Promise<void> {
+  async openInDaw(): Promise<void> {
     await this.runStep(async () => {
-      await this.ableton.openWorkingSet();
+      await this.daw.openWorkingSet();
       this.dialog.close();
     });
   }

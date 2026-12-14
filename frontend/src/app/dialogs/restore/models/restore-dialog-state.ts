@@ -5,8 +5,9 @@ export interface RestoreDialogState {
   snapshotId: string;
   label: string;
   isModified: boolean; // changes not in a snapshot yet are saved automatically first
-  isAbletonRunning: boolean; // Live still holds the old set and must reopen it
-  isBusy: boolean; // restoring, or asking Ableton to open the set
+  dawShortName: string; // "Ableton": the button reads "Open in Ableton"
+  isDawRunning: boolean; // the DAW still holds the old set and must reopen it
+  isBusy: boolean; // restoring, or asking the DAW to open the set
   errorMessage: string | null; // why the last attempt failed, shown inside the dialog
   outcome: RestoreOutcome | null; // set once restored: the dialog's second step
 }

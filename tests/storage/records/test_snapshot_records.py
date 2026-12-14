@@ -37,7 +37,7 @@ def make_full_snapshot() -> Snapshot:
         manifest=FileManifest({"Song.als": FileEntry("abc", 12)}),
         main_set_path="Song.als",
         project_summary=ProjectSummary(
-            live_version="Ableton Live 12.1",
+            saved_with="Ableton Live 12.1",
             tempo_bpm=120.0,
             time_signature="4/4",
             tracks=(
@@ -70,6 +70,7 @@ def make_full_snapshot() -> Snapshot:
             sample_paths=("Samples/kick.wav", "D:/Downloads/snare.wav"),
             external_sample_paths=("D:/Downloads/snare.wav",),
             locators=(LocatorSummary("2", "Drop", 64.0),),
+            rendered_sample_paths=("Samples/Processed/Consolidate/Lead [2026-01-01].wav",),
         ),
         change_summary=ChangeSummary(lines=("First snapshot: 1 track",)),
         preview=PreviewAttachment(blob_hash="def", file_name="mix.wav"),
@@ -94,6 +95,14 @@ def test_each_snapshot_is_one_json_file_named_by_its_id(tmp_path: Path) -> None:
 
 def test_missing_folder_means_no_snapshots(tmp_path: Path) -> None:
     assert SnapshotRecords(tmp_path / "snapshots").load_all().snapshots == []
+
+
+def test_what_saved_the_set_keeps_its_key_from_before_other_daws() -> None:
+    summary = make_full_snapshot().project_summary
+    assert summary is not None
+    data = project_summary_to_json(summary)
+    assert data["live_version"] == "Ableton Live 12.1"  # histories written by 0.31.1 and older
+    assert project_summary_from_json(data).saved_with == "Ableton Live 12.1"
 
 
 def test_clips_recorded_before_0_10_0_load_without_sample_and_notes() -> None:

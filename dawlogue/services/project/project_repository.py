@@ -1,16 +1,24 @@
-"""An open project: the working folder, its history store, and the loaded snapshots/state."""
+"""An open project: the working folder, its DAW, its history store and the loaded snapshots."""
 
 import dataclasses
-from collections.abc import Callable
+from collections.abc import Callable, Iterable
 from datetime import UTC, datetime
 from pathlib import Path
 
-from dawlogue.constants import ABLETON_SET_EXTENSION, HISTORY_STORE_FOLDER_NAME
+from dawlogue.constants import HISTORY_STORE_FOLDER_NAME
+from dawlogue.core.daw import DawFormat
 from dawlogue.core.history_graph import HistoryGraph
 from dawlogue.core.models.file_manifest import FileManifest
 from dawlogue.core.models.repository_state import RepositoryState
 from dawlogue.core.models.snapshot import Snapshot
-from dawlogue.errors import NotAnAbletonProjectError, SnapshotNotFoundError
+from dawlogue.daws.registry import (
+    describe_supported_sets,
+    find_daw_by_id,
+    find_daw_for_folder,
+    find_daw_for_set_path,
+    has_sets_of,
+)
+from dawlogue.errors import HistoryStoreError, NotADawProjectError, SnapshotNotFoundError
 from dawlogue.services.project.project_scanner import ScannedFile, scan_project_files
 from dawlogue.storage.history_store import HistoryStore
 
@@ -31,17 +39,19 @@ class ProjectRepository:
         loaded = store.snapshot_records.load_all()
         self._snapshots_by_id = {s.snapshot_id: s for s in loaded.snapshots}
         self.unreadable_snapshot_records = tuple(loaded.unreadable_file_names)
+        self.daw = _choose_daw(project_folder, self._state.daw_id, loaded.snapshots)
+        if self._state.daw_id != self.daw.daw_id:
+            self._save_state(self._state.with_daw_id(self.daw.daw_id))
 
     @classmethod
     def open(cls, project_folder: Path, clock: Clock = utc_now) -> "ProjectRepository":
         """Open a project folder, creating its history store on first use."""
         if not project_folder.is_dir():
-            raise NotAnAbletonProjectError(f"'{project_folder}' is not a folder.")
+            raise NotADawProjectError(f"'{project_folder}' is not a folder.")
         has_history = (project_folder / HISTORY_STORE_FOLDER_NAME).is_dir()
-        has_live_set = any(project_folder.glob(f"*{ABLETON_SET_EXTENSION}"))
-        if not has_history and not has_live_set:
-            raise NotAnAbletonProjectError(
-                f"No Ableton Live Set (.als) found in '{project_folder.name}'. "
+        if not has_history and find_daw_for_folder(project_folder) is None:
+            raise NotADawProjectError(
+                f"No {describe_supported_sets()} found in '{project_folder.name}'. "
                 "Choose the project folder that contains your set."
             )
         return cls(project_folder, HistoryStore.open_or_create(project_folder), clock)
@@ -104,7 +114,7 @@ class ProjectRepository:
 
     def scan_working_files(self) -> list[ScannedFile]:
         """Files currently in the working project."""
-        return scan_project_files(self.project_folder)
+        return scan_project_files(self.project_folder, self.daw)
 
     def working_manifest(self, scanned_files: list[ScannedFile] | None = None) -> FileManifest:
         """Hash the working project's files (cheap for unchanged files thanks to the cache)."""
@@ -125,3 +135,47 @@ class ProjectRepository:
     def _save_state(self, state: RepositoryState) -> None:
         self.store.state_file.save(state)
         self._state = state
+
+
+def _choose_daw(
+    project_folder: Path, recorded_daw_id: str | None, snapshots: Iterable[Snapshot]
+) -> DawFormat:
+    """The DAW the history recorded; for an older history, the one whose set is in the folder or,
+    when the set is gone, in a snapshot."""
+    if recorded_daw_id is not None:
+        daw = find_daw_by_id(recorded_daw_id)
+        if daw is None:
+            raise HistoryStoreError(
+                f"This project is for a music program this version of DAWlogue does not support "
+                f"({recorded_daw_id}). Update the app to open it."
+            )
+        _check_folder_belongs_to(project_folder, daw)
+        return daw
+    daw = find_daw_for_folder(project_folder) or next(
+        (
+            found
+            for snapshot in snapshots
+            if snapshot.main_set_path and (found := find_daw_for_set_path(snapshot.main_set_path))
+        ),
+        None,
+    )
+    if daw is None:
+        raise NotADawProjectError(
+            f"No {describe_supported_sets()} found in '{project_folder.name}' or its history."
+        )
+    return daw
+
+
+def _check_folder_belongs_to(project_folder: Path, daw: DawFormat) -> None:
+    """Refuse a history that ended up next to another DAW's project (its .dawlogue folder copied
+    over): saving or restoring would mix the two projects' files. A folder whose set is simply
+    gone still opens."""
+    other_daw = find_daw_for_folder(project_folder)
+    if other_daw is None or other_daw == daw or has_sets_of(project_folder, daw):
+        return
+    raise HistoryStoreError(
+        f"The history in '{project_folder.name}' is for {daw.name}, but the folder holds "
+        f"{other_daw.name} sets ({other_daw.set_file_extension}). Open the {daw.name} project's "
+        f"own folder, or move the {HISTORY_STORE_FOLDER_NAME} folder out of this one to start a "
+        "new history here."
+    )

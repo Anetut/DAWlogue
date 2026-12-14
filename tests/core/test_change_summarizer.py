@@ -52,10 +52,11 @@ def test_initial_snapshot_describes_project() -> None:
     )
 
 
-def test_a_sample_rendered_by_consolidate_is_not_a_new_sample() -> None:
+def test_a_sample_the_daw_rendered_itself_is_not_a_new_sample() -> None:
+    rendered = "Samples/Processed/Consolidate/take [1].wav"
     older = make_project_summary(samples=("Samples/Recorded/take.wav",))
     newer = make_project_summary(
-        samples=("Samples/Recorded/take.wav", "Samples/Processed/Consolidate/take [1].wav")
+        samples=("Samples/Recorded/take.wav", rendered), rendered_samples=(rendered,)
     )
     assert summarize_changes(older, newer, FileChanges()).lines == ("No file changes",)
 
@@ -64,7 +65,7 @@ def test_only_the_set_saved_again_is_one_line() -> None:
     summary = make_project_summary(tempo=120)
     changes = FileChanges(modified=("Song.als",))
     assert summarize_changes(summary, summary, changes, main_set_path="Song.als").lines == (
-        "Saved again in Live, but nothing the app tracks changed",
+        "Set saved again, but nothing the app tracks changed",
     )
 
 

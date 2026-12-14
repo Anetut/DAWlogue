@@ -51,11 +51,11 @@ class PreparedReport:
         return self.size_bytes > PROBLEM_REPORT_EMAIL_SIZE_LIMIT_BYTES
 
 
-def describe_setup(live_version: str | None) -> str:
+def describe_setup(saved_with: str | None) -> str:
     """The app version, the system and, with a project open, what its set was saved with."""
     lines = [f"{APP_NAME} {__version__}", f"System: {platform.platform()}"]
-    if live_version:
-        lines.append(f"Set saved with: {live_version}")
+    if saved_with:
+        lines.append(f"Set saved with: {saved_with}")
     return "\n".join(lines)
 
 

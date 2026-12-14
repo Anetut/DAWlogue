@@ -35,7 +35,7 @@ from dawlogue.api.payloads import (
     UnsavedChangesPayload,
     WorkingStatusPayload,
 )
-from dawlogue.api.ports import AbletonApp, LogFolder, NativeDialogs, PreviewServer, SystemShell
+from dawlogue.api.ports import DawPrograms, LogFolder, NativeDialogs, PreviewServer, SystemShell
 from dawlogue.api.serializers import (
     serialize_cleanup_plan,
     serialize_cleanup_result,
@@ -52,9 +52,9 @@ from dawlogue.api.serializers import (
 )
 from dawlogue.constants import APP_NAME, PROBLEM_REPORT_EMAIL
 from dawlogue.errors import DawlogueError
-from dawlogue.services.ableton_sets import existing_set_path, working_set_path
 from dawlogue.services.app_session import AppSession
 from dawlogue.services.cleanup_service import clean_up, plan_cleanup
+from dawlogue.services.daw_sets import existing_set_path, working_set_path
 from dawlogue.services.delete_service import delete_version, plan_deletion
 from dawlogue.services.external_samples import list_current_external_samples
 from dawlogue.services.preview_service import (
@@ -81,7 +81,7 @@ _logger = logging.getLogger(__name__)
 _frontend_logger = logging.getLogger("dawlogue.frontend")
 
 # Called every few seconds in the background: logged only when they fail, not to flood the log.
-_QUIET_METHODS = frozenset({"get_working_status", "is_ableton_running"})
+_QUIET_METHODS = frozenset({"get_working_status", "is_daw_running"})
 _MAXIMUM_LOGGED_ARGUMENT_LENGTH = 200
 
 
@@ -132,7 +132,7 @@ class FrontendApi:
         self,
         session: AppSession,
         dialogs: NativeDialogs,
-        ableton: AbletonApp,
+        daw_programs: DawPrograms,
         previews: PreviewServer,
         log_folder: LogFolder | None = None,
         shell: SystemShell | None = None,
@@ -140,7 +140,7 @@ class FrontendApi:
     ) -> None:
         self._session = session
         self._dialogs = dialogs
-        self._ableton = ableton
+        self._daw_programs = daw_programs
         self._previews = previews
         self._log_folder = log_folder
         self._shell = shell
@@ -254,7 +254,7 @@ class FrontendApi:
 
     @_exclusive_frontend_call
     def choose_preview(self, snapshot_id: str) -> ProjectPayload | None:
-        """Ask for an audio file (a mix exported from Ableton) and attach it to the version.
+        """Ask for an audio file (a mix exported from the DAW) and attach it to the version.
 
         None when the file choice is cancelled.
         """
@@ -319,21 +319,24 @@ class FrontendApi:
         result = restore_as_named_copy(self._session.repository, snapshot_id, parent_folder)
         return serialize_copy(result)
 
-    # Ableton
+    # The project's DAW
 
     @_exclusive_frontend_call
-    def is_ableton_running(self) -> bool:
-        return self._ableton.is_running()
+    def is_daw_running(self) -> bool:
+        """Whether the open project's DAW is running (False without an open project)."""
+        if not self._session.has_open_project:
+            return False
+        return self._daw_programs.is_running(self._session.repository.daw)
 
     @_exclusive_frontend_call
     def open_working_set(self) -> None:
-        """Open the set of the version the project folder is on, in Ableton."""
-        self._ableton.open_set(working_set_path(self._session.repository))
+        """Open the set of the version the project folder is on, in the project's DAW."""
+        self._daw_programs.open_set(working_set_path(self._session.repository))
 
     @_exclusive_frontend_call
-    def open_set_in_ableton(self, set_path: str) -> None:
-        """Open a set the app wrote itself, such as a copy, in Ableton."""
-        self._ableton.open_set(existing_set_path(set_path))
+    def open_set_in_daw(self, set_path: str) -> None:
+        """Open a set the app wrote itself, such as a copy, in the project's DAW."""
+        self._daw_programs.open_set(existing_set_path(self._session.repository, set_path))
 
     # Problem reports
 
@@ -392,7 +395,7 @@ class FrontendApi:
     def _describe_setup(self) -> str:
         head = self._session.repository.head_snapshot() if self._session.has_open_project else None
         summary = head.project_summary if head else None
-        return describe_setup(summary.live_version if summary else None)
+        return describe_setup(summary.saved_with if summary else None)
 
     def _project_payload(self) -> ProjectPayload:
         repository = self._session.repository

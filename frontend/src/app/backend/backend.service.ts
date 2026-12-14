@@ -173,8 +173,8 @@ export class BackendService {
     return this.call((api) => api.restore_snapshot_as_copy(snapshotId));
   }
 
-  async openSetInAbleton(setPath: string): Promise<void> {
-    await this.call((api) => api.open_set_in_ableton(setPath));
+  async openSetInDaw(setPath: string): Promise<void> {
+    await this.call((api) => api.open_set_in_daw(setPath));
   }
 
   updateNote(snapshotId: string, note: string): Promise<ProjectPayload> {
@@ -191,8 +191,8 @@ export class BackendService {
     return this.call((api) => api.get_external_samples());
   }
 
-  isAbletonRunning(): Promise<boolean> {
-    return this.call((api) => api.is_ableton_running());
+  isDawRunning(): Promise<boolean> {
+    return this.call((api) => api.is_daw_running());
   }
 
   /** Open the set of the version the project folder is on, like a double-click in Explorer. */

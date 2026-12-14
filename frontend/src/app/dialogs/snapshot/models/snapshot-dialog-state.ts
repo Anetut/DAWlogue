@@ -4,6 +4,7 @@ import type { MatchingVersionPayload } from "../../../backend/models/matching-ve
 export interface SnapshotDialogState {
   suggestedLabel: string;
   headLabel: string | null; // the version the project folder is on, if any
+  dawShortName: string; // "Ableton": "Save your set in Ableton first"
   isModified: boolean; // whether anything changed on disk since that version
   changeSummary: string[]; // what the snapshot would record as changed
   matchingVersion: MatchingVersionPayload | null; // an earlier version it is back at

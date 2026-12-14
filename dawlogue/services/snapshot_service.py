@@ -35,9 +35,7 @@ def create_snapshot(
     """Store every project file (new content only) and record a snapshot on top of the head."""
     clean_label = validate_version_label(label, repository.history_graph().all_labels())
     files = repository.scan_working_files()
-    working = WorkingProject.from_files(
-        repository.project_folder, files, _store_files(repository, files)
-    )
+    working = WorkingProject.from_files(repository, files, _store_files(repository, files))
     created_at = repository.now()
     snapshot = Snapshot(
         snapshot_id=f"{created_at:%Y%m%dT%H%M%S}-{secrets.token_hex(_SNAPSHOT_ID_RANDOM_BYTES)}",

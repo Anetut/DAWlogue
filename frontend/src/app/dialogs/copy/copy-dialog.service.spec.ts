@@ -9,8 +9,8 @@ import { CopyDialogService } from "./copy-dialog.service";
 describe("CopyDialogService", () => {
   const backend = {
     restoreSnapshotAsCopy: vi.fn(),
-    isAbletonRunning: vi.fn(),
-    openSetInAbleton: vi.fn(),
+    isDawRunning: vi.fn(),
+    openSetInDaw: vi.fn(),
   };
   const copied = {
     label: "v1.0",
@@ -27,7 +27,7 @@ describe("CopyDialogService", () => {
     dialog = TestBed.inject(CopyDialogService);
     store.setProject(TestPayloads.project());
     backend.restoreSnapshotAsCopy.mockResolvedValue(copied);
-    backend.isAbletonRunning.mockResolvedValue(true);
+    backend.isDawRunning.mockResolvedValue(true);
   });
 
   it("shows where the copy went", async () => {
@@ -35,7 +35,8 @@ describe("CopyDialogService", () => {
     expect(backend.restoreSnapshotAsCopy).toHaveBeenCalledWith("s1");
     expect(dialog.state()).toEqual({
       ...copied,
-      isAbletonRunning: true,
+      dawShortName: "Ableton",
+      isDawRunning: true,
       isBusy: false,
       errorMessage: null,
     });
@@ -57,16 +58,16 @@ describe("CopyDialogService", () => {
 
   it("opens the copy in Ableton and closes", async () => {
     await dialog.copy("s1");
-    await dialog.openInAbleton();
-    expect(backend.openSetInAbleton).toHaveBeenCalledWith(copied.mainSetPath);
+    await dialog.openInDaw();
+    expect(backend.openSetInDaw).toHaveBeenCalledWith(copied.mainSetPath);
     expect(dialog.state()).toBeNull();
   });
 
   it("says so when the version has no set to open", async () => {
     backend.restoreSnapshotAsCopy.mockResolvedValue({ ...copied, mainSetPath: null });
     await dialog.copy("s1");
-    await dialog.openInAbleton();
-    expect(backend.openSetInAbleton).not.toHaveBeenCalled();
+    await dialog.openInDaw();
+    expect(backend.openSetInDaw).not.toHaveBeenCalled();
     expect(dialog.state()?.errorMessage).toBe("v1.0 has no set to open.");
   });
 });

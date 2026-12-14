@@ -10,17 +10,17 @@ flowchart TB
     desktop["<b>desktop/</b><br/>opens the window, wires everything together"]
     api["<b>api/</b><br/>the methods JavaScript may call"]
     services["<b>services/</b><br/>use cases: snapshot, restore, status, previews"]
-    als["<b>als/</b><br/>reads .als files"]
+    daws["<b>daws/</b><br/>one adapter per DAW: Ableton Live"]
     storage["<b>storage/</b><br/>the history on disk"]
     core["<b>core/</b><br/>the rules · <b>core/models/</b> the data"]
 
     frontend -- "window.pywebview.api" --> api
     desktop --> api
     api --> services
-    services --> als
+    services --> daws
     services --> storage
     services --> core
-    als --> core
+    daws --> core
     storage --> core
 ```
 
@@ -28,13 +28,35 @@ Each layer may only import the layers below it; `tests/test_package_layout.py` c
 
 | Layer | In one line |
 |---|---|
-| `core/` | Pure rules, no files: history tree and branches, version labels, change summaries (`core/changes/`). `core/models/` holds the immutable data everything passes around. |
-| `als/` | Unzips an `.als` (gzipped XML) and reads it into a `ProjectSummary`. One module per piece of a set in `als/parts/`. |
+| `core/` | Pure rules, no files: history tree and branches, version labels, change summaries (`core/changes/`). `core/models/` holds the immutable data everything passes around. `core/daw.py` is `DawFormat`, the interface every supported DAW implements. |
+| `daws/` | One package per DAW. `daws/ableton/` is Ableton Live: `ableton_live.py` (its set extension, its own folders and caches, how its program shows in the process list) and `als/`, which unzips an `.als` (gzipped XML) and reads it into a `ProjectSummary`, one module per piece of a set in `als/parts/`. `registry.py` lists the supported DAWs and finds the one a folder or set file belongs to. |
 | `storage/` | The hidden `.dawlogue/` folder: file contents, snapshot records, state. |
-| `services/` | One module per thing the user can do; combines core, als and storage. `services/project/` is the open project they all work on: its history, and `WorkingProject`, the folder as it is on disk, read once per question. |
-| `api/` | `FrontendApi`: thin methods that call a service and return plain dictionaries (`serializers.py` builds them, `payloads.py` describes them, mirrored in `frontend/src/app/backend/models/`). `ports.py` lists what the API needs from the outside (folder and audio file pickers, Ableton, preview links), which `desktop/` provides. |
-| `desktop/` | Creates everything and opens the window. The only place that knows how the pieces connect. It sets up the log file (`app_logging.py`: every API call, warnings for expected errors, tracebacks for unexpected ones, errors from the window) and also runs `preview_media_server.py`, a tiny server on 127.0.0.1 that streams audio previews to the player (a random secret in every link keeps other programs out). It is also the only place that differs per system: `default_app.py` opens files like a double-click and `ableton_app.py` finds Live in the process list (Windows, macOS, or Wine on Linux). |
+| `services/` | One module per thing the user can do; combines core, daws and storage. `services/project/` is the open project they all work on: its DAW, its history, and `WorkingProject`, the folder as it is on disk, read once per question. |
+| `api/` | `FrontendApi`: thin methods that call a service and return plain dictionaries (`serializers.py` builds them, `payloads.py` describes them, mirrored in `frontend/src/app/backend/models/`). `ports.py` lists what the API needs from the outside (folder and audio file pickers, the DAW programs, preview links), which `desktop/` provides. |
+| `desktop/` | Creates everything and opens the window. The only place that knows how the pieces connect. It sets up the log file (`app_logging.py`: every API call, warnings for expected errors, tracebacks for unexpected ones, errors from the window) and also runs `preview_media_server.py`, a tiny server on 127.0.0.1 that streams audio previews to the player (a random secret in every link keeps other programs out). It is also the only place that differs per system: `default_app.py` opens files like a double-click and `daw_programs.py` lists the running processes, in which each DAW recognises its program (Live: Windows, macOS, or Wine on Linux). |
 | `frontend/` | Angular. A click calls `ProjectActions` or a dialog's service (`dialogs/`) → `BackendService` (the only code talking to Python) → the answer goes into `ProjectStore` (signals) or the dialog's state → components redraw. |
+
+## Supporting several DAWs
+
+Everything that differs between music programs sits behind one interface, `DawFormat` in `core/daw.py`; the rest of the app (history, snapshots, restore, change summaries) never names a DAW.
+
+```mermaid
+flowchart LR
+    services["services/<br/>ProjectRepository, scanner, set summaries"] -- "uses" --> port["core/daw.py<br/><b>DawFormat</b> (interface)"]
+    registry["daws/registry.py<br/>SUPPORTED_DAWS, find_daw_for_folder()"] -- "lists" --> live["daws/ableton/<br/><b>AbletonLive</b>"]
+    live -. "implements" .-> port
+    services -- "asks which DAW" --> registry
+    desktop["desktop/daw_programs.py<br/>process list"] -- "asks is_running_in()" --> port
+```
+
+- **Strategy:** each DAW is one class with the same methods: its set extension (`.als`), the folders and caches the program writes for itself (`Backup/`, `.asd`), `read_set_summary()` (set file → `ProjectSummary`) and `is_running_in()` (is the program in a process list).
+- **Registry:** `daws/registry.py` lists the supported DAWs and picks one for a folder (by the set files in it) or for a set file (by its extension).
+- **Ports and adapters:** `DawFormat` is the port, defined in `core`; `daws/` holds the adapters. `ProjectRepository` gets its DAW once when the project opens and passes it on, so nothing below asks "which DAW?" again.
+- The history remembers its DAW (`daw_id` in `state.json`), so a folder that later holds sets of two programs still opens as the one it was made for. Older histories get it filled in when they are first opened. A history that ends up next to another program's project (its `.dawlogue` folder copied over) is refused: the folder has no set of the history's DAW but does have another DAW's, and saving or restoring there would mix the two projects' files.
+- The `ProjectSummary` model is shared: a DAW fills in what its files record and leaves the rest empty. What only a DAW knows travels as data, not as code in `core`: for example `rendered_sample_paths`, the samples the DAW rendered itself (Live's Consolidate), which `core/changes/consolidation.py` uses to recognise a consolidation.
+- The frontend gets the DAW's name with the project (`ProjectPayload.daw`) and uses it in buttons and messages ("Open in Ableton", "Save your set in Ableton first").
+
+**Adding a DAW:** a package `daws/<name>/` with a class implementing `DawFormat` and a reader for its set files, listed in `SUPPORTED_DAWS`; tests in `tests/daws/<name>/`. Still Ableton-specific today: the advice texts in some dialogs (Live's "Collect All and Save", "Don't Save") and the welcome screen; they become per-DAW once a second DAW needs different wording.
 
 ## Taking a snapshot
 
@@ -46,7 +68,7 @@ sequenceDiagram
     participant P as api
     participant S as services
     participant St as storage
-    participant A as als
+    participant A as daws
     participant C as core
 
     Note over U: Save snapshot (or Ctrl+S)
