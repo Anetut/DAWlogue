@@ -6,14 +6,17 @@ listens on 127.0.0.1 and every URL contains a random token, so other local progr
 pages can't enumerate previews.
 """
 
+import logging
 import mimetypes
 import re
 import secrets
+import sys
 import threading
 from collections.abc import Callable
 from http import HTTPStatus
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
+from socket import socket
 from urllib.parse import quote, unquote, urlparse
 
 from dawlogue.errors import DawlogueError
@@ -25,11 +28,13 @@ _STREAM_CHUNK_SIZE_BYTES = 256 * 1024
 _RANGE_HEADER_PATTERN = re.compile(r"bytes=(\d*)-(\d*)")
 _FALLBACK_CONTENT_TYPE = "application/octet-stream"
 
+_logger = logging.getLogger(__name__)
+
 
 class PreviewMediaServer:
     def __init__(self, resolve_preview_file: PreviewFileResolver) -> None:
         self._token = secrets.token_urlsafe(16)
-        self._server = ThreadingHTTPServer(
+        self._server = _LoggingHttpServer(
             (_LOCALHOST, 0), _build_handler(self._token, resolve_preview_file)
         )
         self._server.daemon_threads = True
@@ -45,6 +50,16 @@ class PreviewMediaServer:
         """`version` changes with each newly attached preview, defeating stale browser caches."""
         port = self._server.server_address[1]
         return f"http://{_LOCALHOST}:{port}/{self._token}/{quote(snapshot_id)}?v={quote(version)}"
+
+
+class _LoggingHttpServer(ThreadingHTTPServer):
+    """Writes a failed request to the app log. The standard server prints it to the console,
+    which the packaged app does not have, so the error would be lost (and missing from reports)."""
+
+    def handle_error(self, request: socket | tuple[bytes, socket], client_address: object) -> None:
+        if isinstance(sys.exc_info()[1], ConnectionError):
+            return  # the player hung up: a normal part of seeking, not a failure
+        _logger.exception("Preview request from %s failed", client_address)
 
 
 def _build_handler(
@@ -129,6 +144,8 @@ def _stream_file_range(
                 break
             try:
                 write(chunk)
-            except (ConnectionResetError, BrokenPipeError):
-                return  # the player seeked elsewhere and dropped this request
+            except ConnectionError:
+                # The player seeked, paused or switched preview and dropped this request. Windows
+                # reports that as ConnectionAbortedError, the others as a reset or broken pipe.
+                return
             remaining_bytes -= len(chunk)
