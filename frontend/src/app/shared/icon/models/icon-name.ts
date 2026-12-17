@@ -7,6 +7,7 @@ export type IconName =
   | "clean-up"
   | "close"
   | "close-project"
+  | "delete"
   | "folder-open"
   | "license"
   | "log-folder"

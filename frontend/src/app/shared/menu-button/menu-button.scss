@@ -148,3 +148,11 @@
     outline: none;
   }
 }
+
+// Last, so it wins over the hover colours above.
+.menu-item--dangerous,
+.menu-item--dangerous .menu-item-icon,
+.menu-item--dangerous:hover .menu-item-icon,
+.menu-item--dangerous:focus-visible .menu-item-icon {
+  color: var(--color-danger);
+}

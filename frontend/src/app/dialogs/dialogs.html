@@ -51,6 +51,15 @@
   />
 }
 
+@if (deleteHistoryDialog.state(); as deleteHistoryState) {
+  <app-delete-history-dialog
+    [state]="deleteHistoryState"
+    (typedName)="deleteHistoryDialog.typeName($event)"
+    (confirmed)="deleteHistoryDialog.confirm()"
+    (cancelled)="deleteHistoryDialog.cancel()"
+  />
+}
+
 @if (deleteVersionDialog.state(); as deleteState) {
   <app-delete-version-dialog
     [state]="deleteState"

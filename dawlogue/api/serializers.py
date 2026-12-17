@@ -9,6 +9,7 @@ from dawlogue.api.payloads import (
     DeletedPayload,
     DeletionPlanPayload,
     ExternalSamplePayload,
+    HistoryRemovalPlanPayload,
     ProjectPayload,
     RecentProjectPayload,
     RestoredPayload,
@@ -24,6 +25,7 @@ from dawlogue.services.app_session import RecentProject
 from dawlogue.services.cleanup_service import CleanupPlan, CleanupResult
 from dawlogue.services.delete_service import DeletionPlan, DeletionResult
 from dawlogue.services.external_samples import ExternalSample, find_external_samples
+from dawlogue.services.history_removal import HistoryRemovalPlan
 from dawlogue.services.project.project_repository import ProjectRepository
 from dawlogue.services.restore_service import RestoreResult
 from dawlogue.services.snapshot_service import SnapshotCreation
@@ -148,6 +150,14 @@ def serialize_cleanup_plan(plan: CleanupPlan) -> CleanupPlanPayload:
         "unusedFileCount": len(plan.unused_files),
         "unusedBytes": plan.unused_bytes,
         "unreadableVersionCount": plan.unreadable_version_count,
+    }
+
+
+def serialize_history_removal_plan(plan: HistoryRemovalPlan) -> HistoryRemovalPlanPayload:
+    return {
+        "projectName": plan.project_name,
+        "versionCount": plan.version_count,
+        "storedBytes": plan.stored_bytes,
     }
 
 

@@ -59,6 +59,10 @@ class SystemShell(Protocol):
         """Open the folder itself in the file manager, as a double-click would."""
         ...
 
+    def move_to_trash(self, path: Path) -> None:
+        """To the Recycle Bin or Trash, never deleted for good; DawlogueError when it failed."""
+        ...
+
     def show_file(self, path: Path) -> None:
         """Open the file's folder with the file selected (Explorer, Finder, file manager)."""
         ...

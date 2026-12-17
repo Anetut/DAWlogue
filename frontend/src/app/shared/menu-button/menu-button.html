@@ -32,6 +32,7 @@
           role="menuitem"
           [disabled]="menuItem.isDisabled"
           [class.menu-item--with-icon]="menuItem.icon"
+          [class.menu-item--dangerous]="menuItem.isDangerous"
           [attr.aria-current]="menuItem.isCurrent ? 'true' : null"
           [title]="menuItem.hint ?? menuItem.detail ?? ''"
           (click)="choose(menuItem)"

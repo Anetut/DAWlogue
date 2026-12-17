@@ -1,0 +1,9 @@
+// The dialog body spaces its parts evenly; paragraphs add no margins of their own.
+.what-goes,
+.what-stays {
+  margin: 0;
+}
+
+.what-stays {
+  color: var(--color-text-muted);
+}

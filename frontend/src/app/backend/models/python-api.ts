@@ -1,6 +1,7 @@
 import type { AppInfo } from "./app-info";
 import type { CleanupPlanPayload } from "./cleanup-plan-payload";
 import type { CleanupResultPayload } from "./cleanup-result-payload";
+import type { HistoryRemovalPlanPayload } from "./history-removal-plan-payload";
 import type { CopiedPayload } from "./copied-payload";
 import type { DeletedPayload } from "./deleted-payload";
 import type { DeletionPlanPayload } from "./deletion-plan-payload";
@@ -55,6 +56,8 @@ export interface PythonApi {
   delete_version(snapshot_id: string, with_later_versions: boolean): Promise<DeletedPayload>;
   get_cleanup_plan(): Promise<CleanupPlanPayload>;
   clean_up_history(): Promise<CleanupResultPayload>;
+  get_history_removal_plan(): Promise<HistoryRemovalPlanPayload>;
+  delete_project_history(): Promise<RecentProjectPayload[]>;
   restore_snapshot(snapshot_id: string): Promise<RestoredPayload>;
   restore_snapshot_as_copy(snapshot_id: string): Promise<CopiedPayload | null>;
   open_set_in_daw(set_path: string): Promise<null>;

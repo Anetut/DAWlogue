@@ -28,6 +28,7 @@ export class HeaderBar {
   private static readonly SHOW_FOLDER_ITEM_ID = "show-folder";
   private static readonly CLEAN_UP_ITEM_ID = "clean-up";
   private static readonly CLOSE_PROJECT_ITEM_ID = "close-project";
+  private static readonly DELETE_HISTORY_ITEM_ID = "delete-history";
   private static readonly LOG_FOLDER_ITEM_ID = "log-folder";
   private static readonly USER_GUIDE_ITEM_ID = "user-guide";
   private static readonly LICENSE_ITEM_ID = "license";
@@ -46,6 +47,7 @@ export class HeaderBar {
   readonly viewExternalSamples = output();
   readonly showProjectFolder = output();
   readonly cleanUpHistory = output();
+  readonly deleteProjectHistory = output();
   readonly closeProject = output();
   readonly openLogFolder = output();
   readonly openUserGuide = output();
@@ -65,6 +67,13 @@ export class HeaderBar {
       label: "Close project",
       icon: "close-project",
       hint: "Back to the start screen; nothing on disk changes",
+    },
+    {
+      id: HeaderBar.DELETE_HISTORY_ITEM_ID,
+      label: "Delete project history…",
+      icon: "delete",
+      hint: "Stop keeping versions of this project: its history goes to the Recycle Bin",
+      isDangerous: true,
     },
   ];
   /** Always: help first, then what to do when something went wrong. */
@@ -170,6 +179,7 @@ export class HeaderBar {
     if (itemId === HeaderBar.SHOW_FOLDER_ITEM_ID) this.showProjectFolder.emit();
     else if (itemId === HeaderBar.CLEAN_UP_ITEM_ID) this.cleanUpHistory.emit();
     else if (itemId === HeaderBar.CLOSE_PROJECT_ITEM_ID) this.closeProject.emit();
+    else if (itemId === HeaderBar.DELETE_HISTORY_ITEM_ID) this.deleteProjectHistory.emit();
     else if (itemId === HeaderBar.LOG_FOLDER_ITEM_ID) this.openLogFolder.emit();
     else if (itemId === HeaderBar.USER_GUIDE_ITEM_ID) this.openUserGuide.emit();
     else if (itemId === HeaderBar.LICENSE_ITEM_ID) this.openLicenseAndPrivacy.emit();

@@ -33,6 +33,8 @@ export class ModalDialog {
   readonly busyLabel = input<string | null>(null);
   /** A line above the buttons while busy, for actions that can take long: says why. */
   readonly busyMessage = input<string | null>(null);
+  /** Confirming is not possible yet, e.g. until the project name is typed to confirm deleting. */
+  readonly isConfirmDisabled = input(false);
   readonly errorMessage = input<string | null>(null);
   readonly confirmed = output();
   readonly cancelled = output();
@@ -47,7 +49,7 @@ export class ModalDialog {
 
   protected confirm(event: Event): void {
     event.preventDefault(); // the form must not reload the page
-    if (!this.isBusy()) this.confirmed.emit();
+    if (!this.isBusy() && !this.isConfirmDisabled()) this.confirmed.emit();
   }
 
   /** Escape: let the parent decide, instead of the browser closing the dialog on its own. */

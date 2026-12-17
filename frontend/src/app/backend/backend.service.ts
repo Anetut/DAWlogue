@@ -4,6 +4,7 @@ import { BackendError } from "./backend-error";
 import type { AppInfo } from "./models/app-info";
 import type { CleanupPlanPayload } from "./models/cleanup-plan-payload";
 import type { CleanupResultPayload } from "./models/cleanup-result-payload";
+import type { HistoryRemovalPlanPayload } from "./models/history-removal-plan-payload";
 import type { CopiedPayload } from "./models/copied-payload";
 import type { DeletedPayload } from "./models/deleted-payload";
 import type { DeletionPlanPayload } from "./models/deletion-plan-payload";
@@ -171,6 +172,16 @@ export class BackendService {
 
   cleanUpHistory(): Promise<CleanupResultPayload> {
     return this.call((api) => api.clean_up_history());
+  }
+
+  /** What "Delete project history" would throw away; nothing is removed yet. */
+  getHistoryRemovalPlan(): Promise<HistoryRemovalPlanPayload> {
+    return this.call((api) => api.get_history_removal_plan());
+  }
+
+  /** Close the project and move its history to the Recycle Bin; the recent projects left. */
+  deleteProjectHistory(): Promise<RecentProjectPayload[]> {
+    return this.call((api) => api.delete_project_history());
   }
 
   /** Make the project folder identical to the version; unsnapshotted changes are saved first. */

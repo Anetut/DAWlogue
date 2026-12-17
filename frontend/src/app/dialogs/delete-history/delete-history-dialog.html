@@ -1,0 +1,34 @@
+<app-modal-dialog
+  title="Delete project history"
+  confirmLabel="Delete history"
+  busyLabel="Deleting…"
+  [isDangerous]="true"
+  [isBusy]="state().isDeleting"
+  [isConfirmDisabled]="!isConfirmed()"
+  [errorMessage]="state().errorMessage"
+  (confirmed)="confirmed.emit()"
+  (cancelled)="cancelled.emit()"
+>
+  <p class="what-goes">
+    All {{ versions() }} of <strong>{{ plan().projectName }}</strong>, with their notes and audio
+    previews ({{ storedSize() }}), move to the Recycle Bin (the Trash on a Mac), and the project
+    closes.
+  </p>
+  <p class="what-stays">
+    The project folder itself is not changed: your sets, samples and recordings stay where they are.
+    Open the project again any time to start a new history.
+  </p>
+  <label class="field">
+    <span class="field__label"
+      >Type <strong>{{ plan().projectName }}</strong> to confirm</span
+    >
+    <input
+      class="input confirm-name"
+      type="text"
+      autocomplete="off"
+      spellcheck="false"
+      [value]="state().typedName"
+      (input)="onInput($event)"
+    />
+  </label>
+</app-modal-dialog>

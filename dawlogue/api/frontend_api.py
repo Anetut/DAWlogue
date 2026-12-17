@@ -24,6 +24,7 @@ from dawlogue.api.payloads import (
     DeletedPayload,
     DeletionPlanPayload,
     ExternalSamplePayload,
+    HistoryRemovalPlanPayload,
     LayoutPayload,
     PendingSnapshotPayload,
     PreparedReportPayload,
@@ -43,6 +44,7 @@ from dawlogue.api.serializers import (
     serialize_deletion,
     serialize_deletion_plan,
     serialize_external_samples,
+    serialize_history_removal_plan,
     serialize_project,
     serialize_recent_projects,
     serialize_restore,
@@ -57,6 +59,7 @@ from dawlogue.services.cleanup_service import clean_up, plan_cleanup
 from dawlogue.services.daw_sets import existing_set_path, working_set_path
 from dawlogue.services.delete_service import delete_version, plan_deletion
 from dawlogue.services.external_samples import list_current_external_samples
+from dawlogue.services.history_removal import delete_project_history, plan_history_removal
 from dawlogue.services.preview_service import (
     attach_preview,
     get_preview_file,
@@ -312,6 +315,19 @@ class FrontendApi:
     @_exclusive_frontend_call
     def clean_up_history(self) -> CleanupResultPayload:
         return serialize_cleanup_result(clean_up(self._session.repository))
+
+    @_exclusive_frontend_call
+    def get_history_removal_plan(self) -> HistoryRemovalPlanPayload:
+        """What "Delete project history" would throw away; nothing is removed yet."""
+        return serialize_history_removal_plan(plan_history_removal(self._session.repository))
+
+    @_exclusive_frontend_call
+    def delete_project_history(self) -> list[RecentProjectPayload]:
+        """Close the project and move its history to the Recycle Bin; the recent projects left."""
+        if self._shell is None:
+            raise DawlogueError("Deleting a project's history is not available in this setup.")
+        delete_project_history(self._session, self._shell.move_to_trash)
+        return serialize_recent_projects(self._session.recent_projects())
 
     # Restore and copies
 

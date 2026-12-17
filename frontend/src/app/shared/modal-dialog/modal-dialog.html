@@ -26,7 +26,7 @@
         class="button"
         [class.button--primary]="!isDangerous()"
         [class.button--danger]="isDangerous()"
-        [disabled]="isBusy()"
+        [disabled]="isBusy() || isConfirmDisabled()"
       >
         @if (isBusy()) {
           <span class="button__spinner" aria-hidden="true"></span>

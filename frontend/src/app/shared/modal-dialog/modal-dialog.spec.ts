@@ -30,6 +30,22 @@ class DialogHost {
   cancelled = 0;
 }
 
+@Component({
+  imports: [ModalDialog],
+  template: `
+    <app-modal-dialog
+      title="Delete?"
+      confirmLabel="Delete"
+      [isConfirmDisabled]="true"
+      (confirmed)="confirmed = confirmed + 1"
+    />
+  `,
+  changeDetection: ChangeDetectionStrategy.OnPush,
+})
+class ConfirmDisabledHost {
+  confirmed = 0;
+}
+
 async function renderDialog(): Promise<{ host: DialogHost; page: HTMLElement }> {
   const fixture = TestBed.createComponent(DialogHost);
   await fixture.whenStable();
@@ -76,6 +92,15 @@ describe("ModalDialog", () => {
     expect(confirmButton?.textContent.trim()).toBe("Restoring…");
     expect(page.querySelector(".busy-message")?.textContent).toBe("This can take a minute.");
     expect(page.querySelector("form")?.getAttribute("aria-busy")).toBe("true");
+  });
+
+  it("does not confirm while confirming is disabled", async () => {
+    const fixture = TestBed.createComponent(ConfirmDisabledHost);
+    await fixture.whenStable();
+    const page = fixture.nativeElement as HTMLElement;
+    expect(page.querySelector<HTMLButtonElement>("button[type=submit]")?.disabled).toBe(true);
+    page.querySelector("form")?.dispatchEvent(new Event("submit", { cancelable: true }));
+    expect(fixture.componentInstance.confirmed).toBe(0);
   });
 
   it("shows neither spinner nor busy message while idle", async () => {

@@ -1,4 +1,5 @@
-"""Show a file in Explorer, Finder or the Linux file manager, and open links."""
+"""Show files and folders in Explorer, Finder or the Linux file manager, move them to the trash,
+and open links."""
 
 import subprocess
 import sys
@@ -6,6 +7,7 @@ import webbrowser
 from pathlib import Path
 
 from dawlogue.desktop.default_app import open_with_default_app
+from dawlogue.desktop.trash import move_to_trash
 from dawlogue.errors import DawlogueError
 
 
@@ -24,6 +26,9 @@ class DesktopShell:
 
     def open_folder(self, folder: Path) -> None:
         open_with_default_app(folder)
+
+    def move_to_trash(self, path: Path) -> None:
+        move_to_trash(path)
 
     def show_file(self, path: Path) -> None:
         if sys.platform == "win32":

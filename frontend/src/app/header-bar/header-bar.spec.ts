@@ -251,6 +251,28 @@ describe("HeaderBar", () => {
     expect(shown).toHaveBeenCalledOnce();
   });
 
+  it("offers deleting the project history last among the project actions", async () => {
+    const fixture = TestBed.createComponent(HeaderBar);
+    fixture.componentRef.setInput("project", TestPayloads.project());
+    const deleted = vi.fn();
+    fixture.componentInstance.deleteProjectHistory.subscribe(deleted);
+    await fixture.whenStable();
+    const header = fixture.nativeElement as HTMLElement;
+    header.querySelector<HTMLElement>(".more .trigger")?.click();
+    await fixture.whenStable();
+    const items = [...header.querySelectorAll<HTMLElement>(".more .menu-item")];
+    const labels = items.map((item) => item.querySelector(".menu-item-label")?.textContent);
+    expect(labels.slice(0, 4)).toEqual([
+      "Show in file manager",
+      "Clean up history…",
+      "Close project",
+      "Delete project history…",
+    ]);
+    expect(items[3]?.classList).toContain("menu-item--dangerous");
+    items[3]?.click();
+    expect(deleted).toHaveBeenCalledOnce();
+  });
+
   it("offers no project folder to show when no project is open", async () => {
     const header = await renderHeader(null);
     header.querySelector<HTMLElement>(".more .trigger")?.click();

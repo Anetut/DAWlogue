@@ -82,6 +82,7 @@ class FakeShell:
     def __init__(self) -> None:
         self.can_open_links = True
         self.opened_folders: list[Path] = []
+        self.trashed: list[Path] = []
         self.shown_files: list[Path] = []
         self.links: list[str] = []
 
@@ -91,6 +92,10 @@ class FakeShell:
 
     def open_folder(self, folder: Path) -> None:
         self.opened_folders.append(folder)
+
+    def move_to_trash(self, path: Path) -> None:
+        shutil.rmtree(path)  # the real one keeps it in the Recycle Bin
+        self.trashed.append(path)
 
     def show_file(self, path: Path) -> None:
         self.shown_files.append(path)
@@ -819,3 +824,17 @@ def test_shows_the_project_folder(
 def test_showing_the_project_folder_needs_an_open_project(reporting_api: FrontendApi) -> None:
     with pytest.raises(ProjectNotOpenError):
         reporting_api.show_project_folder()
+
+
+def test_deletes_the_project_history_and_goes_back_to_the_start(
+    reporting_api: FrontendApi, shell: FakeShell, song_project: SongProject
+) -> None:
+    reporting_api.open_project(str(song_project.folder))
+    reporting_api.create_snapshot("v1.0", "")
+    plan = reporting_api.get_history_removal_plan()
+    assert (plan["projectName"], plan["versionCount"]) == ("Song Project", 1)
+    assert reporting_api.delete_project_history() == []
+    assert shell.trashed == [song_project.folder / ".dawlogue"]
+    assert (song_project.folder / "Song.als").is_file()
+    with pytest.raises(ProjectNotOpenError):
+        reporting_api.get_project()

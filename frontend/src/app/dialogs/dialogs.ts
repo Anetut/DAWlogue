@@ -4,6 +4,8 @@ import { CleanupDialog } from "./cleanup/cleanup-dialog";
 import { CleanupDialogService } from "./cleanup/cleanup-dialog.service";
 import { CopyDialog } from "./copy/copy-dialog";
 import { CopyDialogService } from "./copy/copy-dialog.service";
+import { DeleteHistoryDialog } from "./delete-history/delete-history-dialog";
+import { DeleteHistoryDialogService } from "./delete-history/delete-history-dialog.service";
 import { DeleteVersionDialog } from "./delete-version/delete-version-dialog";
 import { DeleteVersionDialogService } from "./delete-version/delete-version-dialog.service";
 import { ExternalSamplesDialog } from "./external-samples/external-samples-dialog";
@@ -30,6 +32,7 @@ import { UnsavedChangesDialogService } from "./unsaved-changes/unsaved-changes-d
   imports: [
     CleanupDialog,
     CopyDialog,
+    DeleteHistoryDialog,
     DeleteVersionDialog,
     DocumentDialog,
     ExternalSamplesDialog,
@@ -51,6 +54,7 @@ export class Dialogs {
   protected readonly externalSamplesDialog = inject(ExternalSamplesDialogService);
   protected readonly renameBranchDialog = inject(RenameBranchDialogService);
   protected readonly cleanupDialog = inject(CleanupDialogService);
+  protected readonly deleteHistoryDialog = inject(DeleteHistoryDialogService);
   protected readonly deleteVersionDialog = inject(DeleteVersionDialogService);
   protected readonly problemReportDialog = inject(ProblemReportDialogService);
 }

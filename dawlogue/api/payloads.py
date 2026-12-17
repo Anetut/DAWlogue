@@ -48,6 +48,12 @@ class CleanupPlanPayload(TypedDict):
     unreadableVersionCount: int  # > 0: cleaning up is not possible
 
 
+class HistoryRemovalPlanPayload(TypedDict):
+    projectName: str  # typed by the user to confirm
+    versionCount: int
+    storedBytes: int
+
+
 class CleanupResultPayload(TypedDict):
     removedFileCount: int
     freedBytes: int
