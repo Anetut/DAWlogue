@@ -146,6 +146,7 @@ export class HeaderBar {
   }
 
   protected onSwitcherItem(itemId: string): void {
+    if (itemId === ProjectSwitcherUtils.CURRENT_PROJECT_ITEM_ID) return; // already open
     if (itemId === ProjectSwitcherUtils.OPEN_FOLDER_ITEM_ID) this.openProject.emit();
     else this.openRecentProject.emit(itemId);
   }

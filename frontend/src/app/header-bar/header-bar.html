@@ -8,6 +8,7 @@
       class="project-switcher"
       label="Switch project"
       align="start"
+      [hint]="project.folder + ' · click to switch project'"
       [items]="switcherItems()"
       (selected)="onSwitcherItem($event)"
       (removed)="removeRecentProject.emit($event)"

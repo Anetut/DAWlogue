@@ -123,7 +123,7 @@ describe("HeaderBar", () => {
       header.querySelector<HTMLElement>(".project-switcher .trigger")?.click();
       await fixture.whenStable();
       const items = [...header.querySelectorAll<HTMLElement>(".menu-item")];
-      return { header, items, component: fixture.componentInstance };
+      return { fixture, header, items, component: fixture.componentInstance };
     }
 
     it("shows the project name as the switcher, with no separate open button", async () => {
@@ -134,15 +134,40 @@ describe("HeaderBar", () => {
       expect(header.querySelector(".open-project")).toBeNull();
     });
 
+    it("shows where the open project is: on hover, and checked first in the list", async () => {
+      const { header, items } = await openSwitcher();
+      const trigger = header.querySelector(".project-switcher .trigger");
+      expect(trigger?.getAttribute("title")).toBe(
+        "C:/Music/Song Project · click to switch project",
+      );
+      expect(items[0]?.getAttribute("aria-current")).toBe("true");
+      expect(items[0]?.querySelector(".menu-item-detail")?.textContent).toBe(
+        "C:/Music/Song Project",
+      );
+      expect(items[0]?.querySelector(".menu-item-current")).not.toBeNull();
+    });
+
+    it("just closes the list when the open project is chosen", async () => {
+      const { fixture, header, items, component } = await openSwitcher();
+      const switched = vi.fn();
+      component.openRecentProject.subscribe(switched);
+      component.openProject.subscribe(switched);
+      items[0]?.click();
+      await fixture.whenStable();
+      expect(switched).not.toHaveBeenCalled();
+      expect(header.querySelector(".project-switcher .menu")).toBeNull();
+    });
+
     it("switches to another recent project", async () => {
       const { items, component } = await openSwitcher();
       const switched = vi.fn();
       component.openRecentProject.subscribe(switched);
       expect(items.map((item) => item.querySelector(".menu-item-label")?.textContent)).toEqual([
+        "Song Project",
         "Beat Project",
         "Open project folder…",
       ]);
-      items[0]?.click();
+      items[1]?.click();
       expect(switched).toHaveBeenCalledWith("C:/Music/Beat Project");
     });
 
@@ -150,7 +175,7 @@ describe("HeaderBar", () => {
       const { items, component } = await openSwitcher();
       const opened = vi.fn();
       component.openProject.subscribe(opened);
-      items[1]?.click();
+      items[2]?.click();
       expect(opened).toHaveBeenCalledOnce();
     });
   });

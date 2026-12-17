@@ -5,7 +5,7 @@
   aria-haspopup="menu"
   [attr.aria-expanded]="isOpen()"
   [attr.aria-label]="label()"
-  [title]="label()"
+  [title]="hint() ?? label()"
   (click)="toggle()"
 >
   <ng-content><app-icon name="more" /></ng-content>
@@ -32,13 +32,19 @@
           role="menuitem"
           [disabled]="menuItem.isDisabled"
           [class.menu-item--with-icon]="menuItem.icon"
+          [attr.aria-current]="menuItem.isCurrent ? 'true' : null"
           [title]="menuItem.hint ?? menuItem.detail ?? ''"
           (click)="choose(menuItem)"
         >
           @if (menuItem.icon; as icon) {
             <app-icon class="menu-item-icon" [name]="icon" />
           }
-          <span class="menu-item-label">{{ menuItem.label }}</span>
+          <span class="menu-item-title">
+            <span class="menu-item-label">{{ menuItem.label }}</span>
+            @if (menuItem.isCurrent) {
+              <app-icon class="menu-item-current" name="check" />
+            }
+          </span>
           @if (menuItem.detail) {
             <span class="menu-item-detail">{{ menuItem.detail }}</span>
           }

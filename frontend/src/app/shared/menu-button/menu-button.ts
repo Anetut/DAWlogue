@@ -34,6 +34,7 @@ import type { MenuItem } from "./models/menu-item";
 export class MenuButton {
   readonly items = input.required<MenuItem[]>();
   readonly label = input.required<string>(); // read out instead of "⋮", e.g. "Preview actions"
+  readonly hint = input<string | null>(null); // the trigger's tooltip, when the label is not enough
   readonly align = input<MenuAlignment>("end");
   readonly selected = output<string>();
   readonly removed = output<string>();

@@ -104,6 +104,24 @@
   color: var(--color-text);
 }
 
+.menu-item-title {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-small);
+  min-width: 0;
+}
+
+.menu-item-label {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.menu-item-current {
+  flex-shrink: 0;
+  color: var(--color-accent);
+  font-size: 0.9rem;
+}
+
 .menu-item-detail {
   overflow: hidden;
   text-overflow: ellipsis;
