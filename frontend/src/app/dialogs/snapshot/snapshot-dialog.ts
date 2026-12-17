@@ -37,6 +37,13 @@ export class SnapshotDialog {
     const headLabel = this.state().headLabel;
     return headLabel ? `Changes since ${headLabel}` : "What will be saved";
   });
+  /** Later snapshots copy only new files and are quick; the first copies the whole project. */
+  protected readonly busyMessage = computed(() =>
+    this.state().headLabel === null
+      ? "The first snapshot copies the whole project into the history. For a big project " +
+        "this can take a minute."
+      : null,
+  );
   private readonly labelInput = viewChild.required<ElementRef<HTMLInputElement>>("labelInput");
   private readonly noteInput = viewChild.required<ElementRef<HTMLTextAreaElement>>("noteInput");
 

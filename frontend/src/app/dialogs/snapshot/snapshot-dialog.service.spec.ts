@@ -91,6 +91,29 @@ describe("SnapshotDialogService", () => {
     expect(store.isBusy()).toBe(false);
   });
 
+  it("is preparing while it works out what changed, and only once at a time", async () => {
+    const preparing: boolean[] = [];
+    backend.prepareSnapshot.mockImplementation(() => {
+      preparing.push(dialog.isPreparing());
+      return Promise.resolve({
+        suggestedLabel: "v1.1",
+        isModified: true,
+        changeSummary: [],
+        matchingVersion: null,
+      });
+    });
+    await Promise.all([dialog.open(), dialog.open()]);
+    expect(preparing).toEqual([true]);
+    expect(dialog.isPreparing()).toBe(false);
+  });
+
+  it("stops preparing when working out the changes fails", async () => {
+    backend.prepareSnapshot.mockRejectedValue(new Error("Permission denied"));
+    await dialog.open();
+    expect(dialog.isPreparing()).toBe(false);
+    expect(shownToasts()).toEqual(["error: Permission denied"]);
+  });
+
   it("closes on cancel", async () => {
     await dialog.open();
     dialog.cancel();

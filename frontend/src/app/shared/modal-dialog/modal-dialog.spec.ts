@@ -11,6 +11,8 @@ import { ModalDialog } from "./modal-dialog";
       title="Restore v1.0?"
       confirmLabel="Restore"
       [isBusy]="isBusy()"
+      busyLabel="Restoring…"
+      [busyMessage]="busyMessage()"
       [errorMessage]="errorMessage()"
       (confirmed)="confirmed = confirmed + 1"
       (cancelled)="cancelled = cancelled + 1"
@@ -22,6 +24,7 @@ import { ModalDialog } from "./modal-dialog";
 })
 class DialogHost {
   readonly isBusy = signal(false);
+  readonly busyMessage = signal<string | null>(null);
   readonly errorMessage = signal<string | null>(null);
   confirmed = 0;
   cancelled = 0;
@@ -60,5 +63,25 @@ describe("ModalDialog", () => {
     const buttons = [...page.querySelectorAll("button")];
     expect(buttons.every((button) => button.disabled)).toBe(true);
     expect(page.querySelector(".error")?.textContent).toBe("A version named v1.0 already exists.");
+  });
+
+  it("shows that the action is running: a spinner, the busy label and why it takes long", async () => {
+    const fixture = TestBed.createComponent(DialogHost);
+    fixture.componentInstance.isBusy.set(true);
+    fixture.componentInstance.busyMessage.set("This can take a minute.");
+    await fixture.whenStable();
+    const page = fixture.nativeElement as HTMLElement;
+    const confirmButton = page.querySelector("button[type=submit]");
+    expect(confirmButton?.querySelector(".button__spinner")).not.toBeNull();
+    expect(confirmButton?.textContent.trim()).toBe("Restoring…");
+    expect(page.querySelector(".busy-message")?.textContent).toBe("This can take a minute.");
+    expect(page.querySelector("form")?.getAttribute("aria-busy")).toBe("true");
+  });
+
+  it("shows neither spinner nor busy message while idle", async () => {
+    const { page } = await renderDialog();
+    expect(page.querySelector(".button__spinner")).toBeNull();
+    expect(page.querySelector(".busy-message")).toBeNull();
+    expect(page.querySelector("button[type=submit]")?.textContent.trim()).toBe("Restore");
   });
 });

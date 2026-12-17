@@ -1,11 +1,14 @@
 <dialog #dialog class="modal" [class.modal--wide]="isWide()" (cancel)="cancelFromKeyboard($event)">
-  <form class="form" (submit)="confirm($event)">
+  <form class="form" [attr.aria-busy]="isBusy()" (submit)="confirm($event)">
     <h2 class="title">{{ title() }}</h2>
     <div class="body">
       <ng-content />
     </div>
     @if (errorMessage(); as error) {
       <p class="error" role="alert">{{ error }}</p>
+    }
+    @if (isBusy() && busyMessage(); as message) {
+      <p class="busy-message" role="status">{{ message }}</p>
     }
     <div class="actions">
       @if (cancelLabel(); as cancelText) {
@@ -25,7 +28,12 @@
         [class.button--danger]="isDangerous()"
         [disabled]="isBusy()"
       >
-        {{ confirmLabel() }}
+        @if (isBusy()) {
+          <span class="button__spinner" aria-hidden="true"></span>
+          {{ busyLabel() ?? confirmLabel() }}
+        } @else {
+          {{ confirmLabel() }}
+        }
       </button>
     </div>
   </form>

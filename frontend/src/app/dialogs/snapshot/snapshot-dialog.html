@@ -2,6 +2,8 @@
   title="Save snapshot"
   confirmLabel="Save snapshot"
   [isBusy]="state().isSaving"
+  busyLabel="Saving…"
+  [busyMessage]="busyMessage()"
   [errorMessage]="state().errorMessage"
   (confirmed)="saveDraft()"
   (cancelled)="cancelled.emit()"

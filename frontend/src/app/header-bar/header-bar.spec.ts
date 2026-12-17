@@ -105,6 +105,19 @@ describe("HeaderBar", () => {
     expect(created).toHaveBeenCalledOnce();
   });
 
+  it("shows that the changes are being checked before the snapshot dialog opens", async () => {
+    const fixture = TestBed.createComponent(HeaderBar);
+    fixture.componentRef.setInput("project", TestPayloads.project());
+    fixture.componentRef.setInput("isPreparingSnapshot", true);
+    await fixture.whenStable();
+    const button = (fixture.nativeElement as HTMLElement).querySelector<HTMLButtonElement>(
+      ".save-snapshot",
+    );
+    expect(button?.disabled).toBe(true);
+    expect(button?.querySelector(".button__spinner")).not.toBeNull();
+    expect(button?.textContent.trim()).toBe("Checking changes…");
+  });
+
   it("asks to open a project when none is open", async () => {
     const fixture = TestBed.createComponent(HeaderBar);
     const opened = vi.fn();

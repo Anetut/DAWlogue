@@ -36,6 +36,8 @@ export class HeaderBar {
   readonly appInfo = input<AppInfo | null>(null);
   readonly project = input<ProjectPayload | null>(null);
   readonly recentProjects = input<RecentProjectPayload[]>([]);
+  /** "Save snapshot" was clicked and the changes are being worked out before its dialog opens. */
+  readonly isPreparingSnapshot = input(false);
   readonly openProject = output();
   readonly openRecentProject = output<string>(); // the project folder
   readonly removeRecentProject = output<string>(); // the project folder

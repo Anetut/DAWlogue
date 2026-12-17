@@ -1,4 +1,4 @@
-import { Injectable, inject } from "@angular/core";
+import { Injectable, inject, signal } from "@angular/core";
 
 import { BackendService } from "../../backend/backend.service";
 import { ProjectStore } from "../../project/project.store";
@@ -21,11 +21,16 @@ export class SnapshotDialogService {
   private readonly toasts = inject(ToastService);
   private readonly dialog = new DialogState<SnapshotDialogState>();
 
+  private readonly preparingState = signal(false);
+
   readonly state = this.dialog.state;
+  /** Working out what changed before the dialog opens: reads every changed file, can take long. */
+  readonly isPreparing = this.preparingState.asReadonly();
 
   async open(): Promise<void> {
     const project = this.store.project();
-    if (!project || this.dialog.isOpen) return;
+    if (!project || this.dialog.isOpen || this.preparingState()) return;
+    this.preparingState.set(true);
     try {
       const pending = await this.backend.prepareSnapshot();
       this.dialog.open({
@@ -37,6 +42,8 @@ export class SnapshotDialogService {
       });
     } catch (error) {
       this.toasts.show(ErrorUtils.messageOf(error), "error");
+    } finally {
+      this.preparingState.set(false);
     }
   }
 

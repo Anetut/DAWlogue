@@ -2,6 +2,7 @@
   [appInfo]="store.appInfo()"
   [project]="store.project()"
   [recentProjects]="store.recentProjects()"
+  [isPreparingSnapshot]="snapshotDialog.isPreparing()"
   (openProject)="actions.openProject()"
   (openRecentProject)="actions.openRecentProject($event)"
   (removeRecentProject)="actions.removeRecentProject($event)"

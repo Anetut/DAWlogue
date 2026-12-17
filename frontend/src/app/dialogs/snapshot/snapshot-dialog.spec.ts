@@ -69,6 +69,20 @@ describe("SnapshotDialog", () => {
     );
   });
 
+  it("says saving is under way, and why the very first snapshot takes long", async () => {
+    const { page } = await renderDialog({ headLabel: null, isSaving: true });
+    expect(page.querySelector("button[type=submit]")?.textContent.trim()).toBe("Saving…");
+    expect(page.querySelector(".busy-message")?.textContent).toContain(
+      "The first snapshot copies the whole project",
+    );
+  });
+
+  it("adds no explanation when a later snapshot is saving", async () => {
+    const { page } = await renderDialog({ isSaving: true });
+    expect(page.querySelector("button[type=submit]")?.textContent.trim()).toBe("Saving…");
+    expect(page.querySelector(".busy-message")).toBeNull();
+  });
+
   it("warns when nothing changed since the current version", async () => {
     const { page } = await renderDialog({ isModified: false, changeSummary: ["No file changes"] });
     expect(page.querySelector("app-change-list")).toBeNull();

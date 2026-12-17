@@ -57,9 +57,16 @@
       type="button"
       class="button button--primary save-snapshot"
       [title]="'Save snapshot (' + saveShortcut + ')'"
+      [disabled]="isPreparingSnapshot()"
+      [attr.aria-busy]="isPreparingSnapshot()"
       (click)="createSnapshot.emit()"
     >
-      Save snapshot
+      @if (isPreparingSnapshot()) {
+        <span class="button__spinner" aria-hidden="true"></span>
+        Checking changes…
+      } @else {
+        Save snapshot
+      }
     </button>
   }
   <app-menu-button

@@ -27,8 +27,12 @@ export class ModalDialog {
   readonly isDangerous = input(false);
   /** For long reading, like the user guide: wider, with a scrolling body. */
   readonly isWide = input(false);
-  /** While true, both buttons are disabled (the confirm action is running). */
+  /** While true, both buttons are disabled and the confirm button spins (the action is running). */
   readonly isBusy = input(false);
+  /** The confirm button's text while busy, e.g. "Saving…"; the confirm label when not given. */
+  readonly busyLabel = input<string | null>(null);
+  /** A line above the buttons while busy, for actions that can take long: says why. */
+  readonly busyMessage = input<string | null>(null);
   readonly errorMessage = input<string | null>(null);
   readonly confirmed = output();
   readonly cancelled = output();
