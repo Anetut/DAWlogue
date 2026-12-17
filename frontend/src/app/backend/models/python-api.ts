@@ -37,7 +37,8 @@ export interface PythonApi {
   get_layout(): Promise<LayoutPayload>;
   set_details_panel_collapsed(is_collapsed: boolean): Promise<null>;
   reopen_last_project(): Promise<ProjectPayload | null>;
-  choose_and_open_project(): Promise<ProjectPayload | null>;
+  choose_project_folder(): Promise<string | null>;
+  open_project(folder: string): Promise<ProjectPayload>;
   get_recent_projects(): Promise<RecentProjectPayload[]>;
   open_recent_project(folder: string): Promise<ProjectPayload>;
   remove_recent_project(folder: string): Promise<RecentProjectPayload[]>;

@@ -133,8 +133,7 @@ def api(dialogs: FakeDialogs, daw_programs: FakeDawPrograms, session: AppSession
 @pytest.fixture
 def open_api(api: FrontendApi, dialogs: FakeDialogs, song_project: SongProject) -> FrontendApi:
     """The API with the test song project already opened through the folder picker."""
-    dialogs.next_folder = song_project.folder
-    api.choose_and_open_project()
+    api.open_project(str(song_project.folder))
     return api
 
 
@@ -148,7 +147,16 @@ def test_actions_without_open_project_raise_friendly_error(api: FrontendApi) -> 
 
 
 def test_cancelled_folder_dialog_returns_none(api: FrontendApi) -> None:
-    assert api.choose_and_open_project() is None
+    assert api.choose_project_folder() is None
+
+
+def test_folder_dialog_returns_the_chosen_folder_without_opening_it(
+    api: FrontendApi, dialogs: FakeDialogs, song_project: SongProject
+) -> None:
+    dialogs.next_folder = song_project.folder
+    assert api.choose_project_folder() == str(song_project.folder)
+    with pytest.raises(ProjectNotOpenError):
+        api.get_project()
 
 
 def test_project_with_history_is_json_serializable(open_api: FrontendApi) -> None:
@@ -544,8 +552,7 @@ def second_project(song_project: SongProject) -> Path:
 def test_switches_between_recent_projects(
     open_api: FrontendApi, dialogs: FakeDialogs, song_project: SongProject, second_project: Path
 ) -> None:
-    dialogs.next_folder = second_project
-    open_api.choose_and_open_project()
+    open_api.open_project(str(second_project))
     recent = open_api.get_recent_projects()
     assert [(p["name"], p["isOpen"], p["isAvailable"]) for p in recent] == [
         ("Beat Project", True, True),
@@ -559,8 +566,7 @@ def test_switches_between_recent_projects(
 def test_a_moved_recent_project_is_marked_and_explained(
     open_api: FrontendApi, dialogs: FakeDialogs, second_project: Path
 ) -> None:
-    dialogs.next_folder = second_project
-    open_api.choose_and_open_project()
+    open_api.open_project(str(second_project))
     open_api.open_recent_project(str(second_project.parent / "Song Project"))
     shutil.rmtree(second_project)
     beat = next(p for p in open_api.get_recent_projects() if p["name"] == "Beat Project")
@@ -573,8 +579,7 @@ def test_a_moved_recent_project_is_marked_and_explained(
 def test_removing_a_recent_project_leaves_it_on_disk(
     open_api: FrontendApi, dialogs: FakeDialogs, song_project: SongProject, second_project: Path
 ) -> None:
-    dialogs.next_folder = second_project
-    open_api.choose_and_open_project()
+    open_api.open_project(str(second_project))
     recent = open_api.remove_recent_project(str(song_project.folder))
     assert [project["name"] for project in recent] == ["Beat Project"]
     assert (song_project.folder / ".dawlogue").is_dir()
@@ -614,9 +619,8 @@ def test_history_from_a_newer_app_is_not_opened(
     state_path = song_project.folder / ".dawlogue" / "state.json"
     state = json.loads(state_path.read_text(encoding="utf-8"))
     state_path.write_text(json.dumps({**state, "schema_version": 99}), encoding="utf-8")
-    dialogs.next_folder = song_project.folder
     with pytest.raises(HistoryFromNewerAppError, match="Update the app"):
-        open_api.choose_and_open_project()
+        open_api.open_project(str(song_project.folder))
     assert state_path.read_text(encoding="utf-8").count('"schema_version": 99') == 1
 
 
@@ -805,10 +809,9 @@ def test_app_info_names_the_file_manager(reporting_api: FrontendApi, api: Fronte
 
 
 def test_shows_the_project_folder(
-    reporting_api: FrontendApi, dialogs: FakeDialogs, shell: FakeShell, song_project: SongProject
+    reporting_api: FrontendApi, shell: FakeShell, song_project: SongProject
 ) -> None:
-    dialogs.next_folder = song_project.folder
-    reporting_api.choose_and_open_project()
+    reporting_api.open_project(str(song_project.folder))
     reporting_api.show_project_folder()
     assert shell.opened_folders == [song_project.folder]
 

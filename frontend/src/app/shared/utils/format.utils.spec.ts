@@ -1,6 +1,16 @@
 import { FormatUtils } from "./format.utils";
 
 describe("FormatUtils", () => {
+  describe("folderName", () => {
+    it.each([
+      ["D:\\Music\\Song Project", "Song Project"],
+      ["/home/me/Song Project/", "Song Project"],
+      ["C:/Music/Beat", "Beat"],
+    ])("%s → %s", (path, expected) => {
+      expect(FormatUtils.folderName(path)).toBe(expected);
+    });
+  });
+
   describe("formatBytes", () => {
     it.each([
       [512, "512 B"],

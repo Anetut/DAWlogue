@@ -89,8 +89,13 @@ export class BackendService {
     return this.call((api) => api.reopen_last_project());
   }
 
-  chooseAndOpenProject(): Promise<ProjectPayload | null> {
-    return this.call((api) => api.choose_and_open_project());
+  /** The folder picked in the folder dialog, or null when cancelled; opening it is separate. */
+  chooseProjectFolder(): Promise<string | null> {
+    return this.call((api) => api.choose_project_folder());
+  }
+
+  openProject(folder: string): Promise<ProjectPayload> {
+    return this.call((api) => api.open_project(folder));
   }
 
   /** Most recently opened first, the open project included. */

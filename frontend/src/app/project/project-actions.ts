@@ -40,13 +40,20 @@ export class ProjectActions {
     }
   }
 
+  /** Pick a folder, then open it. The first open reads every file, which can take a while for a
+   * big project, so the window says so instead of looking frozen. */
   async openProject(): Promise<void> {
-    await this.run(async () => {
-      const project = await this.backend.chooseAndOpenProject();
-      if (!project) return; // the folder choice was cancelled
-      this.showOpenedProject(project);
-      this.store.setRecentProjects(await this.backend.getRecentProjects());
-    });
+    try {
+      await this.run(async () => {
+        const folder = await this.backend.chooseProjectFolder();
+        if (!folder) return; // the folder choice was cancelled
+        this.store.setLoadingMessage(`Opening ${FormatUtils.folderName(folder)}…`);
+        this.showOpenedProject(await this.backend.openProject(folder));
+        this.store.setRecentProjects(await this.backend.getRecentProjects());
+      });
+    } finally {
+      this.store.setLoadingMessage(null);
+    }
   }
 
   /** Back to the welcome screen; the project folder and its history stay as they are. */

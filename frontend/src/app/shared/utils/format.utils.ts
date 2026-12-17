@@ -48,6 +48,11 @@ export class FormatUtils {
     return `${minutes}:${secondsPart}`;
   }
 
+  /** "D:\Music\Song Project" or "/Music/Song Project/" → "Song Project". */
+  static folderName(path: string): string {
+    return path.split(/[\\/]/).filter(Boolean).at(-1) ?? path;
+  }
+
   /** 1 → "1 file", 2 → "2 files". */
   static pluralize(count: number, noun: string): string {
     return `${count} ${noun}${count === 1 ? "" : "s"}`;

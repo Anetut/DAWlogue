@@ -14,7 +14,8 @@ function createBackendMock() {
     setDetailsPanelCollapsed: vi.fn().mockResolvedValue(undefined),
     closeProject: vi.fn(),
     reopenLastProject: vi.fn(),
-    chooseAndOpenProject: vi.fn(),
+    chooseProjectFolder: vi.fn(),
+    openProject: vi.fn(),
     getRecentProjects: vi.fn(),
     openRecentProject: vi.fn(),
     removeRecentProject: vi.fn(),
@@ -127,17 +128,33 @@ describe("ProjectActions", () => {
   });
 
   it("keeps the current project when the folder dialog is cancelled", async () => {
-    backend.chooseAndOpenProject.mockResolvedValue(null);
+    backend.chooseProjectFolder.mockResolvedValue(null);
     store.setProject(TestPayloads.project({ name: "Current" }));
     await actions.openProject();
     expect(store.project()?.name).toBe("Current");
+    expect(backend.openProject).not.toHaveBeenCalled();
+  });
+
+  it("says which project is opening while a chosen folder is read", async () => {
+    backend.chooseProjectFolder.mockResolvedValue("D:\\Music\\Beat Project");
+    const messagesWhileOpening: (string | null)[] = [];
+    backend.openProject.mockImplementation(() => {
+      messagesWhileOpening.push(store.loadingMessage());
+      return Promise.resolve(TestPayloads.project());
+    });
+    backend.getRecentProjects.mockResolvedValue([]);
+    await actions.openProject();
+    expect(backend.openProject).toHaveBeenCalledWith("D:\\Music\\Beat Project");
+    expect(messagesWhileOpening).toEqual(["Opening Beat Project…"]);
+    expect(store.loadingMessage()).toBeNull();
   });
 
   it("warns about versions that could not be read when a project opens", async () => {
     const project = TestPayloads.project({
       unreadableSnapshotRecords: ["20261205T150920-77e4e1.json"],
     });
-    backend.chooseAndOpenProject.mockResolvedValue(project);
+    backend.chooseProjectFolder.mockResolvedValue("C:/Music/Song Project");
+    backend.openProject.mockResolvedValue(project);
     backend.getRecentProjects.mockResolvedValue([]);
     await actions.openProject();
     expect(store.project()?.name).toBe("Song Project");
@@ -222,7 +239,8 @@ describe("ProjectActions", () => {
     });
 
     it("refreshes the list after opening a project folder", async () => {
-      backend.chooseAndOpenProject.mockResolvedValue(TestPayloads.project());
+      backend.chooseProjectFolder.mockResolvedValue("C:/Music/Song Project");
+      backend.openProject.mockResolvedValue(TestPayloads.project());
       backend.getRecentProjects.mockResolvedValue([TestPayloads.recentProject()]);
       await actions.openProject();
       expect(store.recentProjects()).toHaveLength(1);

@@ -184,11 +184,15 @@ class FrontendApi:
         return self._project_payload() if self._session.reopen_last_project() else None
 
     @_exclusive_frontend_call
-    def choose_and_open_project(self) -> ProjectPayload | None:
+    def choose_project_folder(self) -> str | None:
+        """The folder picked in the folder dialog, or None when cancelled. Opening it is a separate
+        call, so the window can say it is opening while the files are read the first time."""
         folder = self._dialogs.choose_folder()
-        if folder is None:
-            return None
-        self._session.open_project(folder)
+        return str(folder) if folder is not None else None
+
+    @_exclusive_frontend_call
+    def open_project(self, folder: str) -> ProjectPayload:
+        self._session.open_project(Path(folder))
         return self._project_payload()
 
     @_exclusive_frontend_call
