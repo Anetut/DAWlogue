@@ -37,6 +37,11 @@ export class BackendService {
     await this.call((api) => api.open_log_folder());
   }
 
+  /** The open project's folder, in Explorer, Finder or the Linux file manager. */
+  async showProjectFolder(): Promise<void> {
+    await this.call((api) => api.show_project_folder());
+  }
+
   /** Where problem reports go, and the setup details every report includes. */
   getProblemReportInfo(): Promise<ProblemReportInfoPayload> {
     return this.call((api) => api.get_problem_report_info());

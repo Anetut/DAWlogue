@@ -22,6 +22,7 @@ export interface PythonApi {
   get_app_info(): Promise<AppInfo>;
   log_frontend_error(message: string, details: string): Promise<null>;
   open_log_folder(): Promise<null>;
+  show_project_folder(): Promise<null>;
   get_problem_report_info(): Promise<ProblemReportInfoPayload>;
   choose_report_screenshots(): Promise<string[]>;
   prepare_problem_report(

@@ -6,7 +6,11 @@ import { HeaderBar } from "./header-bar";
 
 async function renderHeader(project: ProjectPayload | null): Promise<HTMLElement> {
   const fixture = TestBed.createComponent(HeaderBar);
-  fixture.componentRef.setInput("appInfo", { name: "DAWlogue", version: "1.0.0" });
+  fixture.componentRef.setInput("appInfo", {
+    name: "DAWlogue",
+    version: "1.0.0",
+    fileManagerName: "Explorer",
+  });
   fixture.componentRef.setInput("project", project);
   await fixture.whenStable();
   return fixture.nativeElement as HTMLElement;
@@ -207,10 +211,41 @@ describe("HeaderBar", () => {
     const header = fixture.nativeElement as HTMLElement;
     header.querySelector<HTMLElement>(".more .trigger")?.click();
     await fixture.whenStable();
-    const item = header.querySelector<HTMLElement>(".more .menu-item");
-    expect(item?.textContent.trim()).toBe("Clean up history…");
+    const items = [...header.querySelectorAll<HTMLElement>(".more .menu-item")];
+    const item = items.find((menuItem) => menuItem.textContent.includes("Clean up history…"));
     item?.click();
     expect(cleanUp).toHaveBeenCalledOnce();
+  });
+
+  it("shows the project folder from the top of the ⋮ menu, named like the file manager", async () => {
+    const fixture = TestBed.createComponent(HeaderBar);
+    fixture.componentRef.setInput("appInfo", {
+      name: "DAWlogue",
+      version: "1.0.0",
+      fileManagerName: "Finder",
+    });
+    fixture.componentRef.setInput("project", TestPayloads.project());
+    const shown = vi.fn();
+    fixture.componentInstance.showProjectFolder.subscribe(shown);
+    await fixture.whenStable();
+    const header = fixture.nativeElement as HTMLElement;
+    header.querySelector<HTMLElement>(".more .trigger")?.click();
+    await fixture.whenStable();
+    const first = header.querySelector<HTMLElement>(".more .menu-item");
+    expect(first?.querySelector(".menu-item-label")?.textContent).toBe("Show in Finder");
+    expect(first?.querySelector("app-icon")?.getAttribute("data-icon")).toBe("folder-open");
+    first?.click();
+    expect(shown).toHaveBeenCalledOnce();
+  });
+
+  it("offers no project folder to show when no project is open", async () => {
+    const header = await renderHeader(null);
+    header.querySelector<HTMLElement>(".more .trigger")?.click();
+    await new Promise((resolve) => setTimeout(resolve));
+    const labels = [...header.querySelectorAll(".more .menu-item-label")].map(
+      (label) => label.textContent,
+    );
+    expect(labels.some((label) => label.startsWith("Show in"))).toBe(false);
   });
 
   it("opens the user guide from the ⋮ menu", async () => {

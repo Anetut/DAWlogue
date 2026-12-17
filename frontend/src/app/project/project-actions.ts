@@ -90,6 +90,11 @@ export class ProjectActions {
     }
   }
 
+  /** The project folder itself, to get at its sets, samples and recordings. */
+  async showProjectFolder(): Promise<void> {
+    await this.run(() => this.backend.showProjectFolder());
+  }
+
   /** The log files, to look at or send along when something went wrong. */
   async openLogFolder(): Promise<void> {
     await this.run(() => this.backend.openLogFolder());

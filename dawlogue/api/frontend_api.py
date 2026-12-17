@@ -83,6 +83,7 @@ _frontend_logger = logging.getLogger("dawlogue.frontend")
 # Called every few seconds in the background: logged only when they fail, not to flood the log.
 _QUIET_METHODS = frozenset({"get_working_status", "is_daw_running"})
 _MAXIMUM_LOGGED_ARGUMENT_LENGTH = 200
+_GENERIC_FILE_MANAGER_NAME = "file manager"  # without a shell, as in tests
 
 
 def _exclusive_frontend_call[**Parameters, Result](
@@ -161,7 +162,13 @@ class FrontendApi:
 
     def get_app_info(self) -> AppInfo:
         """Return the application name and version shown in the window header."""
-        return {"name": APP_NAME, "version": __version__}
+        return {
+            "name": APP_NAME,
+            "version": __version__,
+            "fileManagerName": (
+                self._shell.file_manager_name if self._shell else _GENERIC_FILE_MANAGER_NAME
+            ),
+        }
 
     @_exclusive_frontend_call
     def get_layout(self) -> LayoutPayload:
@@ -332,6 +339,13 @@ class FrontendApi:
     def open_working_set(self) -> None:
         """Open the set of the version the project folder is on, in the project's DAW."""
         self._daw_programs.open_set(working_set_path(self._session.repository))
+
+    @_exclusive_frontend_call
+    def show_project_folder(self) -> None:
+        """Open the project folder in Explorer, Finder or the Linux file manager."""
+        if self._shell is None:
+            raise DawlogueError("Showing folders is not available in this setup.")
+        self._shell.open_folder(self._session.repository.project_folder)
 
     @_exclusive_frontend_call
     def open_set_in_daw(self, set_path: str) -> None:

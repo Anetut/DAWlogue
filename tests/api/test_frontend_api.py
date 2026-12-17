@@ -81,8 +81,16 @@ class FakeShell:
 
     def __init__(self) -> None:
         self.can_open_links = True
+        self.opened_folders: list[Path] = []
         self.shown_files: list[Path] = []
         self.links: list[str] = []
+
+    @property
+    def file_manager_name(self) -> str:
+        return "Explorer"
+
+    def open_folder(self, folder: Path) -> None:
+        self.opened_folders.append(folder)
 
     def show_file(self, path: Path) -> None:
         self.shown_files.append(path)
@@ -789,3 +797,22 @@ def test_an_unknown_email_service_is_refused(reporting_api: FrontendApi, shell: 
 def test_problem_reports_need_the_desktop_tools(api: FrontendApi) -> None:
     with pytest.raises(DawlogueError, match="not available"):
         api.write_problem_email("gmail", "", None)
+
+
+def test_app_info_names_the_file_manager(reporting_api: FrontendApi, api: FrontendApi) -> None:
+    assert reporting_api.get_app_info()["fileManagerName"] == "Explorer"
+    assert api.get_app_info()["fileManagerName"] == "file manager"  # no shell: generic words
+
+
+def test_shows_the_project_folder(
+    reporting_api: FrontendApi, dialogs: FakeDialogs, shell: FakeShell, song_project: SongProject
+) -> None:
+    dialogs.next_folder = song_project.folder
+    reporting_api.choose_and_open_project()
+    reporting_api.show_project_folder()
+    assert shell.opened_folders == [song_project.folder]
+
+
+def test_showing_the_project_folder_needs_an_open_project(reporting_api: FrontendApi) -> None:
+    with pytest.raises(ProjectNotOpenError):
+        reporting_api.show_project_folder()

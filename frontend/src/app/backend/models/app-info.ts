@@ -2,4 +2,5 @@
 export interface AppInfo {
   name: string;
   version: string;
+  fileManagerName: string; // "Explorer", "Finder" or "file manager", for "Show in Explorer"
 }

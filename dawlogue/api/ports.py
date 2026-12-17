@@ -48,7 +48,16 @@ class PreviewServer(Protocol):
 
 
 class SystemShell(Protocol):
-    """What the problem report needs from the operating system."""
+    """The file manager and the browser: showing the project folder, and problem reports."""
+
+    @property
+    def file_manager_name(self) -> str:
+        """What people call it on this system, as in "Show in Explorer": Explorer or Finder."""
+        ...
+
+    def open_folder(self, folder: Path) -> None:
+        """Open the folder itself in the file manager, as a double-click would."""
+        ...
 
     def show_file(self, path: Path) -> None:
         """Open the file's folder with the file selected (Explorer, Finder, file manager)."""

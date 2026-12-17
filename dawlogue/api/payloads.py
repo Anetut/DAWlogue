@@ -9,6 +9,7 @@ from typing import TypedDict
 class AppInfo(TypedDict):
     name: str
     version: str
+    fileManagerName: str  # "Explorer", "Finder" or "file manager", for "Show in Explorer"
 
 
 class LayoutPayload(TypedDict):

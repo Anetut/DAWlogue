@@ -12,6 +12,19 @@ from dawlogue.errors import DawlogueError
 class DesktopShell:
     """Implements api.ports.SystemShell."""
 
+    @property
+    def file_manager_name(self) -> str:
+        if sys.platform == "win32":
+            name = "Explorer"
+        elif sys.platform == "darwin":
+            name = "Finder"
+        else:
+            name = "file manager"  # Linux: Files, Dolphin, Thunar… depending on the desktop
+        return name
+
+    def open_folder(self, folder: Path) -> None:
+        open_with_default_app(folder)
+
     def show_file(self, path: Path) -> None:
         if sys.platform == "win32":
             # Explorer reports exit code 1 even when it worked, so its result is not checked.

@@ -25,6 +25,7 @@ function createBackendMock() {
     downloadPreview: vi.fn(),
     openWorkingSet: vi.fn(),
     openLogFolder: vi.fn(),
+    showProjectFolder: vi.fn(),
     removePreview: vi.fn(),
   };
 }
@@ -144,6 +145,18 @@ describe("ProjectActions", () => {
       "1 version of Song Project could not be read and is hidden: 20261205T150920-77e4e1.json. " +
         "The files were left untouched in .dawlogue/snapshots.",
     ]);
+  });
+
+  it("shows the project folder", async () => {
+    backend.showProjectFolder.mockResolvedValue(undefined);
+    await actions.showProjectFolder();
+    expect(backend.showProjectFolder).toHaveBeenCalledOnce();
+  });
+
+  it("explains when the project folder can't be shown", async () => {
+    backend.showProjectFolder.mockRejectedValue(new Error("Could not open 'Song Project'."));
+    await actions.showProjectFolder();
+    expect(shownToasts()).toEqual(["Could not open 'Song Project'."]);
   });
 
   it("opens the log folder", async () => {

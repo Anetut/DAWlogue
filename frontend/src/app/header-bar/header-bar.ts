@@ -25,6 +25,7 @@ import { ProjectSwitcherUtils } from "./utils/project-switcher.utils";
 })
 export class HeaderBar {
   protected readonly saveShortcut = KeyboardUtils.saveShortcut();
+  private static readonly SHOW_FOLDER_ITEM_ID = "show-folder";
   private static readonly CLEAN_UP_ITEM_ID = "clean-up";
   private static readonly CLOSE_PROJECT_ITEM_ID = "close-project";
   private static readonly LOG_FOLDER_ITEM_ID = "log-folder";
@@ -41,6 +42,7 @@ export class HeaderBar {
   readonly createSnapshot = output();
   readonly viewChanges = output();
   readonly viewExternalSamples = output();
+  readonly showProjectFolder = output();
   readonly cleanUpHistory = output();
   readonly closeProject = output();
   readonly openLogFolder = output();
@@ -96,6 +98,7 @@ export class HeaderBar {
     if (!this.project()) return HeaderBar.HELP_ITEMS;
     const [firstHelpItem, ...otherHelpItems] = HeaderBar.HELP_ITEMS;
     return [
+      this.showFolderItem(),
       ...HeaderBar.PROJECT_ITEMS,
       ...(firstHelpItem ? [{ ...firstHelpItem, hasDividerBefore: true }] : []),
       ...otherHelpItems,
@@ -138,6 +141,16 @@ export class HeaderBar {
     };
   });
 
+  /** Named like the system's own file manager, so it reads as the familiar action. */
+  private showFolderItem(): MenuItem {
+    return {
+      id: HeaderBar.SHOW_FOLDER_ITEM_ID,
+      label: `Show in ${this.appInfo()?.fileManagerName ?? "file manager"}`,
+      icon: "folder-open",
+      hint: "Open the project folder, with its sets, samples and recordings",
+    };
+  }
+
   private static diskOnlyNote(dawShortName: string): string {
     return (
       `Only what is saved to disk counts: changes you have not saved in ${dawShortName} ` +
@@ -152,7 +165,8 @@ export class HeaderBar {
   }
 
   protected onMoreItem(itemId: string): void {
-    if (itemId === HeaderBar.CLEAN_UP_ITEM_ID) this.cleanUpHistory.emit();
+    if (itemId === HeaderBar.SHOW_FOLDER_ITEM_ID) this.showProjectFolder.emit();
+    else if (itemId === HeaderBar.CLEAN_UP_ITEM_ID) this.cleanUpHistory.emit();
     else if (itemId === HeaderBar.CLOSE_PROJECT_ITEM_ID) this.closeProject.emit();
     else if (itemId === HeaderBar.LOG_FOLDER_ITEM_ID) this.openLogFolder.emit();
     else if (itemId === HeaderBar.USER_GUIDE_ITEM_ID) this.openUserGuide.emit();
