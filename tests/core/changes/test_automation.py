@@ -16,8 +16,8 @@ def test_reports_added_removed_and_changed_automation() -> None:
     )
     old = make_track(name="Lead", automations=old_lanes)
     new = make_track(name="Lead", automations=new_lanes)
-    assert describe_automation_changes(old, new, "'Lead'") == [
-        "'Lead': automation added: Send A",
-        "'Lead': automation removed: Pan",
-        "'Lead': automation changed: Reverb: Room Size",
+    assert describe_automation_changes(old, new) == [
+        "Automation added: Send A",
+        "Automation removed: Pan",
+        "Automation changed: Reverb: Room Size",
     ]

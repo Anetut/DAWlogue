@@ -1,3 +1,5 @@
+import type { ChangeGroupPayload } from "./change-group-payload";
+
 /** One version in the history, with its place in the tree. Mirrors SnapshotPayload in payloads.py. */
 export interface SnapshotPayload {
   id: string;
@@ -10,7 +12,7 @@ export interface SnapshotPayload {
   lane: number;
   isAutomatic: boolean;
   isTip: boolean;
-  changeSummary: string[];
+  changeSummary: ChangeGroupPayload[];
   mainSetPath: string | null;
   savedWith: string | null; // "Ableton Live 12.1": the program and version that saved the set
   tempoBpm: number | null;

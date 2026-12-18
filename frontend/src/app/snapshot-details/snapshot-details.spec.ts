@@ -19,8 +19,9 @@ describe("SnapshotDetails", () => {
   it("lists what changed and the project facts", async () => {
     const details = await renderDetails("s2");
     expect(details.querySelector(".label")?.textContent).toBe("v1.1");
-    expect(details.querySelector(".changes")?.textContent.trim()).toBe(
-      TestPayloads.snapshot().changeSummary[0],
+    expect(details.querySelector(".changes .group-title")?.textContent).toBe("Song");
+    expect(details.querySelector(".changes li")?.textContent).toBe(
+      "First snapshot: 1 track, 120 BPM, 1 file",
     );
     const terms = [...details.querySelectorAll("dt")].map((term) => term.textContent);
     expect(terms).toEqual(["Tempo", "Tracks", "Files", "Set", "Saved with"]);

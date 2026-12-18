@@ -4,7 +4,7 @@ from pathlib import Path
 
 import pytest
 
-from dawlogue.core.models.change_summary import ChangeSummary
+from dawlogue.core.models.change_summary import ChangeGroup, ChangeGroupKind, ChangeSummary
 from dawlogue.core.models.file_manifest import FileEntry, FileManifest
 from dawlogue.core.models.project_summary import (
     AutomationSummary,
@@ -23,6 +23,7 @@ from dawlogue.storage.records.project_summary_serialization import (
     project_summary_to_json,
 )
 from dawlogue.storage.records.snapshot_records import SnapshotRecords
+from dawlogue.storage.records.snapshot_serialization import snapshot_from_json, snapshot_to_json
 from tests.builders.files import write_file
 
 
@@ -72,7 +73,14 @@ def make_full_snapshot() -> Snapshot:
             locators=(LocatorSummary("2", "Drop", 64.0),),
             rendered_sample_paths=("Samples/Processed/Consolidate/Lead [2026-01-01].wav",),
         ),
-        change_summary=ChangeSummary(lines=("First snapshot: 1 track",)),
+        change_summary=ChangeSummary(
+            groups=(
+                ChangeGroup(ChangeGroupKind.SONG, "Song", ("Tempo 120 → 124 BPM",)),
+                ChangeGroup(
+                    ChangeGroupKind.TRACK, "Bass", ("Added EQ Eight", "Volume 0.0 → -3.0 dB")
+                ),
+            )
+        ),
         preview=PreviewAttachment(blob_hash="def", file_name="mix.wav"),
         is_automatic=False,
     )
@@ -134,3 +142,12 @@ def test_a_record_from_a_newer_app_stops_loading(tmp_path: Path) -> None:
     write_file(record_path, json.dumps({**record, "schema_version": 99}))
     with pytest.raises(HistoryFromNewerAppError):
         records.load_all()
+
+
+def test_a_record_made_before_groups_keeps_its_lines_in_one_untitled_group() -> None:
+    record = snapshot_to_json(make_full_snapshot())
+    record["change_summary"] = ["Tempo 120 → 124 BPM", "Files: 1 modified"]
+    summary = snapshot_from_json(record).change_summary
+    assert summary.groups == (
+        ChangeGroup(ChangeGroupKind.GENERAL, "", ("Tempo 120 → 124 BPM", "Files: 1 modified")),
+    )

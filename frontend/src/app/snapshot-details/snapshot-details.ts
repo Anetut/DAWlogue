@@ -2,6 +2,7 @@ import { ChangeDetectionStrategy, Component, computed, input, output, signal } f
 
 import type { ProjectPayload } from "../backend/models/project-payload";
 import type { SnapshotPayload } from "../backend/models/snapshot-payload";
+import { ChangeGroups } from "../shared/change-groups/change-groups";
 import { FormatUtils } from "../shared/utils/format.utils";
 import type { NoteEdit } from "./models/note-edit";
 import { NoteEditor } from "./note-editor/note-editor";
@@ -11,7 +12,7 @@ import { ProjectFactUtils } from "./utils/project-fact.utils";
 /** Side panel describing the selected snapshot: what changed and what the project looked like. */
 @Component({
   selector: "app-snapshot-details",
-  imports: [NoteEditor, PreviewPanel],
+  imports: [ChangeGroups, NoteEditor, PreviewPanel],
   templateUrl: "./snapshot-details.html",
   styleUrl: "./snapshot-details.scss",
   changeDetection: ChangeDetectionStrategy.OnPush,

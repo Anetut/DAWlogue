@@ -1,0 +1,29 @@
+:host {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-small);
+  user-select: text;
+}
+
+.group-title {
+  margin: 0;
+  color: var(--color-text-muted);
+  font-size: var(--font-size-small);
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+}
+
+// A track's name is a name, not a section label: shown as it is written.
+.group--track .group-title {
+  color: var(--color-text);
+  font-size: inherit;
+  letter-spacing: normal;
+  text-transform: none;
+}
+
+.group-lines {
+  margin: 2px 0 0;
+  padding-left: 18px;
+  line-height: 1.5;
+}

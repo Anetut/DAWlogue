@@ -1,9 +1,14 @@
-"""Convert snapshots to and from the JSON stored in `.dawlogue/snapshots/<id>.json`."""
+"""Convert snapshots to and from the JSON stored in `.dawlogue/snapshots/<id>.json`.
+
+The change summary is a list of groups: {"kind": "track", "title": "Bass", "lines": [...]}.
+Records made before groups existed have plain lines there; they are read as one untitled group,
+so those versions still show what changed.
+"""
 
 from datetime import datetime
 
 from dawlogue.constants import HISTORY_SCHEMA_VERSION
-from dawlogue.core.models.change_summary import ChangeSummary
+from dawlogue.core.models.change_summary import ChangeGroup, ChangeGroupKind, ChangeSummary
 from dawlogue.core.models.file_manifest import FileEntry, FileManifest
 from dawlogue.core.models.snapshot import PreviewAttachment, Snapshot
 from dawlogue.errors import HistoryStoreError
@@ -28,7 +33,7 @@ def snapshot_to_json(snapshot: Snapshot) -> JsonObject:
         "parent_id": snapshot.parent_id,
         "is_automatic": snapshot.is_automatic,
         "main_set_path": snapshot.main_set_path,
-        "change_summary": list(snapshot.change_summary.lines),
+        "change_summary": _change_summary_to_json(snapshot.change_summary),
         "preview": _preview_to_json(snapshot.preview),
         "project_summary": (
             project_summary_to_json(snapshot.project_summary)
@@ -56,7 +61,7 @@ def snapshot_from_json(record: JsonObject) -> Snapshot:
             parent_id=data["parent_id"],
             is_automatic=data["is_automatic"],
             main_set_path=data["main_set_path"],
-            change_summary=ChangeSummary(lines=tuple(data["change_summary"])),
+            change_summary=_change_summary_from_json(data["change_summary"]),
             preview=_preview_from_json(data["preview"]),
             project_summary=(
                 project_summary_from_json(data["project_summary"])
@@ -72,6 +77,25 @@ def snapshot_from_json(record: JsonObject) -> Snapshot:
         )
     except (KeyError, TypeError, ValueError) as error:
         raise HistoryStoreError(f"A snapshot record is damaged: {error!r}") from error
+
+
+def _change_summary_to_json(summary: ChangeSummary) -> list[JsonObject]:
+    return [
+        {"kind": group.kind.value, "title": group.title, "lines": list(group.lines)}
+        for group in summary.groups
+    ]
+
+
+def _change_summary_from_json(data: list[JsonObject | str]) -> ChangeSummary:
+    plain_lines = tuple(item for item in data if isinstance(item, str))
+    groups = [
+        ChangeGroup(ChangeGroupKind(item["kind"]), item["title"], tuple(item["lines"]))
+        for item in data
+        if not isinstance(item, str)
+    ]
+    if plain_lines:
+        groups.insert(0, ChangeGroup(ChangeGroupKind.GENERAL, "", plain_lines))
+    return ChangeSummary(groups=tuple(groups))
 
 
 def _preview_to_json(preview: PreviewAttachment | None) -> JsonObject | None:

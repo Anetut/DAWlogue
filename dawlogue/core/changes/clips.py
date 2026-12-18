@@ -22,34 +22,33 @@ _CLIP_EDIT_NAME_BY_FIELD = {
 
 
 def describe_clip_changes(
-    old: TrackSummary, new: TrackSummary, track_label: str, rendered_sample_paths: Collection[str]
+    old: TrackSummary, new: TrackSummary, rendered_sample_paths: Collection[str]
 ) -> list[str]:
     """`rendered_sample_paths`: the newer set's samples the DAW rendered itself (Consolidate)."""
     consolidations = find_consolidations(
         old.arrangement_clips, new.arrangement_clips, rendered_sample_paths
     )
     lines = [
-        f"{track_label}: {count(len(consolidation.merged), 'clip')} consolidated into 1"
+        f"{count(len(consolidation.merged), 'clip')} consolidated into 1"
         for consolidation in consolidations
     ]
     old, new = _without_consolidated_clips(old, new, consolidations)
     if old.clip_count != new.clip_count:
-        lines.append(f"{track_label}: clips {old.clip_count} → {new.clip_count}")
+        lines.append(f"Clips {old.clip_count} → {new.clip_count}")
     if old.deactivated_clip_count != new.deactivated_clip_count:
         lines.append(
-            f"{track_label}: deactivated clips "
-            f"{old.deactivated_clip_count} → {new.deactivated_clip_count}"
+            f"Deactivated clips {old.deactivated_clip_count} → {new.deactivated_clip_count}"
         )
     moved = _count_replaced(_placements(old.arrangement_clips), _placements(new.arrangement_clips))
     if moved:
-        lines.append(f"{track_label}: {count(moved, 'clip')} moved or resized")
+        lines.append(f"{count(moved, 'clip')} moved or resized")
     for field, edit_name in _CLIP_EDIT_NAME_BY_FIELD.items():
         edited = _count_replaced(
             _field_values(old.arrangement_clips, field), _field_values(new.arrangement_clips, field)
         )
         if edited:
-            lines.append(f"{track_label}: {edit_name} changed on {count(edited, 'clip')}")
-    lines += _describe_note_changes(old, new, track_label)
+            lines.append(f"{edit_name.capitalize()} changed on {count(edited, 'clip')}")
+    lines += _describe_note_changes(old, new)
     return lines
 
 
@@ -73,14 +72,14 @@ def _without_clips(track: TrackSummary, clips: Counter[ClipSummary]) -> TrackSum
     )
 
 
-def _describe_note_changes(old: TrackSummary, new: TrackSummary, track_label: str) -> list[str]:
+def _describe_note_changes(old: TrackSummary, new: TrackSummary) -> list[str]:
     removed, added = count_differences(old.all_notes, new.all_notes)
     parts = []
     if added:
         parts.append(f"{added} added")
     if removed:
         parts.append(f"{removed} removed")
-    return [f"{track_label}: notes {', '.join(parts)}"] if parts else []
+    return [f"Notes {', '.join(parts)}"] if parts else []
 
 
 def _placements(clips: Iterable[ClipSummary]) -> list[tuple[float, float]]:

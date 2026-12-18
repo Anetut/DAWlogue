@@ -26,13 +26,13 @@ describe("UnsavedChangesDialogService", () => {
     const matchingVersion = { label: "v0.9", isExact: true };
     backend.getUnsavedChanges.mockResolvedValue({
       isModified: true,
-      changeSummary: ["Tempo 120 → 124 BPM"],
+      changeSummary: [TestPayloads.changeGroup("general", "", ["Tempo 120 → 124 BPM"])],
       matchingVersion,
     });
     await dialog.open();
     expect(dialog.state()).toEqual({
       headLabel: "v1.0",
-      changeSummary: ["Tempo 120 → 124 BPM"],
+      changeSummary: [TestPayloads.changeGroup("general", "", ["Tempo 120 → 124 BPM"])],
       matchingVersion,
     });
   });
@@ -55,13 +55,13 @@ describe("UnsavedChangesDialogService", () => {
   it("hands over to the save dialog", async () => {
     backend.getUnsavedChanges.mockResolvedValue({
       isModified: true,
-      changeSummary: ["x"],
+      changeSummary: [TestPayloads.changeGroup("general", "", ["x"])],
       matchingVersion: null,
     });
     backend.prepareSnapshot.mockResolvedValue({
       suggestedLabel: "v1.1",
       isModified: true,
-      changeSummary: ["x"],
+      changeSummary: [TestPayloads.changeGroup("general", "", ["x"])],
     });
     await dialog.open();
     await dialog.saveSnapshot();

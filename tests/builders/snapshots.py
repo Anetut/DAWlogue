@@ -24,5 +24,5 @@ def make_snapshot(
         manifest=FileManifest(),
         main_set_path=None,
         project_summary=None,
-        change_summary=ChangeSummary(lines=()),
+        change_summary=ChangeSummary(groups=()),
     )

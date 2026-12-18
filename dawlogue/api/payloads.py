@@ -59,6 +59,12 @@ class CleanupResultPayload(TypedDict):
     freedBytes: int
 
 
+class ChangeGroupPayload(TypedDict):
+    kind: str  # "song", "tracks", "track", "files" or "general" (records made before groups)
+    title: str  # "Song", "Tracks", the track's name, "Samples and files"; empty for "general"
+    lines: list[str]
+
+
 class SnapshotPayload(TypedDict):
     id: str
     label: str
@@ -70,7 +76,7 @@ class SnapshotPayload(TypedDict):
     lane: int
     isAutomatic: bool
     isTip: bool
-    changeSummary: list[str]
+    changeSummary: list[ChangeGroupPayload]
     mainSetPath: str | None
     savedWith: str | None
     tempoBpm: float | None
@@ -125,7 +131,7 @@ class UnsavedChangesPayload(TypedDict):
     """What changed in the project folder since the current snapshot."""
 
     isModified: bool  # False when the project folder still matches the current snapshot
-    changeSummary: list[str]
+    changeSummary: list[ChangeGroupPayload]
     matchingVersion: MatchingVersionPayload | None  # an earlier version it is back at (a hint)
 
 

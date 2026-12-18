@@ -54,19 +54,28 @@ def test_reads_on_off_states_and_pan() -> None:
 
 
 def test_describes_the_changes_between_two_saves() -> None:
-    assert describe_musical_changes(summarize_save(3), summarize_save(4), {}) == [
-        "Tempo 120 → 128 BPM",
-        "Locator 'Drop' added at bar 7",
-        "Added audio track '3-tone-c'",
-        "Renamed track '1-Kuti Keys' → 'Lead'",
-        "'Lead': added Reverb",
-        "'Lead': Kuti Keys settings changed",
-        "'Lead': Sloppy Delay settings changed",
-        "'Lead': notes 2 added",
-        "Deactivated track '2-tone-a'",
-        "'2-tone-a': EQ Eight turned off",
-        "'2-tone-a': 1 clip moved or resized",
-        "'2-tone-a': warp markers changed on 1 clip",
-        "'2-tone-a': automation added: Track On/Off",
-        "1 new sample used",
+    groups = describe_musical_changes(summarize_save(3), summarize_save(4))
+    assert [(group.title, list(group.lines)) for group in groups] == [
+        ("Song", ["Tempo 120 → 128 BPM", "Locator 'Drop' added at bar 7"]),
+        ("Tracks", ["Added audio track '3-tone-c'"]),
+        (
+            "Lead",
+            [
+                "Renamed from '1-Kuti Keys'",
+                "Added Reverb",
+                "Kuti Keys settings changed",
+                "Sloppy Delay settings changed",
+                "Notes 2 added",
+            ],
+        ),
+        (
+            "2-tone-a",
+            [
+                "Deactivated",
+                "EQ Eight turned off",
+                "1 clip moved or resized",
+                "Warp markers changed on 1 clip",
+                "Automation added: Track On/Off",
+            ],
+        ),
     ]

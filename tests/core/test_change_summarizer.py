@@ -1,4 +1,5 @@
 from dawlogue.core.change_summarizer import describe_initial_snapshot, summarize_changes
+from dawlogue.core.models.change_summary import ChangeGroup, ChangeGroupKind
 from dawlogue.core.models.file_manifest import FileChanges
 from dawlogue.core.models.project_summary import LocatorSummary, ProjectSummary
 from tests.builders.summaries import make_project_summary, make_track
@@ -30,19 +31,33 @@ def test_unchanged_project_says_so() -> None:
     assert summary_lines(make_project_summary(), make_project_summary()) == ("No file changes",)
 
 
-def test_song_wide_changes_come_before_track_changes() -> None:
-    older = make_project_summary(tempo=120, tracks=(make_track(name="Vox"),))
+def test_groups_come_in_order_song_tracks_each_track_then_files() -> None:
+    older = make_project_summary(
+        tempo=120, tracks=(make_track("1", "Vox"),), samples=("Samples/a.wav",)
+    )
     newer = make_project_summary(
         tempo=124,
-        tracks=(make_track(name="Lead Vox"),),
+        tracks=(make_track("1", "Lead Vox"), make_track("2", "Bass")),
         locators=(LocatorSummary("1", "Drop", 64),),
+        samples=("Samples/a.wav", "Samples/b.wav"),
     )
-    assert summary_lines(older, newer) == (
-        "Tempo 120 → 124 BPM",
-        "Locator 'Drop' added at bar 17",
-        "Renamed track 'Vox' → 'Lead Vox'",
-        "No file changes",
+    summary = summarize_changes(older, newer, FileChanges(added=("Samples/b.wav",)))
+    assert summary.groups == (
+        ChangeGroup(
+            ChangeGroupKind.SONG, "Song", ("Tempo 120 → 124 BPM", "Locator 'Drop' added at bar 17")
+        ),
+        ChangeGroup(ChangeGroupKind.TRACKS, "Tracks", ("Added audio track 'Bass'",)),
+        ChangeGroup(ChangeGroupKind.TRACK, "Lead Vox", ("Renamed from 'Vox'",)),
+        ChangeGroup(
+            ChangeGroupKind.FILES, "Samples and files", ("1 new sample used", "Files: 1 added")
+        ),
     )
+
+
+def test_flat_lines_name_the_track_once_per_line() -> None:
+    older = make_project_summary(tracks=(make_track("1", "Vox"),))
+    newer = make_project_summary(tracks=(make_track("1", "Vox", is_active=False),))
+    assert summary_lines(older, newer) == ("Vox: Deactivated", "No file changes")
 
 
 def test_initial_snapshot_describes_project() -> None:

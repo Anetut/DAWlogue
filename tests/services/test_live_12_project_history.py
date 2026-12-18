@@ -34,11 +34,11 @@ def test_each_snapshot_describes_what_that_save_changed(live_project: Live12Proj
     change_lines = [snapshot.change_summary.lines for snapshot in snapshots]
     assert change_lines[0] == ("First snapshot: 4 tracks, 120 BPM, 1 file",)
     assert change_lines[1] == (
-        "'1-MIDI': clips 0 → 1",
-        "'1-MIDI': notes 4 added",
+        "1-MIDI: Clips 0 → 1",
+        "1-MIDI: Notes 4 added",
         "Files: 1 modified",
     )
-    assert "Renamed track '1-MIDI' → '1-Kuti Keys'" in change_lines[2]
+    assert "1-Kuti Keys: Renamed from '1-MIDI'" in change_lines[2]
     assert change_lines[2][-1] == "Files: 1 added, 1 modified"
     assert "Tempo 120 → 128 BPM" in change_lines[3]
     assert change_lines[3][-1] == "Files: 1 added, 1 modified"

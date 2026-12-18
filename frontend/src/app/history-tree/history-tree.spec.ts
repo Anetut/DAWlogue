@@ -58,8 +58,16 @@ describe("HistoryTree", () => {
   it("says how many more changes there are than the summary shows", async () => {
     const project = TestPayloads.branchedProject();
     const [first, second] = project.snapshots;
-    if (first) first.changeSummary = ["Tempo 120 → 124 BPM", "Added MIDI track 'Keys'", "a", "b"];
-    if (second) second.changeSummary = ["Tempo 120 → 124 BPM", "Added MIDI track 'Keys'"];
+    if (first) {
+      first.changeSummary = [
+        TestPayloads.changeGroup("general", "", ["Tempo 120 → 124 BPM", "Added track", "a", "b"]),
+      ];
+    }
+    if (second) {
+      second.changeSummary = [
+        TestPayloads.changeGroup("general", "", ["Tempo 120 → 124 BPM", "Added track"]),
+      ];
+    }
     const { cards } = await renderTree(project);
     const more = cards.map((card) => card.querySelector(".more-changes")?.textContent.trim());
     expect(more[0]).toBe("+2 more");

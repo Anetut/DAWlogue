@@ -23,7 +23,7 @@ def describe_unsaved_changes(repository: ProjectRepository) -> UnsavedChanges:
     working = WorkingProject.read(repository)
     head = repository.head_snapshot()
     if head is not None and working.manifest.compare_to(head.manifest).is_empty:
-        return UnsavedChanges(is_modified=False, change_summary=ChangeSummary(lines=()))
+        return UnsavedChanges(is_modified=False, change_summary=ChangeSummary(groups=()))
     earlier_versions = [
         snapshot
         for snapshot in repository.history_graph().snapshots_newest_first

@@ -1,3 +1,4 @@
+import { TestPayloads } from "../../testing/test-payloads";
 import { TestBed } from "@angular/core/testing";
 
 import type { SnapshotDialogState } from "./models/snapshot-dialog-state";
@@ -8,7 +9,9 @@ const OPEN_STATE: SnapshotDialogState = {
   headLabel: "v1.0",
   dawShortName: "Ableton",
   isModified: true,
-  changeSummary: ["Tempo 120 → 124 BPM", "Added MIDI track 'Bass'"],
+  changeSummary: [
+    TestPayloads.changeGroup("general", "", ["Tempo 120 → 124 BPM", "Added MIDI track 'Bass'"]),
+  ],
   matchingVersion: null,
   isSaving: false,
   errorMessage: null,
@@ -62,7 +65,9 @@ describe("SnapshotDialog", () => {
   it("describes the project before the very first snapshot", async () => {
     const { page } = await renderDialog({
       headLabel: null,
-      changeSummary: ["First snapshot: 2 tracks, 120 BPM, 5 files"],
+      changeSummary: [
+        TestPayloads.changeGroup("general", "", ["First snapshot: 2 tracks, 120 BPM, 5 files"]),
+      ],
     });
     expect(page.querySelector("app-change-list .field__label")?.textContent.trim()).toBe(
       "What will be saved",
@@ -84,7 +89,10 @@ describe("SnapshotDialog", () => {
   });
 
   it("warns when nothing changed since the current version", async () => {
-    const { page } = await renderDialog({ isModified: false, changeSummary: ["No file changes"] });
+    const { page } = await renderDialog({
+      isModified: false,
+      changeSummary: [TestPayloads.changeGroup("general", "", ["No file changes"])],
+    });
     expect(page.querySelector("app-change-list")).toBeNull();
     expect(page.querySelector(".warning")?.textContent.trim()).toBe(
       "Nothing changed on disk since v1.0.",

@@ -248,7 +248,10 @@ def test_prepared_snapshot_suggests_a_name_and_shows_what_changed(
     assert pending == {
         "suggestedLabel": "v1.1",
         "isModified": True,
-        "changeSummary": ["Tempo 120 → 124 BPM", "Files: 1 modified"],
+        "changeSummary": [
+            {"kind": "song", "title": "Song", "lines": ["Tempo 120 → 124 BPM"]},
+            {"kind": "files", "title": "Samples and files", "lines": ["Files: 1 modified"]},
+        ],
         "matchingVersion": None,
     }
 
@@ -262,7 +265,10 @@ def test_unsaved_changes_can_be_viewed_without_saving(
     json.dumps(unsaved)
     assert unsaved == {
         "isModified": True,
-        "changeSummary": ["Tempo 120 → 124 BPM", "Files: 1 modified"],
+        "changeSummary": [
+            {"kind": "song", "title": "Song", "lines": ["Tempo 120 → 124 BPM"]},
+            {"kind": "files", "title": "Samples and files", "lines": ["Files: 1 modified"]},
+        ],
         "matchingVersion": None,
     }
     assert len(open_api.get_project()["snapshots"]) == 1

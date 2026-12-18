@@ -2,7 +2,7 @@
 
 from collections.abc import Iterable
 
-from dawlogue.core.change_summarizer import describe_musical_changes
+from dawlogue.core.change_summarizer import has_musical_changes
 from dawlogue.core.models.file_manifest import FileManifest
 from dawlogue.core.models.project_summary import ProjectSummary
 from dawlogue.core.models.snapshot import Snapshot
@@ -21,6 +21,6 @@ def find_matching_version(
         return None
     for snapshot in newest_first:
         older = snapshot.project_summary
-        if older is not None and not describe_musical_changes(older, summary):
+        if older is not None and not has_musical_changes(older, summary):
             return VersionMatch(snapshot, is_exact=False)
     return None

@@ -1,3 +1,4 @@
+import { TestPayloads } from "../../testing/test-payloads";
 import { TestBed } from "@angular/core/testing";
 
 import { UnsavedChangesDialog } from "./unsaved-changes-dialog";
@@ -6,7 +7,7 @@ async function renderDialog() {
   const fixture = TestBed.createComponent(UnsavedChangesDialog);
   fixture.componentRef.setInput("state", {
     headLabel: "v1.0",
-    changeSummary: ["Tempo 120 → 124 BPM"],
+    changeSummary: [TestPayloads.changeGroup("general", "", ["Tempo 120 → 124 BPM"])],
     matchingVersion: { label: "v0.9", isExact: false },
   });
   await fixture.whenStable();

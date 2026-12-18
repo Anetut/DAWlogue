@@ -8,5 +8,5 @@
   @if (state().matchingVersion; as match) {
     <app-matching-version-hint [match]="match" />
   }
-  <app-change-list [heading]="heading()" [lines]="state().changeSummary" />
+  <app-change-list [heading]="heading()" [groups]="state().changeSummary" />
 </app-modal-dialog>

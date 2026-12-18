@@ -1,4 +1,6 @@
 import type { BranchPayload } from "../backend/models/branch-payload";
+import type { ChangeGroupKind } from "../backend/models/change-group-kind";
+import type { ChangeGroupPayload } from "../backend/models/change-group-payload";
 import type { ProjectPayload } from "../backend/models/project-payload";
 import type { RecentProjectPayload } from "../backend/models/recent-project-payload";
 import type { SnapshotPayload } from "../backend/models/snapshot-payload";
@@ -21,7 +23,9 @@ export class TestPayloads {
       lane: 0,
       isAutomatic: false,
       isTip: true,
-      changeSummary: ["First snapshot: 1 track, 120 BPM, 1 file"],
+      changeSummary: [
+        TestPayloads.changeGroup("song", "Song", ["First snapshot: 1 track, 120 BPM, 1 file"]),
+      ],
       mainSetPath: "Song.als",
       savedWith: "Ableton Live 12.1",
       tempoBpm: 120,
@@ -63,6 +67,10 @@ export class TestPayloads {
       status: TestPayloads.status(),
       ...overrides,
     };
+  }
+
+  static changeGroup(kind: ChangeGroupKind, title: string, lines: string[]): ChangeGroupPayload {
+    return { kind, title, lines };
   }
 
   static recentProject(overrides: Partial<RecentProjectPayload> = {}): RecentProjectPayload {

@@ -1,8 +1,13 @@
+import type { ChangeGroupPayload } from "../../backend/models/change-group-payload";
 import { TestPayloads } from "../../testing/test-payloads";
 import { SnapshotCardUtils } from "./snapshot-card.utils";
 
 describe("SnapshotCardUtils", () => {
-  function cardFor(note: string, changeSummary: string[]) {
+  function cardFor(note: string, lines: string[]) {
+    return cardWithGroups(note, [TestPayloads.changeGroup("general", "", lines)]);
+  }
+
+  function cardWithGroups(note: string, changeSummary: ChangeGroupPayload[]) {
     const project = TestPayloads.project();
     const [snapshot] = project.snapshots;
     if (snapshot) Object.assign(snapshot, { note, changeSummary });
@@ -17,6 +22,19 @@ describe("SnapshotCardUtils", () => {
     const card = cardFor("", changeSummary);
     expect(card?.summary).toBe(summary);
     expect(card?.hiddenChangeCount).toBe(hiddenChangeCount);
+  });
+
+  it("sums up several changed tracks in one headline", () => {
+    const card = cardWithGroups("", [
+      TestPayloads.changeGroup("track", "Bass", ["Clips 2 → 3"]),
+      TestPayloads.changeGroup("track", "Vox", ["Deactivated"]),
+      TestPayloads.changeGroup("files", "Samples and files", [
+        "2 new samples used",
+        "Files: 2 added",
+      ]),
+    ]);
+    expect(card?.summary).toBe("2 tracks changed · 2 new samples used");
+    expect(card?.hiddenChangeCount).toBe(1);
   });
 
   it("shows the note instead, without counting changes", () => {

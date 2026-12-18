@@ -78,11 +78,7 @@
 
   <section class="section">
     <h3 class="section-title">What changed</h3>
-    <ul class="changes">
-      @for (line of snapshot.changeSummary; track $index) {
-        <li>{{ line }}</li>
-      }
-    </ul>
+    <app-change-groups class="changes" [groups]="snapshot.changeSummary" />
   </section>
 
   <section class="section">

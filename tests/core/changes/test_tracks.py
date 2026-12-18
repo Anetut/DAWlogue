@@ -1,43 +1,62 @@
 from dawlogue.core.changes.tracks import describe_track_changes
+from dawlogue.core.models.change_summary import ChangeGroupKind
 from dawlogue.core.models.project_summary import MixerSummary, TrackKind, TrackSummary
 from tests.builders.summaries import make_project_summary, make_track
 
 
-def track_lines(older: tuple[TrackSummary, ...], newer: tuple[TrackSummary, ...]) -> list[str]:
-    return describe_track_changes(
+def track_groups(
+    older: tuple[TrackSummary, ...], newer: tuple[TrackSummary, ...]
+) -> list[tuple[str, list[str]]]:
+    """(title, lines) per group: "Tracks" for tracks added or removed, else the track's name."""
+    groups = describe_track_changes(
         make_project_summary(tracks=older), make_project_summary(tracks=newer)
     )
+    return [(group.title, list(group.lines)) for group in groups]
 
 
-def test_reports_added_removed_and_renamed_tracks() -> None:
-    lines = track_lines(
+def test_added_and_removed_tracks_are_one_group_renamed_ones_their_own() -> None:
+    groups = track_groups(
         (make_track("1", "Drums"), make_track("2", "Bass")),
         (make_track("1", "Beat"), make_track("3", "Keys")),
     )
-    assert "Added audio track 'Keys'" in lines
-    assert "Removed audio track 'Bass'" in lines
-    assert "Renamed track 'Drums' → 'Beat'" in lines
+    assert groups == [
+        ("Tracks", ["Added audio track 'Keys'", "Removed audio track 'Bass'"]),
+        ("Beat", ["Renamed from 'Drums'"]),
+    ]
+
+
+def test_a_changed_track_is_a_track_group_and_unchanged_tracks_have_none() -> None:
+    older = make_project_summary(tracks=(make_track("1", "Vox"), make_track("2", "Drums")))
+    newer = make_project_summary(
+        tracks=(make_track("1", "Vox", is_active=False), make_track("2", "Drums"))
+    )
+    [group] = describe_track_changes(older, newer)
+    assert (group.kind, group.title, group.lines) == (
+        ChangeGroupKind.TRACK,
+        "Vox",
+        ("Deactivated",),
+    )
 
 
 def test_midi_tracks_are_named_in_capitals() -> None:
-    assert track_lines((), (make_track("5", "Keys", TrackKind.MIDI),)) == [
-        "Added MIDI track 'Keys'"
+    assert track_groups((), (make_track("5", "Keys", TrackKind.MIDI),)) == [
+        ("Tracks", ["Added MIDI track 'Keys'"])
     ]
 
 
 def test_reports_track_activated_and_deactivated() -> None:
-    lines = track_lines(
+    groups = track_groups(
         (make_track("1", "Drums"), make_track("2", "REC", is_active=False)),
         (make_track("1", "Drums", is_active=False), make_track("2", "REC")),
     )
-    assert lines == ["Deactivated track 'Drums'", "Activated track 'REC'"]
+    assert groups == [("Drums", ["Deactivated"]), ("REC", ["Activated"])]
 
 
 def test_reports_color_change_only_when_both_colors_are_known() -> None:
-    assert track_lines((make_track(color="3"),), (make_track(color="15"),)) == [
-        "'Vox': color changed"
+    assert track_groups((make_track(color="3"),), (make_track(color="15"),)) == [
+        ("Vox", ["Color changed"])
     ]
-    assert track_lines((make_track(color=None),), (make_track(color="15"),)) == []
+    assert track_groups((make_track(color=None),), (make_track(color="15"),)) == []
 
 
 def test_repeated_track_names_get_the_track_type_and_then_a_number() -> None:
@@ -51,11 +70,11 @@ def test_repeated_track_names_get_the_track_type_and_then_a_number() -> None:
     new_tracks = tuple(
         make_track(track.track_id, track.name, track.kind, mixer=loud) for track in old_tracks
     )
-    assert track_lines(old_tracks, new_tracks) == [
-        "'Bass': volume -6.0 → 0.0 dB",
-        "'Right' (audio 1): volume -6.0 → 0.0 dB",
-        "'Right' (audio 2): volume -6.0 → 0.0 dB",
-        "'Vox': volume -6.0 → 0.0 dB",
+    assert [title for title, _ in track_groups(old_tracks, new_tracks)] == [
+        "Bass",
+        "Right (audio 1)",
+        "Right (audio 2)",
+        "Vox",
     ]
 
 
@@ -67,9 +86,11 @@ def test_sends_are_named_after_the_return_tracks_in_lives_order() -> None:
             make_track("3", "Slap Delay", TrackKind.RETURN),
         )
 
-    assert track_lines(tracks(0.0, 0.0), tracks(1.0, 0.5)) == [
-        "'Vox': send to 'A-Reverb' -inf → 0.0 dB",
-        "'Vox': send to 'Slap Delay' -inf → -6.0 dB",
+    assert track_groups(tracks(0.0, 0.0), tracks(1.0, 0.5)) == [
+        (
+            "Vox",
+            ["Send to 'A-Reverb' -inf → 0.0 dB", "Send to 'Slap Delay' -inf → -6.0 dB"],
+        )
     ]
 
 
@@ -79,7 +100,7 @@ def test_same_name_with_different_types_gets_just_the_type() -> None:
         make_track("1", "Bass", TrackKind.GROUP, is_active=False),
         make_track("2", "Bass", TrackKind.MIDI, is_active=False),
     )
-    assert track_lines(old_tracks, new_tracks) == [
-        "Deactivated track 'Bass' (group)",
-        "Deactivated track 'Bass' (MIDI)",
+    assert [title for title, _ in track_groups(old_tracks, new_tracks)] == [
+        "Bass (group)",
+        "Bass (MIDI)",
     ]

@@ -3,6 +3,7 @@
 from pathlib import Path
 
 from dawlogue.api.payloads import (
+    ChangeGroupPayload,
     CleanupPlanPayload,
     CleanupResultPayload,
     CopiedPayload,
@@ -20,6 +21,7 @@ from dawlogue.api.payloads import (
 )
 from dawlogue.api.ports import PreviewServer
 from dawlogue.core.history_graph import HistoryGraph
+from dawlogue.core.models.change_summary import ChangeSummary
 from dawlogue.core.models.graph_node import GraphNode
 from dawlogue.services.app_session import RecentProject
 from dawlogue.services.cleanup_service import CleanupPlan, CleanupResult
@@ -72,11 +74,18 @@ def serialize_working_status(status: WorkingStatus) -> WorkingStatusPayload:
     }
 
 
+def serialize_change_summary(summary: ChangeSummary) -> list[ChangeGroupPayload]:
+    return [
+        {"kind": group.kind.value, "title": group.title, "lines": list(group.lines)}
+        for group in summary.groups
+    ]
+
+
 def serialize_unsaved_changes(unsaved: UnsavedChanges) -> UnsavedChangesPayload:
     match = unsaved.matching_version
     return {
         "isModified": unsaved.is_modified,
-        "changeSummary": list(unsaved.change_summary.lines),
+        "changeSummary": serialize_change_summary(unsaved.change_summary),
         "matchingVersion": (
             {"label": match.snapshot.label, "isExact": match.is_exact} if match else None
         ),
@@ -185,7 +194,7 @@ def _serialize_snapshot(
         "lane": node.lane,
         "isAutomatic": snapshot.is_automatic,
         "isTip": graph.is_tip(snapshot.snapshot_id),
-        "changeSummary": list(snapshot.change_summary.lines),
+        "changeSummary": serialize_change_summary(snapshot.change_summary),
         "mainSetPath": snapshot.main_set_path,
         "savedWith": summary.saved_with if summary else None,
         "tempoBpm": summary.tempo_bpm if summary else None,

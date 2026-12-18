@@ -20,7 +20,7 @@ describe("SnapshotDialogService", () => {
     backend.prepareSnapshot.mockResolvedValue({
       suggestedLabel: "v1.1",
       isModified: true,
-      changeSummary: ["Tempo 120 → 124 BPM"],
+      changeSummary: [TestPayloads.changeGroup("general", "", ["Tempo 120 → 124 BPM"])],
       matchingVersion: null,
     });
   });
@@ -38,7 +38,7 @@ describe("SnapshotDialogService", () => {
       headLabel: "v1.0",
       dawShortName: "Ableton",
       isModified: true,
-      changeSummary: ["Tempo 120 → 124 BPM"],
+      changeSummary: [TestPayloads.changeGroup("general", "", ["Tempo 120 → 124 BPM"])],
       matchingVersion: null,
       isSaving: false,
       errorMessage: null,
