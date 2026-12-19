@@ -1,0 +1,169 @@
+"""Frontend calls about the history: snapshots, audio previews, restoring, and cleaning up."""
+
+from dawlogue.api.frontend_api_base import FrontendApiBase
+from dawlogue.api.frontend_call import exclusive_frontend_call
+from dawlogue.api.payloads import (
+    CleanupPlanPayload,
+    CleanupResultPayload,
+    CopiedPayload,
+    DeletedPayload,
+    DeletionPlanPayload,
+    ExternalSamplePayload,
+    HistoryRemovalPlanPayload,
+    PendingSnapshotPayload,
+    ProjectPayload,
+    RecentProjectPayload,
+    RestoredPayload,
+    SnapshotCreatedPayload,
+    UnsavedChangesPayload,
+)
+from dawlogue.api.serializers import (
+    serialize_cleanup_plan,
+    serialize_cleanup_result,
+    serialize_copy,
+    serialize_deletion,
+    serialize_deletion_plan,
+    serialize_external_samples,
+    serialize_history_removal_plan,
+    serialize_recent_projects,
+    serialize_restore,
+    serialize_snapshot_creation,
+    serialize_unsaved_changes,
+)
+from dawlogue.errors import DawlogueError
+from dawlogue.services.cleanup_service import clean_up, plan_cleanup
+from dawlogue.services.delete_service import delete_version, plan_deletion
+from dawlogue.services.external_samples import list_current_external_samples
+from dawlogue.services.history_removal import delete_project_history, plan_history_removal
+from dawlogue.services.preview_service import (
+    attach_preview,
+    get_preview_file,
+    remove_preview,
+    save_preview_copy,
+)
+from dawlogue.services.restore_service import (
+    restore_as_named_copy,
+    restore_into_working_project,
+)
+from dawlogue.services.snapshot_service import create_snapshot, suggest_next_label
+from dawlogue.services.unsaved_changes import describe_unsaved_changes
+
+
+class HistoryCalls(FrontendApiBase):
+    # Snapshots
+
+    @exclusive_frontend_call
+    def get_unsaved_changes(self) -> UnsavedChangesPayload:
+        return serialize_unsaved_changes(describe_unsaved_changes(self._session.repository))
+
+    @exclusive_frontend_call
+    def prepare_snapshot(self) -> PendingSnapshotPayload:
+        repository = self._session.repository
+        return {
+            **serialize_unsaved_changes(describe_unsaved_changes(repository)),
+            "suggestedLabel": suggest_next_label(repository),
+        }
+
+    @exclusive_frontend_call
+    def create_snapshot(self, label: str, note: str) -> SnapshotCreatedPayload:
+        creation = create_snapshot(self._session.repository, label, note)
+        return serialize_snapshot_creation(creation, self._project_payload())
+
+    @exclusive_frontend_call
+    def update_note(self, snapshot_id: str, note: str) -> ProjectPayload:
+        self._session.repository.update_note(snapshot_id, note)
+        return self._project_payload()
+
+    @exclusive_frontend_call
+    def rename_branch(self, branch_id: str, name: str) -> ProjectPayload:
+        """An empty name brings back the automatic one ("branch from v1.0")."""
+        self._session.repository.rename_branch(branch_id, name)
+        return self._project_payload()
+
+    @exclusive_frontend_call
+    def get_external_samples(self) -> list[ExternalSamplePayload]:
+        """Samples the set on disk uses from outside the project folder."""
+        samples = list_current_external_samples(self._session.repository)
+        return serialize_external_samples(samples)
+
+    # Audio previews
+
+    @exclusive_frontend_call
+    def choose_preview(self, snapshot_id: str) -> ProjectPayload | None:
+        """Ask for an audio file (a mix exported from the DAW) and attach it to the version.
+
+        None when the file choice is cancelled.
+        """
+        self._session.repository.get_snapshot(snapshot_id)  # fail before asking for a file
+        audio_file = self._dialogs.choose_audio_file()
+        if audio_file is None:
+            return None
+        attach_preview(self._session.repository, snapshot_id, audio_file)
+        return self._project_payload()
+
+    @exclusive_frontend_call
+    def remove_preview(self, snapshot_id: str) -> ProjectPayload:
+        remove_preview(self._session.repository, snapshot_id)
+        return self._project_payload()
+
+    @exclusive_frontend_call
+    def download_preview(self, snapshot_id: str) -> str | None:
+        """Ask where to download the version's audio preview to; the saved path, or None."""
+        _stored_path, file_name = get_preview_file(self._session.repository, snapshot_id)
+        target = self._dialogs.choose_save_path(file_name)
+        if target is None:
+            return None
+        save_preview_copy(self._session.repository, snapshot_id, target)
+        return str(target)
+
+    # Cleaning up
+
+    @exclusive_frontend_call
+    def get_deletion_plan(self, snapshot_id: str) -> DeletionPlanPayload:
+        """What deleting the version would do; nothing changes yet."""
+        return serialize_deletion_plan(plan_deletion(self._session.repository, snapshot_id))
+
+    @exclusive_frontend_call
+    def delete_version(self, snapshot_id: str, with_later_versions: bool = False) -> DeletedPayload:
+        """With `with_later_versions`, everything saved from it goes too."""
+        result = delete_version(self._session.repository, snapshot_id, with_later_versions)
+        return serialize_deletion(result, self._project_payload())
+
+    @exclusive_frontend_call
+    def get_cleanup_plan(self) -> CleanupPlanPayload:
+        """How much space "Clean up history" would free; nothing is removed yet."""
+        return serialize_cleanup_plan(plan_cleanup(self._session.repository))
+
+    @exclusive_frontend_call
+    def clean_up_history(self) -> CleanupResultPayload:
+        return serialize_cleanup_result(clean_up(self._session.repository))
+
+    @exclusive_frontend_call
+    def get_history_removal_plan(self) -> HistoryRemovalPlanPayload:
+        """What "Delete project history" would throw away; nothing is removed yet."""
+        return serialize_history_removal_plan(plan_history_removal(self._session.repository))
+
+    @exclusive_frontend_call
+    def delete_project_history(self) -> list[RecentProjectPayload]:
+        """Close the project and move its history to the Recycle Bin; the recent projects left."""
+        if self._shell is None:
+            raise DawlogueError("Deleting a project's history is not available in this setup.")
+        delete_project_history(self._session, self._shell.move_to_trash)
+        return serialize_recent_projects(self._session.recent_projects())
+
+    # Restore and copies
+
+    @exclusive_frontend_call
+    def restore_snapshot(self, snapshot_id: str) -> RestoredPayload:
+        result = restore_into_working_project(self._session.repository, snapshot_id)
+        return serialize_restore(result, self._project_payload())
+
+    @exclusive_frontend_call
+    def restore_snapshot_as_copy(self, snapshot_id: str) -> CopiedPayload | None:
+        """Ask where to put it, then write the version into a new '<project> <label>' folder."""
+        self._session.repository.get_snapshot(snapshot_id)  # fail before asking for a folder
+        parent_folder = self._dialogs.choose_folder()
+        if parent_folder is None:
+            return None
+        result = restore_as_named_copy(self._session.repository, snapshot_id, parent_folder)
+        return serialize_copy(result)

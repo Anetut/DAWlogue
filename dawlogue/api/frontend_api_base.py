@@ -1,0 +1,38 @@
+"""What every part of the frontend API shares: the session, the desktop's tools and the lock."""
+
+import threading
+from pathlib import Path
+
+from dawlogue.api.payloads import ProjectPayload
+from dawlogue.api.ports import DawPrograms, LogFolder, NativeDialogs, PreviewServer, SystemShell
+from dawlogue.api.serializers import serialize_project
+from dawlogue.services.app_session import AppSession
+from dawlogue.services.working_status import get_working_status
+
+
+class FrontendApiBase:
+    """The dependencies; the calls themselves are in project_calls, history_calls and
+    problem_report_calls, which FrontendApi puts together."""
+
+    def __init__(
+        self,
+        session: AppSession,
+        dialogs: NativeDialogs,
+        daw_programs: DawPrograms,
+        previews: PreviewServer,
+        log_folder: LogFolder | None = None,
+        shell: SystemShell | None = None,
+        report_folder: Path | None = None,
+    ) -> None:
+        self._session = session
+        self._dialogs = dialogs
+        self._daw_programs = daw_programs
+        self._previews = previews
+        self._log_folder = log_folder
+        self._shell = shell
+        self._report_folder = report_folder  # where problem reports are saved, e.g. Downloads
+        self._lock = threading.RLock()
+
+    def _project_payload(self) -> ProjectPayload:
+        repository = self._session.repository
+        return serialize_project(repository, get_working_status(repository), self._previews)

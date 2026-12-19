@@ -1,0 +1,125 @@
+"""Frontend calls about the app and the open project: opening, switching, closing, its folder
+and its DAW."""
+
+import logging
+from pathlib import Path
+
+from dawlogue import __version__
+from dawlogue.api.frontend_api_base import FrontendApiBase
+from dawlogue.api.frontend_call import exclusive_frontend_call
+from dawlogue.api.payloads import (
+    AppInfo,
+    LayoutPayload,
+    ProjectPayload,
+    RecentProjectPayload,
+    WorkingStatusPayload,
+)
+from dawlogue.api.serializers import serialize_recent_projects, serialize_working_status
+from dawlogue.constants import APP_NAME
+from dawlogue.errors import DawlogueError
+from dawlogue.services.daw_sets import existing_set_path, working_set_path
+from dawlogue.services.working_status import get_working_status
+
+_frontend_logger = logging.getLogger("dawlogue.frontend")
+_GENERIC_FILE_MANAGER_NAME = "file manager"  # without a shell, as in tests
+
+
+class ProjectCalls(FrontendApiBase):
+    def log_frontend_error(self, message: str, details: str = "") -> None:
+        """An error in the window's own code, so it ends up in the log file too."""
+        _frontend_logger.error("%s%s", message, f"\n{details}" if details else "")
+
+    @exclusive_frontend_call
+    def open_log_folder(self) -> None:
+        if self._log_folder is None:
+            raise DawlogueError("There is no log folder in this setup.")
+        self._log_folder.open()
+
+    def get_app_info(self) -> AppInfo:
+        """Return the application name and version shown in the window header."""
+        return {
+            "name": APP_NAME,
+            "version": __version__,
+            "fileManagerName": (
+                self._shell.file_manager_name if self._shell else _GENERIC_FILE_MANAGER_NAME
+            ),
+        }
+
+    @exclusive_frontend_call
+    def get_layout(self) -> LayoutPayload:
+        """How the window was arranged last time (the details panel open or collapsed)."""
+        return {"isDetailsPanelCollapsed": self._session.is_details_panel_collapsed()}
+
+    @exclusive_frontend_call
+    def set_details_panel_collapsed(self, is_collapsed: bool) -> None:
+        self._session.set_details_panel_collapsed(is_collapsed)
+
+    @exclusive_frontend_call
+    def reopen_last_project(self) -> ProjectPayload | None:
+        return self._project_payload() if self._session.reopen_last_project() else None
+
+    @exclusive_frontend_call
+    def choose_project_folder(self) -> str | None:
+        """The folder picked in the folder dialog, or None when cancelled. Opening it is a separate
+        call, so the window can say it is opening while the files are read the first time."""
+        folder = self._dialogs.choose_folder()
+        return str(folder) if folder is not None else None
+
+    @exclusive_frontend_call
+    def open_project(self, folder: str) -> ProjectPayload:
+        self._session.open_project(Path(folder))
+        return self._project_payload()
+
+    @exclusive_frontend_call
+    def get_recent_projects(self) -> list[RecentProjectPayload]:
+        """Most recently opened first, the open project included."""
+        return serialize_recent_projects(self._session.recent_projects())
+
+    @exclusive_frontend_call
+    def open_recent_project(self, folder: str) -> ProjectPayload:
+        self._session.open_recent_project(Path(folder))
+        return self._project_payload()
+
+    @exclusive_frontend_call
+    def close_project(self) -> list[RecentProjectPayload]:
+        """Close the open project (nothing on disk changes); the recent projects to show."""
+        self._session.close_project()
+        return serialize_recent_projects(self._session.recent_projects())
+
+    @exclusive_frontend_call
+    def remove_recent_project(self, folder: str) -> list[RecentProjectPayload]:
+        """Take a project off the recent list (nothing on disk changes); the updated list."""
+        self._session.forget_recent_project(Path(folder))
+        return serialize_recent_projects(self._session.recent_projects())
+
+    @exclusive_frontend_call
+    def get_project(self) -> ProjectPayload:
+        return self._project_payload()
+
+    @exclusive_frontend_call
+    def get_working_status(self) -> WorkingStatusPayload:
+        return serialize_working_status(get_working_status(self._session.repository))
+
+    @exclusive_frontend_call
+    def is_daw_running(self) -> bool:
+        """Whether the open project's DAW is running (False without an open project)."""
+        if not self._session.has_open_project:
+            return False
+        return self._daw_programs.is_running(self._session.repository.daw)
+
+    @exclusive_frontend_call
+    def open_working_set(self) -> None:
+        """Open the set of the version the project folder is on, in the project's DAW."""
+        self._daw_programs.open_set(working_set_path(self._session.repository))
+
+    @exclusive_frontend_call
+    def show_project_folder(self) -> None:
+        """Open the project folder in Explorer, Finder or the Linux file manager."""
+        if self._shell is None:
+            raise DawlogueError("Showing folders is not available in this setup.")
+        self._shell.open_folder(self._session.repository.project_folder)
+
+    @exclusive_frontend_call
+    def open_set_in_daw(self, set_path: str) -> None:
+        """Open a set the app wrote itself, such as a copy, in the project's DAW."""
+        self._daw_programs.open_set(existing_set_path(self._session.repository, set_path))
