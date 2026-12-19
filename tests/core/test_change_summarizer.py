@@ -62,9 +62,9 @@ def test_flat_lines_name_the_track_once_per_line() -> None:
 
 def test_initial_snapshot_describes_project() -> None:
     summary = make_project_summary(tempo=98, tracks=(make_track(),))
-    assert describe_initial_snapshot(summary, file_count=3).lines == (
-        "First snapshot: 1 track, 98 BPM, 3 files",
-    )
+    groups = describe_initial_snapshot(summary, file_count=3).groups
+    assert [group.title for group in groups] == ["Song", "Tracks", "Samples and files"]
+    assert groups[0].lines[0] == "First snapshot: 1 track, 98 BPM, 3 files"
 
 
 def test_a_sample_the_daw_rendered_itself_is_not_a_new_sample() -> None:

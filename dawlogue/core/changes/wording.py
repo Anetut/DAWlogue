@@ -1,8 +1,14 @@
-"""Small helpers that turn numbers into the words used in change summaries."""
+"""Small helpers that turn numbers into the words used in change summaries, and group titles."""
 
 import math
 from collections import Counter
 from collections.abc import Hashable, Iterable
+
+from dawlogue.core.models.project_summary import TrackKind
+
+SONG_GROUP_TITLE = "Song"
+TRACKS_GROUP_TITLE = "Tracks"
+FILES_GROUP_TITLE = "Samples and files"
 
 # Live's faders bottom out at -70 dB and show that as "-inf".
 _SILENT_GAIN = 0.000316228
@@ -11,6 +17,11 @@ _PAN_DISPLAY_RANGE = 50  # Live shows pan as 50L … C … 50R
 
 def count(amount: int, noun: str) -> str:
     return f"{amount} {noun}{'' if amount == 1 else 's'}"
+
+
+def track_kind_name(kind: TrackKind) -> str:
+    """How a track type is written: "audio", "MIDI", "group", "return", "main"."""
+    return "MIDI" if kind is TrackKind.MIDI else kind.value
 
 
 def format_decibels(linear_gain: float) -> str:

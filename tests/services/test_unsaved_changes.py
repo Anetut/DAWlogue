@@ -25,7 +25,7 @@ def test_unsaved_changes_before_the_first_snapshot_describe_the_project(
 ) -> None:
     unsaved = describe_unsaved_changes(repository)
     assert unsaved.is_modified
-    assert unsaved.change_summary.lines == ("First snapshot: 1 track, 120 BPM, 2 files",)
+    assert unsaved.change_summary.lines[0] == "First snapshot: 1 track, 120 BPM, 2 files"
 
 
 def test_undoing_back_to_an_earlier_version_is_recognised(

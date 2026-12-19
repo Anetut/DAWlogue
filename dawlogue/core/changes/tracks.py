@@ -16,10 +16,9 @@ from dawlogue.core.changes.automation import describe_automation_changes
 from dawlogue.core.changes.clips import describe_clip_changes
 from dawlogue.core.changes.devices import describe_device_changes
 from dawlogue.core.changes.mixer import describe_mixer_changes
+from dawlogue.core.changes.wording import TRACKS_GROUP_TITLE, track_kind_name
 from dawlogue.core.models.change_summary import ChangeGroup, ChangeGroupKind
 from dawlogue.core.models.project_summary import ProjectSummary, TrackKind, TrackSummary
-
-TRACKS_GROUP_TITLE = "Tracks"
 
 
 def describe_track_changes(older: ProjectSummary, newer: ProjectSummary) -> list[ChangeGroup]:
@@ -66,7 +65,7 @@ def _name_tracks(tracks: tuple[TrackSummary, ...]) -> dict[str, str]:
     for track in tracks:
         name = track.name
         if name_counts[track.name] > 1:
-            kind = _kind_name(track.kind)
+            kind = track_kind_name(track.kind)
             if name_and_kind_counts[track.name, track.kind] > 1:
                 seen_name_and_kind[track.name, track.kind] += 1
                 kind = f"{kind} {seen_name_and_kind[track.name, track.kind]}"
@@ -96,8 +95,4 @@ def _describe_single_track_changes(
 
 
 def _describe_new_or_removed(track: TrackSummary) -> str:
-    return f"{_kind_name(track.kind)} track '{track.name}'"
-
-
-def _kind_name(kind: TrackKind) -> str:
-    return "MIDI" if kind is TrackKind.MIDI else kind.value
+    return f"{track_kind_name(track.kind)} track '{track.name}'"

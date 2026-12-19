@@ -9,21 +9,19 @@ from collections.abc import Mapping
 
 from dawlogue.core.changes.files import describe_file_changes
 from dawlogue.core.changes.locators import describe_locator_changes
+from dawlogue.core.changes.project_overview import describe_project
 from dawlogue.core.changes.samples import describe_sample_changes
 from dawlogue.core.changes.song import (
     describe_tempo_change,
     describe_time_signature_change,
-    format_bpm,
 )
 from dawlogue.core.changes.tracks import describe_track_changes
-from dawlogue.core.changes.wording import count
+from dawlogue.core.changes.wording import FILES_GROUP_TITLE, SONG_GROUP_TITLE
 from dawlogue.core.models.change_summary import ChangeGroup, ChangeGroupKind, ChangeSummary
 from dawlogue.core.models.file_manifest import FileChanges
 from dawlogue.core.models.project_summary import ProjectSummary
 
 SAVED_AGAIN_LINE = "Set saved again, but nothing the app tracks changed"
-SONG_GROUP_TITLE = "Song"
-FILES_GROUP_TITLE = "Samples and files"
 
 
 def summarize_changes(
@@ -90,14 +88,7 @@ def describe_musical_changes(older: ProjectSummary, newer: ProjectSummary) -> li
 
 def describe_initial_snapshot(summary: ProjectSummary | None, file_count: int) -> ChangeSummary:
     """Summary for a snapshot without a parent: describe the project as it is."""
-    details = []
-    if summary is not None:
-        details.append(count(summary.track_count, "track"))
-        if summary.tempo_bpm is not None:
-            details.append(f"{format_bpm(summary.tempo_bpm)} BPM")
-    details.append(count(file_count, "file"))
-    line = f"First snapshot: {', '.join(details)}"
-    return ChangeSummary(groups=(ChangeGroup(ChangeGroupKind.SONG, SONG_GROUP_TITLE, (line,)),))
+    return ChangeSummary(groups=tuple(describe_project(summary, file_count)))
 
 
 def _files_group(lines: list[str]) -> ChangeGroup:

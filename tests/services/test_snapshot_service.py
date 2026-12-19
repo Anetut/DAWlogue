@@ -37,7 +37,8 @@ def test_first_snapshot_records_files_and_summary(repository: ProjectRepository)
     assert snapshot.note == "idea"
     assert snapshot.parent_id is None
     assert snapshot.main_set_path == "Song.als"
-    assert snapshot.change_summary.lines == ("First snapshot: 1 track, 120 BPM, 2 files",)
+    assert snapshot.change_summary.lines[0] == "First snapshot: 1 track, 120 BPM, 2 files"
+    assert "2 files" in snapshot.change_summary.lines
     assert repository.state.head_snapshot_id == snapshot.snapshot_id
 
 

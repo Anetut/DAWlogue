@@ -32,7 +32,7 @@ def snapshot_every_save(project: Live12Project) -> tuple[ProjectRepository, list
 def test_each_snapshot_describes_what_that_save_changed(live_project: Live12Project) -> None:
     _, snapshots = snapshot_every_save(live_project)
     change_lines = [snapshot.change_summary.lines for snapshot in snapshots]
-    assert change_lines[0] == ("First snapshot: 4 tracks, 120 BPM, 1 file",)
+    assert change_lines[0][0] == "First snapshot: 4 tracks, 120 BPM, 1 file"
     assert change_lines[1] == (
         "1-MIDI: Clips 0 → 1",
         "1-MIDI: Notes 4 added",
