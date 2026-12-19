@@ -37,6 +37,10 @@ class ProjectInUseError(DawlogueError):
     """Another DAWlogue window already has this project open."""
 
 
+class FileInUseError(DawlogueError):
+    """A project file can't be read or changed because another program has it open."""
+
+
 class RestoreError(DawlogueError):
     """Restoring a snapshot into a folder failed."""
 

@@ -13,6 +13,7 @@ from dawlogue.services.working_status import get_working_status
 
 _WINDOWS_FORBIDDEN_NAME_CHARACTERS = re.compile(r'[<>:"/\\|?*]')
 _MAXIMUM_COPY_NUMBER = 999
+_MAXIMUM_NAMED_FILES = 3
 
 
 @dataclass(frozen=True, slots=True)
@@ -29,6 +30,7 @@ def restore_into_working_project(repository: ProjectRepository, snapshot_id: str
     target = repository.get_snapshot(snapshot_id)
     safety_snapshot = _snapshot_unsaved_work(repository, target)
     working_manifest = repository.working_manifest()
+    _check_files_can_be_changed(repository, working_manifest, target.manifest, safety_snapshot)
     try:
         _remove_files_missing_from_target(
             repository.project_folder, working_manifest, target.manifest
@@ -80,6 +82,56 @@ def _snapshot_unsaved_work(repository: ProjectRepository, target: Snapshot) -> S
         is_automatic=True,
     )
     return creation.snapshot
+
+
+def _check_files_can_be_changed(
+    repository: ProjectRepository,
+    working: FileManifest,
+    target: FileManifest,
+    safety_snapshot: Snapshot | None,
+) -> None:
+    """Stop before touching anything when a file restoring would delete or overwrite can't be
+    changed, so a restore never ends halfway, with the folder part old and part new."""
+    blocked = [
+        relative_path
+        for relative_path in _paths_restoring_changes(working, target)
+        if not _can_be_changed(repository.project_folder / relative_path)
+    ]
+    if not blocked:
+        return
+    named = ", ".join(f"'{path}'" for path in blocked[:_MAXIMUM_NAMED_FILES])
+    more = (
+        f" and {len(blocked) - _MAXIMUM_NAMED_FILES} more"
+        if len(blocked) > _MAXIMUM_NAMED_FILES
+        else ""
+    )
+    message = (
+        f"Nothing was changed: {named}{more} can't be changed right now, because another program "
+        f"has them open (or they are read-only). Close the set in {repository.daw.name}, then "
+        "restore again."
+    )
+    if safety_snapshot is not None:
+        message += f" Changes that were not in a snapshot are safe in {safety_snapshot.label}."
+    raise RestoreError(message)
+
+
+def _paths_restoring_changes(working: FileManifest, target: FileManifest) -> list[str]:
+    """Files restoring deletes (not in the target) or overwrites (different content)."""
+    return sorted(
+        relative_path
+        for relative_path, entry in working.entries.items()
+        if relative_path not in target.entries
+        or target.entries[relative_path].blob_hash != entry.blob_hash
+    )
+
+
+def _can_be_changed(path: Path) -> bool:
+    """Opening for writing (without writing) fails while another program holds the file."""
+    try:
+        with path.open("r+b"):
+            return True
+    except OSError:
+        return False
 
 
 def _remove_files_missing_from_target(

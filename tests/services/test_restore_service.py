@@ -1,3 +1,5 @@
+import stat
+
 import pytest
 
 from dawlogue.errors import RestoreError
@@ -84,3 +86,25 @@ def test_restore_as_copy_refuses_non_empty_destination(
     first = create_snapshot(repository, "v1.0", "").snapshot
     with pytest.raises(RestoreError):
         restore_as_copy(repository, first.snapshot_id, song_project.folder)
+
+
+def test_a_file_that_cannot_be_changed_stops_the_restore_before_anything_changes(
+    song_project: SongProject, repository: ProjectRepository
+) -> None:
+    first = create_snapshot(repository, "v1.0", "").snapshot
+    song_project.save_set(tempo=140, track_names=["Drums", "Synth"])
+    take = song_project.folder / "Samples" / "Recorded" / "take.wav"
+    write_file(take, b"take")
+    second = create_snapshot(repository, "v1.1", "").snapshot
+    set_before = song_project.read_file("Song.als")
+    take.chmod(stat.S_IREAD)  # stands in for a recording the music program still holds open
+    try:
+        with pytest.raises(
+            RestoreError, match=r"Nothing was changed: 'Samples/Recorded/take\.wav'"
+        ):
+            restore_into_working_project(repository, first.snapshot_id)
+        assert song_project.read_file("Song.als") == set_before
+        assert take.exists()
+        assert repository.state.head_snapshot_id == second.snapshot_id
+    finally:
+        take.chmod(stat.S_IREAD | stat.S_IWRITE)

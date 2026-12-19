@@ -12,6 +12,13 @@ from typing import BinaryIO
 from dawlogue.constants import PROJECT_LOCK_FILE_NAME
 from dawlogue.errors import ProjectInUseError
 
+# Imported up front, not when locking: the lock is also released from __del__, which can run
+# while Python shuts down, when importing no longer works.
+if sys.platform == "win32":
+    import msvcrt
+else:
+    import fcntl
+
 
 class ProjectLock:
     """Held while the project is open; `release` lets another window open it."""
@@ -49,23 +56,15 @@ class ProjectLock:
 def _lock(lock_file: BinaryIO) -> None:
     """Fails at once instead of waiting when the lock is taken."""
     if sys.platform == "win32":
-        import msvcrt
-
         lock_file.seek(0)
         msvcrt.locking(lock_file.fileno(), msvcrt.LK_NBLCK, 1)
     else:
-        import fcntl
-
         fcntl.flock(lock_file.fileno(), fcntl.LOCK_EX | fcntl.LOCK_NB)
 
 
 def _unlock(lock_file: BinaryIO) -> None:
     if sys.platform == "win32":
-        import msvcrt
-
         lock_file.seek(0)
         msvcrt.locking(lock_file.fileno(), msvcrt.LK_UNLCK, 1)
     else:
-        import fcntl
-
         fcntl.flock(lock_file.fileno(), fcntl.LOCK_UN)
