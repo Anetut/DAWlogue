@@ -141,6 +141,25 @@ describe("SnapshotDetails", () => {
     expect(renamed).toHaveBeenCalledWith("b2");
   });
 
+  it("offers to make a side branch the main line, but not the main branch itself", async () => {
+    const project = TestPayloads.branchedProject();
+    const fixture = TestBed.createComponent(SnapshotDetails);
+    fixture.componentRef.setInput("project", project);
+    fixture.componentRef.setInput(
+      "snapshot",
+      project.snapshots.find((item) => item.id === "s3"),
+    );
+    const made = vi.fn();
+    fixture.componentInstance.makeMainBranch.subscribe(made);
+    await fixture.whenStable();
+    const page = fixture.nativeElement as HTMLElement;
+    page.querySelector<HTMLElement>(".make-main-branch")?.click();
+    expect(made).toHaveBeenCalledWith("s3");
+
+    const onMain = await renderDetails("s2");
+    expect(onMain.querySelector(".make-main-branch")).toBeNull();
+  });
+
   it("offers to delete a version, but not the one the project is on", async () => {
     const fixture = TestBed.createComponent(SnapshotDetails);
     const project = TestPayloads.branchedProject();

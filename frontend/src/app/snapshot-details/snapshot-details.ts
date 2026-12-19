@@ -25,6 +25,7 @@ export class SnapshotDetails {
   readonly openInDaw = output();
   readonly saveNote = output<NoteEdit>();
   readonly renameBranch = output<string>();
+  readonly makeMainBranch = output<string>(); // the snapshot id: any version of the branch
   readonly choosePreview = output<string>();
   readonly downloadPreview = output<string>();
   readonly removePreview = output<string>();

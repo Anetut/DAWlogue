@@ -13,6 +13,21 @@
         >
           Rename
         </button>
+        @if (branch.forkedFromId !== null) {
+          <button
+            type="button"
+            class="link-button make-main-branch"
+            [title]="
+              'Make ' +
+              branch.name +
+              ' the main line: shown first, from the first version on. ' +
+              'No version changes.'
+            "
+            (click)="makeMainBranch.emit(snapshot.id)"
+          >
+            Make main
+          </button>
+        }
       }
       @if (isHead()) {
         <span class="tag tag--head">You are here</span>

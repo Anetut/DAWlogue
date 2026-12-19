@@ -63,6 +63,7 @@ export interface PythonApi {
   open_set_in_daw(set_path: string): Promise<null>;
   update_note(snapshot_id: string, note: string): Promise<ProjectPayload>;
   rename_branch(branch_id: string, name: string): Promise<ProjectPayload>;
+  make_main_branch(snapshot_id: string): Promise<ProjectPayload>;
   get_external_samples(): Promise<ExternalSamplePayload[]>;
   is_daw_running(): Promise<boolean>;
   open_working_set(): Promise<null>;

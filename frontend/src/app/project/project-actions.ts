@@ -116,6 +116,20 @@ export class ProjectActions {
     });
   }
 
+  /** Only how the tree is drawn changes, so no confirmation: making the other line main undoes it. */
+  async makeMainBranch(snapshotId: string): Promise<void> {
+    const project = this.store.project();
+    const snapshot = project?.snapshots.find((item) => item.id === snapshotId);
+    const branchName = project?.branches.find((branch) => branch.id === snapshot?.branchId)?.name;
+    await this.run(async () => {
+      this.store.setProject(await this.backend.makeMainBranch(snapshotId));
+      this.toasts.show(
+        `"${branchName ?? "The branch"}" is now the main line. To undo, make the other line main.`,
+        "success",
+      );
+    });
+  }
+
   async saveNote(edit: NoteEdit): Promise<void> {
     await this.run(async () => {
       this.store.setProject(await this.backend.updateNote(edit.snapshotId, edit.note));

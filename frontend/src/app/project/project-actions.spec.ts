@@ -28,6 +28,7 @@ function createBackendMock() {
     openLogFolder: vi.fn(),
     showProjectFolder: vi.fn(),
     removePreview: vi.fn(),
+    makeMainBranch: vi.fn(),
   };
 }
 
@@ -174,6 +175,17 @@ describe("ProjectActions", () => {
     backend.showProjectFolder.mockRejectedValue(new Error("Could not open 'Song Project'."));
     await actions.showProjectFolder();
     expect(shownToasts()).toEqual(["Could not open 'Song Project'."]);
+  });
+
+  it("makes a branch the main line and says how to undo it", async () => {
+    const project = TestPayloads.branchedProject();
+    store.setProject(project);
+    backend.makeMainBranch.mockResolvedValue(project);
+    await actions.makeMainBranch("s3");
+    expect(backend.makeMainBranch).toHaveBeenCalledWith("s3");
+    expect(shownToasts()).toEqual([
+      '"branch from v1.0" is now the main line. To undo, make the other line main.',
+    ]);
   });
 
   it("opens the log folder", async () => {

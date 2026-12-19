@@ -15,9 +15,13 @@ class RepositoryState:
     # field: the app then works it out from the folder and records it.
     daw_id: str | None = None
     branch_names: Mapping[str, str] = field(default_factory=dict)
+    # Where versions fork, which child carries the line on: fork's id → that child's id. Forks not
+    # listed continue with their oldest child. "Make main branch" fills this in.
+    continues_at: Mapping[str, str] = field(default_factory=dict)
 
     def __post_init__(self) -> None:
         object.__setattr__(self, "branch_names", MappingProxyType(dict(self.branch_names)))
+        object.__setattr__(self, "continues_at", MappingProxyType(dict(self.continues_at)))
 
     def with_head(self, snapshot_id: str) -> "RepositoryState":
         return dataclasses.replace(self, head_snapshot_id=snapshot_id)
@@ -27,6 +31,21 @@ class RepositoryState:
 
     def with_branch_name(self, branch_id: str, name: str) -> "RepositoryState":
         return dataclasses.replace(self, branch_names={**self.branch_names, branch_id: name})
+
+    def with_branch_layout(
+        self, continues_at: Mapping[str, str], branch_names: Mapping[str, str]
+    ) -> "RepositoryState":
+        """Another line made the main one: the forks' choices and the names that moved with it."""
+        return dataclasses.replace(self, continues_at=continues_at, branch_names=branch_names)
+
+    def without_snapshot(self, snapshot_id: str) -> "RepositoryState":
+        """Forget a deleted version in the forks' choices; the oldest child continues there."""
+        continues_at = {
+            fork: child
+            for fork, child in self.continues_at.items()
+            if snapshot_id not in (fork, child)
+        }
+        return dataclasses.replace(self, continues_at=continues_at)
 
     def with_branch_name_moved(
         self, old_branch_id: str, new_branch_id: str | None

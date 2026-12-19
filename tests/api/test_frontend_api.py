@@ -863,3 +863,16 @@ def test_a_project_with_a_file_in_use_still_opens_and_says_which_file(
     monkeypatch.setattr(Path, "open", open_unless_take)
     project = api.open_project(str(song_project.folder))
     assert project["status"]["blockedFile"] == "Samples/Recorded/take.wav"
+
+
+def test_makes_a_branch_the_main_one(open_api: FrontendApi, song_project: SongProject) -> None:
+    first = open_api.create_snapshot("v1.0", "")["snapshotId"]
+    song_project.save_set(tempo=124, track_names=["Drums"])
+    open_api.create_snapshot("v1.1", "")
+    open_api.restore_snapshot(first)
+    song_project.save_set(tempo=90, track_names=["Drums"])
+    idea = open_api.create_snapshot("v1.0.1", "")["snapshotId"]
+    project = open_api.make_main_branch(idea)
+    lane_by_id = {snapshot["id"]: snapshot["lane"] for snapshot in project["snapshots"]}
+    assert lane_by_id[idea] == 0
+    assert [b["name"] for b in project["branches"] if b["tipId"] != idea] == ["previous main"]

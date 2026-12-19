@@ -15,7 +15,10 @@ def test_missing_state_file_gives_empty_state(tmp_path: Path) -> None:
 def test_state_survives_save_and_load(tmp_path: Path) -> None:
     state_file = RepositoryStateFile(tmp_path / "state.json")
     state = (
-        RepositoryState().with_head("x").with_daw_id("ableton-live").with_branch_name("x", "album")
+        RepositoryState()
+        .with_head("x")
+        .with_daw_id("ableton-live")
+        .with_branch_layout(continues_at={"a": "x"}, branch_names={"x": "album"})
     )
     state_file.save(state)
     assert state_file.load() == state

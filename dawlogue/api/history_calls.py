@@ -35,6 +35,7 @@ from dawlogue.services.cleanup_service import clean_up, plan_cleanup
 from dawlogue.services.delete_service import delete_version, plan_deletion
 from dawlogue.services.external_samples import list_current_external_samples
 from dawlogue.services.history_removal import delete_project_history, plan_history_removal
+from dawlogue.services.main_branch_service import make_main_branch
 from dawlogue.services.preview_service import (
     attach_preview,
     get_preview_file,
@@ -78,6 +79,12 @@ class HistoryCalls(FrontendApiBase):
     def rename_branch(self, branch_id: str, name: str) -> ProjectPayload:
         """An empty name brings back the automatic one ("branch from v1.0")."""
         self._session.repository.rename_branch(branch_id, name)
+        return self._project_payload()
+
+    @exclusive_frontend_call
+    def make_main_branch(self, snapshot_id: str) -> ProjectPayload:
+        """Make the version's branch the main one: the leftmost line, from the first version on."""
+        make_main_branch(self._session.repository, snapshot_id)
         return self._project_payload()
 
     @exclusive_frontend_call

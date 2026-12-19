@@ -207,6 +207,11 @@ export class BackendService {
     return this.call((api) => api.rename_branch(branchId, name));
   }
 
+  /** The version's branch becomes the main one: the leftmost line, from the first version on. */
+  makeMainBranch(snapshotId: string): Promise<ProjectPayload> {
+    return this.call((api) => api.make_main_branch(snapshotId));
+  }
+
   /** Samples the set on disk uses from outside the project folder, and which are missing. */
   getExternalSamples(): Promise<ExternalSamplePayload[]> {
     return this.call((api) => api.get_external_samples());

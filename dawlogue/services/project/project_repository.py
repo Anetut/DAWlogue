@@ -1,7 +1,7 @@
 """An open project: the working folder, its DAW, its history store and the loaded snapshots."""
 
 import dataclasses
-from collections.abc import Callable, Iterable
+from collections.abc import Callable, Iterable, Mapping
 from datetime import UTC, datetime
 from pathlib import Path
 
@@ -64,7 +64,9 @@ class ProjectRepository:
         return self._clock()
 
     def history_graph(self) -> HistoryGraph:
-        return HistoryGraph(self._snapshots_by_id.values(), self._state.branch_names)
+        return HistoryGraph(
+            self._snapshots_by_id.values(), self._state.branch_names, self._state.continues_at
+        )
 
     def head_snapshot(self) -> Snapshot | None:
         head_id = self._state.head_snapshot_id
@@ -101,8 +103,11 @@ class ProjectRepository:
         self.get_snapshot(snapshot_id)
         self.store.snapshot_records.delete(snapshot_id)
         del self._snapshots_by_id[snapshot_id]
-        if snapshot_id in self._state.branch_names:
-            self._save_state(self._state.with_branch_name_moved(snapshot_id, branch_now_starts_at))
+        state = self._state.without_snapshot(snapshot_id)
+        if snapshot_id in state.branch_names:
+            state = state.with_branch_name_moved(snapshot_id, branch_now_starts_at)
+        if state != self._state:
+            self._save_state(state)
 
     def set_head(self, snapshot_id: str) -> None:
         self._save_state(self._state.with_head(snapshot_id))
@@ -111,6 +116,12 @@ class ProjectRepository:
         cleaned_name = " ".join(name.split())[:MAXIMUM_BRANCH_NAME_LENGTH]
         self.get_snapshot(branch_id)  # a branch id is the id of its first snapshot
         self._save_state(self._state.with_branch_name(branch_id, cleaned_name))
+
+    def set_branch_layout(
+        self, continues_at: Mapping[str, str], branch_names: Mapping[str, str]
+    ) -> None:
+        """Which child continues each fork, and the branch names: see core/main_branch.py."""
+        self._save_state(self._state.with_branch_layout(continues_at, branch_names))
 
     def scan_working_files(self) -> list[ScannedFile]:
         """Files currently in the working project."""

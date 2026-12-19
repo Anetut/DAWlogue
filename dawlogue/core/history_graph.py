@@ -1,8 +1,10 @@
 """The snapshot tree: parent/child links, automatic branches and the lane layout for drawing.
 
-Branching rule: a snapshot continues its parent's branch if it is the parent's first child.
-Any later child of the same parent starts a new branch (that's what restoring an old version and
-snapshotting again produces). A branch's id is the id of its first snapshot, so it never changes.
+Branching rule: a snapshot continues its parent's branch if it is the child chosen to continue it
+(RepositoryState.continues_at, set by "Make main branch"), or else the parent's first child. Any
+other child of the same parent starts a new branch (that's what restoring an old version and
+snapshotting again produces). A branch's id is the id of its first snapshot. The branch holding the
+very first snapshot is the main one and takes the leftmost lane.
 """
 
 from collections.abc import Iterable, Mapping
@@ -18,11 +20,17 @@ MAIN_BRANCH_DEFAULT_NAME = "main"
 class HistoryGraph:
     """Read-only view over all snapshots of a project."""
 
-    def __init__(self, snapshots: Iterable[Snapshot], branch_names: Mapping[str, str]) -> None:
+    def __init__(
+        self,
+        snapshots: Iterable[Snapshot],
+        branch_names: Mapping[str, str],
+        continues_at: Mapping[str, str] | None = None,
+    ) -> None:
         self._snapshots_oldest_first = sorted(
             snapshots, key=lambda snapshot: (snapshot.created_at, snapshot.snapshot_id)
         )
         self._snapshots_by_id = {s.snapshot_id: s for s in self._snapshots_oldest_first}
+        self._continuing_child_by_parent = self._choose_continuing_children(continues_at or {})
         self._branch_id_by_snapshot_id = self._assign_branches()
         self._branches = self._build_branches(branch_names)
 
@@ -68,20 +76,36 @@ class HistoryGraph:
             for snapshot in self.snapshots_newest_first
         ]
 
+    def children_of(self, snapshot_id: str) -> list[Snapshot]:
+        """Oldest first."""
+        return [s for s in self._snapshots_oldest_first if s.parent_id == snapshot_id]
+
+    def _choose_continuing_children(self, continues_at: Mapping[str, str]) -> dict[str, str]:
+        """Parent id → the child that continues its line: the chosen one if it is still a child
+        (a deleted version leaves its choice behind), else the oldest."""
+        continuing: dict[str, str] = {}
+        for snapshot in self._snapshots_oldest_first:
+            parent_id = snapshot.parent_id
+            if parent_id is None or parent_id not in self._snapshots_by_id:
+                continue
+            if continues_at.get(parent_id) == snapshot.snapshot_id:
+                continuing[parent_id] = snapshot.snapshot_id
+            else:
+                continuing.setdefault(parent_id, snapshot.snapshot_id)
+        return continuing
+
     def _assign_branches(self) -> dict[str, str]:
         branch_id_by_snapshot_id: dict[str, str] = {}
-        parents_with_a_child: set[str] = set()
         for snapshot in self._snapshots_oldest_first:
             parent_id = snapshot.parent_id
             continues_parent_branch = (
-                parent_id in branch_id_by_snapshot_id and parent_id not in parents_with_a_child
+                parent_id in branch_id_by_snapshot_id
+                and self._continuing_child_by_parent.get(parent_id) == snapshot.snapshot_id
             )
             if continues_parent_branch and parent_id is not None:
                 branch_id_by_snapshot_id[snapshot.snapshot_id] = branch_id_by_snapshot_id[parent_id]
             else:
                 branch_id_by_snapshot_id[snapshot.snapshot_id] = snapshot.snapshot_id
-            if parent_id is not None:
-                parents_with_a_child.add(parent_id)
         return branch_id_by_snapshot_id
 
     def _build_branches(self, branch_names: Mapping[str, str]) -> dict[str, Branch]:

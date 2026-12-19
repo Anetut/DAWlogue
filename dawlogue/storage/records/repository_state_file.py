@@ -12,7 +12,8 @@ from dawlogue.storage.records.record_versions import STATE_FILE_UPGRADES, upgrad
 class RepositoryStateFile:
     """`state.json`: where the working project is (head), branch names and the DAW.
 
-    "daw_id" came later than the other keys, so it is optional when reading: older histories load.
+    "daw_id" and "continues_at" came later than the other keys, so they are optional when reading:
+    older histories load.
     """
 
     def __init__(self, path: Path) -> None:
@@ -30,6 +31,7 @@ class RepositoryStateFile:
                 head_snapshot_id=data["head_snapshot_id"],
                 daw_id=data.get("daw_id"),
                 branch_names=data["branch_names"],
+                continues_at=data.get("continues_at", {}),
             )
         except (KeyError, TypeError) as error:
             raise HistoryStoreError(f"The history state file is damaged: {error!r}") from error
@@ -42,5 +44,6 @@ class RepositoryStateFile:
                 "head_snapshot_id": state.head_snapshot_id,
                 "daw_id": state.daw_id,
                 "branch_names": dict(state.branch_names),
+                "continues_at": dict(state.continues_at),
             },
         )
