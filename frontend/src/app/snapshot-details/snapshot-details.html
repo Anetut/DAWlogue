@@ -35,6 +35,19 @@
       @if (snapshot.isAutomatic) {
         <span class="tag tag--muted">automatic</span>
       }
+      @if (snapshot.updatedAt) {
+        <span class="tag tag--muted updated" [title]="'Updated ' + updatedAt()">updated</span>
+        @if (snapshot.canUndoUpdate) {
+          <button
+            type="button"
+            class="link-button undo-update"
+            title="Give this version back the files it had before the update. Your project folder stays as it is."
+            (click)="undoUpdate.emit(snapshot.id)"
+          >
+            Undo update
+          </button>
+        }
+      }
     </div>
   </header>
 

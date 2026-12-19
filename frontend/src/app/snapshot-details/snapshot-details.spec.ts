@@ -160,6 +160,28 @@ describe("SnapshotDetails", () => {
     expect(onMain.querySelector(".make-main-branch")).toBeNull();
   });
 
+  it("marks an updated version and offers to undo the update", async () => {
+    const project = TestPayloads.branchedProject();
+    const updated = project.snapshots.find((item) => item.id === "s3");
+    if (updated) Object.assign(updated, { updatedAt: "2026-12-20T10:00:00Z", canUndoUpdate: true });
+    const fixture = TestBed.createComponent(SnapshotDetails);
+    fixture.componentRef.setInput("project", project);
+    fixture.componentRef.setInput("snapshot", updated);
+    const undone = vi.fn();
+    fixture.componentInstance.undoUpdate.subscribe(undone);
+    await fixture.whenStable();
+    const page = fixture.nativeElement as HTMLElement;
+    expect(page.querySelector(".updated")?.textContent).toBe("updated");
+    page.querySelector<HTMLElement>(".undo-update")?.click();
+    expect(undone).toHaveBeenCalledWith("s3");
+  });
+
+  it("offers no undo for a version that was never updated", async () => {
+    const details = await renderDetails("s3");
+    expect(details.querySelector(".updated")).toBeNull();
+    expect(details.querySelector(".undo-update")).toBeNull();
+  });
+
   it("offers to delete a version, but not the one the project is on", async () => {
     const fixture = TestBed.createComponent(SnapshotDetails);
     const project = TestPayloads.branchedProject();

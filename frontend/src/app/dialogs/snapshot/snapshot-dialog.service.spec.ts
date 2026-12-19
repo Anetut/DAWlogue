@@ -7,7 +7,11 @@ import { TestPayloads } from "../../testing/test-payloads";
 import { SnapshotDialogService } from "./snapshot-dialog.service";
 
 describe("SnapshotDialogService", () => {
-  const backend = { prepareSnapshot: vi.fn(), createSnapshot: vi.fn() };
+  const backend = {
+    prepareSnapshot: vi.fn(),
+    createSnapshot: vi.fn(),
+    updateCurrentVersion: vi.fn(),
+  };
   let store: ProjectStore;
   let dialog: SnapshotDialogService;
 
@@ -22,6 +26,7 @@ describe("SnapshotDialogService", () => {
       isModified: true,
       changeSummary: [TestPayloads.changeGroup("general", "", ["Tempo 120 → 124 BPM"])],
       matchingVersion: null,
+      updateBlockedReason: null,
     });
   });
 
@@ -40,6 +45,8 @@ describe("SnapshotDialogService", () => {
       isModified: true,
       changeSummary: [TestPayloads.changeGroup("general", "", ["Tempo 120 → 124 BPM"])],
       matchingVersion: null,
+      updateBlockedReason: null,
+      isUpdate: false,
       isSaving: false,
       errorMessage: null,
     });
@@ -112,6 +119,34 @@ describe("SnapshotDialogService", () => {
     await dialog.open();
     expect(dialog.isPreparing()).toBe(false);
     expect(shownToasts()).toEqual(["error: Permission denied"]);
+  });
+
+  it("updates the current version when that was chosen", async () => {
+    const project = TestPayloads.project();
+    backend.updateCurrentVersion.mockResolvedValue({
+      snapshotId: "s1",
+      project,
+      externalSamplePaths: [],
+    });
+    await dialog.open();
+    dialog.chooseUpdate(true);
+    await dialog.save({ label: "ignored", note: "ignored" });
+    expect(backend.updateCurrentVersion).toHaveBeenCalledOnce();
+    expect(backend.createSnapshot).not.toHaveBeenCalled();
+    expect(shownToasts()).toEqual(["success: Updated v1.0"]);
+  });
+
+  it("does not choose updating when it is not possible", async () => {
+    backend.prepareSnapshot.mockResolvedValue({
+      suggestedLabel: "v1.1",
+      isModified: true,
+      changeSummary: [],
+      matchingVersion: null,
+      updateBlockedReason: "Versions were saved after v1.0.",
+    });
+    await dialog.open();
+    dialog.chooseUpdate(true);
+    expect(dialog.state()?.isUpdate).toBe(false);
   });
 
   it("closes on cancel", async () => {

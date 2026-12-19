@@ -13,6 +13,8 @@ const OPEN_STATE: SnapshotDialogState = {
     TestPayloads.changeGroup("general", "", ["Tempo 120 → 124 BPM", "Added MIDI track 'Bass'"]),
   ],
   matchingVersion: null,
+  updateBlockedReason: null,
+  isUpdate: false,
   isSaving: false,
   errorMessage: null,
 };
@@ -27,14 +29,14 @@ async function renderDialog(state: Partial<SnapshotDialogState> = {}) {
 describe("SnapshotDialog", () => {
   it("suggests the next version name", async () => {
     const { page } = await renderDialog();
-    expect(page.querySelector<HTMLInputElement>("input")?.value).toBe("v1.1");
+    expect(page.querySelector<HTMLInputElement>("input[type=text]")?.value).toBe("v1.1");
   });
 
   it("saves what was typed", async () => {
     const { dialog, page } = await renderDialog();
     const saved = vi.fn();
     dialog.save.subscribe(saved);
-    const labelInput = page.querySelector<HTMLInputElement>("input");
+    const labelInput = page.querySelector<HTMLInputElement>("input[type=text]");
     const noteInput = page.querySelector<HTMLTextAreaElement>("textarea");
     if (!labelInput || !noteInput) throw new Error("dialog fields missing");
     labelInput.value = "v2.0";
@@ -86,6 +88,36 @@ describe("SnapshotDialog", () => {
     const { page } = await renderDialog({ isSaving: true });
     expect(page.querySelector("button[type=submit]")?.textContent.trim()).toBe("Saving…");
     expect(page.querySelector(".busy-message")).toBeNull();
+  });
+
+  it("offers to update the current version instead of saving a new one", async () => {
+    const { dialog, page } = await renderDialog();
+    const chosen = vi.fn();
+    dialog.updateChange.subscribe(chosen);
+    const update = page.querySelector<HTMLInputElement>(".update-version input");
+    expect(page.querySelector(".update-version")?.textContent).toContain(
+      "Update v1.0 with these changes",
+    );
+    update?.dispatchEvent(new Event("change"));
+    expect(chosen).toHaveBeenCalledWith(true);
+  });
+
+  it("hides the name and note and names the version on the button when updating", async () => {
+    const { page } = await renderDialog({ isUpdate: true });
+    expect(page.querySelector<HTMLElement>(".new-version-fields")?.hidden).toBe(true);
+    expect(page.querySelector("button[type=submit]")?.textContent.trim()).toBe("Update v1.0");
+  });
+
+  it("says why the current version can't be updated", async () => {
+    const reason = "Versions were saved after v1.0, so it can't change: save a new version.";
+    const { page } = await renderDialog({ updateBlockedReason: reason });
+    expect(page.querySelector<HTMLInputElement>(".update-version input")?.disabled).toBe(true);
+    expect(page.querySelector(".update-version .choice-detail")?.textContent.trim()).toBe(reason);
+  });
+
+  it("offers no update for the very first snapshot", async () => {
+    const { page } = await renderDialog({ headLabel: null });
+    expect(page.querySelector(".save-as")).toBeNull();
   });
 
   it("warns when nothing changed since the current version", async () => {

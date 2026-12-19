@@ -10,3 +10,40 @@ p {
 .warning {
   color: var(--color-warning);
 }
+
+.save-as {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-tiny);
+  margin: 0;
+  padding: 0;
+  border: none;
+}
+
+.choice {
+  display: flex;
+  align-items: baseline;
+  gap: var(--spacing-small);
+  cursor: pointer;
+
+  &--disabled {
+    cursor: default;
+    opacity: 0.6;
+  }
+}
+
+.choice-detail {
+  display: block;
+  color: var(--color-text-muted);
+  font-size: var(--font-size-small);
+}
+
+.new-version-fields {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-medium);
+
+  &[hidden] {
+    display: none;
+  }
+}

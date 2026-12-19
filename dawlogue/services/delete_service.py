@@ -157,12 +157,13 @@ def _bytes_only_used_by(repository: ProjectRepository, snapshot_ids: Collection[
         if snapshot.snapshot_id in snapshot_ids:
             deleted.append(snapshot)
             continue
-        used_elsewhere.update(entry.blob_hash for entry in snapshot.manifest.entries.values())
-        if snapshot.preview is not None:
-            used_elsewhere.add(snapshot.preview.blob_hash)
+        used_elsewhere.update(snapshot.stored_blob_hashes)
     only_there: dict[str, int] = {}
     for snapshot in deleted:
-        for entry in snapshot.manifest.entries.values():
+        manifests = [snapshot.manifest]
+        if snapshot.previous_content is not None:
+            manifests.append(snapshot.previous_content.manifest)
+        for entry in (entry for manifest in manifests for entry in manifest.entries.values()):
             if entry.blob_hash not in used_elsewhere:
                 only_there[entry.blob_hash] = entry.size_bytes
         preview = snapshot.preview

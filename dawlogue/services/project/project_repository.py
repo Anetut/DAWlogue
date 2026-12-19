@@ -92,6 +92,15 @@ class ProjectRepository:
         self.store.snapshot_records.save(snapshot)
         self._snapshots_by_id[snapshot.snapshot_id] = snapshot
 
+    def update_snapshot_content(self, snapshot: Snapshot) -> None:
+        """Save a version whose files changed ("Update this version"); nothing may follow it."""
+        if self.history_graph().children_of(snapshot.snapshot_id):
+            raise HistoryStoreError(
+                f"Versions were saved after {snapshot.label}, so its files can't change."
+            )
+        self.store.snapshot_records.save(snapshot)
+        self._snapshots_by_id[snapshot.snapshot_id] = snapshot
+
     def update_note(self, snapshot_id: str, note: str) -> Snapshot:
         updated = dataclasses.replace(self.get_snapshot(snapshot_id), note=note.strip())
         self.update_snapshot_metadata(updated)

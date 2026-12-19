@@ -64,6 +64,8 @@ export interface PythonApi {
   update_note(snapshot_id: string, note: string): Promise<ProjectPayload>;
   rename_branch(branch_id: string, name: string): Promise<ProjectPayload>;
   make_main_branch(snapshot_id: string): Promise<ProjectPayload>;
+  update_current_version(): Promise<SnapshotCreatedPayload>;
+  undo_version_update(snapshot_id: string): Promise<ProjectPayload>;
   get_external_samples(): Promise<ExternalSamplePayload[]>;
   is_daw_running(): Promise<boolean>;
   open_working_set(): Promise<null>;

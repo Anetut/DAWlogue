@@ -9,6 +9,8 @@ export interface SnapshotDialogState {
   isModified: boolean; // whether anything changed on disk since that version
   changeSummary: ChangeGroupPayload[]; // what the snapshot would record as changed
   matchingVersion: MatchingVersionPayload | null; // an earlier version it is back at
+  updateBlockedReason: string | null; // why updating the current version is not possible
+  isUpdate: boolean; // update the current version instead of saving a new one
   isSaving: boolean;
   errorMessage: string | null; // why the last save failed, shown inside the dialog
 }

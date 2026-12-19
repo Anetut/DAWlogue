@@ -10,7 +10,7 @@ from datetime import datetime
 from dawlogue.constants import HISTORY_SCHEMA_VERSION
 from dawlogue.core.models.change_summary import ChangeGroup, ChangeGroupKind, ChangeSummary
 from dawlogue.core.models.file_manifest import FileEntry, FileManifest
-from dawlogue.core.models.snapshot import PreviewAttachment, Snapshot
+from dawlogue.core.models.snapshot import PreviewAttachment, Snapshot, SnapshotContent
 from dawlogue.errors import HistoryStoreError
 from dawlogue.storage.records.project_summary_serialization import (
     project_summary_from_json,
@@ -32,27 +32,27 @@ def snapshot_to_json(snapshot: Snapshot) -> JsonObject:
         "created_at": snapshot.created_at.isoformat(),
         "parent_id": snapshot.parent_id,
         "is_automatic": snapshot.is_automatic,
-        "main_set_path": snapshot.main_set_path,
-        "change_summary": _change_summary_to_json(snapshot.change_summary),
         "preview": _preview_to_json(snapshot.preview),
-        "project_summary": (
-            project_summary_to_json(snapshot.project_summary)
-            if snapshot.project_summary is not None
-            else None
+        "updated_at": snapshot.updated_at.isoformat() if snapshot.updated_at else None,
+        "previous_content": (
+            _content_to_json(snapshot.previous_content) if snapshot.previous_content else None
         ),
-        "manifest": {
-            path: {"hash": entry.blob_hash, "size": entry.size_bytes}
-            for path, entry in snapshot.manifest.entries.items()
-        },
+        **_content_to_json(_content_of(snapshot)),
     }
 
 
 def snapshot_from_json(record: JsonObject) -> Snapshot:
-    """Raises HistoryFromNewerAppError for a newer format, HistoryStoreError if damaged."""
+    """Raises HistoryFromNewerAppError for a newer format, HistoryStoreError if damaged.
+
+    "updated_at" and "previous_content" came later than the other keys, so they are optional.
+    """
     if not isinstance(record, dict):
         raise HistoryStoreError("A snapshot record is damaged: not a JSON object")
     data = upgrade_to_current(record, SNAPSHOT_RECORD_UPGRADES)
     try:
+        content = _content_from_json(data)
+        updated_at = data.get("updated_at")
+        previous = data.get("previous_content")
         return Snapshot(
             snapshot_id=data["id"],
             label=data["label"],
@@ -60,23 +60,56 @@ def snapshot_from_json(record: JsonObject) -> Snapshot:
             created_at=datetime.fromisoformat(data["created_at"]),
             parent_id=data["parent_id"],
             is_automatic=data["is_automatic"],
-            main_set_path=data["main_set_path"],
-            change_summary=_change_summary_from_json(data["change_summary"]),
+            main_set_path=content.main_set_path,
+            change_summary=content.change_summary,
             preview=_preview_from_json(data["preview"]),
-            project_summary=(
-                project_summary_from_json(data["project_summary"])
-                if data["project_summary"] is not None
-                else None
-            ),
-            manifest=FileManifest(
-                {
-                    path: FileEntry(blob_hash=entry["hash"], size_bytes=entry["size"])
-                    for path, entry in data["manifest"].items()
-                }
-            ),
+            project_summary=content.project_summary,
+            manifest=content.manifest,
+            updated_at=datetime.fromisoformat(updated_at) if updated_at else None,
+            previous_content=_content_from_json(previous) if previous else None,
         )
     except (KeyError, TypeError, ValueError) as error:
         raise HistoryStoreError(f"A snapshot record is damaged: {error!r}") from error
+
+
+def _content_of(snapshot: Snapshot) -> SnapshotContent:
+    return SnapshotContent(
+        snapshot.manifest, snapshot.main_set_path, snapshot.project_summary, snapshot.change_summary
+    )
+
+
+def _content_to_json(content: SnapshotContent) -> JsonObject:
+    return {
+        "main_set_path": content.main_set_path,
+        "change_summary": _change_summary_to_json(content.change_summary),
+        "project_summary": (
+            project_summary_to_json(content.project_summary)
+            if content.project_summary is not None
+            else None
+        ),
+        "manifest": {
+            path: {"hash": entry.blob_hash, "size": entry.size_bytes}
+            for path, entry in content.manifest.entries.items()
+        },
+    }
+
+
+def _content_from_json(data: JsonObject) -> SnapshotContent:
+    return SnapshotContent(
+        manifest=FileManifest(
+            {
+                path: FileEntry(blob_hash=entry["hash"], size_bytes=entry["size"])
+                for path, entry in data["manifest"].items()
+            }
+        ),
+        main_set_path=data["main_set_path"],
+        project_summary=(
+            project_summary_from_json(data["project_summary"])
+            if data["project_summary"] is not None
+            else None
+        ),
+        change_summary=_change_summary_from_json(data["change_summary"]),
+    )
 
 
 def _change_summary_to_json(summary: ChangeSummary) -> list[JsonObject]:

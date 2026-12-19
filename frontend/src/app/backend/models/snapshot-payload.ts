@@ -22,4 +22,6 @@ export interface SnapshotPayload {
   previewUrl: string | null; // where the player streams it from
   externalSampleCount: number; // samples this version used from outside the project folder
   totalSizeBytes: number;
+  updatedAt: string | null; // ISO 8601: when "Update this version" last replaced its files
+  canUndoUpdate: boolean; // it was updated and nothing was saved from it since
 }

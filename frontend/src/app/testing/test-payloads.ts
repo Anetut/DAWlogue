@@ -23,6 +23,8 @@ export class TestPayloads {
       lane: 0,
       isAutomatic: false,
       isTip: true,
+      updatedAt: null,
+      canUndoUpdate: false,
       changeSummary: [
         TestPayloads.changeGroup("song", "Song", ["First snapshot: 1 track, 120 BPM, 1 file"]),
       ],

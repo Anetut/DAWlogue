@@ -26,6 +26,7 @@ export class SnapshotDetails {
   readonly saveNote = output<NoteEdit>();
   readonly renameBranch = output<string>();
   readonly makeMainBranch = output<string>(); // the snapshot id: any version of the branch
+  readonly undoUpdate = output<string>(); // the snapshot id
   readonly choosePreview = output<string>();
   readonly downloadPreview = output<string>();
   readonly removePreview = output<string>();
@@ -47,6 +48,10 @@ export class SnapshotDetails {
   protected readonly branch = computed(() =>
     this.project().branches.find((branch) => branch.id === this.snapshot()?.branchId),
   );
+  protected readonly updatedAt = computed(() => {
+    const updatedAt = this.snapshot()?.updatedAt;
+    return updatedAt ? FormatUtils.formatDateTime(updatedAt) : "";
+  });
   protected readonly createdAt = computed(() => {
     const snapshot = this.snapshot();
     return snapshot ? FormatUtils.formatDateTime(snapshot.createdAt) : "";

@@ -47,6 +47,10 @@ class FileInUseError(DawlogueError):
         self.path = path  # the file in use
 
 
+class VersionUpdateError(DawlogueError):
+    """A version can't be updated or its update undone: nothing changed, or versions follow it."""
+
+
 class RestoreError(DawlogueError):
     """Restoring a snapshot into a folder failed."""
 

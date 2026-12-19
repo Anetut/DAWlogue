@@ -1,8 +1,8 @@
 """Free space in the history: remove stored files that no version needs any more.
 
 That happens when a preview is replaced or removed, or a save was interrupted halfway. Everything
-any version uses (its files and its preview) is kept. While a version's record cannot be read,
-nothing is removed: it may need some of the stored files.
+any version uses (its files, its files before an update, its preview) is kept. While a version's
+record cannot be read, nothing is removed: it may need some of the stored files.
 """
 
 from dataclasses import dataclass
@@ -58,7 +58,5 @@ def clean_up(repository: ProjectRepository) -> CleanupResult:
 def _blob_hashes_in_use(repository: ProjectRepository) -> set[str]:
     in_use: set[str] = set()
     for snapshot in repository.history_graph().snapshots_newest_first:
-        in_use.update(entry.blob_hash for entry in snapshot.manifest.entries.values())
-        if snapshot.preview is not None:
-            in_use.add(snapshot.preview.blob_hash)
+        in_use.update(snapshot.stored_blob_hashes)
     return in_use

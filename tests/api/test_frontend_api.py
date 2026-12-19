@@ -254,6 +254,7 @@ def test_prepared_snapshot_suggests_a_name_and_shows_what_changed(
             {"kind": "files", "title": "Samples and files", "lines": ["Files: 1 modified"]},
         ],
         "matchingVersion": None,
+        "updateBlockedReason": None,
     }
 
 
@@ -876,3 +877,23 @@ def test_makes_a_branch_the_main_one(open_api: FrontendApi, song_project: SongPr
     lane_by_id = {snapshot["id"]: snapshot["lane"] for snapshot in project["snapshots"]}
     assert lane_by_id[idea] == 0
     assert [b["name"] for b in project["branches"] if b["tipId"] != idea] == ["previous main"]
+
+
+def test_updates_the_current_version_and_undoes_it(
+    open_api: FrontendApi, song_project: SongProject
+) -> None:
+    snapshot_id = open_api.create_snapshot("v1.0", "start")["snapshotId"]
+    song_project.save_set(tempo=124, track_names=["Drums"])
+    updated = open_api.update_current_version()
+    [version] = updated["project"]["snapshots"]
+    assert (updated["snapshotId"], version["label"], version["note"]) == (
+        snapshot_id,
+        "v1.0",
+        "start",
+    )
+    assert version["updatedAt"] is not None
+    assert version["canUndoUpdate"]
+    assert not updated["project"]["status"]["isModified"]
+    project = open_api.undo_version_update(snapshot_id)
+    assert project["snapshots"][0]["updatedAt"] is None
+    assert project["status"]["isModified"]

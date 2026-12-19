@@ -30,6 +30,7 @@ export class SnapshotDialog {
 
   readonly state = input.required<SnapshotDialogState>();
   readonly save = output<SnapshotDraft>();
+  readonly updateChange = output<boolean>(); // true: update the current version instead
   readonly cancelled = output();
 
   protected readonly maximumLabelLength = SnapshotDialog.MAXIMUM_LABEL_LENGTH;
@@ -37,6 +38,14 @@ export class SnapshotDialog {
     const headLabel = this.state().headLabel;
     return headLabel ? `Changes since ${headLabel}` : "What will be saved";
   });
+  /** Updating needs a current version, with changes to put into it. */
+  protected readonly canChooseUpdate = computed(
+    () => this.state().headLabel !== null && this.state().isModified,
+  );
+  protected readonly confirmLabel = computed(() =>
+    this.state().isUpdate ? `Update ${this.state().headLabel}` : "Save snapshot",
+  );
+
   /** Later snapshots copy only new files and are quick; the first copies the whole project. */
   protected readonly busyMessage = computed(() =>
     this.state().headLabel === null

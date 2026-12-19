@@ -48,6 +48,11 @@ from dawlogue.services.restore_service import (
 )
 from dawlogue.services.snapshot_service import create_snapshot, suggest_next_label
 from dawlogue.services.unsaved_changes import describe_unsaved_changes
+from dawlogue.services.update_version_service import (
+    undo_update,
+    update_head,
+    why_head_cannot_be_updated,
+)
 
 
 class HistoryCalls(FrontendApiBase):
@@ -63,12 +68,25 @@ class HistoryCalls(FrontendApiBase):
         return {
             **serialize_unsaved_changes(describe_unsaved_changes(repository)),
             "suggestedLabel": suggest_next_label(repository),
+            "updateBlockedReason": why_head_cannot_be_updated(repository),
         }
 
     @exclusive_frontend_call
     def create_snapshot(self, label: str, note: str) -> SnapshotCreatedPayload:
         creation = create_snapshot(self._session.repository, label, note)
         return serialize_snapshot_creation(creation, self._project_payload())
+
+    @exclusive_frontend_call
+    def update_current_version(self) -> SnapshotCreatedPayload:
+        """Put the project folder's changes into the version it is on, instead of a new one."""
+        creation = update_head(self._session.repository)
+        return serialize_snapshot_creation(creation, self._project_payload())
+
+    @exclusive_frontend_call
+    def undo_version_update(self, snapshot_id: str) -> ProjectPayload:
+        """Give the version back the files it had before its last update."""
+        undo_update(self._session.repository, snapshot_id)
+        return self._project_payload()
 
     @exclusive_frontend_call
     def update_note(self, snapshot_id: str, note: str) -> ProjectPayload:

@@ -130,6 +130,19 @@ export class ProjectActions {
     });
   }
 
+  /** The version gets its files from before the update back; the project folder stays. */
+  async undoVersionUpdate(snapshotId: string): Promise<void> {
+    const label = this.store.project()?.snapshots.find((item) => item.id === snapshotId)?.label;
+    await this.run(async () => {
+      this.store.setProject(await this.backend.undoVersionUpdate(snapshotId));
+      this.toasts.show(
+        `${label ?? "The version"} has its files from before the update again. Your project ` +
+          "folder was not changed.",
+        "success",
+      );
+    });
+  }
+
   async saveNote(edit: NoteEdit): Promise<void> {
     await this.run(async () => {
       this.store.setProject(await this.backend.updateNote(edit.snapshotId, edit.note));

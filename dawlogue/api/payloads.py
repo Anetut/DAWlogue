@@ -86,6 +86,8 @@ class SnapshotPayload(TypedDict):
     previewUrl: str | None  # where the player streams it from
     externalSampleCount: int  # samples this version used from outside the project folder
     totalSizeBytes: int
+    updatedAt: str | None  # ISO 8601, UTC: when "Update this version" last replaced its files
+    canUndoUpdate: bool  # it was updated and nothing was saved from it since
 
 
 class BranchPayload(TypedDict):
@@ -140,6 +142,7 @@ class PendingSnapshotPayload(UnsavedChangesPayload):
     """What "Save snapshot" would record right now, shown before saving."""
 
     suggestedLabel: str
+    updateBlockedReason: str | None  # why "Update this version" is not possible; None: it is
 
 
 class SnapshotCreatedPayload(TypedDict):

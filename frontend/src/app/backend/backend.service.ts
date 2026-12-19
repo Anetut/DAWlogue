@@ -207,6 +207,16 @@ export class BackendService {
     return this.call((api) => api.rename_branch(branchId, name));
   }
 
+  /** Put the project folder's changes into the version it is on, instead of a new version. */
+  updateCurrentVersion(): Promise<SnapshotCreatedPayload> {
+    return this.call((api) => api.update_current_version());
+  }
+
+  /** Give the version back the files it had before its last update. */
+  undoVersionUpdate(snapshotId: string): Promise<ProjectPayload> {
+    return this.call((api) => api.undo_version_update(snapshotId));
+  }
+
   /** The version's branch becomes the main one: the leftmost line, from the first version on. */
   makeMainBranch(snapshotId: string): Promise<ProjectPayload> {
     return this.call((api) => api.make_main_branch(snapshotId));

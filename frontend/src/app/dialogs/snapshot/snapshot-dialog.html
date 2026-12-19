@@ -1,8 +1,8 @@
 <app-modal-dialog
   title="Save snapshot"
-  confirmLabel="Save snapshot"
+  [confirmLabel]="confirmLabel()"
   [isBusy]="state().isSaving"
-  busyLabel="Saving…"
+  [busyLabel]="state().isUpdate ? 'Updating…' : 'Saving…'"
   [busyMessage]="busyMessage()"
   [errorMessage]="state().errorMessage"
   (confirmed)="saveDraft()"
@@ -22,24 +22,59 @@
     <p class="warning">Nothing changed on disk since {{ state().headLabel }}.</p>
   }
 
-  <label class="field">
-    <span class="field__label">Version name</span>
-    <input
-      #labelInput
-      class="input"
-      type="text"
-      [value]="state().suggestedLabel"
-      [attr.maxlength]="maximumLabelLength"
-    />
-  </label>
+  @if (canChooseUpdate()) {
+    <fieldset class="save-as">
+      <legend class="field__label">Save as</legend>
+      <label class="choice new-version">
+        <input
+          type="radio"
+          name="save-as"
+          [checked]="!state().isUpdate"
+          (change)="updateChange.emit(false)"
+        />
+        A new version
+      </label>
+      <label class="choice update-version" [class.choice--disabled]="state().updateBlockedReason">
+        <input
+          type="radio"
+          name="save-as"
+          [checked]="state().isUpdate"
+          [disabled]="state().updateBlockedReason !== null"
+          (change)="updateChange.emit(true)"
+        />
+        <span>
+          Update {{ state().headLabel }} with these changes
+          <span class="choice-detail">
+            {{
+              state().updateBlockedReason ??
+                "It keeps its name, note and audio preview. You can undo it from its details."
+            }}
+          </span>
+        </span>
+      </label>
+    </fieldset>
+  }
 
-  <label class="field">
-    <span class="field__label">Note</span>
-    <textarea
-      #noteInput
-      class="input"
-      rows="3"
-      placeholder="What did you change? (optional)"
-    ></textarea>
-  </label>
+  <div class="new-version-fields" [hidden]="state().isUpdate">
+    <label class="field">
+      <span class="field__label">Version name</span>
+      <input
+        #labelInput
+        class="input"
+        type="text"
+        [value]="state().suggestedLabel"
+        [attr.maxlength]="maximumLabelLength"
+      />
+    </label>
+
+    <label class="field">
+      <span class="field__label">Note</span>
+      <textarea
+        #noteInput
+        class="input"
+        rows="3"
+        placeholder="What did you change? (optional)"
+      ></textarea>
+    </label>
+  </div>
 </app-modal-dialog>

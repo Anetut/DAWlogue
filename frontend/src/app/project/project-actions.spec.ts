@@ -29,6 +29,7 @@ function createBackendMock() {
     showProjectFolder: vi.fn(),
     removePreview: vi.fn(),
     makeMainBranch: vi.fn(),
+    undoVersionUpdate: vi.fn(),
   };
 }
 
@@ -185,6 +186,17 @@ describe("ProjectActions", () => {
     expect(backend.makeMainBranch).toHaveBeenCalledWith("s3");
     expect(shownToasts()).toEqual([
       '"branch from v1.0" is now the main line. To undo, make the other line main.',
+    ]);
+  });
+
+  it("undoes a version's update and says the project folder stayed", async () => {
+    const project = TestPayloads.branchedProject();
+    store.setProject(project);
+    backend.undoVersionUpdate.mockResolvedValue(project);
+    await actions.undoVersionUpdate("s3");
+    expect(backend.undoVersionUpdate).toHaveBeenCalledWith("s3");
+    expect(shownToasts()).toEqual([
+      "v1.0.1 has its files from before the update again. Your project folder was not changed.",
     ]);
   });
 

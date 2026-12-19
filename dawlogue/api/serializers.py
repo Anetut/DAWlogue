@@ -195,6 +195,10 @@ def _serialize_snapshot(
         "lane": node.lane,
         "isAutomatic": snapshot.is_automatic,
         "isTip": graph.is_tip(snapshot.snapshot_id),
+        "updatedAt": snapshot.updated_at.isoformat() if snapshot.updated_at else None,
+        "canUndoUpdate": (
+            snapshot.previous_content is not None and not graph.children_of(snapshot.snapshot_id)
+        ),
         "changeSummary": serialize_change_summary(snapshot.change_summary),
         "mainSetPath": snapshot.main_set_path,
         "savedWith": summary.saved_with if summary else None,

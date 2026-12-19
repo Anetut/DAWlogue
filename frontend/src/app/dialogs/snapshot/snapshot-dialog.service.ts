@@ -37,6 +37,7 @@ export class SnapshotDialogService {
         ...pending,
         headLabel: this.store.headSnapshot()?.label ?? null,
         dawShortName: project.daw.shortName,
+        isUpdate: false,
         isSaving: false,
         errorMessage: null,
       });
@@ -47,16 +48,28 @@ export class SnapshotDialogService {
     }
   }
 
+  /** Save a new version (false) or put the changes into the current one (true). */
+  chooseUpdate(isUpdate: boolean): void {
+    const state = this.state();
+    if (state && !state.isSaving && (!isUpdate || state.updateBlockedReason === null)) {
+      this.dialog.update({ isUpdate });
+    }
+  }
+
   async save(draft: SnapshotDraft): Promise<void> {
-    if (!this.dialog.isOpen || this.state()?.isSaving) return;
+    const state = this.state();
+    if (!state || state.isSaving) return;
     this.dialog.update({ isSaving: true, errorMessage: null });
     try {
       const created = await this.store.whileBusy(() =>
-        this.backend.createSnapshot(draft.label, draft.note),
+        state.isUpdate
+          ? this.backend.updateCurrentVersion()
+          : this.backend.createSnapshot(draft.label, draft.note),
       );
       this.store.setProject(created.project, created.snapshotId);
       this.dialog.close();
-      this.toasts.show(`Saved ${draft.label.trim()}`, "success");
+      const label = state.isUpdate ? (state.headLabel ?? "") : draft.label.trim();
+      this.toasts.show(state.isUpdate ? `Updated ${label}` : `Saved ${label}`, "success");
       this.warnAboutExternalSamples(created.externalSamplePaths);
     } catch (error) {
       this.dialog.update({ isSaving: false, errorMessage: ErrorUtils.messageOf(error) });

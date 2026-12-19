@@ -1,4 +1,5 @@
 import json
+from dataclasses import replace
 from datetime import UTC, datetime
 from pathlib import Path
 
@@ -16,7 +17,7 @@ from dawlogue.core.models.project_summary import (
     TrackKind,
     TrackSummary,
 )
-from dawlogue.core.models.snapshot import PreviewAttachment, Snapshot
+from dawlogue.core.models.snapshot import PreviewAttachment, Snapshot, SnapshotContent
 from dawlogue.errors import HistoryFromNewerAppError
 from dawlogue.storage.records.project_summary_serialization import (
     project_summary_from_json,
@@ -151,3 +152,25 @@ def test_a_record_made_before_groups_keeps_its_lines_in_one_untitled_group() -> 
     assert summary.groups == (
         ChangeGroup(ChangeGroupKind.GENERAL, "", ("Tempo 120 → 124 BPM", "Files: 1 modified")),
     )
+
+
+def test_an_updated_version_keeps_when_and_what_it_held_before(tmp_path: Path) -> None:
+    records = SnapshotRecords(tmp_path / "snapshots")
+    before = make_full_snapshot()
+    updated = replace(
+        before,
+        manifest=FileManifest({"Song.als": FileEntry(blob_hash="new", size_bytes=9)}),
+        updated_at=datetime(2026, 1, 2, 9, 30, tzinfo=UTC),
+        previous_content=SnapshotContent(
+            before.manifest, before.main_set_path, before.project_summary, before.change_summary
+        ),
+    )
+    records.save(updated)
+    assert records.load_all().snapshots == [updated]
+
+
+def test_a_record_from_before_updates_existed_loads_as_never_updated() -> None:
+    record = snapshot_to_json(make_full_snapshot())
+    del record["updated_at"], record["previous_content"]
+    loaded = snapshot_from_json(record)
+    assert (loaded.updated_at, loaded.previous_content) == (None, None)

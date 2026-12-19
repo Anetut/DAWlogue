@@ -10,6 +10,7 @@
   <app-snapshot-dialog
     [state]="dialogState"
     (save)="snapshotDialog.save($event)"
+    (updateChange)="snapshotDialog.chooseUpdate($event)"
     (cancelled)="snapshotDialog.cancel()"
   />
 }
