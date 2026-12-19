@@ -128,7 +128,9 @@ export class HeaderBar {
   protected readonly statusBadge = computed((): WorkingStatusBadge | null => {
     const project = this.project();
     if (!project) return null;
-    const { headSnapshotId, isModified, changedFileCount, hasTrackedChanges } = project.status;
+    const { headSnapshotId, isModified, changedFileCount, hasTrackedChanges, blockedFile } =
+      project.status;
+    if (blockedFile) return HeaderBar.blockedBadge(blockedFile, project.daw.shortName);
     const head = ProjectUtils.findSnapshot(project, headSnapshotId);
     const note = HeaderBar.diskOnlyNote(project.daw.shortName);
     if (!head) return { text: "No snapshots yet", isModified: true, details: note };
@@ -159,6 +161,19 @@ export class HeaderBar {
       label: `Show in ${this.appInfo()?.fileManagerName ?? "file manager"}`,
       icon: "folder-open",
       hint: "Open the project folder, with its sets, samples and recordings",
+    };
+  }
+
+  /** Nothing could be compared, so the badge must not claim that nothing changed. */
+  private static blockedBadge(blockedFile: string, dawShortName: string): WorkingStatusBadge {
+    return {
+      text: "Can't check for changes: a file is in use",
+      isModified: false,
+      isBlocked: true,
+      details:
+        `${dawShortName} has '${blockedFile}' open, so the app can't read it. It keeps new ` +
+        "recordings and consolidated clips open until the set is closed. Close the set in " +
+        `${dawShortName}, or switch to another one; the app checks again by itself.`,
     };
   }
 

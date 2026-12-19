@@ -1,3 +1,8 @@
+from pathlib import Path
+from typing import Any
+
+import pytest
+
 from dawlogue.services.project.project_repository import ProjectRepository
 from dawlogue.services.snapshot_service import create_snapshot
 from dawlogue.services.working_status import get_working_status
@@ -49,3 +54,22 @@ def test_another_changed_file_is_a_tracked_change(
     song_project.save_set_again()
     write_file(song_project.folder / "Samples" / "snare.wav", b"snare")
     assert get_working_status(repository).has_tracked_changes
+
+
+def test_a_file_another_program_holds_open_is_reported_instead_of_failing(
+    song_project: SongProject, repository: ProjectRepository, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    create_snapshot(repository, "v1.0", "")
+    take = song_project.folder / "Samples" / "Recorded" / "take.wav"
+    write_file(take, b"recording")
+    real_open = Path.open
+
+    def open_unless_take(path: Path, *args: Any, **kwargs: Any) -> Any:
+        if path == take:  # stands in for Live, which keeps a new recording open
+            raise PermissionError(13, "Permission denied")
+        return real_open(path, *args, **kwargs)
+
+    monkeypatch.setattr(Path, "open", open_unless_take)
+    status = get_working_status(repository)
+    assert status.blocked_file == "Samples/Recorded/take.wav"
+    assert status.head_snapshot_id == repository.state.head_snapshot_id

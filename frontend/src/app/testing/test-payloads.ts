@@ -51,6 +51,7 @@ export class TestPayloads {
       changedFileCount: 0,
       externalSampleCount: 0,
       hasTrackedChanges: isModified,
+      blockedFile: null,
       ...overrides,
     };
   }

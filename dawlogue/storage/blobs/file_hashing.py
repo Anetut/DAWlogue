@@ -36,5 +36,6 @@ def _open_for_reading(path: Path) -> BinaryIO:
         raise FileInUseError(
             f"'{path.parent.name}/{path.name}' can't be read: another program has it open, often "
             "the music program right after recording or consolidating. Close the set there (or "
-            "switch to another one), then try again."
+            "switch to another one), then try again.",
+            path,
         ) from error

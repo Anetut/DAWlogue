@@ -71,6 +71,7 @@ def serialize_working_status(status: WorkingStatus) -> WorkingStatusPayload:
         "changedFileCount": status.file_changes.total_count,
         "hasTrackedChanges": status.is_modified and status.has_tracked_changes,
         "externalSampleCount": status.external_sample_count,
+        "blockedFile": status.blocked_file,
     }
 
 

@@ -102,6 +102,7 @@ class WorkingStatusPayload(TypedDict):
     changedFileCount: int
     hasTrackedChanges: bool  # False: only the set saved again, nothing the app tracks changed
     externalSampleCount: int  # samples the set uses from outside the project folder
+    blockedFile: str | None  # a file another program holds open: changes could not be checked
 
 
 class DawPayload(TypedDict):

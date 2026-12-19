@@ -92,6 +92,12 @@
     background: color-mix(in srgb, var(--color-warning) 15%, transparent);
     color: var(--color-warning);
   }
+
+  // Not the "modified" colour: nothing is known to have changed, the check could not run.
+  &--blocked {
+    border: 1px dashed color-mix(in srgb, var(--color-warning) 60%, transparent);
+    color: var(--color-warning);
+  }
 }
 
 .external-samples {

@@ -1,5 +1,7 @@
 """Exception hierarchy. The UI shows any DawlogueError to the user as a friendly message."""
 
+from pathlib import Path
+
 
 class DawlogueError(Exception):
     """Base class for all expected, user-facing errors."""
@@ -39,6 +41,10 @@ class ProjectInUseError(DawlogueError):
 
 class FileInUseError(DawlogueError):
     """A project file can't be read or changed because another program has it open."""
+
+    def __init__(self, message: str, path: Path) -> None:
+        super().__init__(message)
+        self.path = path  # the file in use
 
 
 class RestoreError(DawlogueError):

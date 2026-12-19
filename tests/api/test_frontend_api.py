@@ -2,6 +2,7 @@ import json
 import logging
 import shutil
 from pathlib import Path
+from typing import Any
 from urllib.parse import unquote
 
 import pytest
@@ -844,3 +845,21 @@ def test_deletes_the_project_history_and_goes_back_to_the_start(
     assert (song_project.folder / "Song.als").is_file()
     with pytest.raises(ProjectNotOpenError):
         reporting_api.get_project()
+
+
+def test_a_project_with_a_file_in_use_still_opens_and_says_which_file(
+    api: FrontendApi, song_project: SongProject, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    take = song_project.folder / "Samples" / "Recorded" / "take.wav"
+    take.parent.mkdir(parents=True)
+    take.write_bytes(b"recording")
+    real_open = Path.open
+
+    def open_unless_take(path: Path, *args: Any, **kwargs: Any) -> Any:
+        if path == take:  # stands in for Live, which keeps a new recording open
+            raise PermissionError(13, "Permission denied")
+        return real_open(path, *args, **kwargs)
+
+    monkeypatch.setattr(Path, "open", open_unless_take)
+    project = api.open_project(str(song_project.folder))
+    assert project["status"]["blockedFile"] == "Samples/Recorded/take.wav"

@@ -23,7 +23,8 @@
   <span
     class="status-badge"
     [class.status-badge--modified]="badge.isModified"
-    [class.status-badge--clean]="!badge.isModified"
+    [class.status-badge--clean]="!badge.isModified && !badge.isBlocked"
+    [class.status-badge--blocked]="badge.isBlocked"
     [title]="badge.details"
   >
     {{ badge.text }}

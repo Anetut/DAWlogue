@@ -95,6 +95,20 @@ describe("HeaderBar", () => {
     expect(header.querySelector(".save-snapshot")).toBeNull();
   });
 
+  it("says changes could not be checked while a file is in use, instead of nothing changed", async () => {
+    const header = await renderHeader(
+      TestPayloads.project({
+        status: TestPayloads.status({ blockedFile: "Samples/Recorded/take.wav" }),
+      }),
+    );
+    const badge = header.querySelector(".status-badge");
+    expect(badge?.textContent.trim()).toBe("Can't check for changes: a file is in use");
+    expect(badge?.classList).toContain("status-badge--blocked");
+    expect(badge?.classList).not.toContain("status-badge--clean");
+    expect(badge?.getAttribute("title")).toContain("Ableton has 'Samples/Recorded/take.wav' open");
+    expect(header.querySelector(".view-changes")).toBeNull();
+  });
+
   it("asks to save a snapshot when the button is clicked", async () => {
     const fixture = TestBed.createComponent(HeaderBar);
     fixture.componentRef.setInput("project", TestPayloads.project());
