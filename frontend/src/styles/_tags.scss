@@ -1,6 +1,9 @@
 // Small rounded labels: "You are here", "modified", "auto", branch names.
 
 .tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
   border: none;
   border-radius: 999px;
   padding: 1px 8px;
@@ -24,8 +27,16 @@
     color: var(--color-text-muted);
   }
 
+  // In its branch's colour, with an outline: a name, not a state like "updated".
   &--branch {
+    border: 1px solid
+      color-mix(in srgb, var(--lane-color, var(--color-text-muted)) 55%, transparent);
     background: color-mix(in srgb, var(--lane-color, var(--color-text-muted)) 18%, transparent);
     color: var(--lane-color, var(--color-text));
+  }
+
+  app-icon {
+    flex-shrink: 0;
+    font-size: 0.95em;
   }
 }

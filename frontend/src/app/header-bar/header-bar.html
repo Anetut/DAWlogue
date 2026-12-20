@@ -30,6 +30,7 @@
   </span>
   @if (badge.isModified) {
     <button type="button" class="button button--ghost view-changes" (click)="viewChanges.emit()">
+      <app-icon name="list" />
       View changes
     </button>
   }
@@ -52,11 +53,16 @@
 }
 
 <div class="actions">
-  @if (!project()) {
-    <button type="button" class="button button--ghost open-project" (click)="openProject.emit()">
-      Open project…
+  @if (project(); as project) {
+    <button
+      type="button"
+      class="button button--secondary open-in-daw"
+      [title]="'Open the set in your project folder in ' + project.daw.name + ' (not a copy)'"
+      (click)="openInDaw.emit()"
+    >
+      <app-icon name="external-link" />
+      Open in {{ project.daw.shortName }}
     </button>
-  } @else {
     <button
       type="button"
       class="button button--primary save-snapshot"
@@ -69,14 +75,31 @@
         <span class="button__spinner" aria-hidden="true"></span>
         Checking changes…
       } @else {
+        <app-icon name="save" />
         Save snapshot
       }
     </button>
+    <app-menu-button
+      class="project-menu"
+      label="Project actions"
+      [items]="projectItems()"
+      (selected)="onMenuItem($event)"
+    >
+      <span class="menu-label">Project</span>
+      <app-icon class="chevron" name="chevron-down" />
+    </app-menu-button>
+  } @else {
+    <button type="button" class="button button--ghost open-project" (click)="openProject.emit()">
+      <app-icon name="folder-open" />
+      Open project…
+    </button>
   }
   <app-menu-button
-    class="more"
-    label="More actions"
-    [items]="moreItems()"
-    (selected)="onMoreItem($event)"
-  />
+    class="help-menu"
+    label="Help"
+    [items]="helpItems"
+    (selected)="onMenuItem($event)"
+  >
+    <app-icon name="help" />
+  </app-menu-button>
 </div>

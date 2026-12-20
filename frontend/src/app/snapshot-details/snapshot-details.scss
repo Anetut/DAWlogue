@@ -3,7 +3,18 @@
   overflow: auto;
   background: var(--color-surface);
   border-left: 1px solid var(--color-border);
-  padding: var(--spacing-medium);
+  padding: 0 var(--spacing-medium) var(--spacing-medium);
+}
+
+// The version's name, tags and actions stay in view while a long list of changes scrolls under.
+.sticky-top {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  margin: 0 calc(-1 * var(--spacing-medium)) var(--spacing-medium);
+  padding: var(--spacing-medium) var(--spacing-medium) var(--spacing-small);
+  background: var(--color-surface);
+  border-bottom: 1px solid var(--color-border);
 }
 
 .muted {
@@ -80,22 +91,6 @@
   }
 }
 
-.link-button {
-  border: none;
-  padding: 0;
-  background: none;
-  color: var(--color-text-muted);
-  font: inherit;
-  font-size: var(--font-size-small);
-  text-decoration: underline;
-  cursor: pointer;
-  white-space: nowrap;
-
-  &:hover {
-    color: var(--color-text);
-  }
-}
-
 .danger-zone {
   border-top: 1px solid var(--color-border);
   padding-top: var(--spacing-medium);
@@ -108,4 +103,12 @@
     margin: 0;
     font-size: var(--font-size-small);
   }
+}
+
+// The branch's name and what you can do with it stay together when the row wraps.
+.branch-group {
+  display: inline-flex;
+  align-items: baseline;
+  gap: var(--spacing-small);
+  white-space: nowrap;
 }

@@ -81,7 +81,9 @@
           <div class="top">
             <span class="label">{{ card.snapshot.label }}</span>
             @if (card.branchTip; as branch) {
-              <span class="tag tag--branch">{{ branch.name }}</span>
+              <span class="tag tag--branch" [title]="'Branch: ' + branch.name"
+                ><app-icon name="git-branch" />{{ branch.name }}</span
+              >
             }
             @if (card.isHead) {
               <span class="tag tag--head">You are here</span>

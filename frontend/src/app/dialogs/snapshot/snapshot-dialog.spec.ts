@@ -119,7 +119,7 @@ describe("SnapshotDialog", () => {
   it("mentions unused audio once it is a lot, and not before", async () => {
     const { page } = await renderDialog({ unusedAudioBytes: 177 * 1024 * 1024 });
     expect(page.querySelector(".unused-audio-hint")?.textContent).toBe(
-      "177 MB of audio in the project folder is not used by any set. Review it from ⋮ › Unused audio…",
+      "177 MB of audio in the project folder is not used by any set. Review it from Project › Unused audio…",
     );
     const quiet = await renderDialog({ unusedAudioBytes: 4 * 1024 * 1024 });
     expect(quiet.page.querySelector(".unused-audio-hint")).toBeNull();

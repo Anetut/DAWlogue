@@ -45,6 +45,7 @@ export class HeaderBar {
   readonly openRecentProject = output<string>(); // the project folder
   readonly removeRecentProject = output<string>(); // the project folder
   readonly createSnapshot = output();
+  readonly openInDaw = output(); // the set in the project folder, in the project's DAW
   readonly viewChanges = output();
   readonly viewExternalSamples = output();
   readonly showProjectFolder = output();
@@ -76,6 +77,7 @@ export class HeaderBar {
       label: "Close project",
       icon: "close-project",
       hint: "Back to the start screen; nothing on disk changes",
+      hasDividerBefore: true,
     },
     {
       id: HeaderBar.DELETE_HISTORY_ITEM_ID,
@@ -85,7 +87,7 @@ export class HeaderBar {
       isDangerous: true,
     },
   ];
-  /** Always: help first, then what to do when something went wrong. */
+  /** The Help menu, always there: help first, then what to do when something went wrong. */
   private static readonly HELP_ITEMS: MenuItem[] = [
     {
       id: HeaderBar.USER_GUIDE_ITEM_ID,
@@ -114,16 +116,12 @@ export class HeaderBar {
     },
   ];
 
-  protected readonly moreItems = computed((): MenuItem[] => {
-    if (!this.project()) return HeaderBar.HELP_ITEMS;
-    const [firstHelpItem, ...otherHelpItems] = HeaderBar.HELP_ITEMS;
-    return [
-      this.showFolderItem(),
-      ...HeaderBar.PROJECT_ITEMS,
-      ...(firstHelpItem ? [{ ...firstHelpItem, hasDividerBefore: true }] : []),
-      ...otherHelpItems,
-    ];
-  });
+  protected readonly helpItems = HeaderBar.HELP_ITEMS;
+  /** The Project menu: what you do with the open project, ending with closing and deleting. */
+  protected readonly projectItems = computed((): MenuItem[] => [
+    this.showFolderItem(),
+    ...HeaderBar.PROJECT_ITEMS,
+  ]);
 
   protected readonly switcherItems = computed(() =>
     ProjectSwitcherUtils.menuItems(this.recentProjects()),
@@ -201,7 +199,8 @@ export class HeaderBar {
     else this.openRecentProject.emit(itemId);
   }
 
-  protected onMoreItem(itemId: string): void {
+  /** Both menus' items: their ids never clash. */
+  protected onMenuItem(itemId: string): void {
     if (itemId === HeaderBar.SHOW_FOLDER_ITEM_ID) this.showProjectFolder.emit();
     else if (itemId === HeaderBar.CLEAN_UP_ITEM_ID) this.cleanUpHistory.emit();
     else if (itemId === HeaderBar.UNUSED_AUDIO_ITEM_ID) this.reviewUnusedAudio.emit();

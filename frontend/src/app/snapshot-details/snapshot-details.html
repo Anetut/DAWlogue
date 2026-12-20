@@ -1,68 +1,105 @@
 @if (snapshot(); as snapshot) {
-  <header class="heading">
-    <h2 class="label">{{ snapshot.label }}</h2>
-    <div class="meta">
-      <span>{{ createdAt() }}</span>
-      @if (branch(); as branch) {
-        <span class="tag tag--branch">{{ branch.name }}</span>
+  <!-- Stays at the top while the rest scrolls: which version this is, and what to do with it. -->
+  <div class="sticky-top">
+    <header class="heading">
+      <h2 class="label">{{ snapshot.label }}</h2>
+      <div class="meta">
+        <span>{{ createdAt() }}</span>
+        @if (isHead()) {
+          <span class="tag tag--head">You are here</span>
+        }
+        @if (branch(); as branch) {
+          <span class="branch-group" [class]="laneColorClass()">
+            <span class="tag tag--branch" [title]="'Branch: ' + branch.name"
+              ><app-icon name="git-branch" />{{ branch.name }}</span
+            >
+            <button
+              type="button"
+              class="link-button rename-branch"
+              [title]="'Rename the branch ' + branch.name"
+              (click)="renameBranch.emit(branch.id)"
+            >
+              Rename
+            </button>
+            @if (branch.forkedFromId !== null) {
+              <button
+                type="button"
+                class="link-button make-main-branch"
+                [title]="
+                  'Make ' +
+                  branch.name +
+                  ' the main line: shown first, from the first version on. ' +
+                  'No version changes.'
+                "
+                (click)="makeMainBranch.emit(snapshot.id)"
+              >
+                Make main
+              </button>
+            }
+          </span>
+        }
+        @if (snapshot.isAutomatic) {
+          <span
+            class="tag tag--muted automatic"
+            title="Saved by the app itself before restoring: changes that were not in a snapshot yet"
+            ><app-icon name="zap" />automatic</span
+          >
+        }
+        @if (snapshot.missingFileCount > 0) {
+          <span
+            class="tag tag--modified missing-files"
+            title="Saved while the music program had them open, then deleted before they could be stored"
+            ><app-icon name="warning" />{{ snapshot.missingFileCount }} missing</span
+          >
+        } @else if (snapshot.pendingFileCount > 0) {
+          <span
+            class="tag tag--muted pending-files"
+            title="Saved while the music program had these files open: they are added by themselves once it lets go"
+            ><app-icon name="clock" />{{ snapshot.pendingFileCount }} pending</span
+          >
+        }
+        @if (snapshot.updatedAt) {
+          <span
+            class="tag tag--muted updated"
+            [title]="'Updated ' + updatedAt() + ': its files were replaced with newer ones'"
+            ><app-icon name="pencil" />updated</span
+          >
+          @if (snapshot.canUndoUpdate) {
+            <button
+              type="button"
+              class="link-button undo-update"
+              title="Give this version back the files it had before the update. Your project folder stays as it is."
+              (click)="undoUpdate.emit(snapshot.id)"
+            >
+              Undo update
+            </button>
+          }
+        }
+      </div>
+    </header>
+    <div class="actions">
+      @if (canRestore()) {
         <button
           type="button"
-          class="link-button rename-branch"
-          [title]="'Rename the branch ' + branch.name"
-          (click)="renameBranch.emit(branch.id)"
+          class="button button--secondary restore"
+          [title]="'Replace the project folder with ' + snapshot.label"
+          (click)="restore.emit(snapshot.id)"
         >
-          Rename
+          <app-icon name="history" />
+          Restore this version…
         </button>
-        @if (branch.forkedFromId !== null) {
-          <button
-            type="button"
-            class="link-button make-main-branch"
-            [title]="
-              'Make ' +
-              branch.name +
-              ' the main line: shown first, from the first version on. ' +
-              'No version changes.'
-            "
-            (click)="makeMainBranch.emit(snapshot.id)"
-          >
-            Make main
-          </button>
-        }
       }
-      @if (isHead()) {
-        <span class="tag tag--head">You are here</span>
-      }
-      @if (snapshot.isAutomatic) {
-        <span class="tag tag--muted">automatic</span>
-      }
-      @if (snapshot.missingFileCount > 0) {
-        <span
-          class="tag tag--modified missing-files"
-          title="Saved while the music program had them open, then deleted before they could be stored"
-          >{{ snapshot.missingFileCount }} missing</span
-        >
-      } @else if (snapshot.pendingFileCount > 0) {
-        <span
-          class="tag tag--muted pending-files"
-          title="Saved while the music program had these files open: they are added by themselves once it lets go"
-          >{{ snapshot.pendingFileCount }} pending</span
-        >
-      }
-      @if (snapshot.updatedAt) {
-        <span class="tag tag--muted updated" [title]="'Updated ' + updatedAt()">updated</span>
-        @if (snapshot.canUndoUpdate) {
-          <button
-            type="button"
-            class="link-button undo-update"
-            title="Give this version back the files it had before the update. Your project folder stays as it is."
-            (click)="undoUpdate.emit(snapshot.id)"
-          >
-            Undo update
-          </button>
-        }
-      }
+      <button
+        type="button"
+        class="button button--secondary open-as-copy"
+        [title]="'Write ' + snapshot.label + ' into a new folder; your project stays as it is'"
+        (click)="openAsCopy.emit(snapshot.id)"
+      >
+        <app-icon name="copy" />
+        Open as copy…
+      </button>
     </div>
-  </header>
+  </div>
 
   @if (isEditingNote()) {
     <app-note-editor
@@ -78,37 +115,6 @@
       </button>
     </div>
   }
-
-  <div class="actions">
-    @if (isHead()) {
-      <button
-        type="button"
-        class="button button--primary open-in-daw"
-        [title]="'Open the set in your project folder in ' + project().daw.name + ' (not a copy)'"
-        (click)="openInDaw.emit()"
-      >
-        Open in {{ project().daw.shortName }}
-      </button>
-    }
-    @if (canRestore()) {
-      <button
-        type="button"
-        class="button button--secondary restore"
-        [title]="'Replace the project folder with ' + snapshot.label"
-        (click)="restore.emit(snapshot.id)"
-      >
-        Restore this version…
-      </button>
-    }
-    <button
-      type="button"
-      class="button button--secondary open-as-copy"
-      [title]="'Write ' + snapshot.label + ' into a new folder; your project stays as it is'"
-      (click)="openAsCopy.emit(snapshot.id)"
-    >
-      Open as copy…
-    </button>
-  </div>
 
   <app-preview-panel
     [snapshot]="snapshot"
@@ -144,6 +150,7 @@
         [title]="'Remove ' + snapshot.label + ' from the history'"
         (click)="deleteVersion.emit(snapshot.id)"
       >
+        <app-icon name="delete" />
         Delete this version…
       </button>
     }

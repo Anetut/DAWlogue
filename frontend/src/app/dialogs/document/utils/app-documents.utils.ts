@@ -5,7 +5,7 @@ import userGuide from "../../../../../../docs/USER_GUIDE.md";
 import type { AppDocument } from "../models/app-document";
 
 /**
- * The documents the ⋮ menu shows. Each is a Markdown file in the repository, built into the app
+ * The documents the Help menu shows. Each is a Markdown file in the repository, built into the app
  * (angular.json: "loader": { ".md": "text" }), so it is written in one place only.
  */
 export class AppDocumentsUtils {

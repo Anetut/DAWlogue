@@ -115,6 +115,27 @@ describe("HeaderBar", () => {
     expect(header.querySelector(".files-in-use")).toBeNull();
   });
 
+  it("opens the set in the DAW from the toolbar, next to the one primary action", async () => {
+    const fixture = TestBed.createComponent(HeaderBar);
+    fixture.componentRef.setInput("project", TestPayloads.project());
+    const opened = vi.fn();
+    fixture.componentInstance.openInDaw.subscribe(opened);
+    await fixture.whenStable();
+    const header = fixture.nativeElement as HTMLElement;
+    const open = header.querySelector<HTMLElement>(".open-in-daw");
+    expect(open?.textContent.trim()).toBe("Open in Ableton");
+    open?.click();
+    expect(opened).toHaveBeenCalledOnce();
+    expect(header.querySelectorAll(".button--primary")).toHaveLength(1);
+  });
+
+  it("keeps project actions and help in two labeled menus", async () => {
+    const header = await renderHeader(TestPayloads.project());
+    expect(header.querySelector(".project-menu .trigger")?.textContent.trim()).toBe("Project");
+    expect(header.querySelector(".help-menu .trigger")?.getAttribute("aria-label")).toBe("Help");
+    expect(header.querySelector(".more")).toBeNull();
+  });
+
   it("asks to save a snapshot when the button is clicked", async () => {
     const fixture = TestBed.createComponent(HeaderBar);
     fixture.componentRef.setInput("project", TestPayloads.project());
@@ -235,22 +256,22 @@ describe("HeaderBar", () => {
     expect(removed).toHaveBeenCalledWith("C:/Music/Beat Project");
   });
 
-  it("offers to clean up the history from the ⋮ menu", async () => {
+  it("offers to clean up the history from the Project menu", async () => {
     const fixture = TestBed.createComponent(HeaderBar);
     fixture.componentRef.setInput("project", TestPayloads.project());
     const cleanUp = vi.fn();
     fixture.componentInstance.cleanUpHistory.subscribe(cleanUp);
     await fixture.whenStable();
     const header = fixture.nativeElement as HTMLElement;
-    header.querySelector<HTMLElement>(".more .trigger")?.click();
+    header.querySelector<HTMLElement>(".project-menu .trigger")?.click();
     await fixture.whenStable();
-    const items = [...header.querySelectorAll<HTMLElement>(".more .menu-item")];
+    const items = [...header.querySelectorAll<HTMLElement>(".project-menu .menu-item")];
     const item = items.find((menuItem) => menuItem.textContent.includes("Clean up history…"));
     item?.click();
     expect(cleanUp).toHaveBeenCalledOnce();
   });
 
-  it("shows the project folder from the top of the ⋮ menu, named like the file manager", async () => {
+  it("shows the project folder from the top of the Project menu, named like the file manager", async () => {
     const fixture = TestBed.createComponent(HeaderBar);
     fixture.componentRef.setInput("appInfo", {
       name: "DAWlogue",
@@ -262,9 +283,9 @@ describe("HeaderBar", () => {
     fixture.componentInstance.showProjectFolder.subscribe(shown);
     await fixture.whenStable();
     const header = fixture.nativeElement as HTMLElement;
-    header.querySelector<HTMLElement>(".more .trigger")?.click();
+    header.querySelector<HTMLElement>(".project-menu .trigger")?.click();
     await fixture.whenStable();
-    const first = header.querySelector<HTMLElement>(".more .menu-item");
+    const first = header.querySelector<HTMLElement>(".project-menu .menu-item");
     expect(first?.querySelector(".menu-item-label")?.textContent).toBe("Show in Finder");
     expect(first?.querySelector("app-icon")?.getAttribute("data-icon")).toBe("folder-open");
     first?.click();
@@ -278,9 +299,9 @@ describe("HeaderBar", () => {
     fixture.componentInstance.deleteProjectHistory.subscribe(deleted);
     await fixture.whenStable();
     const header = fixture.nativeElement as HTMLElement;
-    header.querySelector<HTMLElement>(".more .trigger")?.click();
+    header.querySelector<HTMLElement>(".project-menu .trigger")?.click();
     await fixture.whenStable();
-    const items = [...header.querySelectorAll<HTMLElement>(".more .menu-item")];
+    const items = [...header.querySelectorAll<HTMLElement>(".project-menu .menu-item")];
     const labels = items.map((item) => item.querySelector(".menu-item-label")?.textContent);
     expect(labels.slice(0, 5)).toEqual([
       "Show in file manager",
@@ -296,49 +317,49 @@ describe("HeaderBar", () => {
 
   it("offers no project folder to show when no project is open", async () => {
     const header = await renderHeader(null);
-    header.querySelector<HTMLElement>(".more .trigger")?.click();
+    header.querySelector<HTMLElement>(".project-menu .trigger")?.click();
     await new Promise((resolve) => setTimeout(resolve));
-    const labels = [...header.querySelectorAll(".more .menu-item-label")].map(
+    const labels = [...header.querySelectorAll(".project-menu .menu-item-label")].map(
       (label) => label.textContent,
     );
     expect(labels.some((label) => label.startsWith("Show in"))).toBe(false);
   });
 
-  it("opens the user guide from the ⋮ menu", async () => {
+  it("opens the user guide from the Help menu", async () => {
     const fixture = TestBed.createComponent(HeaderBar);
     const help = vi.fn();
     fixture.componentInstance.openUserGuide.subscribe(help);
     await fixture.whenStable();
     const header = fixture.nativeElement as HTMLElement;
-    header.querySelector<HTMLElement>(".more .trigger")?.click();
+    header.querySelector<HTMLElement>(".help-menu .trigger")?.click();
     await fixture.whenStable();
-    header.querySelector<HTMLElement>(".more .menu-item")?.click();
+    header.querySelector<HTMLElement>(".help-menu .menu-item")?.click();
     expect(help).toHaveBeenCalledOnce();
   });
 
-  it("opens the license and privacy notice from the ⋮ menu", async () => {
+  it("opens the license and privacy notice from the Help menu", async () => {
     const fixture = TestBed.createComponent(HeaderBar);
     const opened = vi.fn();
     fixture.componentInstance.openLicenseAndPrivacy.subscribe(opened);
     await fixture.whenStable();
     const header = fixture.nativeElement as HTMLElement;
-    header.querySelector<HTMLElement>(".more .trigger")?.click();
+    header.querySelector<HTMLElement>(".help-menu .trigger")?.click();
     await fixture.whenStable();
-    const items = [...header.querySelectorAll<HTMLElement>(".more .menu-item")];
+    const items = [...header.querySelectorAll<HTMLElement>(".help-menu .menu-item")];
     items.find((item) => item.textContent.includes("License and privacy"))?.click();
     expect(opened).toHaveBeenCalledOnce();
   });
 
-  it("closes the project from the ⋮ menu", async () => {
+  it("closes the project from the Project menu", async () => {
     const fixture = TestBed.createComponent(HeaderBar);
     fixture.componentRef.setInput("project", TestPayloads.project());
     const closed = vi.fn();
     fixture.componentInstance.closeProject.subscribe(closed);
     await fixture.whenStable();
     const header = fixture.nativeElement as HTMLElement;
-    header.querySelector<HTMLElement>(".more .trigger")?.click();
+    header.querySelector<HTMLElement>(".project-menu .trigger")?.click();
     await fixture.whenStable();
-    const items = [...header.querySelectorAll<HTMLElement>(".more .menu-item")];
+    const items = [...header.querySelectorAll<HTMLElement>(".project-menu .menu-item")];
     const close = items.find((item) => item.textContent.includes("Close project"));
     close?.click();
     expect(closed).toHaveBeenCalledOnce();
@@ -352,9 +373,9 @@ describe("HeaderBar", () => {
     fixture.componentInstance.reportProblem.subscribe(reported);
     await fixture.whenStable();
     const header = fixture.nativeElement as HTMLElement;
-    header.querySelector<HTMLElement>(".more .trigger")?.click();
+    header.querySelector<HTMLElement>(".help-menu .trigger")?.click();
     await fixture.whenStable();
-    const items = [...header.querySelectorAll<HTMLElement>(".more .menu-item")];
+    const items = [...header.querySelectorAll<HTMLElement>(".help-menu .menu-item")];
     expect(items.map((item) => item.querySelector(".menu-item-label")?.textContent)).toEqual([
       "How to use DAWlogue",
       "License and privacy",

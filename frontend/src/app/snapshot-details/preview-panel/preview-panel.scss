@@ -82,10 +82,6 @@
   gap: var(--spacing-tiny);
 }
 
-.attach {
-  margin-top: var(--spacing-small);
-}
-
 .confirm-removal {
   margin-top: var(--spacing-small);
   padding: var(--spacing-small) var(--spacing-medium);
@@ -102,5 +98,12 @@
 
 .confirm-actions {
   display: flex;
+  gap: var(--spacing-small);
+}
+
+.attach-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
   gap: var(--spacing-small);
 }

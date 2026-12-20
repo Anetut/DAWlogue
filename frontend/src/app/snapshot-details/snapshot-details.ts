@@ -2,7 +2,9 @@ import { ChangeDetectionStrategy, Component, computed, input, output, signal } f
 
 import type { ProjectPayload } from "../backend/models/project-payload";
 import type { SnapshotPayload } from "../backend/models/snapshot-payload";
+import { GraphGeometryUtils } from "../history-tree/utils/graph-geometry.utils";
 import { ChangeGroups } from "../shared/change-groups/change-groups";
+import { Icon } from "../shared/icon/icon";
 import { FormatUtils } from "../shared/utils/format.utils";
 import type { NoteEdit } from "./models/note-edit";
 import { NoteEditor } from "./note-editor/note-editor";
@@ -12,7 +14,7 @@ import { ProjectFactUtils } from "./utils/project-fact.utils";
 /** Side panel describing the selected snapshot: what changed and what the project looked like. */
 @Component({
   selector: "app-snapshot-details",
-  imports: [ChangeGroups, NoteEditor, PreviewPanel],
+  imports: [ChangeGroups, Icon, NoteEditor, PreviewPanel],
   templateUrl: "./snapshot-details.html",
   styleUrl: "./snapshot-details.scss",
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -22,7 +24,6 @@ export class SnapshotDetails {
   readonly snapshot = input<SnapshotPayload | undefined>(undefined);
   readonly restore = output<string>();
   readonly openAsCopy = output<string>();
-  readonly openInDaw = output();
   readonly saveNote = output<NoteEdit>();
   readonly renameBranch = output<string>();
   readonly makeMainBranch = output<string>(); // the snapshot id: any version of the branch
@@ -44,6 +45,10 @@ export class SnapshotDetails {
   /** Restoring the version you are on only makes sense when something changed since. */
   protected readonly canRestore = computed(
     () => !this.isHead() || this.project().status.isModified,
+  );
+  /** The branch's colour, as on its line and cards in the tree. */
+  protected readonly laneColorClass = computed(() =>
+    GraphGeometryUtils.laneColorClass(this.snapshot()?.lane ?? 0),
   );
   protected readonly branch = computed(() =>
     this.project().branches.find((branch) => branch.id === this.snapshot()?.branchId),

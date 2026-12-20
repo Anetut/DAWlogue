@@ -32,9 +32,15 @@ import { FormatUtils } from "../../shared/utils/format.utils";
 })
 export class PreviewPanel {
   private static readonly MENU_ITEMS: MenuItem[] = [
-    { id: "replace", label: "Replace audio file…" },
-    { id: "download", label: "Download preview…" },
-    { id: "remove", label: "Remove preview…" },
+    { id: "replace", label: "Replace audio file…", icon: "replace" },
+    { id: "download", label: "Download preview…", icon: "download" },
+    {
+      id: "remove",
+      label: "Remove preview…",
+      icon: "delete",
+      isDangerous: true,
+      hasDividerBefore: true,
+    },
   ];
 
   readonly snapshot = input.required<SnapshotPayload>();

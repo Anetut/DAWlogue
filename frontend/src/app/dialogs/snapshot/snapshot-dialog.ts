@@ -45,7 +45,7 @@ export class SnapshotDialog {
     const bytes = this.state().unusedAudioBytes;
     return bytes >= SnapshotDialog.UNUSED_AUDIO_HINT_BYTES
       ? `${FormatUtils.formatBytes(bytes)} of audio in the project folder is not used by any set. ` +
-          "Review it from ⋮ › Unused audio…"
+          "Review it from Project › Unused audio…"
       : null;
   });
 

@@ -65,10 +65,17 @@
   vertical-align: -0.05em;
 }
 
+// The toolbar: the frequent actions with labels, the one primary (Save snapshot), then the
+// labeled Project menu and Help.
 .actions {
   margin-left: auto;
   display: flex;
+  align-items: center;
   gap: var(--spacing-small);
+}
+
+.menu-label {
+  font-size: var(--font-size-base, 0.95rem);
 }
 
 .view-changes {

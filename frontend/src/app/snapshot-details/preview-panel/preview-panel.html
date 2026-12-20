@@ -55,9 +55,17 @@
       </div>
     }
   } @else {
-    <p class="muted">Export a mix of this version from Ableton, then attach it to listen here.</p>
-    <button type="button" class="button button--secondary attach" (click)="choosePreview.emit()">
-      Attach audio file…
-    </button>
+    <div class="attach-row">
+      <span class="muted">No mix attached.</span>
+      <button
+        type="button"
+        class="link-button attach"
+        title="Export a mix of this version from Ableton (File › Export Audio/Video), then attach it to listen to it here"
+        (click)="choosePreview.emit()"
+      >
+        <app-icon name="paperclip" />
+        Attach audio file…
+      </button>
+    </div>
   }
 </section>

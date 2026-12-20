@@ -1,6 +1,6 @@
 # Testing by hand
 
-A checklist for testing the app. How each feature is meant to work is in the [user guide](USER_GUIDE.md). If something looks wrong, note the steps and attach the log (**⋮ › Open log folder**).
+A checklist for testing the app. How each feature is meant to work is in the [user guide](USER_GUIDE.md). If something looks wrong, note the steps and attach the log (**? › Open log folder**).
 
 ## What you need
 - Windows 10/11, macOS or Linux.
@@ -55,9 +55,9 @@ What the app must do. Each flow below says which ones it checks.
 2. Close and restart the app.
 3. Open a second project from the project name at the top left › **Open project folder…**, then switch back via the list.
 4. Click **×** next to a project in the list.
-5. Open a project, choose **⋮ › Close project**, then restart the app.
+5. Open a project, choose **Project › Close project**, then restart the app.
 6. Collapse the details panel with the arrow in its corner, restart, then open it again.
-7. Choose **⋮ › How to use DAWlogue**, scroll to the end, close it with **Close** and with Escape. Do the same with **⋮ › License and privacy**.
+7. Choose **? › How to use DAWlogue**, scroll to the end, close it with **Close** and with Escape. Do the same with **? › License and privacy**.
 
 Expect: the tree shows "No snapshots yet"; after restart the same project opens; the list shows both projects; **×** only removes it from the list (the folder and its `.dawlogue/` stay). Closing goes back to the start screen with the project still in the recent list, and the app starts there next time. The panel stays collapsed after the restart, showing the selected version's name. The guide shows the same text as docs/USER_GUIDE.md, with its steps numbered and button names in bold; **License and privacy** shows EULA.md, PRIVACY.md and THIRD_PARTY_NOTICES.md one after the other, license texts in grey boxes.
 
@@ -118,7 +118,7 @@ Expect: changes show at once and survive a restart; the empty name brings back t
 1. Delete a version with no later versions.
 2. Delete a version that has later versions: once with **Keep …**, once with **Delete them too**.
 3. Try to delete the "You are here" version.
-4. **⋮ › Clean up history…**
+4. **Project › Clean up history…**
 
 Expect: the dialog shows the space each choice frees; kept versions reattach to the version before and their change lines are recalculated; the current version can't be deleted, and **Delete them too** is greyed out when it is among the later versions; cleanup removes only unused data and no version changes; the project folder is never touched.
 
@@ -160,7 +160,7 @@ python -m dawlogue
 **Check on Linux in particular**
 - Flows 1, 2, 4, 5, 6, 8, 9 and 10 work as on Windows, with the backup trick in place of Live.
 - **Open in Ableton** (unless Live runs under Wine) either says no program is set up to open Ableton sets, or opens the set in the program for compressed files, since an `.als` is a gzip file. Either way nothing else breaks.
-- **⋮ › Open log folder** opens `~/.config/DAWlogue/logs` in the file manager.
+- **? › Open log folder** opens `~/.config/DAWlogue/logs` in the file manager.
 - `.dawlogue/` is hidden in the file manager (Ctrl+H shows it).
 - Audio previews play (WAV, MP3, FLAC).
 - A project made on Windows lists its samples outside the project as missing (their `C:/...` paths don't exist on Linux).
