@@ -282,14 +282,15 @@ describe("HeaderBar", () => {
     await fixture.whenStable();
     const items = [...header.querySelectorAll<HTMLElement>(".more .menu-item")];
     const labels = items.map((item) => item.querySelector(".menu-item-label")?.textContent);
-    expect(labels.slice(0, 4)).toEqual([
+    expect(labels.slice(0, 5)).toEqual([
       "Show in file manager",
       "Clean up history…",
+      "Unused audio…",
       "Close project",
       "Delete project history…",
     ]);
-    expect(items[3]?.classList).toContain("menu-item--dangerous");
-    items[3]?.click();
+    expect(items[4]?.classList).toContain("menu-item--dangerous");
+    items[4]?.click();
     expect(deleted).toHaveBeenCalledOnce();
   });
 

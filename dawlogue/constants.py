@@ -20,6 +20,7 @@ HISTORY_SCHEMA_VERSION = 1
 FILE_NAMES_EXCLUDED_FROM_SNAPSHOTS = frozenset({"desktop.ini", "thumbs.db", ".ds_store"})
 
 PREVIEW_AUDIO_SUFFIXES = frozenset({".wav", ".mp3", ".flac", ".ogg", ".aif", ".aiff", ".m4a"})
+AUDIO_FILE_SUFFIXES = PREVIEW_AUDIO_SUFFIXES  # what "Unused audio" looks at in a project
 
 # "Report a problem": where reports go. A throwaway inbox for the test group; change it only here.
 PROBLEM_REPORT_EMAIL = "test.testovicit@gmail.com"

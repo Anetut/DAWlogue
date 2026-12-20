@@ -1,0 +1,61 @@
+<app-modal-dialog
+  title="Unused audio"
+  [confirmLabel]="confirmLabel()"
+  [cancelLabel]="canMove() ? 'Cancel' : null"
+  [isDangerous]="canMove()"
+  [isBusy]="state().isMoving"
+  busyLabel="Moving…"
+  [isConfirmDisabled]="canMove() && chosen().length === 0"
+  [errorMessage]="state().errorMessage"
+  (confirmed)="confirmed.emit()"
+  (cancelled)="cancelled.emit()"
+>
+  @if (state().unused.files.length === 0 && !state().unused.blockedReason) {
+    <p class="nothing">Every audio file in the project folder is used by a set.</p>
+  } @else {
+    @if (state().unused.blockedReason; as reason) {
+      <p class="blocked">{{ reason }}</p>
+    } @else {
+      <p class="intro">
+        No set in the project folder uses these files: often clips left behind by Consolidate, or
+        takes you did not keep. Ticked folders go to the Recycle Bin; every file is also kept in the
+        history.
+      </p>
+    }
+    @if (state().unused.files.length > 0) {
+      <ul class="folders">
+        @for (group of folders(); track group.folder) {
+          <li class="folder">
+            <label class="folder-choice">
+              <input
+                type="checkbox"
+                [checked]="!isLeftOut(group.folder)"
+                [disabled]="!canMove()"
+                (change)="toggleFolder.emit(group.folder)"
+              />
+              <span class="folder-name">{{ group.folder }}</span>
+              <span class="folder-size"
+                >{{ count(group.files.length) }} · {{ size(group.sizeBytes) }}</span
+              >
+            </label>
+            <details class="folder-files">
+              <summary>Show files</summary>
+              <ul>
+                @for (file of group.files; track file.path) {
+                  <li>
+                    {{ fileName(file.path) }}
+                    <span class="file-size">{{ size(file.sizeBytes) }}</span>
+                  </li>
+                }
+              </ul>
+            </details>
+          </li>
+        }
+      </ul>
+      <p class="caution">
+        Plug-ins that load audio themselves (a sampler with its own file browser) are not seen:
+        check the list for files they use.
+      </p>
+    }
+  }
+</app-modal-dialog>

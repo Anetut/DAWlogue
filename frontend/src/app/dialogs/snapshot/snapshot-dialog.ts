@@ -12,6 +12,7 @@ import {
 import { ChangeList } from "../../shared/change-list/change-list";
 import { MatchingVersionHint } from "../../shared/matching-version-hint/matching-version-hint";
 import { ModalDialog } from "../../shared/modal-dialog/modal-dialog";
+import { FormatUtils } from "../../shared/utils/format.utils";
 import { KeyboardUtils } from "../../shared/utils/keyboard.utils";
 import type { SnapshotDialogState } from "./models/snapshot-dialog-state";
 import type { SnapshotDraft } from "./models/snapshot-draft";
@@ -27,6 +28,7 @@ import type { SnapshotDraft } from "./models/snapshot-draft";
 export class SnapshotDialog {
   protected readonly saveShortcut = KeyboardUtils.saveShortcut();
   private static readonly MAXIMUM_LABEL_LENGTH = 60;
+  private static readonly UNUSED_AUDIO_HINT_BYTES = 50 * 1024 * 1024;
 
   readonly state = input.required<SnapshotDialogState>();
   readonly save = output<SnapshotDraft>();
@@ -38,6 +40,15 @@ export class SnapshotDialog {
     const headLabel = this.state().headLabel;
     return headLabel ? `Changes since ${headLabel}` : "What will be saved";
   });
+  /** Said once there is a lot, so the dialog does not nag about a few stray takes. */
+  protected readonly unusedAudioHint = computed(() => {
+    const bytes = this.state().unusedAudioBytes;
+    return bytes >= SnapshotDialog.UNUSED_AUDIO_HINT_BYTES
+      ? `${FormatUtils.formatBytes(bytes)} of audio in the project folder is not used by any set. ` +
+          "Review it from ⋮ › Unused audio…"
+      : null;
+  });
+
   /** Updating needs a current version, with changes to put into it. */
   protected readonly canChooseUpdate = computed(
     () => this.state().headLabel !== null && this.state().isModified,

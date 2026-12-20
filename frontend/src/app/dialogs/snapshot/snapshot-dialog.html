@@ -22,6 +22,10 @@
     <p class="warning">Nothing changed on disk since {{ state().headLabel }}.</p>
   }
 
+  @if (unusedAudioHint(); as hint) {
+    <p class="hint unused-audio-hint">{{ hint }}</p>
+  }
+
   @if (canChooseUpdate()) {
     <fieldset class="save-as">
       <legend class="field__label">Save as</legend>

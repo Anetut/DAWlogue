@@ -54,6 +54,24 @@ class HistoryRemovalPlanPayload(TypedDict):
     storedBytes: int
 
 
+class UnusedFilePayload(TypedDict):
+    path: str  # project-relative
+    sizeBytes: int
+
+
+class UnusedAudioPayload(TypedDict):
+    files: list[UnusedFilePayload]  # audio no set in the project folder uses, sorted by path
+    totalBytes: int
+    blockedReason: str | None  # why they can't be moved now; None: they can
+
+
+class MovedAudioPayload(TypedDict):
+    movedCount: int
+    movedBytes: int
+    failedFiles: list[str]  # could not be moved (in use): left where they are
+    project: "ProjectPayload"
+
+
 class CleanupResultPayload(TypedDict):
     removedFileCount: int
     freedBytes: int
@@ -146,6 +164,7 @@ class PendingSnapshotPayload(UnsavedChangesPayload):
 
     suggestedLabel: str
     updateBlockedReason: str | None  # why "Update this version" is not possible; None: it is
+    unusedAudioBytes: int  # audio no set uses: mentioned once it is a lot
 
 
 class SnapshotCreatedPayload(TypedDict):

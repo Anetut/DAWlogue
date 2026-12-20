@@ -27,6 +27,7 @@ describe("SnapshotDialogService", () => {
       changeSummary: [TestPayloads.changeGroup("general", "", ["Tempo 120 → 124 BPM"])],
       matchingVersion: null,
       updateBlockedReason: null,
+      unusedAudioBytes: 0,
     });
   });
 
@@ -46,6 +47,7 @@ describe("SnapshotDialogService", () => {
       changeSummary: [TestPayloads.changeGroup("general", "", ["Tempo 120 → 124 BPM"])],
       matchingVersion: null,
       updateBlockedReason: null,
+      unusedAudioBytes: 0,
       isUpdate: false,
       isSaving: false,
       errorMessage: null,
@@ -159,6 +161,7 @@ describe("SnapshotDialogService", () => {
       changeSummary: [],
       matchingVersion: null,
       updateBlockedReason: "Versions were saved after v1.0.",
+      unusedAudioBytes: 0,
     });
     await dialog.open();
     dialog.chooseUpdate(true);

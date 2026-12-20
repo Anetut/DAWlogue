@@ -96,7 +96,11 @@ class FakeShell:
         self.opened_folders.append(folder)
 
     def move_to_trash(self, path: Path) -> None:
-        shutil.rmtree(path)  # the real one keeps it in the Recycle Bin
+        # The real one keeps it in the Recycle Bin.
+        if path.is_dir():
+            shutil.rmtree(path)
+        else:
+            path.unlink()
         self.trashed.append(path)
 
     def show_file(self, path: Path) -> None:
@@ -256,6 +260,7 @@ def test_prepared_snapshot_suggests_a_name_and_shows_what_changed(
         ],
         "matchingVersion": None,
         "updateBlockedReason": None,
+        "unusedAudioBytes": 4,  # the builder's Samples/kick.wav, which its set does not use
     }
 
 
@@ -916,3 +921,21 @@ def test_a_version_saved_while_a_file_is_held_open_completes_later(
     status = open_api.get_working_status()
     assert status["completedVersions"] == ["v1.0"]
     assert open_api.get_project()["snapshots"][0]["pendingFileCount"] == 0
+
+
+def test_moves_unused_audio_to_the_recycle_bin(
+    reporting_api: FrontendApi, shell: FakeShell, song_project: SongProject
+) -> None:
+    leftover = song_project.folder / "Samples" / "Processed" / "Consolidate" / "old.wav"
+    leftover.parent.mkdir(parents=True)
+    leftover.write_bytes(b"RIFF old")
+    reporting_api.open_project(str(song_project.folder))
+    reporting_api.create_snapshot("v1.0", "")
+    unused = reporting_api.get_unused_audio()
+    paths = [file["path"] for file in unused["files"]]
+    assert "Samples/Processed/Consolidate/old.wav" in paths
+    assert unused["blockedReason"] is None
+    moved = reporting_api.move_unused_audio_to_trash(["Samples/Processed/Consolidate/old.wav"])
+    assert (moved["movedCount"], moved["failedFiles"]) == (1, [])
+    assert shell.trashed == [leftover]
+    assert moved["project"]["status"]["isModified"]  # save a snapshot to keep the tidied folder

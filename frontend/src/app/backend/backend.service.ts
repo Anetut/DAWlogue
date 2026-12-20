@@ -5,6 +5,8 @@ import type { AppInfo } from "./models/app-info";
 import type { CleanupPlanPayload } from "./models/cleanup-plan-payload";
 import type { CleanupResultPayload } from "./models/cleanup-result-payload";
 import type { HistoryRemovalPlanPayload } from "./models/history-removal-plan-payload";
+import type { MovedAudioPayload } from "./models/moved-audio-payload";
+import type { UnusedAudioPayload } from "./models/unused-audio-payload";
 import type { CopiedPayload } from "./models/copied-payload";
 import type { DeletedPayload } from "./models/deleted-payload";
 import type { DeletionPlanPayload } from "./models/deletion-plan-payload";
@@ -172,6 +174,16 @@ export class BackendService {
 
   cleanUpHistory(): Promise<CleanupResultPayload> {
     return this.call((api) => api.clean_up_history());
+  }
+
+  /** Audio files no set in the project folder uses; nothing is moved yet. */
+  getUnusedAudio(): Promise<UnusedAudioPayload> {
+    return this.call((api) => api.get_unused_audio());
+  }
+
+  /** Move the chosen files (if still unused) to the Recycle Bin. */
+  moveUnusedAudioToTrash(paths: string[]): Promise<MovedAudioPayload> {
+    return this.call((api) => api.move_unused_audio_to_trash(paths));
   }
 
   /** What "Delete project history" would throw away; nothing is removed yet. */

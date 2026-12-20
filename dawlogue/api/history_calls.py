@@ -10,12 +10,14 @@ from dawlogue.api.payloads import (
     DeletionPlanPayload,
     ExternalSamplePayload,
     HistoryRemovalPlanPayload,
+    MovedAudioPayload,
     PendingSnapshotPayload,
     ProjectPayload,
     RecentProjectPayload,
     RestoredPayload,
     SnapshotCreatedPayload,
     UnsavedChangesPayload,
+    UnusedAudioPayload,
 )
 from dawlogue.api.serializers import (
     serialize_cleanup_plan,
@@ -25,10 +27,12 @@ from dawlogue.api.serializers import (
     serialize_deletion_plan,
     serialize_external_samples,
     serialize_history_removal_plan,
+    serialize_moved_audio,
     serialize_recent_projects,
     serialize_restore,
     serialize_snapshot_creation,
     serialize_unsaved_changes,
+    serialize_unused_audio,
 )
 from dawlogue.errors import DawlogueError
 from dawlogue.services.cleanup_service import clean_up, plan_cleanup
@@ -48,6 +52,7 @@ from dawlogue.services.restore_service import (
 )
 from dawlogue.services.snapshot_service import create_snapshot, suggest_next_label
 from dawlogue.services.unsaved_changes import describe_unsaved_changes
+from dawlogue.services.unused_audio import find_unused_audio, move_unused_audio_to_trash
 from dawlogue.services.update_version_service import (
     undo_update,
     update_head,
@@ -69,6 +74,7 @@ class HistoryCalls(FrontendApiBase):
             **serialize_unsaved_changes(describe_unsaved_changes(repository)),
             "suggestedLabel": suggest_next_label(repository),
             "updateBlockedReason": why_head_cannot_be_updated(repository),
+            "unusedAudioBytes": find_unused_audio(repository).total_bytes,
         }
 
     @exclusive_frontend_call
@@ -162,6 +168,21 @@ class HistoryCalls(FrontendApiBase):
     @exclusive_frontend_call
     def clean_up_history(self) -> CleanupResultPayload:
         return serialize_cleanup_result(clean_up(self._session.repository))
+
+    @exclusive_frontend_call
+    def get_unused_audio(self) -> UnusedAudioPayload:
+        """Audio files no set in the project folder uses; nothing is moved yet."""
+        return serialize_unused_audio(find_unused_audio(self._session.repository))
+
+    @exclusive_frontend_call
+    def move_unused_audio_to_trash(self, paths: list[str]) -> MovedAudioPayload:
+        """Move the chosen files (if still unused) to the Recycle Bin."""
+        if self._shell is None:
+            raise DawlogueError("Moving files to the Recycle Bin is not available in this setup.")
+        moved = move_unused_audio_to_trash(
+            self._session.repository, paths, self._shell.move_to_trash
+        )
+        return serialize_moved_audio(moved, self._project_payload())
 
     @exclusive_frontend_call
     def get_history_removal_plan(self) -> HistoryRemovalPlanPayload:

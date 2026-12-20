@@ -27,6 +27,7 @@ export class HeaderBar {
   protected readonly saveShortcut = KeyboardUtils.saveShortcut();
   private static readonly SHOW_FOLDER_ITEM_ID = "show-folder";
   private static readonly CLEAN_UP_ITEM_ID = "clean-up";
+  private static readonly UNUSED_AUDIO_ITEM_ID = "unused-audio";
   private static readonly NAMED_FILES_IN_USE = 3;
   private static readonly CLOSE_PROJECT_ITEM_ID = "close-project";
   private static readonly DELETE_HISTORY_ITEM_ID = "delete-history";
@@ -48,6 +49,7 @@ export class HeaderBar {
   readonly viewExternalSamples = output();
   readonly showProjectFolder = output();
   readonly cleanUpHistory = output();
+  readonly reviewUnusedAudio = output();
   readonly deleteProjectHistory = output();
   readonly closeProject = output();
   readonly openLogFolder = output();
@@ -62,6 +64,12 @@ export class HeaderBar {
       label: "Clean up history…",
       icon: "clean-up",
       hint: "Delete versions you no longer need, to free disk space",
+    },
+    {
+      id: HeaderBar.UNUSED_AUDIO_ITEM_ID,
+      label: "Unused audio…",
+      icon: "file-audio",
+      hint: "Audio files no set uses, such as clips left behind by Consolidate: to the Recycle Bin",
     },
     {
       id: HeaderBar.CLOSE_PROJECT_ITEM_ID,
@@ -196,6 +204,7 @@ export class HeaderBar {
   protected onMoreItem(itemId: string): void {
     if (itemId === HeaderBar.SHOW_FOLDER_ITEM_ID) this.showProjectFolder.emit();
     else if (itemId === HeaderBar.CLEAN_UP_ITEM_ID) this.cleanUpHistory.emit();
+    else if (itemId === HeaderBar.UNUSED_AUDIO_ITEM_ID) this.reviewUnusedAudio.emit();
     else if (itemId === HeaderBar.CLOSE_PROJECT_ITEM_ID) this.closeProject.emit();
     else if (itemId === HeaderBar.DELETE_HISTORY_ITEM_ID) this.deleteProjectHistory.emit();
     else if (itemId === HeaderBar.LOG_FOLDER_ITEM_ID) this.openLogFolder.emit();

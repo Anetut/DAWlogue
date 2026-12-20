@@ -4,4 +4,5 @@ import type { UnsavedChangesPayload } from "./unsaved-changes-payload";
 export interface PendingSnapshotPayload extends UnsavedChangesPayload {
   suggestedLabel: string;
   updateBlockedReason: string | null; // why "Update this version" is not possible; null: it is
+  unusedAudioBytes: number; // audio no set uses: mentioned once it is a lot
 }

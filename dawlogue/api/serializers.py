@@ -11,12 +11,14 @@ from dawlogue.api.payloads import (
     DeletionPlanPayload,
     ExternalSamplePayload,
     HistoryRemovalPlanPayload,
+    MovedAudioPayload,
     ProjectPayload,
     RecentProjectPayload,
     RestoredPayload,
     SnapshotCreatedPayload,
     SnapshotPayload,
     UnsavedChangesPayload,
+    UnusedAudioPayload,
     WorkingStatusPayload,
 )
 from dawlogue.api.ports import PreviewServer
@@ -32,6 +34,7 @@ from dawlogue.services.project.project_repository import ProjectRepository
 from dawlogue.services.restore_service import RestoreResult
 from dawlogue.services.snapshot_service import SnapshotCreation
 from dawlogue.services.unsaved_changes import UnsavedChanges
+from dawlogue.services.unused_audio import MovedAudio, UnusedAudio
 from dawlogue.services.working_status import WorkingStatus
 
 
@@ -171,6 +174,23 @@ def serialize_history_removal_plan(plan: HistoryRemovalPlan) -> HistoryRemovalPl
         "projectName": plan.project_name,
         "versionCount": plan.version_count,
         "storedBytes": plan.stored_bytes,
+    }
+
+
+def serialize_unused_audio(unused: UnusedAudio) -> UnusedAudioPayload:
+    return {
+        "files": [{"path": file.path, "sizeBytes": file.size_bytes} for file in unused.files],
+        "totalBytes": unused.total_bytes,
+        "blockedReason": unused.blocked_reason,
+    }
+
+
+def serialize_moved_audio(moved: MovedAudio, project: ProjectPayload) -> MovedAudioPayload:
+    return {
+        "movedCount": len(moved.moved),
+        "movedBytes": moved.moved_bytes,
+        "failedFiles": list(moved.failed),
+        "project": project,
     }
 
 

@@ -8,6 +8,7 @@ export type IconName =
   | "close"
   | "close-project"
   | "delete"
+  | "file-audio"
   | "folder-open"
   | "license"
   | "log-folder"

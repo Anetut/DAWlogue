@@ -14,6 +14,7 @@ const OPEN_STATE: SnapshotDialogState = {
   ],
   matchingVersion: null,
   updateBlockedReason: null,
+  unusedAudioBytes: 0,
   isUpdate: false,
   isSaving: false,
   errorMessage: null,
@@ -113,6 +114,15 @@ describe("SnapshotDialog", () => {
     const { page } = await renderDialog({ updateBlockedReason: reason });
     expect(page.querySelector<HTMLInputElement>(".update-version input")?.disabled).toBe(true);
     expect(page.querySelector(".update-version .choice-detail")?.textContent.trim()).toBe(reason);
+  });
+
+  it("mentions unused audio once it is a lot, and not before", async () => {
+    const { page } = await renderDialog({ unusedAudioBytes: 177 * 1024 * 1024 });
+    expect(page.querySelector(".unused-audio-hint")?.textContent).toBe(
+      "177 MB of audio in the project folder is not used by any set. Review it from ⋮ › Unused audio…",
+    );
+    const quiet = await renderDialog({ unusedAudioBytes: 4 * 1024 * 1024 });
+    expect(quiet.page.querySelector(".unused-audio-hint")).toBeNull();
   });
 
   it("offers no update for the very first snapshot", async () => {

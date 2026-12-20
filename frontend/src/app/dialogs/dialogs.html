@@ -52,6 +52,15 @@
   />
 }
 
+@if (unusedAudioDialog.state(); as unusedAudioState) {
+  <app-unused-audio-dialog
+    [state]="unusedAudioState"
+    (toggleFolder)="unusedAudioDialog.toggleFolder($event)"
+    (confirmed)="unusedAudioDialog.confirm()"
+    (cancelled)="unusedAudioDialog.cancel()"
+  />
+}
+
 @if (deleteHistoryDialog.state(); as deleteHistoryState) {
   <app-delete-history-dialog
     [state]="deleteHistoryState"

@@ -20,6 +20,8 @@ import { RestoreDialog } from "./restore/restore-dialog";
 import { RestoreDialogService } from "./restore/restore-dialog.service";
 import { SnapshotDialog } from "./snapshot/snapshot-dialog";
 import { SnapshotDialogService } from "./snapshot/snapshot-dialog.service";
+import { UnusedAudioDialog } from "./unused-audio/unused-audio-dialog";
+import { UnusedAudioDialogService } from "./unused-audio/unused-audio-dialog.service";
 import { UnsavedChangesDialog } from "./unsaved-changes/unsaved-changes-dialog";
 import { UnsavedChangesDialogService } from "./unsaved-changes/unsaved-changes-dialog.service";
 
@@ -41,6 +43,7 @@ import { UnsavedChangesDialogService } from "./unsaved-changes/unsaved-changes-d
     RestoreDialog,
     SnapshotDialog,
     UnsavedChangesDialog,
+    UnusedAudioDialog,
   ],
   templateUrl: "./dialogs.html",
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -55,6 +58,7 @@ export class Dialogs {
   protected readonly renameBranchDialog = inject(RenameBranchDialogService);
   protected readonly cleanupDialog = inject(CleanupDialogService);
   protected readonly deleteHistoryDialog = inject(DeleteHistoryDialogService);
+  protected readonly unusedAudioDialog = inject(UnusedAudioDialogService);
   protected readonly deleteVersionDialog = inject(DeleteVersionDialogService);
   protected readonly problemReportDialog = inject(ProblemReportDialogService);
 }

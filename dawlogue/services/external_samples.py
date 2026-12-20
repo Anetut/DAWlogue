@@ -49,6 +49,17 @@ def list_current_external_samples(repository: ProjectRepository) -> list[Externa
     ]
 
 
+def project_relative_sample_path(sample_path: str, project_folder: Path) -> str | None:
+    """ "Samples/Recorded/take.wav" for a sample inside the project, however the set refers to it
+    (relatively or by its full path); None for one outside."""
+    sample, folder = _pure_path(sample_path), _pure_path(str(project_folder))
+    if not sample.is_absolute():
+        return sample.as_posix()
+    if type(sample) is type(folder) and sample.is_relative_to(folder):
+        return sample.relative_to(folder).as_posix()
+    return None
+
+
 def _is_inside_folder(sample_path: str, folder: str) -> bool:
     """Relative paths are inside. Each path is read the way the system that wrote it reads it:
     Live on Windows writes C:/... (case and slash direction do not matter), on macOS /Users/...

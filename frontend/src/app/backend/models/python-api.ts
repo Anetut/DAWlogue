@@ -2,6 +2,8 @@ import type { AppInfo } from "./app-info";
 import type { CleanupPlanPayload } from "./cleanup-plan-payload";
 import type { CleanupResultPayload } from "./cleanup-result-payload";
 import type { HistoryRemovalPlanPayload } from "./history-removal-plan-payload";
+import type { MovedAudioPayload } from "./moved-audio-payload";
+import type { UnusedAudioPayload } from "./unused-audio-payload";
 import type { CopiedPayload } from "./copied-payload";
 import type { DeletedPayload } from "./deleted-payload";
 import type { DeletionPlanPayload } from "./deletion-plan-payload";
@@ -57,6 +59,8 @@ export interface PythonApi {
   get_cleanup_plan(): Promise<CleanupPlanPayload>;
   clean_up_history(): Promise<CleanupResultPayload>;
   get_history_removal_plan(): Promise<HistoryRemovalPlanPayload>;
+  get_unused_audio(): Promise<UnusedAudioPayload>;
+  move_unused_audio_to_trash(paths: string[]): Promise<MovedAudioPayload>;
   delete_project_history(): Promise<RecentProjectPayload[]>;
   restore_snapshot(snapshot_id: string): Promise<RestoredPayload>;
   restore_snapshot_as_copy(snapshot_id: string): Promise<CopiedPayload | null>;
