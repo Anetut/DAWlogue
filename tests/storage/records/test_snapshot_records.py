@@ -174,3 +174,16 @@ def test_a_record_from_before_updates_existed_loads_as_never_updated() -> None:
     del record["updated_at"], record["previous_content"]
     loaded = snapshot_from_json(record)
     assert (loaded.updated_at, loaded.previous_content) == (None, None)
+
+
+def test_pending_files_survive_save_and_load(tmp_path: Path) -> None:
+    records = SnapshotRecords(tmp_path / "snapshots")
+    snapshot = replace(
+        make_full_snapshot(),
+        manifest=FileManifest(
+            {"Song.als": FileEntry(blob_hash="abc", size_bytes=3)},
+            pending={"Samples/Recorded/take.wav": 4063232},
+        ),
+    )
+    records.save(snapshot)
+    assert records.load_all().snapshots == [snapshot]

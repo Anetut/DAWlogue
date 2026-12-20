@@ -114,6 +114,13 @@
           </div>
           <div class="summary">
             <span class="summary-text">{{ card.summary }}</span>
+            @if (card.snapshot.pendingFileCount > 0) {
+              <span
+                class="pending-files"
+                title="Saved while the music program had these files open: they are added by themselves once it lets go"
+                >{{ card.snapshot.pendingFileCount }} pending</span
+              >
+            }
             @if (card.hiddenChangeCount > 0) {
               <!-- Its own label, so it stays visible when a long summary is cut off. -->
               <span class="more-changes" title="Select the version to see everything that changed"

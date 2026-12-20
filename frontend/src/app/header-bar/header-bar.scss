@@ -92,12 +92,6 @@
     background: color-mix(in srgb, var(--color-warning) 15%, transparent);
     color: var(--color-warning);
   }
-
-  // Not the "modified" colour: nothing is known to have changed, the check could not run.
-  &--blocked {
-    border: 1px dashed color-mix(in srgb, var(--color-warning) 60%, transparent);
-    color: var(--color-warning);
-  }
 }
 
 .external-samples {
@@ -117,4 +111,14 @@
   &:hover {
     background: color-mix(in srgb, var(--color-warning) 22%, transparent);
   }
+}
+
+// A note, not an alarm: snapshots still work, these files just come later.
+.files-in-use {
+  padding: 2px 10px;
+  border: 1px dashed color-mix(in srgb, var(--color-warning) 60%, transparent);
+  border-radius: 999px;
+  color: var(--color-warning);
+  font-size: var(--font-size-small);
+  white-space: nowrap;
 }

@@ -35,6 +35,19 @@
       @if (snapshot.isAutomatic) {
         <span class="tag tag--muted">automatic</span>
       }
+      @if (snapshot.missingFileCount > 0) {
+        <span
+          class="tag tag--modified missing-files"
+          title="Saved while the music program had them open, then deleted before they could be stored"
+          >{{ snapshot.missingFileCount }} missing</span
+        >
+      } @else if (snapshot.pendingFileCount > 0) {
+        <span
+          class="tag tag--muted pending-files"
+          title="Saved while the music program had these files open: they are added by themselves once it lets go"
+          >{{ snapshot.pendingFileCount }} pending</span
+        >
+      }
       @if (snapshot.updatedAt) {
         <span class="tag tag--muted updated" [title]="'Updated ' + updatedAt()">updated</span>
         @if (snapshot.canUndoUpdate) {

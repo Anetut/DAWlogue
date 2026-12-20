@@ -16,6 +16,7 @@ describe("CopyDialogService", () => {
     label: "v1.0",
     folder: "D:/Copies/Song Project v1.0",
     mainSetPath: "D:/Copies/Song Project v1.0/Song.als",
+    missingFiles: [],
   };
   let store: ProjectStore;
   let dialog: CopyDialogService;
@@ -30,11 +31,26 @@ describe("CopyDialogService", () => {
     backend.isDawRunning.mockResolvedValue(true);
   });
 
+  it("warns about files the copy could not get, still held open", async () => {
+    backend.restoreSnapshotAsCopy.mockResolvedValue({
+      ...copied,
+      missingFiles: ["Samples/take.wav"],
+    });
+    await dialog.copy("s1");
+    const toasts = TestBed.inject(ToastService).toasts();
+    expect(toasts.map((toast) => toast.message)).toEqual([
+      "Not in the copy, because the music program still has them open: Samples/take.wav. " +
+        "They are in the project folder.",
+    ]);
+  });
+
   it("shows where the copy went", async () => {
     await dialog.copy("s1");
     expect(backend.restoreSnapshotAsCopy).toHaveBeenCalledWith("s1");
     expect(dialog.state()).toEqual({
-      ...copied,
+      label: copied.label,
+      folder: copied.folder,
+      mainSetPath: copied.mainSetPath,
       dawShortName: "Ableton",
       isDawRunning: true,
       isBusy: false,

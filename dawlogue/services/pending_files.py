@@ -1,0 +1,51 @@
+"""Store the files versions could not store yet, once the program that held them lets go.
+
+Ableton keeps every recording and consolidated clip it wrote open until the set is closed, and
+on Windows nothing else can read them meanwhile. A snapshot taken then records those files as
+pending (FileManifest.pending) instead of failing. Every status check tries them again: a file
+that can be read now is stored once and filled in on every version waiting for it.
+
+What is stored is the file as it is when it becomes readable. That is the finished file: Live
+writes the end of a recording and its header when it closes it, so a copy taken earlier would
+have been incomplete anyway.
+"""
+
+from dawlogue.core.models.file_manifest import FileEntry
+from dawlogue.errors import FileInUseError
+from dawlogue.services.project.project_repository import ProjectRepository
+from dawlogue.storage.blobs.file_hash_cache import FileStatus
+
+
+def fill_in_pending_files(repository: ProjectRepository) -> tuple[str, ...]:
+    """Store every pending file that can be read now; the labels of versions now complete."""
+    waiting = [s for s in repository.history_graph().snapshots_newest_first if s.manifest.pending]
+    if not waiting:
+        return ()
+    stored = _store_readable_files(
+        repository, {path for s in waiting for path in s.manifest.pending}
+    )
+    completed: list[str] = []
+    for snapshot in waiting:
+        entries = {path: stored[path] for path in snapshot.manifest.pending if path in stored}
+        if entries:
+            filled = repository.fill_in_pending_files(snapshot.snapshot_id, entries)
+            if not filled.manifest.pending:
+                completed.append(snapshot.label)
+    return tuple(completed)
+
+
+def _store_readable_files(repository: ProjectRepository, paths: set[str]) -> dict[str, FileEntry]:
+    blobs, cache = repository.store.blobs, repository.store.hash_cache
+    stored: dict[str, FileEntry] = {}
+    for path in sorted(paths):
+        absolute = repository.project_folder / path
+        if not absolute.is_file():
+            continue  # deleted before it could be stored
+        status = FileStatus.of(absolute)  # before reading, as the cache expects
+        try:
+            stored[path] = blobs.store_file(absolute)
+        except FileInUseError:
+            continue  # still held open: next time
+        cache.remember(path, status, stored[path])
+    cache.save()
+    return stored

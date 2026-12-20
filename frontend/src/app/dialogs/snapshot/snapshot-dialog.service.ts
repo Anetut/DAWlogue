@@ -1,6 +1,7 @@
 import { Injectable, inject, signal } from "@angular/core";
 
 import { BackendService } from "../../backend/backend.service";
+import type { ProjectPayload } from "../../backend/models/project-payload";
 import { ProjectStore } from "../../project/project.store";
 import { DialogState } from "../../shared/dialog-state/dialog-state";
 import { ToastService } from "../../shared/toasts/toast.service";
@@ -71,6 +72,7 @@ export class SnapshotDialogService {
       const label = state.isUpdate ? (state.headLabel ?? "") : draft.label.trim();
       this.toasts.show(state.isUpdate ? `Updated ${label}` : `Saved ${label}`, "success");
       this.warnAboutExternalSamples(created.externalSamplePaths);
+      this.explainPendingFiles(created.project, created.snapshotId);
     } catch (error) {
       this.dialog.update({ isSaving: false, errorMessage: ErrorUtils.messageOf(error) });
     }
@@ -78,6 +80,18 @@ export class SnapshotDialogService {
 
   cancel(): void {
     if (!this.state()?.isSaving) this.dialog.close();
+  }
+
+  private explainPendingFiles(project: ProjectPayload, snapshotId: string): void {
+    const pending = project.snapshots.find((item) => item.id === snapshotId)?.pendingFileCount ?? 0;
+    if (pending === 0) return;
+    const daw = project.daw.shortName;
+    this.toasts.show(
+      `${FormatUtils.pluralize(pending, "file")} ${pending === 1 ? "is" : "are"} still open in ` +
+        `${daw} and will be added by themselves once ${daw} lets go of them (when you close or ` +
+        "switch the set). Nothing to do now.",
+      "info",
+    );
   }
 
   private warnAboutExternalSamples(samplePaths: string[]): void {

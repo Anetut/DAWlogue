@@ -23,6 +23,7 @@ from dawlogue.errors import (
 from dawlogue.services.app_session import AppSession
 from dawlogue.storage.app_settings_file import AppSettingsFile
 from tests.builders.als_files import make_als_xml, make_sample_clip_xml, make_track_xml
+from tests.builders.held_files import HeldFiles
 from tests.builders.projects import SongProject
 
 
@@ -863,7 +864,7 @@ def test_a_project_with_a_file_in_use_still_opens_and_says_which_file(
 
     monkeypatch.setattr(Path, "open", open_unless_take)
     project = api.open_project(str(song_project.folder))
-    assert project["status"]["blockedFile"] == "Samples/Recorded/take.wav"
+    assert project["status"]["filesInUse"] == ["Samples/Recorded/take.wav"]
 
 
 def test_makes_a_branch_the_main_one(open_api: FrontendApi, song_project: SongProject) -> None:
@@ -897,3 +898,21 @@ def test_updates_the_current_version_and_undoes_it(
     project = open_api.undo_version_update(snapshot_id)
     assert project["snapshots"][0]["updatedAt"] is None
     assert project["status"]["isModified"]
+
+
+def test_a_version_saved_while_a_file_is_held_open_completes_later(
+    open_api: FrontendApi, song_project: SongProject, held_files: HeldFiles
+) -> None:
+    take = song_project.folder / "Samples" / "Recorded" / "take.wav"
+    take.parent.mkdir(parents=True)
+    take.write_bytes(b"recording")
+    held_files.hold(take)
+    created = open_api.create_snapshot("v1.0", "")
+    [version] = created["project"]["snapshots"]
+    assert (version["pendingFileCount"], version["missingFileCount"]) == (1, 0)
+    assert created["project"]["status"]["filesInUse"] == ["Samples/Recorded/take.wav"]
+
+    held_files.release(take)
+    status = open_api.get_working_status()
+    assert status["completedVersions"] == ["v1.0"]
+    assert open_api.get_project()["snapshots"][0]["pendingFileCount"] == 0

@@ -27,6 +27,7 @@ describe("RestoreDialogService", () => {
     backend.restoreSnapshot.mockResolvedValue({
       restoredLabel: "v1.0",
       safetySnapshotLabel: "v1.2",
+      missingFiles: [],
       project: TestPayloads.project({ snapshots: [newer, older], status }),
     });
     await dialog.open("s1");

@@ -23,8 +23,7 @@
   <span
     class="status-badge"
     [class.status-badge--modified]="badge.isModified"
-    [class.status-badge--clean]="!badge.isModified && !badge.isBlocked"
-    [class.status-badge--blocked]="badge.isBlocked"
+    [class.status-badge--clean]="!badge.isModified"
     [title]="badge.details"
   >
     {{ badge.text }}
@@ -34,6 +33,10 @@
       View changes
     </button>
   }
+}
+
+@if (filesInUse(); as inUse) {
+  <span class="files-in-use" [title]="inUse.details">{{ inUse.text }}</span>
 }
 
 @if (externalSamplesText(); as text) {

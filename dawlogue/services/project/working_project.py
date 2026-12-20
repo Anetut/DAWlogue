@@ -45,7 +45,7 @@ class WorkingProject:
     @functools.cached_property
     def set_summary(self) -> ProjectSummary | None:
         """The main set's musical facts; read on first use and remembered per file content."""
-        if self.main_set is None:
-            return None
+        if self.main_set is None or self.main_set.relative_path not in self.manifest.entries:
+            return None  # no set, or the DAW holds the set open right now
         content_hash = self.manifest.entries[self.main_set.relative_path].blob_hash
         return read_set_summary_by_content(self.daw, self.main_set.absolute_path, content_hash)

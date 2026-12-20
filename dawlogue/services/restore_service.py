@@ -7,6 +7,7 @@ from pathlib import Path
 from dawlogue.core.models.file_manifest import FileManifest
 from dawlogue.core.models.snapshot import Snapshot
 from dawlogue.errors import RestoreError
+from dawlogue.services.pending_files import fill_in_pending_files
 from dawlogue.services.project.project_repository import ProjectRepository
 from dawlogue.services.snapshot_service import create_snapshot, suggest_next_label
 from dawlogue.services.working_status import get_working_status
@@ -23,10 +24,16 @@ class RestoreResult:
     safety_snapshot: Snapshot | None
     folder: Path  # where the version was written: the project folder, or the copy
     main_set_path: Path | None
+    # Pending files of the version that are not in the project folder: it could not write them.
+    missing_files: tuple[str, ...] = ()
 
 
 def restore_into_working_project(repository: ProjectRepository, snapshot_id: str) -> RestoreResult:
-    """Make the working project identical to the snapshot. Unsnapshotted changes are saved first."""
+    """Make the working project identical to the snapshot. Unsnapshotted changes are saved first.
+
+    The version's pending files (see pending_files.py) are left as they are in the folder.
+    """
+    fill_in_pending_files(repository)
     target = repository.get_snapshot(snapshot_id)
     safety_snapshot = _snapshot_unsaved_work(repository, target)
     working_manifest = repository.working_manifest()
@@ -43,13 +50,15 @@ def restore_into_working_project(repository: ProjectRepository, snapshot_id: str
     repository.working_manifest()  # refresh the hash cache with the restored files
     repository.set_head(target.snapshot_id)
     folder = repository.project_folder
-    return RestoreResult(target, safety_snapshot, folder, _main_set_path(folder, target))
+    missing = _missing_pending_files(folder, target)
+    return RestoreResult(target, safety_snapshot, folder, _main_set_path(folder, target), missing)
 
 
 def restore_as_copy(
     repository: ProjectRepository, snapshot_id: str, destination_folder: Path
 ) -> RestoreResult:
     """Write the snapshot's files into a new, empty folder. The working project is untouched."""
+    fill_in_pending_files(repository)
     target = repository.get_snapshot(snapshot_id)
     if destination_folder.exists() and any(destination_folder.iterdir()):
         raise RestoreError(f"'{destination_folder}' is not empty. Choose an empty folder.")
@@ -59,7 +68,11 @@ def restore_as_copy(
     except OSError as error:
         raise RestoreError(f"Could not write the copy: {error}") from error
     return RestoreResult(
-        target, None, destination_folder, _main_set_path(destination_folder, target)
+        target,
+        None,
+        destination_folder,
+        _main_set_path(destination_folder, target),
+        tuple(sorted(target.manifest.pending)),  # still held open: nothing to copy them from
     )
 
 
@@ -152,6 +165,12 @@ def _write_files_that_differ(
             repository.store.blobs.copy_blob_to(
                 entry.blob_hash, repository.project_folder / relative_path
             )
+
+
+def _missing_pending_files(folder: Path, snapshot: Snapshot) -> tuple[str, ...]:
+    return tuple(
+        sorted(path for path in snapshot.manifest.pending if not (folder / path).is_file())
+    )
 
 
 def _remove_empty_parent_folders(folder: Path, stop_at: Path) -> None:

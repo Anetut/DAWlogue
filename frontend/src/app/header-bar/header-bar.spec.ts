@@ -95,18 +95,24 @@ describe("HeaderBar", () => {
     expect(header.querySelector(".save-snapshot")).toBeNull();
   });
 
-  it("says changes could not be checked while a file is in use, instead of nothing changed", async () => {
+  it("notes files the DAW holds open next to the normal status", async () => {
     const header = await renderHeader(
       TestPayloads.project({
-        status: TestPayloads.status({ blockedFile: "Samples/Recorded/take.wav" }),
+        status: TestPayloads.status({ filesInUse: ["Samples/Recorded/take.wav"] }),
       }),
     );
-    const badge = header.querySelector(".status-badge");
-    expect(badge?.textContent.trim()).toBe("Can't check for changes: a file is in use");
-    expect(badge?.classList).toContain("status-badge--blocked");
-    expect(badge?.classList).not.toContain("status-badge--clean");
-    expect(badge?.getAttribute("title")).toContain("Ableton has 'Samples/Recorded/take.wav' open");
-    expect(header.querySelector(".view-changes")).toBeNull();
+    expect(header.querySelector(".status-badge")?.textContent.trim()).toBe(
+      "On v1.0 · nothing changed on disk",
+    );
+    const note = header.querySelector(".files-in-use");
+    expect(note?.textContent.trim()).toBe("1 file in use");
+    expect(note?.getAttribute("title")).toContain("Ableton has Samples/Recorded/take.wav open");
+    expect(note?.getAttribute("title")).toContain("You can still save snapshots");
+  });
+
+  it("shows no files-in-use note when the DAW holds nothing open", async () => {
+    const header = await renderHeader(TestPayloads.project());
+    expect(header.querySelector(".files-in-use")).toBeNull();
   });
 
   it("asks to save a snapshot when the button is clicked", async () => {

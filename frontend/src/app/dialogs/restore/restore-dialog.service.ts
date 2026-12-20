@@ -5,6 +5,7 @@ import { BackendService } from "../../backend/backend.service";
 import { ProjectStore } from "../../project/project.store";
 import { ProjectUtils } from "../../project/utils/project.utils";
 import { DialogState } from "../../shared/dialog-state/dialog-state";
+import { ToastService } from "../../shared/toasts/toast.service";
 import { ErrorUtils } from "../../shared/utils/error.utils";
 import type { RestoreDialogState } from "./models/restore-dialog-state";
 
@@ -18,6 +19,7 @@ export class RestoreDialogService {
   private readonly backend = inject(BackendService);
   private readonly daw = inject(DawService);
   private readonly store = inject(ProjectStore);
+  private readonly toasts = inject(ToastService);
   private readonly dialog = new DialogState<RestoreDialogState>();
 
   readonly state = this.dialog.state;
@@ -43,6 +45,9 @@ export class RestoreDialogService {
       const restored = await this.backend.restoreSnapshot(state.snapshotId);
       this.store.setProject(restored.project, state.snapshotId);
       this.dialog.update({ outcome: { safetySnapshotLabel: restored.safetySnapshotLabel } });
+      if (restored.missingFiles.length > 0) {
+        this.toasts.show(RestoreDialogService.missingMessage(restored.missingFiles), "warning");
+      }
     });
   }
 
@@ -69,5 +74,13 @@ export class RestoreDialogService {
     } finally {
       this.dialog.update({ isBusy: false });
     }
+  }
+
+  /** Files the version never got to store, because they were deleted while still held open. */
+  static missingMessage(files: string[]): string {
+    return (
+      `Not restored: ${files.join(", ")}. The version was saved while the music program had ` +
+      "it open, and it was deleted before it could be stored."
+    );
   }
 }

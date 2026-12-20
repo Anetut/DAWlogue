@@ -23,6 +23,8 @@ export class TestPayloads {
       lane: 0,
       isAutomatic: false,
       isTip: true,
+      pendingFileCount: 0,
+      missingFileCount: 0,
       updatedAt: null,
       canUndoUpdate: false,
       changeSummary: [
@@ -53,7 +55,8 @@ export class TestPayloads {
       changedFileCount: 0,
       externalSampleCount: 0,
       hasTrackedChanges: isModified,
-      blockedFile: null,
+      filesInUse: [],
+      completedVersions: [],
       ...overrides,
     };
   }

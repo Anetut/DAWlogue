@@ -32,34 +32,49 @@ class FileChanges:
 
 @dataclass(frozen=True, slots=True)
 class FileManifest:
-    """Mapping of project-relative POSIX paths (e.g. "Samples/kick.wav") to file entries."""
+    """Mapping of project-relative POSIX paths (e.g. "Samples/kick.wav") to file entries.
+
+    `pending` holds files that belong to the project but could not be read yet, because another
+    program had them open (Ableton keeps new recordings open until the set is closed): path → the
+    size they had then. Their content is stored once they can be read (see pending_files.py).
+    """
 
     entries: Mapping[str, FileEntry] = field(default_factory=dict)
+    pending: Mapping[str, int] = field(default_factory=dict)
 
     def __post_init__(self) -> None:
-        # Freeze the mapping so a manifest can never change after creation.
+        # Freeze the mappings so a manifest can never change after creation.
         object.__setattr__(self, "entries", MappingProxyType(dict(self.entries)))
+        object.__setattr__(self, "pending", MappingProxyType(dict(self.pending)))
 
     def __iter__(self) -> Iterator[str]:
-        return iter(self.entries)
+        """Every file of the project, stored or pending."""
+        return iter([*self.entries, *self.pending])
 
     def __len__(self) -> int:
-        return len(self.entries)
+        return len(self.entries) + len(self.pending)
 
     @property
     def total_size_bytes(self) -> int:
-        return sum(entry.size_bytes for entry in self.entries.values())
+        stored = sum(entry.size_bytes for entry in self.entries.values())
+        return stored + sum(self.pending.values())
 
     def paths_with_suffix(self, suffix: str) -> list[str]:
-        return sorted(path for path in self.entries if path.lower().endswith(suffix))
+        return sorted(path for path in self if path.lower().endswith(suffix))
 
     def compare_to(self, older: "FileManifest") -> FileChanges:
-        """Describe what changed going from `older` to this manifest."""
-        old_paths, new_paths = set(older.entries), set(self.entries)
+        """Describe what changed going from `older` to this manifest.
+
+        A pending file counts as unchanged: what it holds is not known yet, and Ableton only
+        keeps files open that it is writing or reading, not ones it changes later.
+        """
+        old_paths, new_paths = set(older), set(self)
         modified = [
             path
             for path in old_paths & new_paths
-            if older.entries[path].blob_hash != self.entries[path].blob_hash
+            if path in older.entries
+            and path in self.entries
+            and older.entries[path].blob_hash != self.entries[path].blob_hash
         ]
         return FileChanges(
             added=tuple(sorted(new_paths - old_paths)),

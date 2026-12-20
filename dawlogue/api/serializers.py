@@ -71,7 +71,8 @@ def serialize_working_status(status: WorkingStatus) -> WorkingStatusPayload:
         "changedFileCount": status.file_changes.total_count,
         "hasTrackedChanges": status.is_modified and status.has_tracked_changes,
         "externalSampleCount": status.external_sample_count,
-        "blockedFile": status.blocked_file,
+        "filesInUse": list(status.files_in_use),
+        "completedVersions": list(status.completed_versions),
     }
 
 
@@ -108,6 +109,7 @@ def serialize_restore(result: RestoreResult, project: ProjectPayload) -> Restore
     return {
         "restoredLabel": result.restored_snapshot.label,
         "safetySnapshotLabel": safety_snapshot.label if safety_snapshot else None,
+        "missingFiles": list(result.missing_files),
         "project": project,
     }
 
@@ -117,6 +119,7 @@ def serialize_copy(result: RestoreResult) -> CopiedPayload:
         "label": result.restored_snapshot.label,
         "folder": str(result.folder),
         "mainSetPath": str(result.main_set_path) if result.main_set_path else None,
+        "missingFiles": list(result.missing_files),
     }
 
 
@@ -195,6 +198,10 @@ def _serialize_snapshot(
         "lane": node.lane,
         "isAutomatic": snapshot.is_automatic,
         "isTip": graph.is_tip(snapshot.snapshot_id),
+        "pendingFileCount": len(snapshot.manifest.pending),
+        "missingFileCount": sum(
+            1 for path in snapshot.manifest.pending if not (project_folder / path).is_file()
+        ),
         "updatedAt": snapshot.updated_at.isoformat() if snapshot.updated_at else None,
         "canUndoUpdate": (
             snapshot.previous_content is not None and not graph.children_of(snapshot.snapshot_id)

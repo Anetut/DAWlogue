@@ -6,6 +6,7 @@ from dataclasses import dataclass
 from dawlogue.core.models.file_manifest import FileManifest
 from dawlogue.core.models.snapshot import Snapshot
 from dawlogue.core.version_label import suggest_next_version_label, validate_version_label
+from dawlogue.errors import FileInUseError
 from dawlogue.services.change_description import describe_changes_since_head
 from dawlogue.services.external_samples import find_external_samples
 from dawlogue.services.project.project_repository import ProjectRepository
@@ -56,14 +57,20 @@ def create_snapshot(
 def store_working_files(
     repository: ProjectRepository, scanned_files: list[ScannedFile]
 ) -> FileManifest:
-    """Copy files into the blob store, skipping any whose content is already stored."""
+    """Copy files into the blob store, skipping any whose content is already stored. A file
+    another program holds open is pending: its content is stored once it can be read."""
     cache, blobs = repository.store.hash_cache, repository.store.blobs
     entries = {}
+    pending = {}
     for file in scanned_files:
         entry = cache.lookup(file.relative_path, file.status)
         if entry is None or not blobs.has_blob(entry.blob_hash):
-            entry = blobs.store_file(file.absolute_path)
+            try:
+                entry = blobs.store_file(file.absolute_path)
+            except FileInUseError:
+                pending[file.relative_path] = file.status.size_bytes
+                continue
             cache.remember(file.relative_path, file.status, entry)
         entries[file.relative_path] = entry
     cache.save()
-    return FileManifest(entries)
+    return FileManifest(entries, pending)

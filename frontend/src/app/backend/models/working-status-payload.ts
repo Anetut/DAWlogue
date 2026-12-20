@@ -5,5 +5,6 @@ export interface WorkingStatusPayload {
   changedFileCount: number;
   externalSampleCount: number; // samples the set uses from outside the project folder
   hasTrackedChanges: boolean; // false: only the set saved again, nothing the app tracks changed
-  blockedFile: string | null; // a file another program holds open: changes could not be checked
+  filesInUse: string[]; // files another program holds open: a snapshot stores them later
+  completedVersions: string[]; // labels of versions whose pending files were just stored
 }

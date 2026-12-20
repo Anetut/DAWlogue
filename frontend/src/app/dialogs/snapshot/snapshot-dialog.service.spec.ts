@@ -78,6 +78,22 @@ describe("SnapshotDialogService", () => {
     expect(shownToasts()).toEqual(["success: Saved v1.1"]);
   });
 
+  it("explains that files the DAW holds open will be added later", async () => {
+    const newVersion = TestPayloads.snapshot({ id: "s2", label: "v1.1", pendingFileCount: 2 });
+    backend.createSnapshot.mockResolvedValue({
+      snapshotId: "s2",
+      externalSamplePaths: [],
+      project: TestPayloads.project({ snapshots: [newVersion] }),
+    });
+    await dialog.open();
+    await dialog.save({ label: "v1.1", note: "" });
+    expect(shownToasts()).toEqual([
+      "success: Saved v1.1",
+      "info: 2 files are still open in Ableton and will be added by themselves once Ableton " +
+        "lets go of them (when you close or switch the set). Nothing to do now.",
+    ]);
+  });
+
   it("warns when samples outside the project were not saved", async () => {
     backend.createSnapshot.mockResolvedValue({
       snapshotId: "s1",

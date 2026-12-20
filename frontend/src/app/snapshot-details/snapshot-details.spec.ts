@@ -176,6 +176,24 @@ describe("SnapshotDetails", () => {
     expect(undone).toHaveBeenCalledWith("s3");
   });
 
+  it("says how many of a version's files are still to come, or went missing", async () => {
+    const project = TestPayloads.branchedProject();
+    const version = project.snapshots.find((item) => item.id === "s3");
+    if (version) Object.assign(version, { pendingFileCount: 3 });
+    const fixture = TestBed.createComponent(SnapshotDetails);
+    fixture.componentRef.setInput("project", project);
+    fixture.componentRef.setInput("snapshot", version);
+    await fixture.whenStable();
+    const page = fixture.nativeElement as HTMLElement;
+    expect(page.querySelector(".pending-files")?.textContent.trim()).toBe("3 pending");
+
+    if (version) Object.assign(version, { missingFileCount: 1 });
+    fixture.componentRef.setInput("project", { ...project });
+    await fixture.whenStable();
+    expect(page.querySelector(".missing-files")?.textContent.trim()).toBe("1 missing");
+    expect(page.querySelector(".pending-files")).toBeNull();
+  });
+
   it("offers no undo for a version that was never updated", async () => {
     const details = await renderDetails("s3");
     expect(details.querySelector(".updated")).toBeNull();

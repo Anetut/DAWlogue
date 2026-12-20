@@ -56,7 +56,7 @@ def test_another_changed_file_is_a_tracked_change(
     assert get_working_status(repository).has_tracked_changes
 
 
-def test_a_file_another_program_holds_open_is_reported_instead_of_failing(
+def test_a_file_another_program_holds_open_is_reported_and_still_compared(
     song_project: SongProject, repository: ProjectRepository, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     create_snapshot(repository, "v1.0", "")
@@ -71,5 +71,5 @@ def test_a_file_another_program_holds_open_is_reported_instead_of_failing(
 
     monkeypatch.setattr(Path, "open", open_unless_take)
     status = get_working_status(repository)
-    assert status.blocked_file == "Samples/Recorded/take.wav"
-    assert status.head_snapshot_id == repository.state.head_snapshot_id
+    assert status.files_in_use == ("Samples/Recorded/take.wav",)
+    assert status.file_changes.added == ("Samples/Recorded/take.wav",)  # new, so added

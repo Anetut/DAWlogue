@@ -279,6 +279,19 @@ describe("ProjectActions", () => {
       expect(store.project()?.status.isModified).toBe(true);
     });
 
+    it("reloads the project and says which versions are complete once their files are in", async () => {
+      store.setProject(TestPayloads.project());
+      backend.getWorkingStatus.mockResolvedValue(
+        TestPayloads.status({ completedVersions: ["v1.0", "v1.1"] }),
+      );
+      backend.getProject.mockResolvedValue(TestPayloads.project({ name: "Reloaded" }));
+      await actions.refreshWorkingStatus();
+      expect(store.project()?.name).toBe("Reloaded");
+      expect(shownToasts()).toEqual([
+        "v1.0, v1.1 are now complete: the files the music program had open are saved.",
+      ]);
+    });
+
     it("ignores a failed background check: the next one will try again", async () => {
       backend.getWorkingStatus.mockRejectedValue(new Error("file is busy"));
       store.setProject(TestPayloads.project());

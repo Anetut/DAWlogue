@@ -31,8 +31,16 @@ export class CopyDialogService {
       );
       const project = this.store.project();
       if (!copied || !project) return; // the folder choice was cancelled
+      const { missingFiles, ...copy } = copied;
+      if (missingFiles.length > 0) {
+        this.toasts.show(
+          "Not in the copy, because the music program still has them open: " +
+            `${missingFiles.join(", ")}. They are in the project folder.`,
+          "warning",
+        );
+      }
       this.dialog.open({
-        ...copied,
+        ...copy,
         dawShortName: project.daw.shortName,
         isDawRunning: await this.daw.isRunning(),
         isBusy: false,

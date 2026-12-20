@@ -182,7 +182,11 @@ export class ProjectActions {
     try {
       const status = await this.backend.getWorkingStatus();
       // An action or another project may have arrived meanwhile with a newer status.
-      if (this.store.project()?.folder === project.folder && !this.store.isBusy()) {
+      if (this.store.project()?.folder !== project.folder || this.store.isBusy()) return;
+      if (status.completedVersions.length > 0) {
+        this.store.setProject(await this.backend.getProject()); // their pending files are in
+        this.toasts.show(ProjectActions.completedMessage(status.completedVersions), "success");
+      } else {
         this.store.setWorkingStatus(status);
       }
     } catch {
@@ -190,6 +194,11 @@ export class ProjectActions {
     } finally {
       this.isCheckingStatus = false;
     }
+  }
+
+  private static completedMessage(labels: string[]): string {
+    const versions = labels.length === 1 ? `${labels[0]} is` : `${labels.join(", ")} are`;
+    return `${versions} now complete: the files the music program had open are saved.`;
   }
 
   /** Show a project that was just opened, and say if some of its versions could not be read. */

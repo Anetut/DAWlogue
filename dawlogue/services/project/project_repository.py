@@ -8,7 +8,7 @@ from pathlib import Path
 from dawlogue.constants import HISTORY_STORE_FOLDER_NAME
 from dawlogue.core.daw import DawFormat
 from dawlogue.core.history_graph import HistoryGraph
-from dawlogue.core.models.file_manifest import FileManifest
+from dawlogue.core.models.file_manifest import FileEntry, FileManifest
 from dawlogue.core.models.repository_state import RepositoryState
 from dawlogue.core.models.snapshot import Snapshot
 from dawlogue.daws.registry import (
@@ -18,7 +18,12 @@ from dawlogue.daws.registry import (
     find_daw_for_set_path,
     has_sets_of,
 )
-from dawlogue.errors import HistoryStoreError, NotADawProjectError, SnapshotNotFoundError
+from dawlogue.errors import (
+    FileInUseError,
+    HistoryStoreError,
+    NotADawProjectError,
+    SnapshotNotFoundError,
+)
 from dawlogue.services.project.project_scanner import ScannedFile, scan_project_files
 from dawlogue.storage.history_store import HistoryStore
 
@@ -101,6 +106,23 @@ class ProjectRepository:
         self.store.snapshot_records.save(snapshot)
         self._snapshots_by_id[snapshot.snapshot_id] = snapshot
 
+    def fill_in_pending_files(self, snapshot_id: str, entries: Mapping[str, FileEntry]) -> Snapshot:
+        """Store pending files' content in a version; the one change its files may get otherwise."""
+        snapshot = self.get_snapshot(snapshot_id)
+        manifest = snapshot.manifest
+        if not set(entries) <= set(manifest.pending):
+            raise ValueError("Only pending files can be filled in.")
+        filled = dataclasses.replace(
+            snapshot,
+            manifest=FileManifest(
+                {**manifest.entries, **entries},
+                {path: size for path, size in manifest.pending.items() if path not in entries},
+            ),
+        )
+        self.store.snapshot_records.save(filled)
+        self._snapshots_by_id[snapshot_id] = filled
+        return filled
+
     def update_note(self, snapshot_id: str, note: str) -> Snapshot:
         updated = dataclasses.replace(self.get_snapshot(snapshot_id), note=note.strip())
         self.update_snapshot_metadata(updated)
@@ -140,17 +162,18 @@ class ProjectRepository:
         """Hash the working project's files (cheap for unchanged files thanks to the cache)."""
         files = self.scan_working_files() if scanned_files is None else scanned_files
         cache = self.store.hash_cache
-        manifest = FileManifest(
-            {
-                file.relative_path: cache.hash_file(
+        entries: dict[str, FileEntry] = {}
+        pending: dict[str, int] = {}
+        for file in files:
+            try:
+                entries[file.relative_path] = cache.hash_file(
                     file.relative_path, file.absolute_path, file.status
                 )
-                for file in files
-            }
-        )
-        cache.keep_only(set(manifest.entries))
+            except FileInUseError:
+                pending[file.relative_path] = file.status.size_bytes
+        cache.keep_only(set(entries))
         cache.save()
-        return manifest
+        return FileManifest(entries, pending)
 
     def _save_state(self, state: RepositoryState) -> None:
         self.store.state_file.save(state)

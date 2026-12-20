@@ -27,6 +27,7 @@ export class HeaderBar {
   protected readonly saveShortcut = KeyboardUtils.saveShortcut();
   private static readonly SHOW_FOLDER_ITEM_ID = "show-folder";
   private static readonly CLEAN_UP_ITEM_ID = "clean-up";
+  private static readonly NAMED_FILES_IN_USE = 3;
   private static readonly CLOSE_PROJECT_ITEM_ID = "close-project";
   private static readonly DELETE_HISTORY_ITEM_ID = "delete-history";
   private static readonly LOG_FOLDER_ITEM_ID = "log-folder";
@@ -120,6 +121,23 @@ export class HeaderBar {
     ProjectSwitcherUtils.menuItems(this.recentProjects()),
   );
 
+  /** Files the DAW holds open: snapshots record them as pending and store them later. */
+  protected readonly filesInUse = computed(() => {
+    const project = this.project();
+    const files = project?.status.filesInUse ?? [];
+    if (!project || files.length === 0) return null;
+    const daw = project.daw.shortName;
+    const shown = files.slice(0, HeaderBar.NAMED_FILES_IN_USE).join(", ");
+    const more = files.length > HeaderBar.NAMED_FILES_IN_USE ? " and more" : "";
+    return {
+      text: `${FormatUtils.pluralize(files.length, "file")} in use`,
+      details:
+        `${daw} has ${shown}${more} open (it keeps new recordings and consolidated clips open ` +
+        "until the set is closed), so the app can't read them yet. You can still save " +
+        `snapshots: these files are added by themselves once ${daw} lets go of them.`,
+    };
+  });
+
   protected readonly externalSamplesText = computed(() => {
     const count = this.project()?.status.externalSampleCount ?? 0;
     return count > 0 ? `${FormatUtils.pluralize(count, "sample")} outside the project` : null;
@@ -128,9 +146,7 @@ export class HeaderBar {
   protected readonly statusBadge = computed((): WorkingStatusBadge | null => {
     const project = this.project();
     if (!project) return null;
-    const { headSnapshotId, isModified, changedFileCount, hasTrackedChanges, blockedFile } =
-      project.status;
-    if (blockedFile) return HeaderBar.blockedBadge(blockedFile, project.daw.shortName);
+    const { headSnapshotId, isModified, changedFileCount, hasTrackedChanges } = project.status;
     const head = ProjectUtils.findSnapshot(project, headSnapshotId);
     const note = HeaderBar.diskOnlyNote(project.daw.shortName);
     if (!head) return { text: "No snapshots yet", isModified: true, details: note };
@@ -161,19 +177,6 @@ export class HeaderBar {
       label: `Show in ${this.appInfo()?.fileManagerName ?? "file manager"}`,
       icon: "folder-open",
       hint: "Open the project folder, with its sets, samples and recordings",
-    };
-  }
-
-  /** Nothing could be compared, so the badge must not claim that nothing changed. */
-  private static blockedBadge(blockedFile: string, dawShortName: string): WorkingStatusBadge {
-    return {
-      text: "Can't check for changes: a file is in use",
-      isModified: false,
-      isBlocked: true,
-      details:
-        `${dawShortName} has '${blockedFile}' open, so the app can't read it. It keeps new ` +
-        "recordings and consolidated clips open until the set is closed. Close the set in " +
-        `${dawShortName}, or switch to another one; the app checks again by itself.`,
     };
   }
 

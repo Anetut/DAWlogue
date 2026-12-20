@@ -44,7 +44,8 @@ def snapshot_to_json(snapshot: Snapshot) -> JsonObject:
 def snapshot_from_json(record: JsonObject) -> Snapshot:
     """Raises HistoryFromNewerAppError for a newer format, HistoryStoreError if damaged.
 
-    "updated_at" and "previous_content" came later than the other keys, so they are optional.
+    "updated_at", "previous_content" and "pending_files" came later than the other keys, so they
+    are optional.
     """
     if not isinstance(record, dict):
         raise HistoryStoreError("A snapshot record is damaged: not a JSON object")
@@ -91,6 +92,7 @@ def _content_to_json(content: SnapshotContent) -> JsonObject:
             path: {"hash": entry.blob_hash, "size": entry.size_bytes}
             for path, entry in content.manifest.entries.items()
         },
+        "pending_files": dict(content.manifest.pending),
     }
 
 
@@ -100,7 +102,8 @@ def _content_from_json(data: JsonObject) -> SnapshotContent:
             {
                 path: FileEntry(blob_hash=entry["hash"], size_bytes=entry["size"])
                 for path, entry in data["manifest"].items()
-            }
+            },
+            pending={path: int(size) for path, size in data.get("pending_files", {}).items()},
         ),
         main_set_path=data["main_set_path"],
         project_summary=(

@@ -86,6 +86,8 @@ class SnapshotPayload(TypedDict):
     previewUrl: str | None  # where the player streams it from
     externalSampleCount: int  # samples this version used from outside the project folder
     totalSizeBytes: int
+    pendingFileCount: int  # files it could not store yet: stored once they can be read
+    missingFileCount: int  # of those, the ones no longer in the project folder
     updatedAt: str | None  # ISO 8601, UTC: when "Update this version" last replaced its files
     canUndoUpdate: bool  # it was updated and nothing was saved from it since
 
@@ -104,7 +106,8 @@ class WorkingStatusPayload(TypedDict):
     changedFileCount: int
     hasTrackedChanges: bool  # False: only the set saved again, nothing the app tracks changed
     externalSampleCount: int  # samples the set uses from outside the project folder
-    blockedFile: str | None  # a file another program holds open: changes could not be checked
+    filesInUse: list[str]  # files another program holds open: a snapshot stores them later
+    completedVersions: list[str]  # labels of versions whose pending files were just stored
 
 
 class DawPayload(TypedDict):
@@ -155,6 +158,7 @@ class RestoredPayload(TypedDict):
     restoredLabel: str
     # Automatic snapshot of changes not in a snapshot yet, taken right before restoring, if any.
     safetySnapshotLabel: str | None
+    missingFiles: list[str]  # pending files of the version that are not in the folder
     project: ProjectPayload
 
 
@@ -164,6 +168,7 @@ class CopiedPayload(TypedDict):
     label: str
     folder: str
     mainSetPath: str | None  # the copied set, to open in the project's DAW
+    missingFiles: list[str]  # pending files of the version: not in the copy
 
 
 class ExternalSamplePayload(TypedDict):
