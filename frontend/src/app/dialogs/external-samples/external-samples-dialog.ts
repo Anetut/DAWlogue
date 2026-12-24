@@ -2,7 +2,7 @@ import { ChangeDetectionStrategy, Component, computed, input, output } from "@an
 
 import type { ExternalSamplePayload } from "../../backend/models/external-sample-payload";
 import { ModalDialog } from "../../shared/modal-dialog/modal-dialog";
-import { FormatUtils } from "../../shared/utils/format.utils";
+import { Texts } from "../../shared/texts/texts";
 
 /** Which samples live outside the project, why that matters, and how to bring them in. */
 @Component({
@@ -16,8 +16,8 @@ export class ExternalSamplesDialog {
   readonly samples = input.required<ExternalSamplePayload[]>();
   readonly closed = output();
 
-  protected readonly title = computed(
-    () => `${FormatUtils.pluralize(this.samples().length, "sample")} outside the project`,
+  protected readonly title = computed(() =>
+    Texts.current.header.samplesOutside(this.samples().length),
   );
   protected readonly missingCount = computed(
     () => this.samples().filter((sample) => sample.isMissing).length,

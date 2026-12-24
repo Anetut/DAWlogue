@@ -21,6 +21,7 @@ from dawlogue.storage.records.record_versions import (
     JsonObject,
     upgrade_to_current,
 )
+from dawlogue.texts import texts
 
 
 def snapshot_to_json(snapshot: Snapshot) -> JsonObject:
@@ -48,7 +49,7 @@ def snapshot_from_json(record: JsonObject) -> Snapshot:
     are optional.
     """
     if not isinstance(record, dict):
-        raise HistoryStoreError("A snapshot record is damaged: not a JSON object")
+        raise HistoryStoreError(texts().history_format.snapshot_record_not_an_object)
     data = upgrade_to_current(record, SNAPSHOT_RECORD_UPGRADES)
     try:
         content = _content_from_json(data)
@@ -70,7 +71,7 @@ def snapshot_from_json(record: JsonObject) -> Snapshot:
             previous_content=_content_from_json(previous) if previous else None,
         )
     except (KeyError, TypeError, ValueError) as error:
-        raise HistoryStoreError(f"A snapshot record is damaged: {error!r}") from error
+        raise HistoryStoreError(texts().history_format.snapshot_record_damaged(error)) from error
 
 
 def _content_of(snapshot: Snapshot) -> SnapshotContent:

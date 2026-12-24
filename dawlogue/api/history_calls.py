@@ -58,6 +58,7 @@ from dawlogue.services.update_version_service import (
     update_head,
     why_head_cannot_be_updated,
 )
+from dawlogue.texts import texts
 
 
 class HistoryCalls(FrontendApiBase):
@@ -178,7 +179,7 @@ class HistoryCalls(FrontendApiBase):
     def move_unused_audio_to_trash(self, paths: list[str]) -> MovedAudioPayload:
         """Move the chosen files (if still unused) to the Recycle Bin."""
         if self._shell is None:
-            raise DawlogueError("Moving files to the Recycle Bin is not available in this setup.")
+            raise DawlogueError(texts().app.recycle_bin_unavailable)
         moved = move_unused_audio_to_trash(
             self._session.repository, paths, self._shell.move_to_trash
         )
@@ -193,7 +194,7 @@ class HistoryCalls(FrontendApiBase):
     def delete_project_history(self) -> list[RecentProjectPayload]:
         """Close the project and move its history to the Recycle Bin; the recent projects left."""
         if self._shell is None:
-            raise DawlogueError("Deleting a project's history is not available in this setup.")
+            raise DawlogueError(texts().app.history_removal_unavailable)
         delete_project_history(self._session, self._shell.move_to_trash)
         return serialize_recent_projects(self._session.recent_projects())
 

@@ -1,3 +1,5 @@
+import { Texts } from "../texts/texts";
+
 /** Human-friendly formatting of dates, sizes and counts. */
 export class FormatUtils {
   private static readonly MINUTE_MS = 60_000;
@@ -8,16 +10,17 @@ export class FormatUtils {
   /** "just now", "15 min ago", "yesterday", "3 days ago", then the date. */
   static formatRelativeTime(isoDate: string, now: number = Date.now()): string {
     const elapsedMs = now - new Date(isoDate).getTime();
-    if (elapsedMs < FormatUtils.MINUTE_MS) return "just now";
+    const common = Texts.current.common;
+    if (elapsedMs < FormatUtils.MINUTE_MS) return common.justNow;
     if (elapsedMs < FormatUtils.HOUR_MS) {
-      return `${Math.floor(elapsedMs / FormatUtils.MINUTE_MS)} min ago`;
+      return common.minutesAgo(Math.floor(elapsedMs / FormatUtils.MINUTE_MS));
     }
     if (elapsedMs < FormatUtils.DAY_MS) {
-      return `${Math.floor(elapsedMs / FormatUtils.HOUR_MS)} h ago`;
+      return common.hoursAgo(Math.floor(elapsedMs / FormatUtils.HOUR_MS));
     }
-    if (elapsedMs < 2 * FormatUtils.DAY_MS) return "yesterday";
+    if (elapsedMs < 2 * FormatUtils.DAY_MS) return common.yesterday;
     if (elapsedMs < 7 * FormatUtils.DAY_MS) {
-      return `${Math.floor(elapsedMs / FormatUtils.DAY_MS)} days ago`;
+      return common.daysAgo(Math.floor(elapsedMs / FormatUtils.DAY_MS));
     }
     return new Date(isoDate).toLocaleDateString(undefined, { dateStyle: "medium" });
   }
@@ -51,10 +54,5 @@ export class FormatUtils {
   /** "D:\Music\Song Project" or "/Music/Song Project/" → "Song Project". */
   static folderName(path: string): string {
     return path.split(/[\\/]/).filter(Boolean).at(-1) ?? path;
-  }
-
-  /** 1 → "1 file", 2 → "2 files". */
-  static pluralize(count: number, noun: string): string {
-    return `${count} ${noun}${count === 1 ? "" : "s"}`;
   }
 }

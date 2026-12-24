@@ -6,6 +6,7 @@ import { DialogState } from "../../shared/dialog-state/dialog-state";
 import { ToastService } from "../../shared/toasts/toast.service";
 import { ErrorUtils } from "../../shared/utils/error.utils";
 import type { RenameBranchDialogState } from "./models/rename-branch-dialog-state";
+import { Texts } from "../../shared/texts/texts";
 
 /** The "Rename branch" flow: name it, save, and show the new name everywhere. */
 @Injectable({ providedIn: "root" })
@@ -39,7 +40,7 @@ export class RenameBranchDialogService {
       this.store.setProject(project);
       this.dialog.close();
       const newName = project.branches.find((branch) => branch.id === state.branchId)?.name;
-      if (newName) this.toasts.show(`Branch renamed to ${newName}`, "success");
+      if (newName) this.toasts.show(Texts.current.project.branchRenamed(newName), "success");
     } catch (error) {
       this.dialog.update({ isSaving: false, errorMessage: ErrorUtils.messageOf(error) });
     }

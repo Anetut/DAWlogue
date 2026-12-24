@@ -12,6 +12,7 @@ from dawlogue.errors import (
 from dawlogue.services.project.project_repository import ProjectRepository
 from dawlogue.storage.app_settings_file import AppSettingsFile, default_app_settings_path
 from dawlogue.storage.files.project_lock import ProjectLock
+from dawlogue.texts import texts
 
 
 @dataclass(frozen=True, slots=True)
@@ -34,7 +35,7 @@ class AppSession:
     @property
     def repository(self) -> ProjectRepository:
         if self._repository is None:
-            raise ProjectNotOpenError("Open a project folder first.")
+            raise ProjectNotOpenError(texts().project.open_folder_first)
         return self._repository
 
     @property
@@ -56,8 +57,7 @@ class AppSession:
     def open_recent_project(self, project_folder: Path) -> ProjectRepository:
         if not project_folder.is_dir():
             raise NotADawProjectError(
-                f"'{project_folder.name}' is no longer in {project_folder.parent}. It may have "
-                "been moved, renamed or deleted, or its drive is not connected."
+                texts().project.folder_gone(project_folder.name, str(project_folder.parent))
             )
         return self.open_project(project_folder)
 

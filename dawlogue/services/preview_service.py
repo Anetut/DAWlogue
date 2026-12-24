@@ -8,15 +8,16 @@ from dawlogue.constants import PREVIEW_AUDIO_SUFFIXES
 from dawlogue.core.models.snapshot import PreviewAttachment, Snapshot
 from dawlogue.errors import PreviewError
 from dawlogue.services.project.project_repository import ProjectRepository
+from dawlogue.texts import texts
 
 
 def attach_preview(repository: ProjectRepository, snapshot_id: str, audio_file: Path) -> Snapshot:
     """Store a copy of the audio file and link it to the snapshot (replacing any previous one)."""
     snapshot = repository.get_snapshot(snapshot_id)
     if audio_file.suffix.lower() not in PREVIEW_AUDIO_SUFFIXES:
-        raise PreviewError(f"'{audio_file.name}' is not an audio file the app can play.")
+        raise PreviewError(texts().previews.not_playable(audio_file.name))
     if not audio_file.is_file():
-        raise PreviewError(f"The audio file '{audio_file.name}' no longer exists.")
+        raise PreviewError(texts().previews.audio_file_gone(audio_file.name))
     entry = repository.store.blobs.store_file(audio_file)
     updated = dataclasses.replace(
         snapshot, preview=PreviewAttachment(blob_hash=entry.blob_hash, file_name=audio_file.name)
@@ -29,7 +30,7 @@ def remove_preview(repository: ProjectRepository, snapshot_id: str) -> Snapshot:
     """Unlink the preview from the snapshot. The version's files are not touched."""
     snapshot = repository.get_snapshot(snapshot_id)
     if snapshot.preview is None:
-        raise PreviewError("This snapshot has no audio preview.")
+        raise PreviewError(texts().previews.no_preview)
     updated = dataclasses.replace(snapshot, preview=None)
     repository.update_snapshot_metadata(updated)
     return updated
@@ -39,7 +40,7 @@ def get_preview_file(repository: ProjectRepository, snapshot_id: str) -> tuple[P
     """Where the preview's bytes are stored, plus its original file name (for the audio type)."""
     preview = repository.get_snapshot(snapshot_id).preview
     if preview is None:
-        raise PreviewError("This snapshot has no audio preview.")
+        raise PreviewError(texts().previews.no_preview)
     return repository.store.blobs.blob_path(preview.blob_hash), preview.file_name
 
 
@@ -49,6 +50,4 @@ def save_preview_copy(repository: ProjectRepository, snapshot_id: str, target: P
     try:
         shutil.copyfile(stored_path, target)
     except OSError as error:
-        raise PreviewError(
-            f"Could not save the audio file to '{target}': {error.strerror}"
-        ) from error
+        raise PreviewError(texts().previews.save_failed(str(target), error.strerror)) from error

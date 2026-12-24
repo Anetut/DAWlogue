@@ -11,6 +11,7 @@ from typing import BinaryIO
 
 from dawlogue.constants import PROJECT_LOCK_FILE_NAME
 from dawlogue.errors import ProjectInUseError
+from dawlogue.texts import texts
 
 # Imported up front, not when locking: the lock is also released from __del__, which can run
 # while Python shuts down, when importing no longer works.
@@ -35,8 +36,7 @@ class ProjectLock:
         except OSError as error:
             lock_file.close()
             raise ProjectInUseError(
-                f"'{history_folder.parent.name}' is already open in another DAWlogue window. "
-                "Close it there, or switch to that window."
+                texts().project.open_in_another_window(history_folder.parent.name)
             ) from error
         return cls(lock_file)
 

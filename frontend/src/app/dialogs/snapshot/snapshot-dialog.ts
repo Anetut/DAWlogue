@@ -16,6 +16,7 @@ import { FormatUtils } from "../../shared/utils/format.utils";
 import { KeyboardUtils } from "../../shared/utils/keyboard.utils";
 import type { SnapshotDialogState } from "./models/snapshot-dialog-state";
 import type { SnapshotDraft } from "./models/snapshot-draft";
+import { Texts } from "../../shared/texts/texts";
 
 /** "Save snapshot": a version name (prefilled with the suggestion) and an optional note. */
 @Component({
@@ -38,14 +39,14 @@ export class SnapshotDialog {
   protected readonly maximumLabelLength = SnapshotDialog.MAXIMUM_LABEL_LENGTH;
   protected readonly changesHeading = computed(() => {
     const headLabel = this.state().headLabel;
-    return headLabel ? `Changes since ${headLabel}` : "What will be saved";
+    const texts = Texts.current.snapshotDialog;
+    return headLabel ? texts.changesSince(headLabel) : texts.whatWillBeSaved;
   });
   /** Said once there is a lot, so the dialog does not nag about a few stray takes. */
   protected readonly unusedAudioHint = computed(() => {
     const bytes = this.state().unusedAudioBytes;
     return bytes >= SnapshotDialog.UNUSED_AUDIO_HINT_BYTES
-      ? `${FormatUtils.formatBytes(bytes)} of audio in the project folder is not used by any set. ` +
-          "Review it from Project › Unused audio…"
+      ? Texts.current.snapshotDialog.unusedAudioHint(FormatUtils.formatBytes(bytes))
       : null;
   });
 
@@ -54,15 +55,14 @@ export class SnapshotDialog {
     () => this.state().headLabel !== null && this.state().isModified,
   );
   protected readonly confirmLabel = computed(() =>
-    this.state().isUpdate ? `Update ${this.state().headLabel}` : "Save snapshot",
+    this.state().isUpdate
+      ? Texts.current.snapshotDialog.updateVersion(this.state().headLabel ?? "")
+      : Texts.current.snapshotDialog.saveSnapshot,
   );
 
   /** Later snapshots copy only new files and are quick; the first copies the whole project. */
   protected readonly busyMessage = computed(() =>
-    this.state().headLabel === null
-      ? "The first snapshot copies the whole project into the history. For a big project " +
-        "this can take a minute."
-      : null,
+    this.state().headLabel === null ? Texts.current.snapshotDialog.firstSnapshotTakesLong : null,
   );
   private readonly labelInput = viewChild.required<ElementRef<HTMLInputElement>>("labelInput");
   private readonly noteInput = viewChild.required<ElementRef<HTMLTextAreaElement>>("noteInput");

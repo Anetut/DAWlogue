@@ -7,6 +7,7 @@ from dawlogue.core.models.repository_state import RepositoryState
 from dawlogue.errors import HistoryStoreError
 from dawlogue.storage.files.json_files import read_json_file, write_json_atomically
 from dawlogue.storage.records.record_versions import STATE_FILE_UPGRADES, upgrade_to_current
+from dawlogue.texts import texts
 
 
 class RepositoryStateFile:
@@ -24,7 +25,7 @@ class RepositoryStateFile:
             return RepositoryState()
         data = read_json_file(self._path)
         if not isinstance(data, dict):
-            raise HistoryStoreError("The history state file is damaged: not a JSON object")
+            raise HistoryStoreError(texts().history_format.state_file_not_an_object)
         data = upgrade_to_current(data, STATE_FILE_UPGRADES)
         try:
             return RepositoryState(
@@ -34,7 +35,7 @@ class RepositoryStateFile:
                 continues_at=data.get("continues_at", {}),
             )
         except (KeyError, TypeError) as error:
-            raise HistoryStoreError(f"The history state file is damaged: {error!r}") from error
+            raise HistoryStoreError(texts().history_format.state_file_damaged(error)) from error
 
     def save(self, state: RepositoryState) -> None:
         write_json_atomically(

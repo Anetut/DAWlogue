@@ -7,10 +7,10 @@ import { ProjectUtils } from "../project/utils/project.utils";
 import { Icon } from "../shared/icon/icon";
 import { MenuButton } from "../shared/menu-button/menu-button";
 import type { MenuItem } from "../shared/menu-button/models/menu-item";
-import { FormatUtils } from "../shared/utils/format.utils";
 import { KeyboardUtils } from "../shared/utils/keyboard.utils";
 import type { WorkingStatusBadge } from "./models/working-status-badge";
 import { ProjectSwitcherUtils } from "./utils/project-switcher.utils";
+import { Texts } from "../shared/texts/texts";
 
 /**
  * Top bar: app name, the project (click it to switch to a recent one), where the working project
@@ -62,28 +62,24 @@ export class HeaderBar {
   private static readonly PROJECT_ITEMS: MenuItem[] = [
     {
       id: HeaderBar.CLEAN_UP_ITEM_ID,
-      label: "Clean up history…",
+      ...Texts.current.header.cleanUp,
       icon: "clean-up",
-      hint: "Delete versions you no longer need, to free disk space",
     },
     {
       id: HeaderBar.UNUSED_AUDIO_ITEM_ID,
-      label: "Unused audio…",
+      ...Texts.current.header.unusedAudio,
       icon: "file-audio",
-      hint: "Audio files no set uses, such as clips left behind by Consolidate: to the Recycle Bin",
     },
     {
       id: HeaderBar.CLOSE_PROJECT_ITEM_ID,
-      label: "Close project",
+      ...Texts.current.header.closeProject,
       icon: "close-project",
-      hint: "Back to the start screen; nothing on disk changes",
       hasDividerBefore: true,
     },
     {
       id: HeaderBar.DELETE_HISTORY_ITEM_ID,
-      label: "Delete project history…",
+      ...Texts.current.header.deleteHistory,
       icon: "delete",
-      hint: "Stop keeping versions of this project: its history goes to the Recycle Bin",
       isDangerous: true,
     },
   ];
@@ -91,28 +87,24 @@ export class HeaderBar {
   private static readonly HELP_ITEMS: MenuItem[] = [
     {
       id: HeaderBar.USER_GUIDE_ITEM_ID,
-      label: "How to use DAWlogue",
+      ...Texts.current.header.userGuide,
       icon: "user-guide",
-      hint: "The user guide, step by step",
     },
     {
       id: HeaderBar.LICENSE_ITEM_ID,
-      label: "License and privacy",
+      ...Texts.current.header.licenseAndPrivacy,
       icon: "license",
-      hint: "What you may do with the app, and what it stores",
     },
     {
       id: HeaderBar.LOG_FOLDER_ITEM_ID,
-      label: "Open log folder",
+      ...Texts.current.header.logFolder,
       icon: "log-folder",
-      hint: "What the app did, to look at when something went wrong",
       hasDividerBefore: true,
     },
     {
       id: HeaderBar.REPORT_PROBLEM_ITEM_ID,
-      label: "Report a problem…",
+      ...Texts.current.header.reportProblem,
       icon: "report-problem",
-      hint: "Email what went wrong, with the logs and screenshots",
     },
   ];
 
@@ -134,19 +126,17 @@ export class HeaderBar {
     if (!project || files.length === 0) return null;
     const daw = project.daw.shortName;
     const shown = files.slice(0, HeaderBar.NAMED_FILES_IN_USE).join(", ");
-    const more = files.length > HeaderBar.NAMED_FILES_IN_USE ? " and more" : "";
+    const hasMore = files.length > HeaderBar.NAMED_FILES_IN_USE;
+    const header = Texts.current.header;
     return {
-      text: `${FormatUtils.pluralize(files.length, "file")} in use`,
-      details:
-        `${daw} has ${shown}${more} open (it keeps new recordings and consolidated clips open ` +
-        "until the set is closed), so the app can't read them yet. You can still save " +
-        `snapshots: these files are added by themselves once ${daw} lets go of them.`,
+      text: header.filesInUse(files.length),
+      details: header.filesInUseDetails(daw, shown, hasMore),
     };
   });
 
   protected readonly externalSamplesText = computed(() => {
     const count = this.project()?.status.externalSampleCount ?? 0;
-    return count > 0 ? `${FormatUtils.pluralize(count, "sample")} outside the project` : null;
+    return count > 0 ? Texts.current.header.samplesOutside(count) : null;
   });
 
   protected readonly statusBadge = computed((): WorkingStatusBadge | null => {
@@ -155,42 +145,38 @@ export class HeaderBar {
     const { headSnapshotId, isModified, changedFileCount, hasTrackedChanges } = project.status;
     const head = ProjectUtils.findSnapshot(project, headSnapshotId);
     const note = HeaderBar.diskOnlyNote(project.daw.shortName);
-    if (!head) return { text: "No snapshots yet", isModified: true, details: note };
+    const header = Texts.current.header;
+    if (!head) return { text: header.noSnapshotsYet, isModified: true, details: note };
     if (!isModified) {
-      return { text: `On ${head.label} · nothing changed on disk`, isModified, details: note };
+      return { text: header.nothingChangedSince(head.label), isModified, details: note };
     }
     if (!hasTrackedChanges) {
       return {
-        text: `On ${head.label} · saved again, nothing tracked changed`,
+        text: header.savedAgain(head.label),
         isModified: false,
-        details:
-          `The set was saved again in ${project.daw.shortName}, but nothing the app tracks changed ` +
-          `since ${head.label}. It also stores things like the selection and playhead position. ${note}`,
+        details: header.savedAgainDetails(project.daw.shortName, head.label, note),
       };
     }
-    const changedFiles = FormatUtils.pluralize(changedFileCount, "file");
+    const changedFiles = Texts.current.common.files(changedFileCount);
     return {
-      text: `Modified on disk since ${head.label}`,
+      text: header.modifiedSince(head.label),
       isModified,
-      details: `${changedFiles} changed since ${head.label}. ${note}`,
+      details: header.modifiedDetails(changedFiles, head.label, note),
     };
   });
 
   /** Named like the system's own file manager, so it reads as the familiar action. */
   private showFolderItem(): MenuItem {
+    const header = Texts.current.header;
     return {
       id: HeaderBar.SHOW_FOLDER_ITEM_ID,
-      label: `Show in ${this.appInfo()?.fileManagerName ?? "file manager"}`,
+      ...header.showIn(this.appInfo()?.fileManagerName ?? header.fileManagerFallbackName),
       icon: "folder-open",
-      hint: "Open the project folder, with its sets, samples and recordings",
     };
   }
 
   private static diskOnlyNote(dawShortName: string): string {
-    return (
-      `Only what is saved to disk counts: changes you have not saved in ${dawShortName} ` +
-      `(${KeyboardUtils.saveShortcut()}) are not detected.`
-    );
+    return Texts.current.header.onlyWhatIsSavedCounts(dawShortName, KeyboardUtils.saveShortcut());
   }
 
   protected onSwitcherItem(itemId: string): void {

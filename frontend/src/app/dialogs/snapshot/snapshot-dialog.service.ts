@@ -6,9 +6,9 @@ import { ProjectStore } from "../../project/project.store";
 import { DialogState } from "../../shared/dialog-state/dialog-state";
 import { ToastService } from "../../shared/toasts/toast.service";
 import { ErrorUtils } from "../../shared/utils/error.utils";
-import { FormatUtils } from "../../shared/utils/format.utils";
 import type { SnapshotDialogState } from "./models/snapshot-dialog-state";
 import type { SnapshotDraft } from "./models/snapshot-draft";
+import { Texts } from "../../shared/texts/texts";
 
 /**
  * The "Save snapshot" flow: open the dialog with a suggested name and what changed, save, and
@@ -70,7 +70,8 @@ export class SnapshotDialogService {
       this.store.setProject(created.project, created.snapshotId);
       this.dialog.close();
       const label = state.isUpdate ? (state.headLabel ?? "") : draft.label.trim();
-      this.toasts.show(state.isUpdate ? `Updated ${label}` : `Saved ${label}`, "success");
+      const texts = Texts.current.snapshotDialog;
+      this.toasts.show(state.isUpdate ? texts.updated(label) : texts.saved(label), "success");
       this.warnAboutExternalSamples(created.externalSamplePaths);
       this.explainPendingFiles(created.project, created.snapshotId);
     } catch (error) {
@@ -86,21 +87,11 @@ export class SnapshotDialogService {
     const pending = project.snapshots.find((item) => item.id === snapshotId)?.pendingFileCount ?? 0;
     if (pending === 0) return;
     const daw = project.daw.shortName;
-    this.toasts.show(
-      `${FormatUtils.pluralize(pending, "file")} ${pending === 1 ? "is" : "are"} still open in ` +
-        `${daw} and will be added by themselves once ${daw} lets go of them (when you close or ` +
-        "switch the set). Nothing to do now.",
-      "info",
-    );
+    this.toasts.show(Texts.current.snapshotDialog.pendingFiles(pending, daw), "info");
   }
 
   private warnAboutExternalSamples(samplePaths: string[]): void {
     if (samplePaths.length === 0) return;
-    this.toasts.show(
-      `${FormatUtils.pluralize(samplePaths.length, "sample")} used by this set live outside the ` +
-        "project folder and were not saved. Use File › Collect All and Save in Ableton to " +
-        "include them.",
-      "warning",
-    );
+    this.toasts.show(Texts.current.snapshotDialog.samplesNotSaved(samplePaths.length), "warning");
   }
 }

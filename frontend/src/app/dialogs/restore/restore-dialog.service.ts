@@ -8,6 +8,7 @@ import { DialogState } from "../../shared/dialog-state/dialog-state";
 import { ToastService } from "../../shared/toasts/toast.service";
 import { ErrorUtils } from "../../shared/utils/error.utils";
 import type { RestoreDialogState } from "./models/restore-dialog-state";
+import { Texts } from "../../shared/texts/texts";
 
 /**
  * The "Restore" flow: confirm, put the version back into the project folder, then offer to open
@@ -78,9 +79,6 @@ export class RestoreDialogService {
 
   /** Files the version never got to store, because they were deleted while still held open. */
   static missingMessage(files: string[]): string {
-    return (
-      `Not restored: ${files.join(", ")}. The version was saved while the music program had ` +
-      "it open, and it was deleted before it could be stored."
-    );
+    return Texts.current.restoreDialog.notRestored(files);
   }
 }

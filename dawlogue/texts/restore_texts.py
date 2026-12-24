@@ -1,0 +1,37 @@
+"""Texts about restoring a version and opening it as a copy."""
+
+
+class RestoreTexts:
+    def folder_not_empty(self, folder: str) -> str:
+        return f"'{folder}' is not empty. Choose an empty folder."
+
+    def copy_failed(self, error: object) -> str:
+        return f"Could not write the copy: {error}"
+
+    def files_in_use(self, named_files: str, daw_name: str) -> str:
+        """`named_files`: "'a.wav', 'b.wav'" or with `more_files` after it."""
+        return (
+            f"Nothing was changed: {named_files} can't be changed right now, because another "
+            f"program has them open (or they are read-only). Close the set in {daw_name}, then "
+            "restore again."
+        )
+
+    def more_files(self, count: int) -> str:
+        """Follows the files named in a message: "'a.wav', 'b.wav' and 3 more"."""
+        return f" and {count} more"
+
+    def changes_are_safe_in(self, label: str) -> str:
+        """Added to a failed restore's message: where the unsnapshotted changes went first."""
+        return f" Changes that were not in a snapshot are safe in {label}."
+
+    def write_failed(self, reason: str | None, file_name: str | None, daw_name: str) -> str:
+        return (
+            f"Restoring stopped because a file could not be written ({reason}: {file_name}). "
+            f"Close the set in {daw_name} and try again."
+        )
+
+    # A copy's folder name when the version's label has nothing a folder name can use.
+    copy_folder_fallback_name = "Restored project"
+
+    def too_many_copies(self, name: str, parent_folder: str) -> str:
+        return f"Too many copies named '{name}' in '{parent_folder}'."

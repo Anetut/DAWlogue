@@ -8,6 +8,7 @@ import sys
 from pathlib import Path
 
 from dawlogue.errors import DawlogueError
+from dawlogue.texts import texts
 
 # Defined on Windows only: type checkers on other systems then skip the Windows API it uses.
 if sys.platform == "win32":
@@ -43,9 +44,9 @@ if sys.platform == "win32":
         )
         result = ctypes.windll.shell32.SHFileOperationW(ctypes.byref(operation))
         if operation.fAnyOperationsAborted:
-            raise DawlogueError(f"Nothing was deleted: moving '{path.name}' was cancelled.")
+            raise DawlogueError(texts().files.move_to_trash_cancelled(path.name))
         if result != 0:
-            raise _cannot_move(path, "the Recycle Bin")
+            raise _cannot_move(path, texts().files.recycle_bin)
 
 
 def move_to_trash(path: Path) -> None:
@@ -53,9 +54,11 @@ def move_to_trash(path: Path) -> None:
     if sys.platform == "win32":
         _move_to_recycle_bin(path)
     elif sys.platform == "darwin":
-        _run_or_explain(["osascript", "-e", _finder_delete_script(path)], path, "the Trash")
+        _run_or_explain(
+            ["osascript", "-e", _finder_delete_script(path)], path, texts().files.mac_trash
+        )
     else:
-        _run_or_explain(["gio", "trash", str(path)], path, "the trash")
+        _run_or_explain(["gio", "trash", str(path)], path, texts().files.linux_trash)
 
 
 def _finder_delete_script(path: Path) -> str:
@@ -71,7 +74,4 @@ def _run_or_explain(command: list[str], path: Path, trash_name: str) -> None:
 
 
 def _cannot_move(path: Path, trash_name: str) -> DawlogueError:
-    return DawlogueError(
-        f"Nothing was deleted: '{path.name}' could not be moved to {trash_name}. A file in it "
-        "may be in use; close other programs that use the project and try again."
-    )
+    return DawlogueError(texts().files.cannot_move_to_trash(path.name, trash_name))

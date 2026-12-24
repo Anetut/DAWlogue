@@ -7,6 +7,7 @@ import { DialogState } from "../../shared/dialog-state/dialog-state";
 import { ToastService } from "../../shared/toasts/toast.service";
 import { ErrorUtils } from "../../shared/utils/error.utils";
 import type { CopyDialogState } from "./models/copy-dialog-state";
+import { Texts } from "../../shared/texts/texts";
 
 /**
  * "Open as copy": Python asks where to put it and writes the version into a new folder; this
@@ -33,11 +34,7 @@ export class CopyDialogService {
       if (!copied || !project) return; // the folder choice was cancelled
       const { missingFiles, ...copy } = copied;
       if (missingFiles.length > 0) {
-        this.toasts.show(
-          "Not in the copy, because the music program still has them open: " +
-            `${missingFiles.join(", ")}. They are in the project folder.`,
-          "warning",
-        );
+        this.toasts.show(Texts.current.restoreDialog.notInCopy(missingFiles), "warning");
       }
       this.dialog.open({
         ...copy,
@@ -55,7 +52,7 @@ export class CopyDialogService {
     const state = this.state();
     if (!state || state.isBusy) return;
     if (!state.mainSetPath) {
-      this.dialog.update({ errorMessage: `${state.label} has no set to open.` });
+      this.dialog.update({ errorMessage: Texts.current.restoreDialog.noSetToOpen(state.label) });
       return;
     }
     this.dialog.update({ isBusy: true, errorMessage: null });

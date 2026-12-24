@@ -7,6 +7,7 @@ import { ToastService } from "../../shared/toasts/toast.service";
 import { ErrorUtils } from "../../shared/utils/error.utils";
 import { FormatUtils } from "../../shared/utils/format.utils";
 import type { CleanupDialogState } from "./models/cleanup-dialog-state";
+import { Texts } from "../../shared/texts/texts";
 
 /**
  * The "Clean up history" flow: show how much space unused stored files take, then remove them.
@@ -44,8 +45,10 @@ export class CleanupDialogService {
       const result = await this.store.whileBusy(() => this.backend.cleanUpHistory());
       this.dialog.close();
       this.toasts.show(
-        `Freed ${FormatUtils.formatBytes(result.freedBytes)} ` +
-          `(${FormatUtils.pluralize(result.removedFileCount, "unused file")} removed)`,
+        Texts.current.cleanupDialog.freed(
+          FormatUtils.formatBytes(result.freedBytes),
+          result.removedFileCount,
+        ),
         "success",
       );
     } catch (error) {

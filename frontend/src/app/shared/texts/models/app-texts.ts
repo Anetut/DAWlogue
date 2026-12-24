@@ -1,0 +1,22 @@
+import type { CleanupDialogTexts } from "./cleanup-dialog-texts";
+import type { CommonTexts } from "./common-texts";
+import type { DetailsTexts } from "./details-texts";
+import type { HeaderTexts } from "./header-texts";
+import type { ProblemReportTexts } from "./problem-report-texts";
+import type { ProjectFilesDialogTexts } from "./project-files-dialog-texts";
+import type { ProjectTexts } from "./project-texts";
+import type { RestoreDialogTexts } from "./restore-dialog-texts";
+import type { SnapshotDialogTexts } from "./snapshot-dialog-texts";
+
+/** Every text the window builds in code, by area. A translation fills each one. */
+export interface AppTexts {
+  common: CommonTexts;
+  project: ProjectTexts;
+  header: HeaderTexts;
+  details: DetailsTexts;
+  snapshotDialog: SnapshotDialogTexts;
+  restoreDialog: RestoreDialogTexts;
+  cleanupDialog: CleanupDialogTexts;
+  projectFilesDialog: ProjectFilesDialogTexts;
+  problemReport: ProblemReportTexts;
+}

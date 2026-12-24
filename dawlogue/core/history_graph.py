@@ -13,8 +13,7 @@ from dawlogue.core.models.branch import Branch
 from dawlogue.core.models.graph_node import GraphNode
 from dawlogue.core.models.snapshot import Snapshot
 from dawlogue.errors import SnapshotNotFoundError
-
-MAIN_BRANCH_DEFAULT_NAME = "main"
+from dawlogue.texts import texts
 
 
 class HistoryGraph:
@@ -50,7 +49,7 @@ class HistoryGraph:
         try:
             return self._snapshots_by_id[snapshot_id]
         except KeyError:
-            raise SnapshotNotFoundError(f"Snapshot {snapshot_id} does not exist.") from None
+            raise SnapshotNotFoundError(texts().history.snapshot_not_found(snapshot_id)) from None
 
     def branch_of(self, snapshot_id: str) -> Branch:
         self.get_snapshot(snapshot_id)
@@ -126,8 +125,8 @@ class HistoryGraph:
     def _default_branch_name(self, branch_id: str) -> str:
         parent_id = self._snapshots_by_id[branch_id].parent_id
         if parent_id is None or parent_id not in self._snapshots_by_id:
-            return MAIN_BRANCH_DEFAULT_NAME
-        return f"branch from {self._snapshots_by_id[parent_id].label}"
+            return texts().history.main_branch_name
+        return texts().history.branch_from(self._snapshots_by_id[parent_id].label)
 
     def _assign_lanes(self, row_by_id: Mapping[str, int]) -> dict[str, int]:
         """Greedy interval packing: a branch occupies its lane from its fork point to its tip.

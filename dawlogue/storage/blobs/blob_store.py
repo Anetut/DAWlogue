@@ -13,6 +13,7 @@ from dawlogue.core.models.file_manifest import FileEntry
 from dawlogue.errors import HistoryStoreError
 from dawlogue.storage.blobs.file_hashing import hash_file
 from dawlogue.storage.files.atomic_write import copy_file_atomically
+from dawlogue.texts import texts
 
 _HASH_PREFIX_LENGTH = 2
 _HASH_LENGTH = 64  # SHA-256 in hex
@@ -97,7 +98,7 @@ class BlobStore:
     def _existing_blob_path(self, blob_hash: str) -> Path:
         path = self.blob_path(blob_hash)
         if not path.is_file():
-            raise HistoryStoreError(f"Stored file {blob_hash[:12]}… is missing from the history.")
+            raise HistoryStoreError(texts().files.stored_file_missing(blob_hash[:12]))
         return path
 
     def _move_into_place(self, incoming_path: Path, blob_hash: str) -> None:

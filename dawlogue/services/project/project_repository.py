@@ -26,6 +26,7 @@ from dawlogue.errors import (
 )
 from dawlogue.services.project.project_scanner import ScannedFile, scan_project_files
 from dawlogue.storage.history_store import HistoryStore
+from dawlogue.texts import texts
 
 Clock = Callable[[], datetime]
 MAXIMUM_BRANCH_NAME_LENGTH = 60
@@ -56,8 +57,7 @@ class ProjectRepository:
         has_history = (project_folder / HISTORY_STORE_FOLDER_NAME).is_dir()
         if not has_history and find_daw_for_folder(project_folder) is None:
             raise NotADawProjectError(
-                f"No {describe_supported_sets()} found in '{project_folder.name}'. "
-                "Choose the project folder that contains your set."
+                texts().project.no_set_in_folder(describe_supported_sets(), project_folder.name)
             )
         return cls(project_folder, HistoryStore.open_or_create(project_folder), clock)
 
@@ -100,9 +100,7 @@ class ProjectRepository:
     def update_snapshot_content(self, snapshot: Snapshot) -> None:
         """Save a version whose files changed ("Update this version"); nothing may follow it."""
         if self.history_graph().children_of(snapshot.snapshot_id):
-            raise HistoryStoreError(
-                f"Versions were saved after {snapshot.label}, so its files can't change."
-            )
+            raise HistoryStoreError(texts().history.versions_saved_after(snapshot.label))
         self.store.snapshot_records.save(snapshot)
         self._snapshots_by_id[snapshot.snapshot_id] = snapshot
 
@@ -188,10 +186,7 @@ def _choose_daw(
     if recorded_daw_id is not None:
         daw = find_daw_by_id(recorded_daw_id)
         if daw is None:
-            raise HistoryStoreError(
-                f"This project is for a music program this version of DAWlogue does not support "
-                f"({recorded_daw_id}). Update the app to open it."
-            )
+            raise HistoryStoreError(texts().project.unsupported_daw(recorded_daw_id))
         _check_folder_belongs_to(project_folder, daw)
         return daw
     daw = find_daw_for_folder(project_folder) or next(
@@ -204,7 +199,9 @@ def _choose_daw(
     )
     if daw is None:
         raise NotADawProjectError(
-            f"No {describe_supported_sets()} found in '{project_folder.name}' or its history."
+            texts().project.no_set_in_folder_or_history(
+                describe_supported_sets(), project_folder.name
+            )
         )
     return daw
 
@@ -217,8 +214,11 @@ def _check_folder_belongs_to(project_folder: Path, daw: DawFormat) -> None:
     if other_daw is None or other_daw == daw or has_sets_of(project_folder, daw):
         return
     raise HistoryStoreError(
-        f"The history in '{project_folder.name}' is for {daw.name}, but the folder holds "
-        f"{other_daw.name} sets ({other_daw.set_file_extension}). Open the {daw.name} project's "
-        f"own folder, or move the {HISTORY_STORE_FOLDER_NAME} folder out of this one to start a "
-        "new history here."
+        texts().project.history_for_another_daw(
+            project_folder.name,
+            daw.name,
+            other_daw.name,
+            other_daw.set_file_extension,
+            HISTORY_STORE_FOLDER_NAME,
+        )
     )

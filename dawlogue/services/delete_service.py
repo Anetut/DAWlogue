@@ -19,6 +19,7 @@ from dawlogue.errors import HistoryStoreError, SnapshotNotFoundError
 from dawlogue.services.cleanup_service import clean_up
 from dawlogue.services.external_samples import find_collected_samples
 from dawlogue.services.project.project_repository import ProjectRepository
+from dawlogue.texts import texts
 
 
 @dataclass(frozen=True, slots=True)
@@ -64,9 +65,11 @@ def delete_version(
 ) -> DeletionResult:
     plan = plan_deletion(repository, snapshot_id)
     if plan.is_current or (with_later_versions and plan.later_include_current):
+        history = texts().history
         raise HistoryStoreError(
-            f"{'That' if plan.is_current else 'One of them'} is the version your project is on, "
-            "so it can't be deleted. Restore another version first."
+            history.current_version_cannot_be_deleted
+            if plan.is_current
+            else history.current_version_among_them
         )
     if with_later_versions:
         doomed = [*_descendants_of(repository, snapshot_id), repository.get_snapshot(snapshot_id)]

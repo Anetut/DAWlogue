@@ -6,6 +6,7 @@ import { DialogState } from "../../shared/dialog-state/dialog-state";
 import { ToastService } from "../../shared/toasts/toast.service";
 import { ErrorUtils } from "../../shared/utils/error.utils";
 import type { ProblemReportDialogState } from "./models/problem-report-dialog-state";
+import { Texts } from "../../shared/texts/texts";
 
 /**
  * The "Report a problem" flow: describe it and add screenshots, save a report zip with the logs
@@ -14,11 +15,7 @@ import type { ProblemReportDialogState } from "./models/problem-report-dialog-st
  */
 @Injectable({ providedIn: "root" })
 export class ProblemReportDialogService {
-  private static readonly SERVICE_NAMES: Record<EmailService, string> = {
-    gmail: "Gmail",
-    outlook: "Outlook.com",
-    "email-program": "Your email program",
-  };
+  private static readonly SERVICE_NAMES = Texts.current.problemReport.emailServiceNames;
 
   private readonly backend = inject(BackendService);
   private readonly toasts = inject(ToastService);
@@ -99,10 +96,10 @@ export class ProblemReportDialogService {
         state.preparedReport?.fileName ?? null,
       );
       if (isOpened) {
-        this.toasts.show(`${name} is opening with the email ready`, "success");
+        this.toasts.show(Texts.current.problemReport.emailOpening(name), "success");
       } else {
         this.dialog.update({
-          errorMessage: `${name} could not be opened. Copy the address and write from wherever you send email.`,
+          errorMessage: Texts.current.problemReport.emailCouldNotOpen(name),
         });
       }
     });
@@ -113,9 +110,9 @@ export class ProblemReportDialogService {
     if (!address) return;
     try {
       await navigator.clipboard.writeText(address);
-      this.toasts.show(`Copied ${address}`, "success");
+      this.toasts.show(Texts.current.problemReport.copied(address), "success");
     } catch {
-      this.toasts.show(`Could not copy. The address is ${address}`, "warning");
+      this.toasts.show(Texts.current.problemReport.copyFailed(address), "warning");
     }
   }
 

@@ -11,6 +11,7 @@ from typing import Any
 
 from dawlogue.constants import HISTORY_SCHEMA_VERSION
 from dawlogue.errors import HistoryFromNewerAppError, HistoryStoreError
+from dawlogue.texts import texts
 
 JsonObject = dict[str, Any]
 Upgrade = Callable[[JsonObject], JsonObject]
@@ -31,12 +32,9 @@ def upgrade_to_current(
     """`data` in the current format. Raises HistoryFromNewerAppError for a newer format."""
     version = data.get("schema_version", _FIRST_VERSION)
     if not isinstance(version, int) or isinstance(version, bool) or version < _FIRST_VERSION:
-        raise HistoryStoreError(f"Unknown history format version: {version!r}")
+        raise HistoryStoreError(texts().history_format.unknown_format_version(version))
     if version > current_version:
-        raise HistoryFromNewerAppError(
-            "This project's history was saved by a newer version of DAWlogue. Update the app "
-            "to open it; nothing in the project was changed."
-        )
+        raise HistoryFromNewerAppError(texts().history_format.from_newer_app)
     while version < current_version:
         data = {**upgrades[version](data), "schema_version": version + 1}
         version += 1

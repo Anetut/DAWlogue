@@ -6,6 +6,7 @@ from typing import BinaryIO
 
 from dawlogue.core.models.file_manifest import FileEntry
 from dawlogue.errors import FileInUseError
+from dawlogue.texts import texts
 
 READ_CHUNK_SIZE_BYTES = 1024 * 1024
 
@@ -34,8 +35,6 @@ def _open_for_reading(path: Path) -> BinaryIO:
         return path.open("rb")
     except PermissionError as error:
         raise FileInUseError(
-            f"'{path.parent.name}/{path.name}' can't be read: another program has it open, often "
-            "the music program right after recording or consolidating. Close the set there (or "
-            "switch to another one), then try again.",
+            texts().files.file_in_use(path.parent.name, path.name),
             path,
         ) from error

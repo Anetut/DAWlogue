@@ -1,0 +1,60 @@
+"""Texts about opening a project folder and its sets."""
+
+
+class ProjectTexts:
+    open_folder_first = "Open a project folder first."
+    no_saved_set_to_open = "There is no saved set to open yet."
+
+    def set_missing(self, set_path: str) -> str:
+        return f"'{set_path}' is missing from the project folder."
+
+    def not_an_existing_set(self, file_name: str, set_file_extension: str) -> str:
+        return f"'{file_name}' is not an existing set ({set_file_extension})."
+
+    def folder_gone(self, folder_name: str, parent_folder: str) -> str:
+        return (
+            f"'{folder_name}' is no longer in {parent_folder}. It may have been moved, renamed or "
+            "deleted, or its drive is not connected."
+        )
+
+    def supported_set(self, daw_name: str, set_file_extension: str) -> str:
+        """One kind of set the app reads: "Ableton Live set (.als)"."""
+        return f"{daw_name} set ({set_file_extension})"
+
+    supported_sets_separator = " or "
+
+    def no_set_in_folder(self, supported_sets: str, folder_name: str) -> str:
+        return (
+            f"No {supported_sets} found in '{folder_name}'. Choose the project folder that "
+            "contains your set."
+        )
+
+    def no_set_in_folder_or_history(self, supported_sets: str, folder_name: str) -> str:
+        return f"No {supported_sets} found in '{folder_name}' or its history."
+
+    def unsupported_daw(self, daw_id: str) -> str:
+        return (
+            "This project is for a music program this version of DAWlogue does not support "
+            f"({daw_id}). Update the app to open it."
+        )
+
+    def history_for_another_daw(
+        self,
+        folder_name: str,
+        daw_name: str,
+        other_daw_name: str,
+        other_set_file_extension: str,
+        history_folder_name: str,
+    ) -> str:
+        return (
+            f"The history in '{folder_name}' is for {daw_name}, but the folder holds "
+            f"{other_daw_name} sets ({other_set_file_extension}). Open the {daw_name} project's "
+            f"own folder, or move the {history_folder_name} folder out of this one to start a new "
+            "history here."
+        )
+
+    def open_in_another_window(self, project_name: str) -> str:
+        return (
+            f"'{project_name}' is already open in another DAWlogue window. Close it there, or "
+            "switch to that window."
+        )

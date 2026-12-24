@@ -4,6 +4,7 @@ import { ChangeList } from "../../shared/change-list/change-list";
 import { MatchingVersionHint } from "../../shared/matching-version-hint/matching-version-hint";
 import { ModalDialog } from "../../shared/modal-dialog/modal-dialog";
 import type { UnsavedChangesDialogState } from "./models/unsaved-changes-dialog-state";
+import { Texts } from "../../shared/texts/texts";
 
 /** "View changes": what changed in the project folder since the current version, read-only. */
 @Component({
@@ -19,6 +20,7 @@ export class UnsavedChangesDialog {
 
   protected readonly heading = computed(() => {
     const headLabel = this.state().headLabel;
-    return headLabel ? `Changes since ${headLabel}` : "Not saved in any snapshot yet";
+    const texts = Texts.current.snapshotDialog;
+    return headLabel ? texts.changesSince(headLabel) : texts.notSavedInAnySnapshot;
   });
 }

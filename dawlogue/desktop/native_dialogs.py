@@ -5,6 +5,7 @@ from pathlib import Path
 import webview
 
 from dawlogue.constants import PREVIEW_AUDIO_SUFFIXES, PROBLEM_REPORT_IMAGE_SUFFIXES
+from dawlogue.texts import texts
 
 
 class PywebviewDialogs:
@@ -23,14 +24,16 @@ class PywebviewDialogs:
     def choose_audio_file(self) -> Path | None:
         patterns = ";".join(f"*{suffix}" for suffix in sorted(PREVIEW_AUDIO_SUFFIXES))
         selection = self._window_for_dialogs().create_file_dialog(
-            webview.FileDialog.OPEN, file_types=(f"Audio files ({patterns})",)
+            webview.FileDialog.OPEN, file_types=(texts().previews.audio_files_filter(patterns),)
         )
         return Path(selection[0]) if selection else None
 
     def choose_image_files(self) -> list[Path]:
         patterns = ";".join(f"*{suffix}" for suffix in sorted(PROBLEM_REPORT_IMAGE_SUFFIXES))
         selection = self._window_for_dialogs().create_file_dialog(
-            webview.FileDialog.OPEN, allow_multiple=True, file_types=(f"Images ({patterns})",)
+            webview.FileDialog.OPEN,
+            allow_multiple=True,
+            file_types=(texts().previews.image_files_filter(patterns),),
         )
         return [Path(path) for path in selection or ()]
 

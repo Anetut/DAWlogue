@@ -8,6 +8,7 @@ import type { NoteEdit } from "../snapshot-details/models/note-edit";
 import { ErrorUtils } from "../shared/utils/error.utils";
 import { FormatUtils } from "../shared/utils/format.utils";
 import { ProjectStore } from "./project.store";
+import { Texts } from "../shared/texts/texts";
 
 /** What the user can do: call Python, update the store, and report problems as toasts. */
 @Injectable({ providedIn: "root" })
@@ -30,7 +31,7 @@ export class ProjectActions {
         this.store.setRecentProjects(recentProjects);
         const lastProject = recentProjects[0];
         if (!lastProject?.isAvailable) return; // nothing to reopen: the welcome screen
-        this.store.setLoadingMessage(`Opening ${lastProject.name}…`);
+        this.store.setLoadingMessage(Texts.current.project.opening(lastProject.name));
         const project = await this.backend.reopenLastProject(); // null when it was closed
         if (project) this.showOpenedProject(project);
         this.store.setRecentProjects(await this.backend.getRecentProjects());
@@ -47,7 +48,7 @@ export class ProjectActions {
       await this.run(async () => {
         const folder = await this.backend.chooseProjectFolder();
         if (!folder) return; // the folder choice was cancelled
-        this.store.setLoadingMessage(`Opening ${FormatUtils.folderName(folder)}…`);
+        this.store.setLoadingMessage(Texts.current.project.opening(FormatUtils.folderName(folder)));
         this.showOpenedProject(await this.backend.openProject(folder));
         this.store.setRecentProjects(await this.backend.getRecentProjects());
       });
@@ -86,7 +87,9 @@ export class ProjectActions {
   /** Switch to a project from the recent list. */
   async openRecentProject(folder: string): Promise<void> {
     const name = this.store.recentProjects().find((project) => project.folder === folder)?.name;
-    this.store.setLoadingMessage(`Opening ${name ?? "project"}…`);
+    this.store.setLoadingMessage(
+      Texts.current.project.opening(name ?? Texts.current.project.projectFallbackName),
+    );
     try {
       await this.run(async () => {
         this.showOpenedProject(await this.backend.openRecentProject(folder));
@@ -111,8 +114,9 @@ export class ProjectActions {
   async openInDaw(): Promise<void> {
     await this.run(async () => {
       await this.daw.openWorkingSet();
-      const dawName = this.store.project()?.daw.name ?? "the music program";
-      this.toasts.show(`Opening the set in ${dawName}…`, "info");
+      const texts = Texts.current.project;
+      const dawName = this.store.project()?.daw.name ?? texts.musicProgramFallbackName;
+      this.toasts.show(texts.openingInDaw(dawName), "info");
     });
   }
 
@@ -123,10 +127,8 @@ export class ProjectActions {
     const branchName = project?.branches.find((branch) => branch.id === snapshot?.branchId)?.name;
     await this.run(async () => {
       this.store.setProject(await this.backend.makeMainBranch(snapshotId));
-      this.toasts.show(
-        `"${branchName ?? "The branch"}" is now the main line. To undo, make the other line main.`,
-        "success",
-      );
+      const texts = Texts.current.project;
+      this.toasts.show(texts.mainLineChanged(branchName ?? texts.branchFallbackName), "success");
     });
   }
 
@@ -135,18 +137,15 @@ export class ProjectActions {
     const label = this.store.project()?.snapshots.find((item) => item.id === snapshotId)?.label;
     await this.run(async () => {
       this.store.setProject(await this.backend.undoVersionUpdate(snapshotId));
-      this.toasts.show(
-        `${label ?? "The version"} has its files from before the update again. Your project ` +
-          "folder was not changed.",
-        "success",
-      );
+      const texts = Texts.current.project;
+      this.toasts.show(texts.updateUndone(label ?? texts.versionFallbackName), "success");
     });
   }
 
   async saveNote(edit: NoteEdit): Promise<void> {
     await this.run(async () => {
       this.store.setProject(await this.backend.updateNote(edit.snapshotId, edit.note));
-      this.toasts.show("Note saved", "success");
+      this.toasts.show(Texts.current.project.noteSaved, "success");
     });
   }
 
@@ -156,21 +155,24 @@ export class ProjectActions {
       if (!project) return; // the file choice was cancelled
       this.store.setProject(project);
       const snapshot = this.store.selectedSnapshot();
-      this.toasts.show(`Preview attached: ${snapshot?.previewFileName ?? "audio"}`, "success");
+      const texts = Texts.current.project;
+      const fileName = snapshot?.previewFileName ?? texts.previewFileFallbackName;
+      this.toasts.show(texts.previewAttached(fileName), "success");
     });
   }
 
   async downloadPreview(snapshotId: string): Promise<void> {
     await this.run(async () => {
       const savedPath = await this.backend.downloadPreview(snapshotId);
-      if (savedPath) this.toasts.show(`Preview downloaded to ${savedPath}`, "success");
+      if (savedPath)
+        this.toasts.show(Texts.current.project.previewDownloaded(savedPath), "success");
     });
   }
 
   async removePreview(snapshotId: string): Promise<void> {
     await this.run(async () => {
       this.store.setProject(await this.backend.removePreview(snapshotId));
-      this.toasts.show("Preview removed", "success");
+      this.toasts.show(Texts.current.project.previewRemoved, "success");
     });
   }
 
@@ -185,7 +187,10 @@ export class ProjectActions {
       if (this.store.project()?.folder !== project.folder || this.store.isBusy()) return;
       if (status.completedVersions.length > 0) {
         this.store.setProject(await this.backend.getProject()); // their pending files are in
-        this.toasts.show(ProjectActions.completedMessage(status.completedVersions), "success");
+        this.toasts.show(
+          Texts.current.project.versionsComplete(status.completedVersions),
+          "success",
+        );
       } else {
         this.store.setWorkingStatus(status);
       }
@@ -196,20 +201,13 @@ export class ProjectActions {
     }
   }
 
-  private static completedMessage(labels: string[]): string {
-    const versions = labels.length === 1 ? `${labels[0]} is` : `${labels.join(", ")} are`;
-    return `${versions} now complete: the files the music program had open are saved.`;
-  }
-
   /** Show a project that was just opened, and say if some of its versions could not be read. */
   private showOpenedProject(project: ProjectPayload): void {
     this.store.setProject(project);
     const unreadable = project.unreadableSnapshotRecords;
     if (unreadable.length === 0) return;
     this.toasts.show(
-      `${FormatUtils.pluralize(unreadable.length, "version")} of ${project.name} could not be ` +
-        `read and ${unreadable.length === 1 ? "is" : "are"} hidden: ${unreadable.join(", ")}. ` +
-        "The files were left untouched in .dawlogue/snapshots.",
+      Texts.current.project.versionsUnreadable(unreadable.length, project.name, unreadable),
       "warning",
     );
   }

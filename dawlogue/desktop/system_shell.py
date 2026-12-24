@@ -9,6 +9,7 @@ from pathlib import Path
 from dawlogue.desktop.default_app import open_with_default_app
 from dawlogue.desktop.trash import move_to_trash
 from dawlogue.errors import DawlogueError
+from dawlogue.texts import texts
 
 
 class DesktopShell:
@@ -38,7 +39,7 @@ class DesktopShell:
             try:
                 subprocess.run(["open", "-R", str(path)], capture_output=True, check=True)
             except (OSError, subprocess.CalledProcessError) as error:
-                raise DawlogueError(f"Could not show '{path.name}' in Finder.") from error
+                raise DawlogueError(texts().files.cannot_show_in_finder(path.name)) from error
         else:
             # Linux file managers have no common way to select a file: open its folder.
             open_with_default_app(path.parent)

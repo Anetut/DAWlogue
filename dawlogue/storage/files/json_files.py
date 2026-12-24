@@ -6,6 +6,7 @@ from typing import Any
 
 from dawlogue.errors import HistoryStoreError
 from dawlogue.storage.files.atomic_write import write_bytes_atomically
+from dawlogue.texts import texts
 
 
 def write_json_atomically(target: Path, data: Any) -> None:
@@ -18,4 +19,4 @@ def read_json_file(source: Path) -> Any:
     try:
         return json.loads(source.read_text(encoding="utf-8"))
     except (OSError, json.JSONDecodeError) as error:
-        raise HistoryStoreError(f"Could not read '{source.name}': {error}") from error
+        raise HistoryStoreError(texts().files.file_unreadable(source.name, error)) from error

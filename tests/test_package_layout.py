@@ -8,8 +8,10 @@ import pytest
 
 PACKAGE_ROOT = Path(__file__).resolve().parent.parent / "dawlogue"
 
-# Each layer may import only from the layers listed here (plus shared constants/errors).
+# Each layer may import only from the layers listed here (plus shared constants/errors/texts).
 ALLOWED_LAYER_IMPORTS = {
+    # The wording every layer shows (see SHARED_LAYERS): it depends on nothing.
+    "texts": set(),
     "core": set(),
     "daws": {"core"},
     "storage": {"core"},
@@ -18,6 +20,9 @@ ALLOWED_LAYER_IMPORTS = {
     # desktop is the composition root: it wires services into the api and the window.
     "desktop": {"api", "services", "core"},
 }
+
+# Any layer may use these, like dawlogue/constants.py and dawlogue/errors.py.
+SHARED_LAYERS = {"texts"}
 
 LAYERED_MODULES = [
     pytest.param(layer, module_path, id=module_path.relative_to(PACKAGE_ROOT).as_posix())
@@ -45,7 +50,8 @@ def imported_layers(module_path: Path) -> set[str]:
 
 @pytest.mark.parametrize(("layer", "module_path"), LAYERED_MODULES)
 def test_module_only_imports_from_lower_layers(layer: str, module_path: Path) -> None:
-    forbidden = imported_layers(module_path) - ALLOWED_LAYER_IMPORTS[layer] - {layer}
+    allowed = ALLOWED_LAYER_IMPORTS[layer] | {layer} | (SHARED_LAYERS - {layer})
+    forbidden = imported_layers(module_path) - allowed
     assert not forbidden, f"imports forbidden layers: {sorted(forbidden)}"
 
 

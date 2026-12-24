@@ -1,0 +1,12 @@
+import type { ProjectFilesDialogTexts } from "../models/project-files-dialog-texts";
+import { COMMON_TEXTS_EN } from "./common-texts.en";
+
+export const PROJECT_FILES_DIALOG_TEXTS_EN: ProjectFilesDialogTexts = {
+  moveFiles: (count, size) => `Move ${COMMON_TEXTS_EN.files(count)} (${size})`,
+  moved: (count, size) =>
+    `Moved ${COMMON_TEXTS_EN.files(count)} (${size}) to the Recycle Bin. Save a snapshot to keep ` +
+    "the tidied project as a version.",
+  leftInUse: (fileNames) =>
+    `Left where they are, because another program has them open: ${fileNames.join(", ")}.`,
+  allSamplesInside: "Every sample is inside the project folder now.",
+};

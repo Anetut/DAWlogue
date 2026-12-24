@@ -7,6 +7,7 @@ from pathlib import Path
 
 from dawlogue.core.daw import DawFormat
 from dawlogue.daws.ableton.ableton_live import AbletonLive
+from dawlogue.texts import texts
 
 SUPPORTED_DAWS: tuple[DawFormat, ...] = (AbletonLive(),)
 
@@ -34,4 +35,7 @@ def find_daw_by_id(daw_id: str) -> DawFormat | None:
 
 def describe_supported_sets() -> str:
     """For messages: "Ableton Live set (.als)"; with more DAWs, a list joined by "or"."""
-    return " or ".join(f"{daw.name} set ({daw.set_file_extension})" for daw in SUPPORTED_DAWS)
+    project = texts().project
+    return project.supported_sets_separator.join(
+        project.supported_set(daw.name, daw.set_file_extension) for daw in SUPPORTED_DAWS
+    )

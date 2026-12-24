@@ -13,6 +13,7 @@ from typing import Concatenate
 
 from dawlogue.api.frontend_api_base import FrontendApiBase
 from dawlogue.errors import DawlogueError
+from dawlogue.texts import texts
 
 _logger = logging.getLogger("dawlogue.api.frontend_api")
 
@@ -38,7 +39,7 @@ def exclusive_frontend_call[Api: FrontendApiBase, **Parameters, Result](
                 raise
             except Exception as error:
                 _logger.exception("%s: unexpected error", call)
-                raise DawlogueError(f"Something went wrong: {error}") from error
+                raise DawlogueError(texts().app.something_went_wrong(error)) from error
             if method.__name__ not in _QUIET_METHODS:
                 _logger.info("%s done in %.2f s", call, time.perf_counter() - started)
             return result

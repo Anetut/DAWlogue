@@ -19,6 +19,7 @@ from dawlogue.constants import APP_NAME
 from dawlogue.errors import DawlogueError
 from dawlogue.services.daw_sets import existing_set_path, working_set_path
 from dawlogue.services.working_status import get_working_status
+from dawlogue.texts import texts
 
 _frontend_logger = logging.getLogger("dawlogue.frontend")
 _GENERIC_FILE_MANAGER_NAME = "file manager"  # without a shell, as in tests
@@ -32,7 +33,7 @@ class ProjectCalls(FrontendApiBase):
     @exclusive_frontend_call
     def open_log_folder(self) -> None:
         if self._log_folder is None:
-            raise DawlogueError("There is no log folder in this setup.")
+            raise DawlogueError(texts().app.no_log_folder)
         self._log_folder.open()
 
     def get_app_info(self) -> AppInfo:
@@ -116,7 +117,7 @@ class ProjectCalls(FrontendApiBase):
     def show_project_folder(self) -> None:
         """Open the project folder in Explorer, Finder or the Linux file manager."""
         if self._shell is None:
-            raise DawlogueError("Showing folders is not available in this setup.")
+            raise DawlogueError(texts().app.showing_folders_unavailable)
         self._shell.open_folder(self._session.repository.project_folder)
 
     @exclusive_frontend_call

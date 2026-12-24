@@ -4,16 +4,17 @@ from pathlib import Path
 
 from dawlogue.errors import DawlogueError
 from dawlogue.services.project.project_repository import ProjectRepository
+from dawlogue.texts import texts
 
 
 def working_set_path(repository: ProjectRepository) -> Path:
     """The set of the version the project folder is on."""
     head = repository.head_snapshot()
     if head is None or head.main_set_path is None:
-        raise DawlogueError("There is no saved set to open yet.")
+        raise DawlogueError(texts().project.no_saved_set_to_open)
     set_path = repository.project_folder / head.main_set_path
     if not set_path.is_file():
-        raise DawlogueError(f"'{head.main_set_path}' is missing from the project folder.")
+        raise DawlogueError(texts().project.set_missing(head.main_set_path))
     return set_path
 
 
@@ -23,6 +24,6 @@ def existing_set_path(repository: ProjectRepository, set_path: str) -> Path:
     path = Path(set_path)
     if path.suffix.lower() != repository.daw.set_file_extension or not path.is_file():
         raise DawlogueError(
-            f"'{path.name}' is not an existing set ({repository.daw.set_file_extension})."
+            texts().project.not_an_existing_set(path.name, repository.daw.set_file_extension)
         )
     return path

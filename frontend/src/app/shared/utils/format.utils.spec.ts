@@ -47,14 +47,4 @@ describe("FormatUtils", () => {
       expect(FormatUtils.formatRelativeTime(isoDate, now)).toBe(expected);
     });
   });
-
-  describe("pluralize", () => {
-    it("adds an s except for exactly one", () => {
-      expect([0, 1, 2].map((count) => FormatUtils.pluralize(count, "file"))).toEqual([
-        "0 files",
-        "1 file",
-        "2 files",
-      ]);
-    });
-  });
 });

@@ -8,6 +8,7 @@ import { ErrorUtils } from "../../shared/utils/error.utils";
 import { FormatUtils } from "../../shared/utils/format.utils";
 import type { UnusedAudioDialogState } from "./models/unused-audio-dialog-state";
 import { UnusedAudioUtils } from "./utils/unused-audio.utils";
+import { Texts } from "../../shared/texts/texts";
 
 /**
  * The "Unused audio" flow: list the audio no set uses, let the user leave folders out, then move
@@ -58,16 +59,14 @@ export class UnusedAudioDialogService {
       this.store.setProject(moved.project);
       this.dialog.close();
       this.toasts.show(
-        `Moved ${FormatUtils.pluralize(moved.movedCount, "file")} ` +
-          `(${FormatUtils.formatBytes(moved.movedBytes)}) to the Recycle Bin. Save a snapshot to ` +
-          "keep the tidied project as a version.",
+        Texts.current.projectFilesDialog.moved(
+          moved.movedCount,
+          FormatUtils.formatBytes(moved.movedBytes),
+        ),
         "success",
       );
       if (moved.failedFiles.length > 0) {
-        this.toasts.show(
-          `Left where they are, because another program has them open: ${moved.failedFiles.join(", ")}.`,
-          "warning",
-        );
+        this.toasts.show(Texts.current.projectFilesDialog.leftInUse(moved.failedFiles), "warning");
       }
     } catch (error) {
       this.dialog.update({ isMoving: false, errorMessage: ErrorUtils.messageOf(error) });

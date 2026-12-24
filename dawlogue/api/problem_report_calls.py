@@ -15,6 +15,7 @@ from dawlogue.services.problem_report import (
     create_problem_report,
     describe_setup,
 )
+from dawlogue.texts import texts
 
 
 class ProblemReportCalls(FrontendApiBase):
@@ -59,7 +60,7 @@ class ProblemReportCalls(FrontendApiBase):
         try:
             email_service = EmailService(service)
         except ValueError as error:
-            raise DawlogueError(f"Unknown way to write an email: '{service}'.") from error
+            raise DawlogueError(texts().problem_report.unknown_email_service(service)) from error
         link = compose_problem_email(
             email_service, self._describe_setup(), description, report_file_name
         )
@@ -67,7 +68,7 @@ class ProblemReportCalls(FrontendApiBase):
 
     def _report_tools(self) -> tuple[SystemShell, LogFolder, Path]:
         if self._shell is None or self._log_folder is None or self._report_folder is None:
-            raise DawlogueError("Problem reports are not available in this setup.")
+            raise DawlogueError(texts().app.problem_reports_unavailable)
         return self._shell, self._log_folder, self._report_folder
 
     def _describe_setup(self) -> str:

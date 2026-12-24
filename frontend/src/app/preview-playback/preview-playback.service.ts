@@ -3,6 +3,7 @@ import { Injectable, computed, effect, inject, signal, untracked } from "@angula
 import { ProjectStore } from "../project/project.store";
 import { ProjectUtils } from "../project/utils/project.utils";
 import { ToastService } from "../shared/toasts/toast.service";
+import { Texts } from "../shared/texts/texts";
 
 /**
  * The app's one audio player for previews. The tree's ▶/❚❚ and the details panel's player both
@@ -134,6 +135,6 @@ export class PreviewPlaybackService {
   private failed(label: string): void {
     if (!this.playing()) return; // paused or stopped before it could start: not an error
     this.stop();
-    this.toasts.show(`Could not play the preview of ${label}.`, "error");
+    this.toasts.show(Texts.current.project.previewCouldNotPlay(label), "error");
   }
 }

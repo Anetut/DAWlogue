@@ -11,6 +11,7 @@ from dawlogue.services.pending_files import fill_in_pending_files
 from dawlogue.services.project.project_repository import ProjectRepository
 from dawlogue.services.snapshot_service import create_snapshot, suggest_next_label
 from dawlogue.services.working_status import get_working_status
+from dawlogue.texts import texts
 
 _WINDOWS_FORBIDDEN_NAME_CHARACTERS = re.compile(r'[<>:"/\\|?*]')
 _MAXIMUM_COPY_NUMBER = 999
@@ -61,12 +62,12 @@ def restore_as_copy(
     fill_in_pending_files(repository)
     target = repository.get_snapshot(snapshot_id)
     if destination_folder.exists() and any(destination_folder.iterdir()):
-        raise RestoreError(f"'{destination_folder}' is not empty. Choose an empty folder.")
+        raise RestoreError(texts().restore.folder_not_empty(str(destination_folder)))
     try:
         for relative_path, entry in target.manifest.entries.items():
             repository.store.blobs.copy_blob_to(entry.blob_hash, destination_folder / relative_path)
     except OSError as error:
-        raise RestoreError(f"Could not write the copy: {error}") from error
+        raise RestoreError(texts().restore.copy_failed(error)) from error
     return RestoreResult(
         target,
         None,
@@ -91,7 +92,7 @@ def _snapshot_unsaved_work(repository: ProjectRepository, target: Snapshot) -> S
     creation = create_snapshot(
         repository,
         label=suggest_next_label(repository),
-        note=f"Automatic snapshot before restoring {target.label}: changes not in a snapshot yet",
+        note=texts().history.automatic_snapshot_note(target.label),
         is_automatic=True,
     )
     return creation.snapshot
@@ -113,18 +114,15 @@ def _check_files_can_be_changed(
     if not blocked:
         return
     named = ", ".join(f"'{path}'" for path in blocked[:_MAXIMUM_NAMED_FILES])
+    restore_texts = texts().restore
     more = (
-        f" and {len(blocked) - _MAXIMUM_NAMED_FILES} more"
+        restore_texts.more_files(len(blocked) - _MAXIMUM_NAMED_FILES)
         if len(blocked) > _MAXIMUM_NAMED_FILES
         else ""
     )
-    message = (
-        f"Nothing was changed: {named}{more} can't be changed right now, because another program "
-        f"has them open (or they are read-only). Close the set in {repository.daw.name}, then "
-        "restore again."
-    )
+    message = restore_texts.files_in_use(named + more, repository.daw.name)
     if safety_snapshot is not None:
-        message += f" Changes that were not in a snapshot are safe in {safety_snapshot.label}."
+        message += restore_texts.changes_are_safe_in(safety_snapshot.label)
     raise RestoreError(message)
 
 
@@ -184,19 +182,17 @@ def _main_set_path(folder: Path, snapshot: Snapshot) -> Path | None:
 
 
 def _describe_write_failure(error: OSError, safety_snapshot: Snapshot | None, daw_name: str) -> str:
-    message = (
-        f"Restoring stopped because a file could not be written ({error.strerror}: "
-        f"{error.filename}). Close the set in {daw_name} and try again."
-    )
+    restore_texts = texts().restore
+    message = restore_texts.write_failed(error.strerror, error.filename, daw_name)
     if safety_snapshot is not None:
-        message += f" Changes that were not in a snapshot are safe in {safety_snapshot.label}."
+        message += restore_texts.changes_are_safe_in(safety_snapshot.label)
     return message
 
 
 def _safe_folder_name(name: str) -> str:
     """A label may contain characters Windows does not allow in folder names."""
     cleaned = _WINDOWS_FORBIDDEN_NAME_CHARACTERS.sub("-", name)
-    return cleaned.strip().rstrip(".") or "Restored project"
+    return cleaned.strip().rstrip(".") or texts().restore.copy_folder_fallback_name
 
 
 def _free_folder(parent: Path, name: str) -> Path:
@@ -206,4 +202,4 @@ def _free_folder(parent: Path, name: str) -> Path:
         if not candidate.exists():
             return candidate
         candidate = parent / f"{name} ({number})"
-    raise RestoreError(f"Too many copies named '{name}' in '{parent}'.")
+    raise RestoreError(texts().restore.too_many_copies(name, str(parent)))

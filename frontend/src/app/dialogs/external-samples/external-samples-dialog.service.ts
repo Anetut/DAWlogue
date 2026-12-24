@@ -5,6 +5,7 @@ import type { ExternalSamplePayload } from "../../backend/models/external-sample
 import { DialogState } from "../../shared/dialog-state/dialog-state";
 import { ToastService } from "../../shared/toasts/toast.service";
 import { ErrorUtils } from "../../shared/utils/error.utils";
+import { Texts } from "../../shared/texts/texts";
 
 /** Opens the list of samples outside the project, fetched fresh from the set on disk. */
 @Injectable({ providedIn: "root" })
@@ -21,7 +22,7 @@ export class ExternalSamplesDialogService {
     try {
       const samples = await this.backend.getExternalSamples();
       if (samples.length === 0) {
-        this.toasts.show("Every sample is inside the project folder now.", "success");
+        this.toasts.show(Texts.current.projectFilesDialog.allSamplesInside, "success");
         return;
       }
       this.dialog.open(samples);

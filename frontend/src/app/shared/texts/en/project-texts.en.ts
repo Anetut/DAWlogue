@@ -1,0 +1,36 @@
+import type { ProjectTexts } from "../models/project-texts";
+import { TextUtils } from "../utils/text.utils";
+
+export const PROJECT_TEXTS_EN: ProjectTexts = {
+  opening: (projectName) => `Opening ${projectName}…`,
+  projectFallbackName: "project",
+  notFound: (folder) => `Not found: ${folder}`,
+  removeFromList: (projectName) => `Remove ${projectName} from this list`,
+  openProjectFolder: "Open project folder…",
+  openingInDaw: (dawName) => `Opening the set in ${dawName}…`,
+  musicProgramFallbackName: "the music program",
+  mainLineChanged: (branchName) =>
+    `"${branchName}" is now the main line. To undo, make the other line main.`,
+  branchFallbackName: "The branch",
+  updateUndone: (versionLabel) =>
+    `${versionLabel} has its files from before the update again. Your project folder was not ` +
+    "changed.",
+  versionFallbackName: "The version",
+  noteSaved: "Note saved",
+  previewAttached: (fileName) => `Preview attached: ${fileName}`,
+  previewFileFallbackName: "audio",
+  previewDownloaded: (path) => `Preview downloaded to ${path}`,
+  previewRemoved: "Preview removed",
+  previewCouldNotPlay: (versionLabel) => `Could not play the preview of ${versionLabel}.`,
+  versionsComplete: (versionLabels) => {
+    const versions =
+      versionLabels.length === 1 ? `${versionLabels[0]} is` : `${versionLabels.join(", ")} are`;
+    return `${versions} now complete: the files the music program had open are saved.`;
+  },
+  versionsUnreadable: (count, projectName, fileNames) =>
+    TextUtils.plural(count, {
+      one: `# version of ${projectName} could not be read and is hidden`,
+      other: `# versions of ${projectName} could not be read and are hidden`,
+    }) + `: ${fileNames.join(", ")}. The files were left untouched in .dawlogue/snapshots.`,
+  branchRenamed: (branchName) => `Branch renamed to ${branchName}`,
+};

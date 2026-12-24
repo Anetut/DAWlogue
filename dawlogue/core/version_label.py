@@ -5,6 +5,7 @@ import string
 from collections.abc import Collection, Iterator
 
 from dawlogue.errors import InvalidVersionLabelError
+from dawlogue.texts import texts
 
 MAXIMUM_LABEL_LENGTH = 60
 FIRST_VERSION_NUMBERS = (1, 0)
@@ -61,13 +62,11 @@ def validate_version_label(label: str, existing_labels: Collection[str]) -> str:
     """Return the cleaned-up label, or raise InvalidVersionLabelError explaining the problem."""
     cleaned_label = " ".join(label.split())
     if not cleaned_label:
-        raise InvalidVersionLabelError("Please enter a version name.")
+        raise InvalidVersionLabelError(texts().history.version_name_missing)
     if len(cleaned_label) > MAXIMUM_LABEL_LENGTH:
-        raise InvalidVersionLabelError(
-            f"Version names can be at most {MAXIMUM_LABEL_LENGTH} characters long."
-        )
+        raise InvalidVersionLabelError(texts().history.version_name_too_long(MAXIMUM_LABEL_LENGTH))
     if cleaned_label.lower() in {existing.lower() for existing in existing_labels}:
-        raise InvalidVersionLabelError(f"A version named '{cleaned_label}' already exists.")
+        raise InvalidVersionLabelError(texts().history.version_name_taken(cleaned_label))
     return cleaned_label
 
 

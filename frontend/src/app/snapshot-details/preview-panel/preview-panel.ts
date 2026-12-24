@@ -15,6 +15,7 @@ import { Icon } from "../../shared/icon/icon";
 import { MenuButton } from "../../shared/menu-button/menu-button";
 import type { MenuItem } from "../../shared/menu-button/models/menu-item";
 import { FormatUtils } from "../../shared/utils/format.utils";
+import { Texts } from "../../shared/texts/texts";
 
 /**
  * A version's audio preview: a player with a ⋮ menu (replace, download, remove) when it has one,
@@ -32,11 +33,11 @@ import { FormatUtils } from "../../shared/utils/format.utils";
 })
 export class PreviewPanel {
   private static readonly MENU_ITEMS: MenuItem[] = [
-    { id: "replace", label: "Replace audio file…", icon: "replace" },
-    { id: "download", label: "Download preview…", icon: "download" },
+    { id: "replace", label: Texts.current.details.replacePreview, icon: "replace" },
+    { id: "download", label: Texts.current.details.downloadPreview, icon: "download" },
     {
       id: "remove",
-      label: "Remove preview…",
+      label: Texts.current.details.removePreview,
       icon: "delete",
       isDangerous: true,
       hasDividerBefore: true,

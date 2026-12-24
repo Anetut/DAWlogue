@@ -4,6 +4,7 @@ import { ModalDialog } from "../../shared/modal-dialog/modal-dialog";
 import { FormatUtils } from "../../shared/utils/format.utils";
 import type { UnusedAudioDialogState } from "./models/unused-audio-dialog-state";
 import { UnusedAudioUtils } from "./utils/unused-audio.utils";
+import { Texts } from "../../shared/texts/texts";
 
 /** "Unused audio": the audio no set uses, by folder, to move to the Recycle Bin. */
 @Component({
@@ -31,8 +32,8 @@ export class UnusedAudioDialog {
   );
   protected readonly confirmLabel = computed(() =>
     this.canMove()
-      ? `Move ${FormatUtils.pluralize(this.chosen().length, "file")} (${this.chosenSize()})`
-      : "OK",
+      ? Texts.current.projectFilesDialog.moveFiles(this.chosen().length, this.chosenSize())
+      : Texts.current.common.ok,
   );
 
   protected size(sizeBytes: number): string {
@@ -40,7 +41,7 @@ export class UnusedAudioDialog {
   }
 
   protected count(amount: number): string {
-    return FormatUtils.pluralize(amount, "file");
+    return Texts.current.common.files(amount);
   }
 
   protected isLeftOut(folder: string): boolean {

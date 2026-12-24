@@ -3,6 +3,7 @@ import { ChangeDetectionStrategy, Component, computed, input, output } from "@an
 import { ModalDialog } from "../../shared/modal-dialog/modal-dialog";
 import { FormatUtils } from "../../shared/utils/format.utils";
 import type { CleanupDialogState } from "./models/cleanup-dialog-state";
+import { Texts } from "../../shared/texts/texts";
 
 /** "Clean up history": what can be freed, and a button to free it. */
 @Component({
@@ -23,10 +24,10 @@ export class CleanupDialog {
     FormatUtils.formatBytes(this.state().plan.unusedBytes),
   );
   protected readonly unusedFiles = computed(() =>
-    FormatUtils.pluralize(this.state().plan.unusedFileCount, "file"),
+    Texts.current.common.files(this.state().plan.unusedFileCount),
   );
   protected readonly unreadableVersions = computed(() =>
-    FormatUtils.pluralize(this.state().plan.unreadableVersionCount, "version"),
+    Texts.current.common.versions(this.state().plan.unreadableVersionCount),
   );
   /** Something to remove, and nothing blocking it: then confirming removes. */
   protected readonly canClean = computed(() => {

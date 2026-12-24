@@ -20,11 +20,11 @@ from dawlogue.constants import (
     PROBLEM_REPORT_EMAIL_SIZE_LIMIT_BYTES,
 )
 from dawlogue.errors import DawlogueError
+from dawlogue.texts import texts
 
 _DETAILS_FILE_NAME = "details.txt"
 _LOGS_FOLDER_IN_ZIP = "logs"
 _SCREENSHOTS_FOLDER_IN_ZIP = "screenshots"
-_EMAIL_PROMPT = "What did you do, and what went wrong?"
 # Some email programs cut a mailto link after about 2000 characters; the zip has the full text.
 _MAXIMUM_DESCRIPTION_IN_EMAIL = 1000
 # Email programs expect CRLF line breaks in a mailto body; the email websites take plain ones.
@@ -53,9 +53,10 @@ class PreparedReport:
 
 def describe_setup(saved_with: str | None) -> str:
     """The app version, the system and, with a project open, what its set was saved with."""
-    lines = [f"{APP_NAME} {__version__}", f"System: {platform.platform()}"]
+    report_texts = texts().problem_report
+    lines = [f"{APP_NAME} {__version__}", report_texts.system(platform.platform())]
     if saved_with:
-        lines.append(f"Set saved with: {saved_with}")
+        lines.append(report_texts.set_saved_with(saved_with))
     return "\n".join(lines)
 
 
@@ -70,7 +71,7 @@ def create_problem_report(
     """Write `DAWlogue-report-<date>-<time>.zip` into the destination folder."""
     for screenshot in screenshots:
         if not screenshot.is_file():
-            raise DawlogueError(f"Could not find the screenshot '{screenshot.name}'. Add it again.")
+            raise DawlogueError(texts().problem_report.screenshot_missing(screenshot.name))
     destination_folder.mkdir(parents=True, exist_ok=True)
     report_path = destination_folder / f"{APP_NAME}-report-{now:%Y-%m-%d-%H%M%S}.zip"
     # Written next to it first: an interrupted report never looks like a finished one.
@@ -90,14 +91,12 @@ def compose_problem_email(
 ) -> str:
     """A link that opens a new email to the report address, with a subject naming the version and
     a body to fill in: a web address for Gmail and Outlook.com, a mailto link for the program."""
-    subject = f"{APP_NAME} {__version__} problem report"
+    report_texts = texts().problem_report
+    subject = report_texts.email_subject(APP_NAME, __version__)
     written = description.replace("\r\n", "\n").strip()
-    paragraphs = [_shorten(written) or _EMAIL_PROMPT]
+    paragraphs = [_shorten(written) or report_texts.email_prompt]
     if report_file_name:
-        paragraphs.append(
-            f"Please attach {report_file_name}, the report DAWlogue just saved "
-            "(it is selected in the folder that opened)."
-        )
+        paragraphs.append(report_texts.attach_report(report_file_name))
     paragraphs.append(setup)
     body = "\n\n".join(paragraphs)
     to = quote(PROBLEM_REPORT_EMAIL, safe="@")
@@ -110,8 +109,9 @@ def compose_problem_email(
 
 
 def _details_text(setup: str, description: str, now: datetime) -> str:
-    written = description.strip() or "(nothing written)"
-    return f"{setup}\nReport made: {now.isoformat()}\n\nWhat happened:\n{written}\n"
+    report_texts = texts().problem_report
+    written = description.strip() or report_texts.nothing_written
+    return report_texts.details(setup, now.isoformat(), written)
 
 
 def _log_files(log_folder: Path) -> list[Path]:
@@ -124,4 +124,4 @@ def _log_files(log_folder: Path) -> list[Path]:
 def _shorten(text: str) -> str:
     if len(text) <= _MAXIMUM_DESCRIPTION_IN_EMAIL:
         return text
-    return text[:_MAXIMUM_DESCRIPTION_IN_EMAIL] + "… (the full text is in the report file)"
+    return text[:_MAXIMUM_DESCRIPTION_IN_EMAIL] + texts().problem_report.shortened_description_end

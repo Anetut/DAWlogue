@@ -7,6 +7,7 @@ import { ToastService } from "../../shared/toasts/toast.service";
 import { ErrorUtils } from "../../shared/utils/error.utils";
 import { FormatUtils } from "../../shared/utils/format.utils";
 import type { DeleteVersionDialogState } from "./models/delete-version-dialog-state";
+import { Texts } from "../../shared/texts/texts";
 
 /** The "Delete version" flow: show what stays and what is freed, then delete. */
 @Injectable({ providedIn: "root" })
@@ -48,11 +49,11 @@ export class DeleteVersionDialogService {
       );
       this.store.setProject(deleted.project);
       this.dialog.close();
-      const later = deleted.deletedCount - 1;
-      const withLater = later > 0 ? ` and ${FormatUtils.pluralize(later, "later version")}` : "";
-      const freed =
-        deleted.freedBytes > 0 ? `, freed ${FormatUtils.formatBytes(deleted.freedBytes)}` : "";
-      this.toasts.show(`Deleted ${deleted.label}${withLater}${freed}`, "success");
+      const freed = deleted.freedBytes > 0 ? FormatUtils.formatBytes(deleted.freedBytes) : null;
+      this.toasts.show(
+        Texts.current.cleanupDialog.deleted(deleted.label, deleted.deletedCount - 1, freed),
+        "success",
+      );
     } catch (error) {
       this.dialog.update({ isDeleting: false, errorMessage: ErrorUtils.messageOf(error) });
     }

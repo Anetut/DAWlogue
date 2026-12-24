@@ -1,5 +1,6 @@
 import type { RecentProjectPayload } from "../../backend/models/recent-project-payload";
 import type { MenuItem } from "../../shared/menu-button/models/menu-item";
+import { Texts } from "../../shared/texts/texts";
 
 /**
  * The project switcher's menu: the open project (checked, with its folder, so you can see which
@@ -17,9 +18,11 @@ export class ProjectSwitcherUtils {
       .map((project, index): MenuItem => ({
         id: project.folder,
         label: project.name,
-        detail: project.isAvailable ? project.folder : `Not found: ${project.folder}`,
+        detail: project.isAvailable
+          ? project.folder
+          : Texts.current.project.notFound(project.folder),
         isDisabled: !project.isAvailable,
-        removeLabel: `Remove ${project.name} from this list`,
+        removeLabel: Texts.current.project.removeFromList(project.name),
         hasDividerBefore: index === 0 && currentProject !== undefined,
       }));
     return [
@@ -27,7 +30,7 @@ export class ProjectSwitcherUtils {
       ...otherProjects,
       {
         id: ProjectSwitcherUtils.OPEN_FOLDER_ITEM_ID,
-        label: "Open project folder…",
+        label: Texts.current.project.openProjectFolder,
         hasDividerBefore: currentProject !== undefined || otherProjects.length > 0,
       },
     ];

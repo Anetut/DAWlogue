@@ -3,6 +3,7 @@ import { ChangeDetectionStrategy, Component, computed, input, output } from "@an
 import { ModalDialog } from "../../shared/modal-dialog/modal-dialog";
 import { FormatUtils } from "../../shared/utils/format.utils";
 import type { DeleteVersionDialogState } from "./models/delete-version-dialog-state";
+import { Texts } from "../../shared/texts/texts";
 
 /**
  * "Delete version": what goes and the space freed. When versions were saved from it, a choice:
@@ -39,11 +40,12 @@ export class DeleteVersionDialog {
       this.plan().isCurrent || (this.state().withLaterVersions && this.plan().laterIncludeCurrent),
   );
   protected readonly confirmLabel = computed(() => {
-    if (this.isBlocked()) return "OK";
+    const { common, cleanupDialog } = Texts.current;
+    if (this.isBlocked()) return common.ok;
     const count = this.plan().allLaterLabels.length + 1;
     return this.state().withLaterVersions
-      ? `Delete ${FormatUtils.pluralize(count, "version")}`
-      : `Delete ${this.plan().label}`;
+      ? cleanupDialog.deleteVersions(count)
+      : cleanupDialog.deleteVersion(this.plan().label);
   });
 
   /** "v1.2", "v1.2 and v1.1.1", "v1.2, v1.3 and 2 more". */

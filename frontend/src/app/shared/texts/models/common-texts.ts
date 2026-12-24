@@ -1,0 +1,12 @@
+/** Texts used all over the app: how long ago, and counts of things. */
+export interface CommonTexts {
+  justNow: string;
+  minutesAgo(minutes: number): string;
+  hoursAgo(hours: number): string;
+  yesterday: string;
+  daysAgo(days: number): string;
+  files(count: number): string; // "1 file", "3 files"
+  samples(count: number): string;
+  versions(count: number): string;
+  ok: string; // the only button of a dialog that just informs
+}

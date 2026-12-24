@@ -1,4 +1,5 @@
 import type { ChangeGroupPayload } from "../../backend/models/change-group-payload";
+import { Texts } from "../texts/texts";
 
 /** Short forms of a change summary, for places with room for a line or two. */
 export class ChangeSummaryUtils {
@@ -20,8 +21,8 @@ export class ChangeSummaryUtils {
   private static tracksHeadline(trackGroups: ChangeGroupPayload[]): string {
     const [onlyGroup] = trackGroups;
     if (trackGroups.length === 1 && onlyGroup) {
-      return `${onlyGroup.title}: ${onlyGroup.lines[0] ?? "changed"}`;
+      return `${onlyGroup.title}: ${onlyGroup.lines[0] ?? Texts.current.details.trackChangedFallback}`;
     }
-    return `${trackGroups.length} tracks changed`;
+    return Texts.current.details.tracksChanged(trackGroups.length);
   }
 }

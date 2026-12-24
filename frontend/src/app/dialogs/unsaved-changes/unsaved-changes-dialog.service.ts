@@ -8,6 +8,7 @@ import { ToastService } from "../../shared/toasts/toast.service";
 import { ErrorUtils } from "../../shared/utils/error.utils";
 import { SnapshotDialogService } from "../snapshot/snapshot-dialog.service";
 import type { UnsavedChangesDialogState } from "./models/unsaved-changes-dialog-state";
+import { Texts } from "../../shared/texts/texts";
 
 /** The "View changes" flow: ask Python what changed on disk and show it; nothing is saved. */
 @Injectable({ providedIn: "root" })
@@ -34,7 +35,8 @@ export class UnsavedChangesDialogService {
         });
       } else {
         // The badge was out of date (e.g. the set was changed back): say so and refresh it.
-        this.toasts.show(`Nothing changed on disk since ${headLabel ?? "the last snapshot"}.`);
+        const texts = Texts.current.snapshotDialog;
+        this.toasts.show(texts.nothingChangedSince(headLabel ?? texts.lastSnapshotFallbackName));
         await this.actions.refreshWorkingStatus();
       }
     } catch (error) {

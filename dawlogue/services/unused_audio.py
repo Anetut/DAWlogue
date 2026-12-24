@@ -19,6 +19,7 @@ from dawlogue.services.external_samples import project_relative_sample_path
 from dawlogue.services.project.project_repository import ProjectRepository
 from dawlogue.services.project.working_project import WorkingProject
 from dawlogue.services.set_summaries import read_set_summary_by_content
+from dawlogue.texts import texts
 
 MoveToTrash = Callable[[Path], None]  # raises DawlogueError when nothing was moved
 
@@ -55,7 +56,7 @@ def find_unused_audio(repository: ProjectRepository) -> UnusedAudio:
     working = WorkingProject.read(repository)
     used = _paths_the_sets_use(working)
     if used is None:
-        return UnusedAudio((), _UNREADABLE_SET)
+        return UnusedAudio((), texts().files.unused_audio_set_unreadable)
     files = tuple(
         UnusedFile(file.relative_path, file.status.size_bytes)
         for file in working.files
@@ -85,12 +86,6 @@ def move_unused_audio_to_trash(
     return MovedAudio(tuple(moved), tuple(failed))
 
 
-_UNREADABLE_SET = (
-    "A set in the project folder could not be read, so it is not known which audio it uses. "
-    "Nothing is offered, so that no file a set needs is moved."
-)
-
-
 def _paths_the_sets_use(working: WorkingProject) -> set[str] | None:
     """Lower-case project-relative paths of every sample any set uses; None if one is unreadable."""
     used: set[str] = set()
@@ -117,10 +112,7 @@ def _why_not_now(repository: ProjectRepository, working: WorkingProject) -> str 
     """Only when the folder matches its version: then every file is also kept in the history."""
     head = repository.head_snapshot()
     if head is None:
-        return "Save a first snapshot first: then these files are also kept in the history."
+        return texts().files.unused_audio_needs_first_snapshot
     if not working.manifest.compare_to(head.manifest).is_empty:
-        return (
-            f"Save a snapshot first: the project folder changed since {head.label}, and these "
-            "files should also be kept in the history before they go."
-        )
+        return texts().files.unused_audio_needs_snapshot(head.label)
     return None

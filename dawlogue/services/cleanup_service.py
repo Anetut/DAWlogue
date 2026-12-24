@@ -10,6 +10,7 @@ from dataclasses import dataclass
 from dawlogue.errors import HistoryStoreError
 from dawlogue.services.project.project_repository import ProjectRepository
 from dawlogue.storage.blobs.blob_store import StoredFile
+from dawlogue.texts import texts
 
 
 @dataclass(frozen=True, slots=True)
@@ -46,10 +47,7 @@ def clean_up(repository: ProjectRepository) -> CleanupResult:
     """Works the plan out again right before deleting: a plan shown earlier may be outdated."""
     plan = plan_cleanup(repository)
     if plan.unreadable_version_count:
-        raise HistoryStoreError(
-            "Nothing was removed: some versions could not be read, and they may still need "
-            "stored files."
-        )
+        raise HistoryStoreError(texts().history.cleanup_blocked)
     for stored_file in plan.unused_files:
         repository.store.blobs.remove(stored_file)
     return CleanupResult(len(plan.unused_files), plan.unused_bytes)

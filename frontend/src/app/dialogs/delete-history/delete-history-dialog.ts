@@ -4,6 +4,7 @@ import { ModalDialog } from "../../shared/modal-dialog/modal-dialog";
 import { FormatUtils } from "../../shared/utils/format.utils";
 import { DeleteHistoryDialogService } from "./delete-history-dialog.service";
 import type { DeleteHistoryDialogState } from "./models/delete-history-dialog-state";
+import { Texts } from "../../shared/texts/texts";
 
 /** "Delete project history": what goes, what stays, and the project name typed to confirm. */
 @Component({
@@ -21,7 +22,7 @@ export class DeleteHistoryDialog {
 
   protected readonly plan = computed(() => this.state().plan);
   protected readonly versions = computed(() =>
-    FormatUtils.pluralize(this.plan().versionCount, "version"),
+    Texts.current.common.versions(this.plan().versionCount),
   );
   protected readonly storedSize = computed(() => FormatUtils.formatBytes(this.plan().storedBytes));
   protected readonly isConfirmed = computed(() =>

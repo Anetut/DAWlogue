@@ -6,6 +6,7 @@ import sys
 from pathlib import Path
 
 from dawlogue.errors import DawlogueError
+from dawlogue.texts import texts
 
 # xdg-open hands the file to a program and exits; when it is still running after this long, the
 # program it started is what keeps it busy, so it worked.
@@ -41,9 +42,7 @@ def _open_on_linux(path: Path) -> None:
             start_new_session=True,  # the program it starts outlives this app
         )
     except OSError as error:
-        raise DawlogueError(
-            "Opening files needs xdg-open, which is not installed (package xdg-utils)."
-        ) from error
+        raise DawlogueError(texts().files.xdg_open_missing) from error
     try:
         exit_code = process.wait(timeout=_XDG_OPEN_WAIT_SECONDS)
     except subprocess.TimeoutExpired:
@@ -54,8 +53,5 @@ def _open_on_linux(path: Path) -> None:
 
 def _cannot_open(path: Path) -> DawlogueError:
     if path.suffix:  # a file (a set): a folder always opens in the file manager
-        return DawlogueError(
-            f"Could not open '{path.name}': no program on this computer is set up to open "
-            f"{path.suffix} files. Is the music program installed?"
-        )
-    return DawlogueError(f"Could not open '{path.name}'.")
+        return DawlogueError(texts().files.no_program_for(path.name, path.suffix))
+    return DawlogueError(texts().files.cannot_open(path.name))

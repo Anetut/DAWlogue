@@ -15,15 +15,16 @@ from dawlogue.services.external_samples import find_external_samples
 from dawlogue.services.project.project_repository import ProjectRepository
 from dawlogue.services.project.working_project import WorkingProject
 from dawlogue.services.snapshot_service import SnapshotCreation, store_working_files
+from dawlogue.texts import texts
 
 
 def why_head_cannot_be_updated(repository: ProjectRepository) -> str | None:
     """None when the version the project is on can be updated, else why not, for the user."""
     head = repository.head_snapshot()
     if head is None:
-        return "There is no version to update yet: save the first one."
+        return texts().history.no_version_to_update_yet
     if repository.history_graph().children_of(head.snapshot_id):
-        return f"Versions were saved after {head.label}, so it can't change: save a new version."
+        return texts().history.update_blocked_by_later_versions(head.label)
     return None
 
 
@@ -32,11 +33,11 @@ def update_head(repository: ProjectRepository) -> SnapshotCreation:
     reason = why_head_cannot_be_updated(repository)
     head = repository.head_snapshot()
     if reason is not None or head is None:
-        raise VersionUpdateError(reason or "There is no version to update yet.")
+        raise VersionUpdateError(reason or texts().history.no_version_to_update)
     files = repository.scan_working_files()
     working = WorkingProject.from_files(repository, files, store_working_files(repository, files))
     if working.manifest.compare_to(head.manifest).is_empty:
-        raise VersionUpdateError(f"Nothing changed on disk since {head.label}.")
+        raise VersionUpdateError(texts().history.nothing_changed_since(head.label))
     updated = dataclasses.replace(
         head,
         manifest=working.manifest,
@@ -55,7 +56,7 @@ def undo_update(repository: ProjectRepository, snapshot_id: str) -> Snapshot:
     snapshot = repository.get_snapshot(snapshot_id)
     previous = snapshot.previous_content
     if previous is None:
-        raise VersionUpdateError(f"{snapshot.label} was not updated, so there is nothing to undo.")
+        raise VersionUpdateError(texts().history.not_updated(snapshot.label))
     restored = dataclasses.replace(
         snapshot,
         manifest=previous.manifest,

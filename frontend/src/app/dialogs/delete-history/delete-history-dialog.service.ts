@@ -6,6 +6,7 @@ import { DialogState } from "../../shared/dialog-state/dialog-state";
 import { ToastService } from "../../shared/toasts/toast.service";
 import { ErrorUtils } from "../../shared/utils/error.utils";
 import type { DeleteHistoryDialogState } from "./models/delete-history-dialog-state";
+import { Texts } from "../../shared/texts/texts";
 
 /**
  * The "Delete project history" flow: show what goes, let the user type the project name, then
@@ -44,8 +45,7 @@ export class DeleteHistoryDialogService {
       this.store.clearProject();
       this.store.setRecentProjects(recentProjects);
       this.toasts.show(
-        `The history of ${state.plan.projectName} is in the Recycle Bin. ` +
-          "The project folder itself was not changed.",
+        Texts.current.cleanupDialog.historyInRecycleBin(state.plan.projectName),
         "success",
       );
     } catch (error) {
