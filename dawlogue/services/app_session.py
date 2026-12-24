@@ -93,6 +93,13 @@ class AppSession:
         """Remembered across launches, like the recent projects."""
         self._settings_file.remember_details_panel_collapsed(is_collapsed)
 
+    def keeps_every_save(self) -> bool:
+        """Whether a save is kept each time the set is saved in the DAW (see auto_save.py)."""
+        return self._settings_file.keeps_every_save()
+
+    def set_keep_every_save(self, keeps_every_save: bool) -> None:
+        self._settings_file.remember_keep_every_save(keeps_every_save)
+
     def _release_lock(self) -> None:
         if self._lock:
             self._lock.release()

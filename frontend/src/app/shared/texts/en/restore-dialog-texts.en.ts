@@ -8,4 +8,6 @@ export const RESTORE_DIALOG_TEXTS_EN: RestoreDialogTexts = {
     "Not in the copy, because the music program still has them open: " +
     `${fileNames.join(", ")}. They are in the project folder.`,
   noSetToOpen: (versionLabel) => `${versionLabel} has no set to open.`,
+  keptAsSave: "kept as a save",
+  savedAs: (versionLabel) => `saved as ${versionLabel}`,
 };

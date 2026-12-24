@@ -18,6 +18,7 @@ from dawlogue.core.models.project_summary import (
     TrackSummary,
 )
 from dawlogue.core.models.snapshot import PreviewAttachment, Snapshot, SnapshotContent
+from dawlogue.core.models.snapshot_kind import SnapshotKind
 from dawlogue.errors import HistoryFromNewerAppError
 from dawlogue.storage.records.project_summary_serialization import (
     project_summary_from_json,
@@ -83,7 +84,7 @@ def make_full_snapshot() -> Snapshot:
             )
         ),
         preview=PreviewAttachment(blob_hash="def", file_name="mix.wav"),
-        is_automatic=False,
+        kind=SnapshotKind.VERSION,
     )
 
 
@@ -187,3 +188,22 @@ def test_pending_files_survive_save_and_load(tmp_path: Path) -> None:
     )
     records.save(snapshot)
     assert records.load_all().snapshots == [snapshot]
+
+
+def test_a_save_survives_save_and_load(tmp_path: Path) -> None:
+    records = SnapshotRecords(tmp_path / "snapshots")
+    save = replace(make_full_snapshot(), label="", kind=SnapshotKind.SAVE)
+    records.save(save)
+    assert records.load_all().snapshots == [save]
+
+
+@pytest.mark.parametrize(
+    ("is_automatic", "kind"), [(False, SnapshotKind.VERSION), (True, SnapshotKind.AUTOMATIC)]
+)
+def test_records_from_before_kinds_load_with_their_kind(
+    is_automatic: bool, kind: SnapshotKind
+) -> None:
+    record = snapshot_to_json(make_full_snapshot())
+    del record["kind"]
+    record |= {"schema_version": 1, "is_automatic": is_automatic}
+    assert snapshot_from_json(record).kind is kind

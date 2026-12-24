@@ -7,6 +7,7 @@ import { ProjectUtils } from "../../project/utils/project.utils";
 import { DialogState } from "../../shared/dialog-state/dialog-state";
 import { ToastService } from "../../shared/toasts/toast.service";
 import { ErrorUtils } from "../../shared/utils/error.utils";
+import { SnapshotNameUtils } from "../../shared/utils/snapshot-name.utils";
 import type { RestoreDialogState } from "./models/restore-dialog-state";
 import { Texts } from "../../shared/texts/texts";
 
@@ -31,7 +32,8 @@ export class RestoreDialogService {
     if (!project || !snapshot || this.dialog.isOpen) return;
     this.dialog.open({
       snapshotId,
-      label: snapshot.label,
+      label: SnapshotNameUtils.nameOf(snapshot),
+      keepsSaves: this.store.keepsEverySave(),
       dawShortName: project.daw.shortName,
       isModified: project.status.isModified,
       isDawRunning: await this.daw.isRunning(),
@@ -45,7 +47,13 @@ export class RestoreDialogService {
     await this.runStep(async (state) => {
       const restored = await this.backend.restoreSnapshot(state.snapshotId);
       this.store.setProject(restored.project, state.snapshotId);
-      this.dialog.update({ outcome: { safetySnapshotLabel: restored.safetySnapshotLabel } });
+      const safety = restored.safetySnapshot;
+      const safetyText =
+        safety &&
+        (safety.kind === "save"
+          ? Texts.current.restoreDialog.keptAsSave
+          : Texts.current.restoreDialog.savedAs(SnapshotNameUtils.nameOfVersion(safety)));
+      this.dialog.update({ outcome: { safetyText } });
       if (restored.missingFiles.length > 0) {
         this.toasts.show(RestoreDialogService.missingMessage(restored.missingFiles), "warning");
       }

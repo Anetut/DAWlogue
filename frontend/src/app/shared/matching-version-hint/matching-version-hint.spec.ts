@@ -12,13 +12,13 @@ async function renderHint(match: MatchingVersionPayload): Promise<string> {
 
 describe("MatchingVersionHint", () => {
   it("says when every file is back to an earlier version", async () => {
-    expect(await renderHint({ label: "v1.0", isExact: true })).toBe(
+    expect(await renderHint({ label: "v1.0", kind: "version", isExact: true })).toBe(
       "Back to v1.0: every file is identical to it. You can still save it as a new version.",
     );
   });
 
   it("says when only the music matches an earlier version", async () => {
-    expect(await renderHint({ label: "v1.0", isExact: false })).toMatch(
+    expect(await renderHint({ label: "v1.0", kind: "version", isExact: false })).toMatch(
       /^Sounds like v1\.0 again: tempo, tracks/,
     );
   });

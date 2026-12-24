@@ -9,6 +9,7 @@ import { ErrorUtils } from "../../shared/utils/error.utils";
 import { SnapshotDialogService } from "../snapshot/snapshot-dialog.service";
 import type { UnsavedChangesDialogState } from "./models/unsaved-changes-dialog-state";
 import { Texts } from "../../shared/texts/texts";
+import { SnapshotNameUtils } from "../../shared/utils/snapshot-name.utils";
 
 /** The "View changes" flow: ask Python what changed on disk and show it; nothing is saved. */
 @Injectable({ providedIn: "root" })
@@ -26,7 +27,12 @@ export class UnsavedChangesDialogService {
     if (!this.store.project() || this.dialog.isOpen) return;
     try {
       const unsaved = await this.backend.getUnsavedChanges();
-      const headLabel = this.store.headSnapshot()?.label ?? null;
+      const head = this.store.headSnapshot();
+      const headLabel = head
+        ? head.kind === "save"
+          ? Texts.current.snapshotDialog.saveYouAreOn
+          : SnapshotNameUtils.nameOf(head)
+        : null;
       if (unsaved.isModified) {
         this.dialog.open({
           headLabel,

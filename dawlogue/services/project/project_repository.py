@@ -24,7 +24,11 @@ from dawlogue.errors import (
     NotADawProjectError,
     SnapshotNotFoundError,
 )
-from dawlogue.services.project.project_scanner import ScannedFile, scan_project_files
+from dawlogue.services.project.project_scanner import (
+    ScannedFile,
+    scan_project_files,
+    scan_set_files,
+)
 from dawlogue.storage.history_store import HistoryStore
 from dawlogue.texts import texts
 
@@ -100,7 +104,7 @@ class ProjectRepository:
     def update_snapshot_content(self, snapshot: Snapshot) -> None:
         """Save a version whose files changed ("Update this version"); nothing may follow it."""
         if self.history_graph().children_of(snapshot.snapshot_id):
-            raise HistoryStoreError(texts().history.versions_saved_after(snapshot.label))
+            raise HistoryStoreError(texts().history.versions_saved_after(snapshot.name_in_text))
         self.store.snapshot_records.save(snapshot)
         self._snapshots_by_id[snapshot.snapshot_id] = snapshot
 
@@ -155,6 +159,10 @@ class ProjectRepository:
     def scan_working_files(self) -> list[ScannedFile]:
         """Files currently in the working project."""
         return scan_project_files(self.project_folder, self.daw)
+
+    def scan_set_files(self, known_relative_paths: Iterable[str]) -> list[ScannedFile]:
+        """Only the sets: those in the project folder itself, and the known ones further in."""
+        return scan_set_files(self.project_folder, self.daw, known_relative_paths)
 
     def working_manifest(self, scanned_files: list[ScannedFile] | None = None) -> FileManifest:
         """Hash the working project's files (cheap for unchanged files thanks to the cache)."""

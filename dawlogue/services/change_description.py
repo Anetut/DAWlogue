@@ -1,18 +1,30 @@
-"""Describe how the working project differs from the version it is on, in words."""
+"""Describe in words how the project differs from an earlier snapshot.
 
-from dawlogue.core.change_summarizer import describe_initial_snapshot, summarize_changes
+A save is compared with the snapshot it follows; a version with the version before it, skipping
+the saves in between (HistoryGraph.compared_to), so a version says everything that changed in it.
+"""
+
+from dawlogue.core.change_summarizer import (
+    describe_initial_snapshot,
+    summarize_changes,
+)
 from dawlogue.core.models.change_summary import ChangeSummary
 from dawlogue.core.models.snapshot import Snapshot
+from dawlogue.core.models.snapshot_kind import SnapshotKind
 from dawlogue.services.external_samples import find_collected_samples
 from dawlogue.services.project.project_repository import ProjectRepository
 from dawlogue.services.project.working_project import WorkingProject
 
 
 def describe_changes_since_head(
-    repository: ProjectRepository, working: WorkingProject
+    repository: ProjectRepository,
+    working: WorkingProject,
+    kind: SnapshotKind = SnapshotKind.VERSION,
 ) -> ChangeSummary:
-    """What a snapshot of `working` records as changed: against the head, or the whole project."""
-    return describe_changes_since(repository.head_snapshot(), working)
+    """What a snapshot of `working` on top of the head records as changed: against the
+    snapshot it is compared with, or the whole project."""
+    base = repository.history_graph().compared_to(kind, repository.state.head_snapshot_id)
+    return describe_changes_since(base, working)
 
 
 def describe_changes_since(base: Snapshot | None, working: WorkingProject) -> ChangeSummary:
@@ -26,4 +38,26 @@ def describe_changes_since(base: Snapshot | None, working: WorkingProject) -> Ch
         working.manifest.compare_to(base.manifest),
         working.main_set_path,
         find_collected_samples(working.folder, base.project_summary, summary, working.manifest),
+    )
+
+
+def describe_snapshot_changes(
+    repository: ProjectRepository, base: Snapshot | None, snapshot: Snapshot
+) -> ChangeSummary:
+    """What changed from `base` to a stored snapshot, as if it had been saved right after it."""
+    if base is None:
+        return describe_initial_snapshot(
+            snapshot.project_summary, file_count=len(snapshot.manifest)
+        )
+    return summarize_changes(
+        base.project_summary,
+        snapshot.project_summary,
+        snapshot.manifest.compare_to(base.manifest),
+        snapshot.main_set_path,
+        find_collected_samples(
+            repository.project_folder,
+            base.project_summary,
+            snapshot.project_summary,
+            snapshot.manifest,
+        ),
     )

@@ -11,6 +11,7 @@ import type { EmailService } from "./email-service";
 import type { ExternalSamplePayload } from "./external-sample-payload";
 import type { LayoutPayload } from "./layout-payload";
 import type { PendingSnapshotPayload } from "./pending-snapshot-payload";
+import type { PreferencesPayload } from "./preferences-payload";
 import type { PreparedReportPayload } from "./prepared-report-payload";
 import type { ProblemReportInfoPayload } from "./problem-report-info-payload";
 import type { ProjectPayload } from "./project-payload";
@@ -39,7 +40,10 @@ export interface PythonApi {
   ): Promise<boolean>;
   get_layout(): Promise<LayoutPayload>;
   set_details_panel_collapsed(is_collapsed: boolean): Promise<null>;
+  get_preferences(): Promise<PreferencesPayload>;
+  set_keep_every_save(keeps_every_save: boolean): Promise<PreferencesPayload>;
   reopen_last_project(): Promise<ProjectPayload | null>;
+  get_new_project_size(folder: string): Promise<number | null>;
   choose_project_folder(): Promise<string | null>;
   open_project(folder: string): Promise<ProjectPayload>;
   get_recent_projects(): Promise<RecentProjectPayload[]>;

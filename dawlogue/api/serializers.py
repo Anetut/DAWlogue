@@ -16,6 +16,7 @@ from dawlogue.api.payloads import (
     RecentProjectPayload,
     RestoredPayload,
     SnapshotCreatedPayload,
+    SnapshotNamePayload,
     SnapshotPayload,
     UnsavedChangesPayload,
     UnusedAudioPayload,
@@ -25,6 +26,7 @@ from dawlogue.api.ports import PreviewServer
 from dawlogue.core.history_graph import HistoryGraph
 from dawlogue.core.models.change_summary import ChangeSummary
 from dawlogue.core.models.graph_node import GraphNode
+from dawlogue.core.models.snapshot import Snapshot
 from dawlogue.services.app_session import RecentProject
 from dawlogue.services.cleanup_service import CleanupPlan, CleanupResult
 from dawlogue.services.delete_service import DeletionPlan, DeletionResult
@@ -81,7 +83,7 @@ def serialize_working_status(status: WorkingStatus) -> WorkingStatusPayload:
 
 def serialize_change_summary(summary: ChangeSummary) -> list[ChangeGroupPayload]:
     return [
-        {"kind": group.kind.value, "title": group.title, "lines": list(group.lines)}
+        {"kind": group.kind, "title": group.title, "lines": list(group.lines)}
         for group in summary.groups
     ]
 
@@ -92,7 +94,9 @@ def serialize_unsaved_changes(unsaved: UnsavedChanges) -> UnsavedChangesPayload:
         "isModified": unsaved.is_modified,
         "changeSummary": serialize_change_summary(unsaved.change_summary),
         "matchingVersion": (
-            {"label": match.snapshot.label, "isExact": match.is_exact} if match else None
+            {"label": match.snapshot.label, "kind": match.snapshot.kind, "isExact": match.is_exact}
+            if match
+            else None
         ),
     }
 
@@ -111,7 +115,7 @@ def serialize_restore(result: RestoreResult, project: ProjectPayload) -> Restore
     safety_snapshot = result.safety_snapshot
     return {
         "restoredLabel": result.restored_snapshot.label,
-        "safetySnapshotLabel": safety_snapshot.label if safety_snapshot else None,
+        "safetySnapshot": _serialize_name(safety_snapshot) if safety_snapshot else None,
         "missingFiles": list(result.missing_files),
         "project": project,
     }
@@ -141,11 +145,12 @@ def serialize_recent_projects(projects: list[RecentProject]) -> list[RecentProje
 def serialize_deletion_plan(plan: DeletionPlan) -> DeletionPlanPayload:
     return {
         "label": plan.label,
-        "laterLabels": list(plan.later_labels),
-        "parentLabel": plan.parent_label,
+        "kind": plan.kind,
+        "later": [_serialize_name(snapshot) for snapshot in plan.later],
+        "parent": _serialize_name(plan.parent) if plan.parent else None,
         "freedBytes": plan.freed_bytes,
         "isCurrent": plan.is_current,
-        "allLaterLabels": list(plan.all_later_labels),
+        "allLater": [_serialize_name(snapshot) for snapshot in plan.all_later],
         "freedBytesWithLater": plan.freed_bytes_with_later,
         "laterIncludeCurrent": plan.later_include_current,
     }
@@ -202,6 +207,10 @@ def serialize_external_samples(samples: list[ExternalSample]) -> list[ExternalSa
     return [{"path": sample.path, "isMissing": sample.is_missing} for sample in samples]
 
 
+def _serialize_name(snapshot: Snapshot) -> SnapshotNamePayload:
+    return {"label": snapshot.label, "kind": snapshot.kind}
+
+
 def _serialize_snapshot(
     graph: HistoryGraph, node: GraphNode, project_folder: Path, previews: PreviewServer
 ) -> SnapshotPayload:
@@ -216,7 +225,7 @@ def _serialize_snapshot(
         "branchId": node.branch_id,
         "row": node.row,
         "lane": node.lane,
-        "isAutomatic": snapshot.is_automatic,
+        "kind": snapshot.kind,
         "isTip": graph.is_tip(snapshot.snapshot_id),
         "pendingFileCount": len(snapshot.manifest.pending),
         "missingFileCount": sum(

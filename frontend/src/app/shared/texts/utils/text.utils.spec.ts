@@ -29,7 +29,7 @@ describe("Texts", () => {
     const { common, cleanupDialog } = Texts.current;
     expect(common.files(1)).toBe("1 file");
     expect(cleanupDialog.deleted("v1.1", 2, "3.0 MB")).toBe(
-      "Deleted v1.1 and 2 later versions, freed 3.0 MB",
+      "Deleted v1.1 and 2 later ones, freed 3.0 MB",
     );
   });
 });

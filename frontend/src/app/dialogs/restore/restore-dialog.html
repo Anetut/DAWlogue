@@ -9,8 +9,8 @@
     (cancelled)="cancelled.emit()"
   >
     <p>The project folder now contains {{ state().label }}.</p>
-    @if (outcome.safetySnapshotLabel; as safetyLabel) {
-      <p>The changes that were not in a snapshot yet are saved as {{ safetyLabel }}.</p>
+    @if (outcome.safetyText; as safetyText) {
+      <p>The changes that were not in a snapshot yet are {{ safetyText }}.</p>
     }
     @if (state().isDawRunning) {
       <p class="warning">
@@ -32,8 +32,12 @@
     <p>The project folder will be replaced with {{ state().label }}.</p>
     @if (state().isModified) {
       <p>
-        The project folder has changes that are not in a snapshot yet. They are saved as an
-        automatic snapshot first, so they are not lost.
+        The project folder has changes that are not in a snapshot yet.
+        {{
+          state().keepsSaves
+            ? "They are kept as a save first, so they are not lost."
+            : "They are saved as an automatic snapshot first, so they are not lost."
+        }}
       </p>
     } @else {
       <p>Everything in the project folder is already in a snapshot, so nothing is lost.</p>
@@ -46,7 +50,10 @@
             Save your set in {{ state().dawShortName }} (<strong>{{ saveShortcut }}</strong
             >) first. Changes not saved there are not on disk, so they would be lost.
           </li>
-          <li>Click <strong>Restore</strong>: what you saved goes into an automatic snapshot.</li>
+          <li>
+            Click <strong>Restore</strong>: what you saved goes into
+            {{ state().keepsSaves ? "a save" : "an automatic snapshot" }}.
+          </li>
           <li>
             Open the restored set from here and choose <strong>Don't Save</strong> in
             {{ state().dawShortName }}.

@@ -4,6 +4,7 @@ import { ProjectStore } from "../project/project.store";
 import { ProjectUtils } from "../project/utils/project.utils";
 import { ToastService } from "../shared/toasts/toast.service";
 import { Texts } from "../shared/texts/texts";
+import { SnapshotNameUtils } from "../shared/utils/snapshot-name.utils";
 
 /**
  * The app's one audio player for previews. The tree's ▶/❚❚ and the details panel's player both
@@ -67,7 +68,7 @@ export class PreviewPlaybackService {
     }
     this.playing.set(true);
     audio.play().catch(() => {
-      this.failed(snapshot.label);
+      this.failed(SnapshotNameUtils.nameOf(snapshot));
     });
   }
 

@@ -2,9 +2,12 @@
   <!-- Stays at the top while the rest scrolls: which version this is, and what to do with it. -->
   <div class="sticky-top">
     <header class="heading">
-      <h2 class="label">{{ snapshot.label }}</h2>
+      <h2 class="label">{{ name() }}</h2>
       <div class="meta">
-        <span>{{ createdAt() }}</span>
+        @if (snapshot.kind !== "save") {
+          <!-- A save's name already is when it was kept. -->
+          <span>{{ createdAt() }}</span>
+        }
         @if (isHead()) {
           <span class="tag tag--head">You are here</span>
         }
@@ -38,7 +41,21 @@
             }
           </span>
         }
-        @if (snapshot.isAutomatic) {
+        @if (snapshot.kind === "starting_point") {
+          <span
+            class="tag tag--muted starting-point"
+            title="The project as it was when DAWlogue first opened it: you can always go back to it"
+            >starting point</span
+          >
+        }
+        @if (snapshot.kind === "save") {
+          <span
+            class="tag tag--muted kept-save"
+            [title]="'Kept by itself when you saved the set in ' + project().daw.shortName"
+            ><app-icon name="save" />save</span
+          >
+        }
+        @if (snapshot.kind === "automatic") {
           <span
             class="tag tag--muted automatic"
             title="Saved by the app itself before restoring: changes that were not in a snapshot yet"
@@ -82,17 +99,17 @@
         <button
           type="button"
           class="button button--secondary restore"
-          [title]="'Replace the project folder with ' + snapshot.label"
+          [title]="'Replace the project folder with ' + name()"
           (click)="restore.emit(snapshot.id)"
         >
           <app-icon name="history" />
-          Restore this version…
+          Restore this {{ kind() }}…
         </button>
       }
       <button
         type="button"
         class="button button--secondary open-as-copy"
-        [title]="'Write ' + snapshot.label + ' into a new folder; your project stays as it is'"
+        [title]="'Write ' + name() + ' into a new folder; your project stays as it is'"
         (click)="openAsCopy.emit(snapshot.id)"
       >
         <app-icon name="copy" />
@@ -100,6 +117,13 @@
       </button>
     </div>
   </div>
+
+  @if (snapshot.kind === "save" && isHead() && !project().status.isModified) {
+    <p class="name-save-hint">
+      <app-icon name="zap" />
+      A moment worth keeping? “Save snapshot” turns this save into a version.
+    </p>
+  }
 
   @if (isEditingNote()) {
     <app-note-editor
@@ -141,17 +165,17 @@
   <section class="section danger-zone">
     @if (isHead()) {
       <p class="muted delete-hint">
-        This is the version your project is on, so it can't be deleted.
+        This is the {{ kind() }} your project is on, so it can't be deleted.
       </p>
     } @else {
       <button
         type="button"
         class="link-button delete-version"
-        [title]="'Remove ' + snapshot.label + ' from the history'"
+        [title]="'Remove ' + name() + ' from the history'"
         (click)="deleteVersion.emit(snapshot.id)"
       >
         <app-icon name="delete" />
-        Delete this version…
+        Delete this {{ kind() }}…
       </button>
     }
   </section>

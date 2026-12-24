@@ -1,12 +1,22 @@
 import pytest
 
+from dawlogue.core.models.snapshot import Snapshot
+from dawlogue.core.models.snapshot_kind import SnapshotKind
 from dawlogue.errors import HistoryStoreError
 from dawlogue.services.delete_service import delete_version, plan_deletion
 from dawlogue.services.project.project_repository import ProjectRepository
 from dawlogue.services.restore_service import restore_into_working_project
-from dawlogue.services.snapshot_service import create_snapshot
+from dawlogue.services.snapshot_service import create_save, create_snapshot
 from tests.builders.files import write_file
 from tests.builders.projects import SongProject
+
+
+def _version_labels(snapshots: tuple[Snapshot, ...]) -> tuple[str, ...]:
+    return tuple(snapshot.label for snapshot in snapshots if not snapshot.is_save)
+
+
+def _save_count(snapshots: tuple[Snapshot, ...]) -> int:
+    return sum(1 for snapshot in snapshots if snapshot.is_save)
 
 
 def _labels(repository: ProjectRepository) -> list[str]:
@@ -37,7 +47,15 @@ def test_the_plan_says_what_stays_and_what_is_freed(
     repository: ProjectRepository, three_versions: list[str]
 ) -> None:
     plan = plan_deletion(repository, three_versions[1])
-    assert (plan.label, plan.later_labels, plan.parent_label) == ("v1.1", ("v1.2",), "v1.0")
+    assert (
+        plan.label,
+        _version_labels(plan.later),
+        (plan.parent.label if plan.parent else None),
+    ) == (
+        "v1.1",
+        ("v1.2",),
+        "v1.0",
+    )
     assert plan.freed_bytes >= 1000  # its own set and the sample only it used
     assert not plan.is_current
 
@@ -103,7 +121,7 @@ def test_the_end_of_a_branch_can_be_deleted(
     song_project.save_set(tempo=90, track_names=["Drums"])
     fork = create_snapshot(repository, "v1.0.1", "").snapshot
     restore_into_working_project(repository, three_versions[2])
-    assert plan_deletion(repository, fork.snapshot_id).later_labels == ()
+    assert plan_deletion(repository, fork.snapshot_id).later == ()
     delete_version(repository, fork.snapshot_id)
     assert _labels(repository) == ["v1.2", "v1.1", "v1.0"]
     assert len(repository.history_graph().branches) == 1
@@ -129,8 +147,8 @@ def test_the_plan_lists_everything_that_came_from_it(
     repository: ProjectRepository, branched: dict[str, str]
 ) -> None:
     plan = plan_deletion(repository, branched["v1.1"])
-    assert set(plan.later_labels) == {"v1.2", "v1.1.1"}
-    assert set(plan.all_later_labels) == {"v1.2", "v1.1.1", "v1.1.2"}
+    assert set(_version_labels(plan.later)) == {"v1.2", "v1.1.1"}
+    assert set(_version_labels(plan.all_later)) == {"v1.2", "v1.1.1", "v1.1.2"}
     assert plan.freed_bytes_with_later > plan.freed_bytes + 2000
     assert not plan.later_include_current
 
@@ -164,3 +182,49 @@ def test_not_with_later_versions_when_the_project_is_on_one(
     assert len(_labels(repository)) == 5
     delete_version(repository, branched["v1.1"])  # keeping them still works
     assert _parent_label(repository, "v1.1.1") == "v1.0"
+
+
+@pytest.fixture
+def versions_with_saves(song_project: SongProject, repository: ProjectRepository) -> list[str]:
+    """v1.0 (120) → v1.1 (124) → save (126) → save (128) → v1.2 (130), on v1.2."""
+    ids = [create_snapshot(repository, "v1.0", "").snapshot.snapshot_id]
+    for tempo, label in ((124, "v1.1"), (126, ""), (128, ""), (130, "v1.2")):
+        song_project.save_set(tempo=tempo, track_names=["Drums"])
+        creation = create_snapshot(repository, label, "") if label else create_save(repository)
+        ids.append(creation.snapshot.snapshot_id)
+    return ids
+
+
+def test_the_plan_counts_saves_instead_of_naming_them(
+    repository: ProjectRepository, versions_with_saves: list[str]
+) -> None:
+    plan = plan_deletion(repository, versions_with_saves[1])
+    assert plan.kind is SnapshotKind.VERSION
+    assert (_version_labels(plan.later), _save_count(plan.later)) == ((), 1)
+    assert (_version_labels(plan.all_later), _save_count(plan.all_later)) == (("v1.2",), 2)
+    save_plan = plan_deletion(repository, versions_with_saves[3])
+    assert (save_plan.kind, save_plan.label, save_plan.parent) == (
+        SnapshotKind.SAVE,
+        "",
+        None,
+    )
+
+
+def test_deleting_a_version_updates_the_version_after_its_saves(
+    repository: ProjectRepository, versions_with_saves: list[str]
+) -> None:
+    delete_version(repository, versions_with_saves[1])
+    v12 = repository.get_snapshot(versions_with_saves[4])
+    assert "Tempo 120 → 130 BPM" in v12.change_summary.lines  # since v1.0 now
+    first_save = repository.get_snapshot(versions_with_saves[2])
+    assert first_save.parent_id == versions_with_saves[0]
+    assert "Tempo 120 → 126 BPM" in first_save.change_summary.lines
+
+
+def test_deleting_a_save_keeps_the_version_after_it_true(
+    repository: ProjectRepository, versions_with_saves: list[str]
+) -> None:
+    delete_version(repository, versions_with_saves[3])
+    v12 = repository.get_snapshot(versions_with_saves[4])
+    assert v12.parent_id == versions_with_saves[2]
+    assert "Tempo 124 → 130 BPM" in v12.change_summary.lines  # still since v1.1

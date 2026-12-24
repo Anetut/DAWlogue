@@ -5,6 +5,9 @@ Keys are camelCase because they are the JavaScript wire format.
 
 from typing import TypedDict
 
+from dawlogue.core.models.change_summary import ChangeGroupKind
+from dawlogue.core.models.snapshot_kind import SnapshotKind
+
 
 class AppInfo(TypedDict):
     name: str
@@ -16,6 +19,10 @@ class LayoutPayload(TypedDict):
     isDetailsPanelCollapsed: bool
 
 
+class PreferencesPayload(TypedDict):
+    keepsEverySave: bool  # a save is kept each time the set is saved in the DAW
+
+
 class RecentProjectPayload(TypedDict):
     name: str
     folder: str
@@ -23,13 +30,21 @@ class RecentProjectPayload(TypedDict):
     isAvailable: bool  # False when moved, renamed, deleted or on an unplugged drive
 
 
-class DeletionPlanPayload(TypedDict):
+class SnapshotNamePayload(TypedDict):
+    """Enough to name a snapshot in a message: a save has no label, only a kind."""
+
     label: str
-    laterLabels: list[str]  # versions saved from it, which stay
-    parentLabel: str | None  # where they will follow on from; None: they become a start
+    kind: SnapshotKind
+
+
+class DeletionPlanPayload(TypedDict):
+    label: str  # empty for a save
+    kind: SnapshotKind  # of the snapshot to delete
+    later: list[SnapshotNamePayload]  # saved or kept directly after it, oldest first
+    parent: SnapshotNamePayload | None  # where they will follow on from; None: a start, a save
     freedBytes: int
     isCurrent: bool  # the version the project is on: can't be deleted
-    allLaterLabels: list[str]  # everything that came from it, newest first
+    allLater: list[SnapshotNamePayload]  # everything that came from it, newest first
     freedBytesWithLater: int  # deleting it with everything that came from it
     laterIncludeCurrent: bool  # the project is on one of them: they can't all go
 
@@ -78,7 +93,7 @@ class CleanupResultPayload(TypedDict):
 
 
 class ChangeGroupPayload(TypedDict):
-    kind: str  # "song", "tracks", "track", "files" or "general" (records made before groups)
+    kind: ChangeGroupKind  # "general": records made before groups
     title: str  # "Song", "Tracks", the track's name, "Samples and files"; empty for "general"
     lines: list[str]
 
@@ -92,7 +107,7 @@ class SnapshotPayload(TypedDict):
     branchId: str
     row: int
     lane: int
-    isAutomatic: bool
+    kind: SnapshotKind
     isTip: bool
     changeSummary: list[ChangeGroupPayload]
     mainSetPath: str | None
@@ -125,7 +140,7 @@ class WorkingStatusPayload(TypedDict):
     hasTrackedChanges: bool  # False: only the set saved again, nothing the app tracks changed
     externalSampleCount: int  # samples the set uses from outside the project folder
     filesInUse: list[str]  # files another program holds open: a snapshot stores them later
-    completedVersions: list[str]  # labels of versions whose pending files were just stored
+    completedVersions: list[str]  # ids of versions whose pending files were just stored
 
 
 class DawPayload(TypedDict):
@@ -148,6 +163,7 @@ class ProjectPayload(TypedDict):
 
 class MatchingVersionPayload(TypedDict):
     label: str
+    kind: SnapshotKind  # the starting point has no label: the window names it
     isExact: bool  # True: identical files; False: only the music matches
 
 
@@ -175,8 +191,8 @@ class SnapshotCreatedPayload(TypedDict):
 
 class RestoredPayload(TypedDict):
     restoredLabel: str
-    # Automatic snapshot of changes not in a snapshot yet, taken right before restoring, if any.
-    safetySnapshotLabel: str | None
+    # Changes not in a snapshot yet, kept right before restoring (a save or an automatic version).
+    safetySnapshot: SnapshotNamePayload | None
     missingFiles: list[str]  # pending files of the version that are not in the folder
     project: ProjectPayload
 

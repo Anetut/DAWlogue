@@ -11,6 +11,17 @@ export class ProjectUtils {
     return project?.snapshots.find((snapshot) => snapshot.id === snapshotId);
   }
 
+  /** The snapshot itself if it is a version, else the version its saves came from. */
+  static nearestVersion(
+    project: ProjectPayload,
+    snapshotId: string | null,
+  ): SnapshotPayload | undefined {
+    let snapshot = ProjectUtils.findSnapshot(project, snapshotId);
+    while (snapshot?.kind === "save")
+      snapshot = ProjectUtils.findSnapshot(project, snapshot.parentId);
+    return snapshot;
+  }
+
   /** What to select when a project opens: the version you are on, or else the newest one. */
   static defaultSelection(project: ProjectPayload): string | null {
     return project.status.headSnapshotId ?? project.snapshots[0]?.id ?? null;

@@ -1,5 +1,6 @@
 import type { CleanupDialogTexts } from "../models/cleanup-dialog-texts";
 import { TextUtils } from "../utils/text.utils";
+import { HISTORY_TEXTS_EN } from "./history-texts.en";
 
 export const CLEANUP_DIALOG_TEXTS_EN: CleanupDialogTexts = {
   freed: (size, removedFileCount) =>
@@ -11,15 +12,23 @@ export const CLEANUP_DIALOG_TEXTS_EN: CleanupDialogTexts = {
     ")",
   freeSize: (size) => `Free ${size}`,
   deleteVersion: (versionLabel) => `Delete ${versionLabel}`,
+  deleteThisSave: "Delete this save",
   deleteVersions: (count) =>
     TextUtils.plural(count, { one: "Delete # version", other: "Delete # versions" }),
-  deleted: (versionLabel, laterCount, freedSize) =>
-    `Deleted ${versionLabel}` +
+  deleteSaves: (count) =>
+    TextUtils.plural(count, { one: "Delete # save", other: "Delete # saves" }),
+  deleteAll: (count) => `Delete all ${count}`,
+  laterOnes: (versionLabels, saveCount) => {
+    const saves = saveCount > 0 ? [HISTORY_TEXTS_EN.saveCount(saveCount)] : [];
+    if (versionLabels.length <= 2) return [...versionLabels, ...saves].join(" and ");
+    const more = `${versionLabels.length - 2} more`;
+    const shown = versionLabels.slice(0, 2).join(", ");
+    return saves.length > 0 ? `${shown}, ${more} and ${saves[0]}` : `${shown} and ${more}`;
+  },
+  deleted: (name, laterCount, freedSize) =>
+    `Deleted ${name}` +
     (laterCount > 0
-      ? TextUtils.plural(laterCount, {
-          one: " and # later version",
-          other: " and # later versions",
-        })
+      ? TextUtils.plural(laterCount, { one: " and # later one", other: " and # later ones" })
       : "") +
     (freedSize ? `, freed ${freedSize}` : ""),
   historyInRecycleBin: (projectName) =>

@@ -2,6 +2,7 @@ import stat
 
 import pytest
 
+from dawlogue.core.models.snapshot_kind import SnapshotKind
 from dawlogue.errors import RestoreError
 from dawlogue.services.project.project_repository import ProjectRepository
 from dawlogue.services.restore_service import restore_as_copy, restore_into_working_project
@@ -39,7 +40,7 @@ def test_changes_not_in_a_snapshot_are_snapshotted_before_restoring(
     safety_snapshot = restore_into_working_project(repository, first.snapshot_id).safety_snapshot
 
     assert safety_snapshot is not None
-    assert safety_snapshot.is_automatic
+    assert safety_snapshot.kind is SnapshotKind.AUTOMATIC
     assert safety_snapshot.label == "v1.1"
     assert safety_snapshot.project_summary is not None
     assert safety_snapshot.project_summary.tempo_bpm == 99

@@ -1,6 +1,7 @@
 import type { ChangeGroupPayload } from "./change-group-payload";
+import type { SnapshotKind } from "./snapshot-kind";
 
-/** One version in the history, with its place in the tree. Mirrors SnapshotPayload in payloads.py. */
+/** One version or save in the history, with its place in the tree. Mirrors SnapshotPayload in payloads.py. */
 export interface SnapshotPayload {
   id: string;
   label: string;
@@ -10,7 +11,7 @@ export interface SnapshotPayload {
   branchId: string;
   row: number;
   lane: number;
-  isAutomatic: boolean;
+  kind: SnapshotKind;
   isTip: boolean;
   changeSummary: ChangeGroupPayload[];
   mainSetPath: string | null;

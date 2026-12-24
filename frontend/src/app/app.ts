@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, DestroyRef, inject } from "@angular/core";
+import { ChangeDetectionStrategy, Component, DestroyRef, computed, inject } from "@angular/core";
 
 import { CleanupDialogService } from "./dialogs/cleanup/cleanup-dialog.service";
 import { CopyDialogService } from "./dialogs/copy/copy-dialog.service";
@@ -24,6 +24,7 @@ import { Icon } from "./shared/icon/icon";
 import { LoadingIndicator } from "./shared/loading-indicator/loading-indicator";
 import { Toasts } from "./shared/toasts/toasts";
 import { KeyboardUtils } from "./shared/utils/keyboard.utils";
+import { SnapshotNameUtils } from "./shared/utils/snapshot-name.utils";
 import { SnapshotDetails } from "./snapshot-details/snapshot-details";
 import { WelcomeScreen } from "./welcome-screen/welcome-screen";
 
@@ -46,7 +47,11 @@ import { WelcomeScreen } from "./welcome-screen/welcome-screen";
   templateUrl: "./app.html",
   styleUrl: "./app.scss",
   changeDetection: ChangeDetectionStrategy.OnPush,
-  host: { "(document:keydown)": "onKeydown($event)" },
+  host: {
+    "(document:keydown)": "onKeydown($event)",
+    // Python's background thread kept a save: the set was saved in the DAW.
+    "(window:dawlogue-save-kept)": "actions.showKeptSave()",
+  },
 })
 export class App {
   protected readonly store = inject(ProjectStore);
@@ -65,6 +70,11 @@ export class App {
   protected readonly documentDialog = inject(DocumentDialogService);
   protected readonly problemReportDialog = inject(ProblemReportDialogService);
   protected readonly documents = AppDocumentsUtils;
+  /** For the collapsed details strip: which version or save is selected. */
+  protected readonly selectedName = computed(() => {
+    const snapshot = this.store.selectedSnapshot();
+    return snapshot ? SnapshotNameUtils.nameOf(snapshot) : null;
+  });
 
   constructor() {
     void this.actions.start();

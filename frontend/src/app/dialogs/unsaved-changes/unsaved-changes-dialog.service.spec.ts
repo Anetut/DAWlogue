@@ -23,7 +23,7 @@ describe("UnsavedChangesDialogService", () => {
   });
 
   it("shows what changed since the current version", async () => {
-    const matchingVersion = { label: "v0.9", isExact: true };
+    const matchingVersion = { label: "v0.9", kind: "version", isExact: true };
     backend.getUnsavedChanges.mockResolvedValue({
       isModified: true,
       changeSummary: [TestPayloads.changeGroup("general", "", ["Tempo 120 → 124 BPM"])],

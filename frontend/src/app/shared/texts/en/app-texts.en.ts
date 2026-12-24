@@ -3,6 +3,7 @@ import { CLEANUP_DIALOG_TEXTS_EN } from "./cleanup-dialog-texts.en";
 import { COMMON_TEXTS_EN } from "./common-texts.en";
 import { DETAILS_TEXTS_EN } from "./details-texts.en";
 import { HEADER_TEXTS_EN } from "./header-texts.en";
+import { HISTORY_TEXTS_EN } from "./history-texts.en";
 import { PROBLEM_REPORT_TEXTS_EN } from "./problem-report-texts.en";
 import { PROJECT_FILES_DIALOG_TEXTS_EN } from "./project-files-dialog-texts.en";
 import { PROJECT_TEXTS_EN } from "./project-texts.en";
@@ -14,6 +15,7 @@ export const APP_TEXTS_EN: AppTexts = {
   common: COMMON_TEXTS_EN,
   project: PROJECT_TEXTS_EN,
   header: HEADER_TEXTS_EN,
+  history: HISTORY_TEXTS_EN,
   details: DETAILS_TEXTS_EN,
   snapshotDialog: SNAPSHOT_DIALOG_TEXTS_EN,
   restoreDialog: RESTORE_DIALOG_TEXTS_EN,

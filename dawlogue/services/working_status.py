@@ -22,7 +22,7 @@ class WorkingStatus:
     # Files another program holds open right now (Live does that after recording): a snapshot
     # records them as pending and stores them once they can be read.
     files_in_use: tuple[str, ...] = ()
-    # Versions whose pending files were all stored during this check.
+    # Ids of versions whose pending files were all stored during this check.
     completed_versions: tuple[str, ...] = ()
 
     @property

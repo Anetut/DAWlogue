@@ -7,7 +7,7 @@ from dawlogue.services.cleanup_service import plan_cleanup
 from dawlogue.services.preview_service import attach_preview
 from dawlogue.services.project.project_repository import ProjectRepository
 from dawlogue.services.restore_service import restore_into_working_project
-from dawlogue.services.snapshot_service import create_snapshot
+from dawlogue.services.snapshot_service import create_save, create_snapshot
 from dawlogue.services.update_version_service import (
     undo_update,
     update_head,
@@ -113,3 +113,18 @@ def test_clean_up_keeps_the_files_an_update_can_be_undone_to(
     song_project.save_set(tempo=124, track_names=["Drums"])
     update_head(repository)
     assert plan_cleanup(repository).unused_files == ()
+
+
+def test_a_save_is_named_as_a_new_version_instead_of_updated(
+    song_project: SongProject, repository: ProjectRepository
+) -> None:
+    create_snapshot(repository, "v1.0", "")
+    song_project.save_set(tempo=124, track_names=["Drums"])
+    create_save(repository)
+    assert why_head_cannot_be_updated(repository) == (
+        "The project is on a save, not a version: save it as a new version."
+    )
+    repository.set_head(repository.history_graph().snapshots_newest_first[1].snapshot_id)
+    assert why_head_cannot_be_updated(repository) == (
+        "Saves were kept after v1.0, so it can't change: save a new version."
+    )

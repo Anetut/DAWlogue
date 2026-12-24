@@ -15,6 +15,9 @@ export class ProjectStore {
   private readonly selectedIdState = signal<string | null>(null);
   private readonly busyState = signal(false);
   private readonly detailsPanelCollapsedState = signal(false);
+  private readonly keepsEverySaveState = signal(true);
+  // Runs of saves the tree shows one by one, by the id of the oldest save in the run.
+  private readonly expandedSaveGroupsState = signal<ReadonlySet<string>>(new Set());
   // The app starts by looking for the last project, so it is loading until start() says otherwise.
   private readonly loadingMessageState = signal<string | null>("Starting…");
 
@@ -25,6 +28,9 @@ export class ProjectStore {
   /** True while an action runs; the background status check waits for it. */
   readonly isBusy = this.busyState.asReadonly();
   readonly isDetailsPanelCollapsed = this.detailsPanelCollapsedState.asReadonly();
+  /** Whether a save is kept each time the set is saved in the DAW. */
+  readonly keepsEverySave = this.keepsEverySaveState.asReadonly();
+  readonly expandedSaveGroups = this.expandedSaveGroupsState.asReadonly();
   /** While a project opens: what to show instead of the welcome screen or the old project. */
   readonly loadingMessage = this.loadingMessageState.asReadonly();
 
@@ -56,6 +62,18 @@ export class ProjectStore {
   clearProject(): void {
     this.projectState.set(null);
     this.selectedIdState.set(null);
+    this.expandedSaveGroupsState.set(new Set());
+  }
+
+  setKeepsEverySave(keepsEverySave: boolean): void {
+    this.keepsEverySaveState.set(keepsEverySave);
+  }
+
+  /** Show a run of saves one by one, or as one row again. */
+  toggleSaveGroup(groupId: string): void {
+    const expanded = new Set(this.expandedSaveGroupsState());
+    if (!expanded.delete(groupId)) expanded.add(groupId);
+    this.expandedSaveGroupsState.set(expanded);
   }
 
   setDetailsPanelCollapsed(isCollapsed: boolean): void {

@@ -1,6 +1,8 @@
 import { ChangeDetectionStrategy, Component, computed, input, output } from "@angular/core";
 
+import type { SnapshotNamePayload } from "../../backend/models/snapshot-name-payload";
 import { ModalDialog } from "../../shared/modal-dialog/modal-dialog";
+import { SnapshotNameUtils } from "../../shared/utils/snapshot-name.utils";
 import { FormatUtils } from "../../shared/utils/format.utils";
 import type { DeleteVersionDialogState } from "./models/delete-version-dialog-state";
 import { Texts } from "../../shared/texts/texts";
@@ -23,16 +25,20 @@ export class DeleteVersionDialog {
   readonly cancelled = output();
 
   protected readonly plan = computed(() => this.state().plan);
-  protected readonly hasLaterVersions = computed(() => this.plan().laterLabels.length > 0);
+  protected readonly name = computed(() => this.state().name);
+  protected readonly parentName = computed(() => {
+    const parent = this.plan().parent;
+    return parent ? SnapshotNameUtils.nameOfVersion(parent) : null;
+  });
+  protected readonly kind = computed(() => Texts.current.history.kindNoun[this.plan().kind]);
+  protected readonly hasLaterVersions = computed(() => this.plan().later.length > 0);
   protected readonly freedSize = computed(() => FormatUtils.formatBytes(this.plan().freedBytes));
   protected readonly freedSizeWithLater = computed(() =>
     FormatUtils.formatBytes(this.plan().freedBytesWithLater),
   );
-  protected readonly laterVersions = computed(() =>
-    DeleteVersionDialog.list(this.plan().laterLabels),
-  );
+  protected readonly laterVersions = computed(() => DeleteVersionDialog.list(this.plan().later));
   protected readonly allLaterVersions = computed(() =>
-    DeleteVersionDialog.list(this.plan().allLaterLabels),
+    DeleteVersionDialog.list(this.plan().allLater),
   );
   /** Nothing to delete with the current choice: only an OK button. */
   protected readonly isBlocked = computed(
@@ -42,15 +48,24 @@ export class DeleteVersionDialog {
   protected readonly confirmLabel = computed(() => {
     const { common, cleanupDialog } = Texts.current;
     if (this.isBlocked()) return common.ok;
-    const count = this.plan().allLaterLabels.length + 1;
-    return this.state().withLaterVersions
-      ? cleanupDialog.deleteVersions(count)
-      : cleanupDialog.deleteVersion(this.plan().label);
+    const plan = this.plan();
+    if (!this.state().withLaterVersions) {
+      return plan.kind === "save"
+        ? cleanupDialog.deleteThisSave
+        : cleanupDialog.deleteVersion(this.name());
+    }
+    const all = [plan, ...plan.allLater];
+    const saves = all.filter((snapshot) => snapshot.kind === "save").length;
+    const versions = all.length - saves;
+    if (saves === 0) return cleanupDialog.deleteVersions(versions);
+    if (versions === 0) return cleanupDialog.deleteSaves(saves);
+    return cleanupDialog.deleteAll(versions + saves);
   });
 
-  /** "v1.2", "v1.2 and v1.1.1", "v1.2, v1.3 and 2 more". */
-  private static list(labels: string[]): string {
-    if (labels.length <= 2) return labels.join(" and ");
-    return `${labels.slice(0, 2).join(", ")} and ${labels.length - 2} more`;
+  /** What came after it, by name: versions by their names, saves counted. */
+  private static list(snapshots: SnapshotNamePayload[]): string {
+    const versions = snapshots.filter((snapshot) => snapshot.kind !== "save");
+    const names = versions.map((snapshot) => SnapshotNameUtils.nameOfVersion(snapshot));
+    return Texts.current.cleanupDialog.laterOnes(names, snapshots.length - versions.length);
   }
 }

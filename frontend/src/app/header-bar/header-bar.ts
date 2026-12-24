@@ -8,9 +8,11 @@ import { Icon } from "../shared/icon/icon";
 import { MenuButton } from "../shared/menu-button/menu-button";
 import type { MenuItem } from "../shared/menu-button/models/menu-item";
 import { KeyboardUtils } from "../shared/utils/keyboard.utils";
+import { SnapshotNameUtils } from "../shared/utils/snapshot-name.utils";
 import type { WorkingStatusBadge } from "./models/working-status-badge";
 import { ProjectSwitcherUtils } from "./utils/project-switcher.utils";
 import { Texts } from "../shared/texts/texts";
+import { FormatUtils } from "../shared/utils/format.utils";
 
 /**
  * Top bar: app name, the project (click it to switch to a recent one), where the working project
@@ -28,6 +30,7 @@ export class HeaderBar {
   private static readonly SHOW_FOLDER_ITEM_ID = "show-folder";
   private static readonly CLEAN_UP_ITEM_ID = "clean-up";
   private static readonly UNUSED_AUDIO_ITEM_ID = "unused-audio";
+  private static readonly KEEP_EVERY_SAVE_ITEM_ID = "keep-every-save";
   private static readonly NAMED_FILES_IN_USE = 3;
   private static readonly CLOSE_PROJECT_ITEM_ID = "close-project";
   private static readonly DELETE_HISTORY_ITEM_ID = "delete-history";
@@ -41,11 +44,13 @@ export class HeaderBar {
   readonly recentProjects = input<RecentProjectPayload[]>([]);
   /** "Save snapshot" was clicked and the changes are being worked out before its dialog opens. */
   readonly isPreparingSnapshot = input(false);
+  readonly keepsEverySave = input(true);
   readonly openProject = output();
   readonly openRecentProject = output<string>(); // the project folder
   readonly removeRecentProject = output<string>(); // the project folder
   readonly createSnapshot = output();
   readonly openInDaw = output(); // the set in the project folder, in the project's DAW
+  readonly toggleKeepEverySave = output();
   readonly viewChanges = output();
   readonly viewExternalSamples = output();
   readonly showProjectFolder = output();
@@ -112,6 +117,7 @@ export class HeaderBar {
   /** The Project menu: what you do with the open project, ending with closing and deleting. */
   protected readonly projectItems = computed((): MenuItem[] => [
     this.showFolderItem(),
+    this.keepEverySaveItem(),
     ...HeaderBar.PROJECT_ITEMS,
   ]);
 
@@ -147,23 +153,49 @@ export class HeaderBar {
     const note = HeaderBar.diskOnlyNote(project.daw.shortName);
     const header = Texts.current.header;
     if (!head) return { text: header.noSnapshotsYet, isModified: true, details: note };
+    const isSave = head.kind === "save";
+    const daw = project.daw.shortName;
+    const name = isSave
+      ? head.isTip
+        ? header.latestSave
+        : header.aSave
+      : SnapshotNameUtils.nameOf(head);
     if (!isModified) {
-      return { text: header.nothingChangedSince(head.label), isModified, details: note };
+      return isSave
+        ? {
+            text: header.onSave(name, FormatUtils.formatRelativeTime(head.createdAt)),
+            isModified,
+            details: header.keptWhenSaved(SnapshotNameUtils.nameOf(head), daw, note),
+          }
+        : { text: header.nothingChangedSince(name), isModified, details: note };
     }
     if (!hasTrackedChanges) {
       return {
-        text: header.savedAgain(head.label),
+        text: header.savedAgain(name),
         isModified: false,
-        details: header.savedAgainDetails(project.daw.shortName, head.label, note),
+        details: header.savedAgainDetails(daw, name, note),
       };
     }
     const changedFiles = Texts.current.common.files(changedFileCount);
     return {
-      text: header.modifiedSince(head.label),
+      text: header.modifiedSince(name),
       isModified,
-      details: header.modifiedDetails(changedFiles, head.label, note),
+      details: header.modifiedDetails(changedFiles, name, note),
     };
   });
+
+  /** Checked while every save in the DAW is kept; the same for every project. */
+  private keepEverySaveItem(): MenuItem {
+    const header = Texts.current.header;
+    const daw = this.project()?.daw.shortName ?? header.musicProgramFallbackName;
+    return {
+      id: HeaderBar.KEEP_EVERY_SAVE_ITEM_ID,
+      ...header.keepEverySave(this.keepsEverySave(), daw),
+      icon: "save",
+      isCurrent: this.keepsEverySave(),
+      hasDividerBefore: true,
+    };
+  }
 
   /** Named like the system's own file manager, so it reads as the familiar action. */
   private showFolderItem(): MenuItem {
@@ -190,6 +222,7 @@ export class HeaderBar {
     if (itemId === HeaderBar.SHOW_FOLDER_ITEM_ID) this.showProjectFolder.emit();
     else if (itemId === HeaderBar.CLEAN_UP_ITEM_ID) this.cleanUpHistory.emit();
     else if (itemId === HeaderBar.UNUSED_AUDIO_ITEM_ID) this.reviewUnusedAudio.emit();
+    else if (itemId === HeaderBar.KEEP_EVERY_SAVE_ITEM_ID) this.toggleKeepEverySave.emit();
     else if (itemId === HeaderBar.CLOSE_PROJECT_ITEM_ID) this.closeProject.emit();
     else if (itemId === HeaderBar.DELETE_HISTORY_ITEM_ID) this.deleteProjectHistory.emit();
     else if (itemId === HeaderBar.LOG_FOLDER_ITEM_ID) this.openLogFolder.emit();

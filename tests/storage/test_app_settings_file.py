@@ -73,3 +73,10 @@ def test_changing_the_recent_list_keeps_the_other_settings(tmp_path: Path) -> No
     settings.remember_project_closed()
     settings.forget_project_folder(Path("C:/Music/Song"))
     assert not settings.should_reopen_last_project()
+
+
+def test_every_save_is_kept_until_turned_off(tmp_path: Path) -> None:
+    settings = AppSettingsFile(tmp_path / "settings.json")
+    assert settings.keeps_every_save()
+    settings.remember_keep_every_save(False)
+    assert not AppSettingsFile(tmp_path / "settings.json").keeps_every_save()

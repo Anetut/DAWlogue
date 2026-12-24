@@ -9,6 +9,8 @@ export interface HeaderTexts {
   unusedAudio: MenuItemTexts;
   closeProject: MenuItemTexts;
   deleteHistory: MenuItemTexts;
+  keepEverySave(isOn: boolean, dawShortName: string): MenuItemTexts;
+  musicProgramFallbackName: string; // when no project is open
   // The Help menu.
   userGuide: MenuItemTexts;
   licenseAndPrivacy: MenuItemTexts;
@@ -16,11 +18,16 @@ export interface HeaderTexts {
   reportProblem: MenuItemTexts;
   // Where the project folder stands.
   noSnapshotsYet: string;
-  nothingChangedSince(versionLabel: string): string;
-  savedAgain(versionLabel: string): string;
-  savedAgainDetails(dawShortName: string, versionLabel: string, diskNote: string): string;
-  modifiedSince(versionLabel: string): string;
-  modifiedDetails(changedFiles: string, versionLabel: string, diskNote: string): string;
+  // `name`: a version's name, or `latestSave` / `aSave` when the project is on a save.
+  nothingChangedSince(name: string): string;
+  latestSave: string;
+  aSave: string;
+  onSave(name: string, keptAgo: string): string;
+  keptWhenSaved(saveName: string, dawShortName: string, diskNote: string): string;
+  savedAgain(name: string): string;
+  savedAgainDetails(dawShortName: string, name: string, diskNote: string): string;
+  modifiedSince(name: string): string;
+  modifiedDetails(changedFiles: string, name: string, diskNote: string): string;
   onlyWhatIsSavedCounts(dawShortName: string, saveShortcut: string): string;
   filesInUse(count: number): string;
   filesInUseDetails(dawShortName: string, fileNames: string, hasMore: boolean): string;

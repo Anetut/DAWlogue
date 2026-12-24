@@ -16,10 +16,21 @@ from dawlogue.texts import texts
 JsonObject = dict[str, Any]
 Upgrade = Callable[[JsonObject], JsonObject]
 
-# Format 1 is the first one, so there is nothing to upgrade yet. When format 2 arrives, add a
-# function that turns a version 1 record into version 2 under the key 1, and so on.
-SNAPSHOT_RECORD_UPGRADES: Mapping[int, Upgrade] = {}
-STATE_FILE_UPGRADES: Mapping[int, Upgrade] = {}
+
+def _kind_from_automatic_flag(data: JsonObject) -> JsonObject:
+    """Format 2: what a snapshot is became one "kind" (saves came along) instead of the flag
+    "is_automatic", the only kind format 1 had besides a version."""
+    upgraded = {key: value for key, value in data.items() if key != "is_automatic"}
+    return upgraded | {"kind": "automatic" if data.get("is_automatic") else "version"}
+
+
+def _unchanged(data: JsonObject) -> JsonObject:
+    return data
+
+
+# The function under key n turns a version n record into version n + 1.
+SNAPSHOT_RECORD_UPGRADES: Mapping[int, Upgrade] = {1: _kind_from_automatic_flag}
+STATE_FILE_UPGRADES: Mapping[int, Upgrade] = {1: _unchanged}  # format 2 changed snapshots only
 
 _FIRST_VERSION = 1  # records written before "schema_version" existed count as version 1
 

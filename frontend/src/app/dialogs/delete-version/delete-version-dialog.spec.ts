@@ -7,13 +7,15 @@ async function renderDialog(plan: Partial<DeletionPlanPayload>, withLaterVersion
   const fixture = TestBed.createComponent(DeleteVersionDialog);
   fixture.componentRef.setInput("state", {
     snapshotId: "s2",
+    name: plan.kind === "save" ? "Save · 1 Jan 2026, 12:00" : "v1.1",
     plan: {
       label: "v1.1",
-      laterLabels: [],
-      parentLabel: "v1.0",
+      kind: "version",
+      later: [],
+      parent: { label: "v1.0", kind: "version" },
       freedBytes: 0,
       isCurrent: false,
-      allLaterLabels: [],
+      allLater: [],
       freedBytesWithLater: 0,
       laterIncludeCurrent: false,
       ...plan,
@@ -32,8 +34,15 @@ async function renderDialog(plan: Partial<DeletionPlanPayload>, withLaterVersion
 }
 
 const withBranches: Partial<DeletionPlanPayload> = {
-  laterLabels: ["v1.2", "v1.1.1"],
-  allLaterLabels: ["v1.2", "v1.1.2", "v1.1.1"],
+  later: [
+    { label: "v1.2", kind: "version" },
+    { label: "v1.1.1", kind: "version" },
+  ],
+  allLater: [
+    { label: "v1.2", kind: "version" },
+    { label: "v1.1.2", kind: "version" },
+    { label: "v1.1.1", kind: "version" },
+  ],
   freedBytes: 2 * 1024 * 1024,
   freedBytesWithLater: 12 * 1024 * 1024,
 };
@@ -63,9 +72,9 @@ describe("DeleteVersionDialog", () => {
 
   it("says when the next version becomes the start", async () => {
     const { text } = await renderDialog({
-      laterLabels: ["v1.1"],
-      allLaterLabels: ["v1.1"],
-      parentLabel: null,
+      later: [{ label: "v1.1", kind: "version" }],
+      allLater: [{ label: "v1.1", kind: "version" }],
+      parent: null,
     });
     expect(text).toContain("They become the start of the history.");
   });

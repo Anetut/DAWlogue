@@ -6,10 +6,11 @@ from pathlib import Path
 
 from dawlogue.core.models.file_manifest import FileManifest
 from dawlogue.core.models.snapshot import Snapshot
+from dawlogue.core.models.snapshot_kind import SnapshotKind
 from dawlogue.errors import RestoreError
 from dawlogue.services.pending_files import fill_in_pending_files
 from dawlogue.services.project.project_repository import ProjectRepository
-from dawlogue.services.snapshot_service import create_snapshot, suggest_next_label
+from dawlogue.services.snapshot_service import create_save, create_snapshot, suggest_next_label
 from dawlogue.services.working_status import get_working_status
 from dawlogue.texts import texts
 
@@ -29,14 +30,17 @@ class RestoreResult:
     missing_files: tuple[str, ...] = ()
 
 
-def restore_into_working_project(repository: ProjectRepository, snapshot_id: str) -> RestoreResult:
-    """Make the working project identical to the snapshot. Unsnapshotted changes are saved first.
+def restore_into_working_project(
+    repository: ProjectRepository, snapshot_id: str, keeps_saves: bool = False
+) -> RestoreResult:
+    """Make the working project identical to the snapshot. Unsnapshotted changes are saved first:
+    as a save when the app keeps every save (`keeps_saves`), else as an automatic version.
 
     The version's pending files (see pending_files.py) are left as they are in the folder.
     """
     fill_in_pending_files(repository)
     target = repository.get_snapshot(snapshot_id)
-    safety_snapshot = _snapshot_unsaved_work(repository, target)
+    safety_snapshot = _snapshot_unsaved_work(repository, target, keeps_saves)
     working_manifest = repository.working_manifest()
     _check_files_can_be_changed(repository, working_manifest, target.manifest, safety_snapshot)
     try:
@@ -80,20 +84,23 @@ def restore_as_copy(
 def restore_as_named_copy(
     repository: ProjectRepository, snapshot_id: str, parent_folder: Path
 ) -> RestoreResult:
-    """Like restore_as_copy, into a new '<project> <label>' folder ('… (2)' if taken)."""
-    label = repository.get_snapshot(snapshot_id).label
-    folder_name = _safe_folder_name(f"{repository.project_folder.name} {label}")
+    """Like restore_as_copy, into a new '<project> <label>' folder ('… (2)' if taken). A save is
+    named by when it was kept, in local time: '<project> save 2026-12-24 14.32'."""
+    snapshot = repository.get_snapshot(snapshot_id)
+    folder_name = _safe_folder_name(f"{repository.project_folder.name} {_folder_name_of(snapshot)}")
     return restore_as_copy(repository, snapshot_id, _free_folder(parent_folder, folder_name))
 
 
-def _snapshot_unsaved_work(repository: ProjectRepository, target: Snapshot) -> Snapshot | None:
+def _snapshot_unsaved_work(
+    repository: ProjectRepository, target: Snapshot, keeps_saves: bool
+) -> Snapshot | None:
     if not get_working_status(repository).is_modified:
         return None
+    note = texts().history.kept_before_restoring_note(target.name_in_text)
+    if keeps_saves:
+        return create_save(repository, note).snapshot
     creation = create_snapshot(
-        repository,
-        label=suggest_next_label(repository),
-        note=texts().history.automatic_snapshot_note(target.label),
-        is_automatic=True,
+        repository, suggest_next_label(repository), note, SnapshotKind.AUTOMATIC
     )
     return creation.snapshot
 
@@ -122,7 +129,7 @@ def _check_files_can_be_changed(
     )
     message = restore_texts.files_in_use(named + more, repository.daw.name)
     if safety_snapshot is not None:
-        message += restore_texts.changes_are_safe_in(safety_snapshot.label)
+        message += texts().restore.changes_are_safe_in(_name(safety_snapshot))
     raise RestoreError(message)
 
 
@@ -185,8 +192,22 @@ def _describe_write_failure(error: OSError, safety_snapshot: Snapshot | None, da
     restore_texts = texts().restore
     message = restore_texts.write_failed(error.strerror, error.filename, daw_name)
     if safety_snapshot is not None:
-        message += restore_texts.changes_are_safe_in(safety_snapshot.label)
+        message += texts().restore.changes_are_safe_in(_name(safety_snapshot))
     return message
+
+
+def _name(safety_snapshot: Snapshot) -> str:
+    return texts().restore.a_save if safety_snapshot.is_save else safety_snapshot.label
+
+
+def _folder_name_of(snapshot: Snapshot) -> str:
+    """A version's label; a save by when it was kept, in local time; the starting point's name."""
+    history = texts().history
+    if snapshot.kind is SnapshotKind.SAVE:
+        return history.save_name(f"{snapshot.created_at.astimezone():%Y-%m-%d %H.%M}")
+    if snapshot.kind is SnapshotKind.STARTING_POINT:
+        return history.starting_point_name
+    return snapshot.label
 
 
 def _safe_folder_name(name: str) -> str:

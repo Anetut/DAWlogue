@@ -21,7 +21,7 @@ export class TestPayloads {
       branchId: "main",
       row: 0,
       lane: 0,
-      isAutomatic: false,
+      kind: "version",
       isTip: true,
       pendingFileCount: 0,
       missingFileCount: 0,
@@ -87,6 +87,32 @@ export class TestPayloads {
       isAvailable: true,
       ...overrides,
     };
+  }
+
+  /** v1.0, then three saves, then v1.1 (head), all on main: newest first. */
+  static projectWithSaves(): ProjectPayload {
+    const save = (id: string, parentId: string, row: number, minute: number) =>
+      TestPayloads.snapshot({
+        id,
+        label: "",
+        kind: "save",
+        parentId,
+        row,
+        isTip: false,
+        createdAt: `2026-01-01T12:0${minute}:00+00:00`,
+        changeSummary: [TestPayloads.changeGroup("song", "Song", [`Tempo change ${minute}`])],
+      });
+    return TestPayloads.project({
+      snapshots: [
+        TestPayloads.snapshot({ id: "v11", label: "v1.1", parentId: "save3", row: 0 }),
+        save("save3", "save2", 1, 3),
+        save("save2", "save1", 2, 2),
+        save("save1", "v10", 3, 1),
+        TestPayloads.snapshot({ id: "v10", label: "v1.0", row: 4, isTip: false }),
+      ],
+      branches: [TestPayloads.branch({ tipId: "v11" })],
+      status: TestPayloads.status({ headSnapshotId: "v11" }),
+    });
   }
 
   /** Two versions on main, then a branch from v1.0: v1.0.1 (head) · v1.1 · v1.0. */

@@ -37,10 +37,17 @@ export class SnapshotDialog {
   readonly cancelled = output();
 
   protected readonly maximumLabelLength = SnapshotDialog.MAXIMUM_LABEL_LENGTH;
+  /** The version the project is on, the one "Update" would change; null on a save. */
+  protected readonly headLabel = computed(() => {
+    const head = this.state().head;
+    return head && head.kind !== "save" ? head.label : null;
+  });
+  /** On a save: saving a version names that save. */
+  protected readonly isOnSave = computed(() => this.state().head?.kind === "save");
   protected readonly changesHeading = computed(() => {
-    const headLabel = this.state().headLabel;
+    const comparedLabel = this.state().comparedLabel;
     const texts = Texts.current.snapshotDialog;
-    return headLabel ? texts.changesSince(headLabel) : texts.whatWillBeSaved;
+    return comparedLabel ? texts.changesSince(comparedLabel) : texts.whatWillBeSaved;
   });
   /** Said once there is a lot, so the dialog does not nag about a few stray takes. */
   protected readonly unusedAudioHint = computed(() => {
@@ -52,17 +59,17 @@ export class SnapshotDialog {
 
   /** Updating needs a current version, with changes to put into it. */
   protected readonly canChooseUpdate = computed(
-    () => this.state().headLabel !== null && this.state().isModified,
+    () => this.headLabel() !== null && this.state().isModified,
   );
   protected readonly confirmLabel = computed(() =>
     this.state().isUpdate
-      ? Texts.current.snapshotDialog.updateVersion(this.state().headLabel ?? "")
+      ? Texts.current.snapshotDialog.updateVersion(this.headLabel() ?? "")
       : Texts.current.snapshotDialog.saveSnapshot,
   );
 
   /** Later snapshots copy only new files and are quick; the first copies the whole project. */
   protected readonly busyMessage = computed(() =>
-    this.state().headLabel === null ? Texts.current.snapshotDialog.firstSnapshotTakesLong : null,
+    this.state().head === null ? Texts.current.snapshotDialog.firstSnapshotTakesLong : null,
   );
   private readonly labelInput = viewChild.required<ElementRef<HTMLInputElement>>("labelInput");
   private readonly noteInput = viewChild.required<ElementRef<HTMLTextAreaElement>>("noteInput");

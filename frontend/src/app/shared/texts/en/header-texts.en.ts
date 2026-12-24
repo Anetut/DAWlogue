@@ -24,6 +24,13 @@ export const HEADER_TEXTS_EN: HeaderTexts = {
     label: "Delete project history…",
     hint: "Stop keeping versions of this project: its history goes to the Recycle Bin",
   },
+  keepEverySave: (isOn, dawShortName) => ({
+    label: "Keep every save",
+    hint: isOn
+      ? `On: each time you save in ${dawShortName}, that save is kept. Click to turn it off.`
+      : `Off: only versions you save are kept. Click to keep each save in ${dawShortName} again.`,
+  }),
+  musicProgramFallbackName: "your music program",
   userGuide: { label: "How to use DAWlogue", hint: "The user guide, step by step" },
   licenseAndPrivacy: {
     label: "License and privacy",
@@ -38,14 +45,19 @@ export const HEADER_TEXTS_EN: HeaderTexts = {
     hint: "Email what went wrong, with the logs and screenshots",
   },
   noSnapshotsYet: "No snapshots yet",
-  nothingChangedSince: (versionLabel) => `On ${versionLabel} · nothing changed on disk`,
-  savedAgain: (versionLabel) => `On ${versionLabel} · saved again, nothing tracked changed`,
-  savedAgainDetails: (dawShortName, versionLabel, diskNote) =>
+  nothingChangedSince: (name) => `On ${name} · nothing changed on disk`,
+  latestSave: "the latest save",
+  aSave: "a save",
+  onSave: (name, keptAgo) => `On ${name} · kept ${keptAgo}`,
+  keptWhenSaved: (saveName, dawShortName, diskNote) =>
+    `${saveName} was kept when you saved in ${dawShortName}. ${diskNote}`,
+  savedAgain: (name) => `On ${name} · saved again, nothing tracked changed`,
+  savedAgainDetails: (dawShortName, name, diskNote) =>
     `The set was saved again in ${dawShortName}, but nothing the app tracks changed since ` +
-    `${versionLabel}. It also stores things like the selection and playhead position. ${diskNote}`,
-  modifiedSince: (versionLabel) => `Modified on disk since ${versionLabel}`,
-  modifiedDetails: (changedFiles, versionLabel, diskNote) =>
-    `${changedFiles} changed since ${versionLabel}. ${diskNote}`,
+    `${name}. It also stores things like the selection and playhead position. ${diskNote}`,
+  modifiedSince: (name) => `Modified on disk since ${name}`,
+  modifiedDetails: (changedFiles, name, diskNote) =>
+    `${changedFiles} changed since ${name}. ${diskNote}`,
   onlyWhatIsSavedCounts: (dawShortName, saveShortcut) =>
     `Only what is saved to disk counts: changes you have not saved in ${dawShortName} ` +
     `(${saveShortcut}) are not detected.`,

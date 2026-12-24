@@ -13,4 +13,5 @@ export interface SnapshotDialogTexts {
   samplesNotSaved(count: number): string;
   nothingChangedSince(versionLabel: string): string;
   lastSnapshotFallbackName: string;
+  saveYouAreOn: string; // "Changes since the save you are on"
 }

@@ -1,6 +1,7 @@
 import pytest
 
 from dawlogue.core.history_graph import HistoryGraph
+from dawlogue.core.models.snapshot_kind import SnapshotKind
 from dawlogue.errors import SnapshotNotFoundError
 from tests.builders.snapshots import make_snapshot
 
@@ -114,3 +115,68 @@ class TestLayout:
         assert lanes["p"] > lanes["x"]
         assert lanes["q"] > lanes["x"]
         assert lanes["p"] != lanes["q"]
+
+
+@pytest.fixture
+def history_with_saves() -> HistoryGraph:
+    """v1.0 ← save s1 ← save s2 ← v1.1, and a save s3 restored from s1 (a branch of saves)."""
+    return HistoryGraph(
+        [
+            make_snapshot("a", label="v1.0", minutes_after_start=0),
+            make_snapshot("s1", parent_id="a", minutes_after_start=1, kind=SnapshotKind.SAVE),
+            make_snapshot("s2", parent_id="s1", minutes_after_start=2, kind=SnapshotKind.SAVE),
+            make_snapshot("b", parent_id="s2", label="v1.1", minutes_after_start=3),
+            make_snapshot("s3", parent_id="s1", minutes_after_start=4, kind=SnapshotKind.SAVE),
+        ],
+        branch_names={},
+    )
+
+
+def test_saves_have_no_labels_to_take(history_with_saves: HistoryGraph) -> None:
+    assert history_with_saves.all_labels() == ["v1.0", "v1.1"]
+
+
+def test_the_nearest_version_looks_past_saves(history_with_saves: HistoryGraph) -> None:
+    def label_of(snapshot_id: str | None) -> str | None:
+        version = history_with_saves.nearest_version(snapshot_id)
+        return version.label if version else None
+
+    assert [label_of(i) for i in ("a", "s2", "b", "s3", None)] == [
+        "v1.0",
+        "v1.0",
+        "v1.1",
+        "v1.0",
+        None,
+    ]
+
+
+def test_only_saves_before_it_means_no_nearest_version() -> None:
+    graph = HistoryGraph([make_snapshot("s1", kind=SnapshotKind.SAVE)], branch_names={})
+    assert graph.nearest_version("s1") is None
+
+
+def test_a_save_compares_with_its_parent_and_a_version_with_the_version_before(
+    history_with_saves: HistoryGraph,
+) -> None:
+    as_save = history_with_saves.compared_to(SnapshotKind.SAVE, "s2")
+    as_version = history_with_saves.compared_to(SnapshotKind.VERSION, "s2")
+    assert (as_save and as_save.snapshot_id, as_version and as_version.snapshot_id) == ("s2", "a")
+    assert history_with_saves.compared_to(SnapshotKind.SAVE, None) is None
+
+
+def test_a_branch_from_a_save_is_named_after_the_version_it_came_from(
+    history_with_saves: HistoryGraph,
+) -> None:
+    assert history_with_saves.branch_of("s3").name == "branch from v1.0"
+
+
+def test_a_branch_from_saves_without_a_version_says_so() -> None:
+    graph = HistoryGraph(
+        [
+            make_snapshot("s1", minutes_after_start=0, kind=SnapshotKind.SAVE),
+            make_snapshot("s2", parent_id="s1", minutes_after_start=1, kind=SnapshotKind.SAVE),
+            make_snapshot("s3", parent_id="s1", minutes_after_start=2, kind=SnapshotKind.SAVE),
+        ],
+        branch_names={},
+    )
+    assert graph.branch_of("s3").name == "branch from a save"

@@ -6,6 +6,8 @@ import { DialogState } from "../../shared/dialog-state/dialog-state";
 import { ToastService } from "../../shared/toasts/toast.service";
 import { ErrorUtils } from "../../shared/utils/error.utils";
 import { FormatUtils } from "../../shared/utils/format.utils";
+import { ProjectUtils } from "../../project/utils/project.utils";
+import { SnapshotNameUtils } from "../../shared/utils/snapshot-name.utils";
 import type { DeleteVersionDialogState } from "./models/delete-version-dialog-state";
 import { Texts } from "../../shared/texts/texts";
 
@@ -20,11 +22,13 @@ export class DeleteVersionDialogService {
   readonly state = this.dialog.state;
 
   async open(snapshotId: string): Promise<void> {
-    if (!this.store.project() || this.dialog.isOpen) return;
+    const snapshot = ProjectUtils.findSnapshot(this.store.project(), snapshotId);
+    if (!snapshot || this.dialog.isOpen) return;
     try {
       const plan = await this.store.whileBusy(() => this.backend.getDeletionPlan(snapshotId));
       this.dialog.open({
         snapshotId,
+        name: SnapshotNameUtils.nameOf(snapshot),
         plan,
         withLaterVersions: false,
         isDeleting: false,
@@ -51,7 +55,7 @@ export class DeleteVersionDialogService {
       this.dialog.close();
       const freed = deleted.freedBytes > 0 ? FormatUtils.formatBytes(deleted.freedBytes) : null;
       this.toasts.show(
-        Texts.current.cleanupDialog.deleted(deleted.label, deleted.deletedCount - 1, freed),
+        Texts.current.cleanupDialog.deleted(state.name, deleted.deletedCount - 1, freed),
         "success",
       );
     } catch (error) {

@@ -1,10 +1,12 @@
 import type { ChangeGroupPayload } from "../../../backend/models/change-group-payload";
 import type { MatchingVersionPayload } from "../../../backend/models/matching-version-payload";
+import type { SnapshotNamePayload } from "../../../backend/models/snapshot-name-payload";
 
 /** What the open "Save snapshot" dialog shows. */
 export interface SnapshotDialogState {
   suggestedLabel: string;
-  headLabel: string | null; // the version the project folder is on, if any
+  head: SnapshotNamePayload | null; // what the project folder is on; null: an empty history
+  comparedLabel: string | null; // the version a new version describes its changes against
   dawShortName: string; // "Ableton": "Save your set in Ableton first"
   isModified: boolean; // whether anything changed on disk since that version
   changeSummary: ChangeGroupPayload[]; // what the snapshot would record as changed

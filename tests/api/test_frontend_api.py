@@ -22,7 +22,7 @@ from dawlogue.errors import (
 )
 from dawlogue.services.app_session import AppSession
 from dawlogue.storage.app_settings_file import AppSettingsFile
-from tests.builders.als_files import make_als_xml, make_sample_clip_xml, make_track_xml
+from tests.builders.als_files import make_als_xml, make_sample_clip_xml, make_track_xml, write_als
 from tests.builders.held_files import HeldFiles
 from tests.builders.projects import SongProject
 
@@ -139,6 +139,11 @@ def session(settings_file: AppSettingsFile) -> AppSession:
 @pytest.fixture
 def api(dialogs: FakeDialogs, daw_programs: FakeDawPrograms, session: AppSession) -> FrontendApi:
     return FrontendApi(session, dialogs, daw_programs, FakePreviewServer())
+
+
+def versions(project: ProjectPayload) -> list[Any]:
+    """The project's snapshots without the starting point that opening the project created."""
+    return [snapshot for snapshot in project["snapshots"] if snapshot["kind"] != "starting_point"]
 
 
 @pytest.fixture
@@ -279,7 +284,7 @@ def test_unsaved_changes_can_be_viewed_without_saving(
         ],
         "matchingVersion": None,
     }
-    assert len(open_api.get_project()["snapshots"]) == 1
+    assert len(versions(open_api.get_project())) == 1  # viewing saved nothing
 
 
 def test_prepared_snapshot_says_when_nothing_changed(open_api: FrontendApi) -> None:
@@ -290,7 +295,7 @@ def test_prepared_snapshot_says_when_nothing_changed(open_api: FrontendApi) -> N
 def test_created_snapshot_is_in_the_returned_project(open_api: FrontendApi) -> None:
     created = open_api.create_snapshot("v1.0", "first idea")
     json.dumps(created)
-    [snapshot] = created["project"]["snapshots"]
+    [snapshot] = versions(created["project"])
     assert (snapshot["id"], snapshot["label"], snapshot["note"]) == (
         created["snapshotId"],
         "v1.0",
@@ -324,7 +329,11 @@ def test_unsaved_changes_name_the_earlier_version_they_match(
     song_project.save_set(tempo=124, track_names=["Drums"])
     open_api.create_snapshot("v1.1", "")
     song_project.save_set(tempo=120, track_names=["Drums"])
-    assert open_api.get_unsaved_changes()["matchingVersion"] == {"label": "v1.0", "isExact": True}
+    assert open_api.get_unsaved_changes()["matchingVersion"] == {
+        "label": "v1.0",
+        "kind": "version",
+        "isExact": True,
+    }
 
 
 def test_restore_puts_the_version_back_and_makes_it_current(
@@ -337,18 +346,90 @@ def test_restore_puts_the_version_back_and_makes_it_current(
     restored = open_api.restore_snapshot(first)
     json.dumps(restored)
     assert song_project.read_file("Song.als") == original_set
-    assert (restored["restoredLabel"], restored["safetySnapshotLabel"]) == ("v1.0", None)
+    assert (restored["restoredLabel"], restored["safetySnapshot"]) == ("v1.0", None)
     assert restored["project"]["status"]["headSnapshotId"] == first
     assert not restored["project"]["status"]["isModified"]
 
 
-def test_restore_saves_unsaved_work_first(open_api: FrontendApi, song_project: SongProject) -> None:
+def test_restore_keeps_unsaved_work_as_a_save_first(
+    open_api: FrontendApi, song_project: SongProject
+) -> None:
     first = open_api.create_snapshot("v1.0", "")["snapshotId"]
     song_project.save_set(tempo=90, track_names=["Drums"])
     restored = open_api.restore_snapshot(first)
-    assert restored["safetySnapshotLabel"] == "v1.1"
-    labels = [snapshot["label"] for snapshot in restored["project"]["snapshots"]]
+    assert restored["safetySnapshot"] == {"label": "", "kind": "save"}
+    snapshots = versions(restored["project"])
+    assert [(snapshot["label"], snapshot["kind"]) for snapshot in snapshots] == [
+        ("", "save"),
+        ("v1.0", "version"),
+    ]
+
+
+def test_without_kept_saves_restore_saves_unsaved_work_as_a_version(
+    open_api: FrontendApi, song_project: SongProject
+) -> None:
+    open_api.set_keep_every_save(False)
+    first = open_api.create_snapshot("v1.0", "")["snapshotId"]
+    song_project.save_set(tempo=90, track_names=["Drums"])
+    restored = open_api.restore_snapshot(first)
+    assert restored["safetySnapshot"] == {"label": "v1.1", "kind": "automatic"}
+    labels = [snapshot["label"] for snapshot in versions(restored["project"])]
     assert labels == ["v1.1", "v1.0"]
+
+
+def test_keeping_every_save_is_on_until_turned_off(api: FrontendApi) -> None:
+    assert api.get_preferences() == {"keepsEverySave": True}
+    assert api.set_keep_every_save(False) == {"keepsEverySave": False}
+    assert api.get_preferences() == {"keepsEverySave": False}
+
+
+def test_a_save_in_the_daw_is_kept_once_the_set_file_settled(
+    open_api: FrontendApi, song_project: SongProject
+) -> None:
+    open_api.create_snapshot("v1.0", "")
+    assert open_api.keep_new_save() is False  # first sight: the set as it is when opened
+    song_project.save_set(tempo=96, track_names=["Drums"])
+    assert open_api.keep_new_save() is False  # just saved: the DAW may still be writing
+    assert open_api.keep_new_save() is True
+    assert open_api.keep_new_save() is False  # kept already
+    snapshots = versions(open_api.get_project())
+    assert [snapshot["kind"] for snapshot in snapshots] == ["save", "version"]
+    assert snapshots[0]["changeSummary"][0]["lines"] == ["Tempo 120 → 96 BPM"]
+
+
+def test_no_save_is_kept_when_keeping_saves_is_off(
+    open_api: FrontendApi, song_project: SongProject
+) -> None:
+    open_api.set_keep_every_save(False)
+    open_api.keep_new_save()
+    song_project.save_set(tempo=96, track_names=["Drums"])
+    assert [open_api.keep_new_save(), open_api.keep_new_save()] == [False, False]
+
+
+def test_turning_keeping_saves_on_again_skips_a_save_made_while_it_was_off(
+    open_api: FrontendApi, song_project: SongProject
+) -> None:
+    open_api.create_snapshot("v1.0", "")
+    open_api.set_keep_every_save(False)
+    song_project.save_set(tempo=96, track_names=["Drums"])
+    open_api.set_keep_every_save(True)
+    assert [open_api.keep_new_save(), open_api.keep_new_save()] == [False, False]
+    song_project.save_set(tempo=97, track_names=["Drums"])
+    assert [open_api.keep_new_save(), open_api.keep_new_save()] == [False, True]
+
+
+def test_looking_at_the_window_finds_a_set_saved_somewhere_new(
+    open_api: FrontendApi, song_project: SongProject
+) -> None:
+    open_api.create_snapshot("v1.0", "")
+    write_als(song_project.folder / "Ideas" / "Alt.als", make_als_xml(tempo=96))  # Save As
+    assert [open_api.keep_new_save(), open_api.keep_new_save()] == [False, False]
+    open_api.get_working_status()  # the user came back to the window
+    assert [open_api.keep_new_save(), open_api.keep_new_save()] == [False, True]
+
+
+def test_no_save_is_kept_without_an_open_project(api: FrontendApi) -> None:
+    assert api.keep_new_save() is False
 
 
 def test_restoring_an_unknown_version_is_a_readable_error(open_api: FrontendApi) -> None:
@@ -384,9 +465,17 @@ def test_opens_the_restored_set_in_ableton(
     assert daw_programs.opened_sets == [song_project.folder / "Song.als"]
 
 
-def test_opening_before_any_snapshot_is_a_readable_error(open_api: FrontendApi) -> None:
+def test_opening_before_any_snapshot_is_a_readable_error(
+    api: FrontendApi, song_project: SongProject, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    def disk_full(*_: object) -> None:
+        raise OSError(28, "No space left on device")
+
+    monkeypatch.setattr("dawlogue.services.starting_point.create_starting_point", disk_full)
+    project = api.open_project(str(song_project.folder))  # opens without a starting point
+    assert project["snapshots"] == []
     with pytest.raises(DawlogueError, match="no saved set"):
-        open_api.open_working_set()
+        api.open_working_set()
 
 
 def test_open_as_copy_writes_the_version_into_a_new_named_folder(
@@ -471,7 +560,7 @@ def test_lists_samples_outside_the_project_and_which_are_missing(
     }
     assert open_api.get_working_status()["externalSampleCount"] == 2
     open_api.create_snapshot("v1.0", "")
-    [snapshot] = open_api.get_project()["snapshots"]
+    [snapshot] = versions(open_api.get_project())
     assert snapshot["externalSampleCount"] == 2
 
 
@@ -483,7 +572,7 @@ def test_a_self_contained_project_has_no_outside_samples(open_api: FrontendApi) 
 def test_edits_a_version_note(open_api: FrontendApi) -> None:
     snapshot_id = open_api.create_snapshot("v1.0", "first idea")["snapshotId"]
     project = open_api.update_note(snapshot_id, "  drums and bass, needs a bridge  ")
-    [snapshot] = project["snapshots"]
+    [snapshot] = versions(project)
     assert snapshot["note"] == "drums and bass, needs a bridge"
     assert open_api.get_project()["snapshots"][0]["note"] == snapshot["note"]
 
@@ -627,7 +716,7 @@ def test_a_damaged_version_is_hidden_and_reported(
         AppSession(settings_file), FakeDialogs(), FakeDawPrograms(), FakePreviewServer()
     ).reopen_last_project()
     assert reopened is not None
-    assert [snapshot["label"] for snapshot in reopened["snapshots"]] == ["v1.0"]
+    assert [snapshot["label"] for snapshot in versions(reopened)] == ["v1.0"]
     assert reopened["unreadableSnapshotRecords"] == [f"{second}.json"]
 
 
@@ -668,10 +757,11 @@ def test_deletes_a_version_and_returns_the_updated_history(
     song_project.save_set(tempo=124, track_names=["Drums"])
     open_api.create_snapshot("v1.1", "")
     plan = open_api.get_deletion_plan(first)
-    assert (plan["label"], plan["laterLabels"], plan["isCurrent"]) == ("v1.0", ["v1.1"], False)
+    assert (plan["label"], plan["isCurrent"]) == ("v1.0", False)
+    assert plan["later"] == [{"label": "v1.1", "kind": "version"}]
     deleted = open_api.delete_version(first)
     assert deleted["label"] == "v1.0"
-    assert [snapshot["label"] for snapshot in deleted["project"]["snapshots"]] == ["v1.1"]
+    assert [snapshot["label"] for snapshot in versions(deleted["project"])] == ["v1.1"]
 
 
 def test_deletes_a_version_with_the_versions_after_it(
@@ -684,10 +774,11 @@ def test_deletes_a_version_with_the_versions_after_it(
     open_api.create_snapshot("v1.2", "")
     open_api.restore_snapshot(first)
     plan = open_api.get_deletion_plan(second)
-    assert (plan["allLaterLabels"], plan["laterIncludeCurrent"]) == (["v1.2"], False)
+    assert plan["allLater"] == [{"label": "v1.2", "kind": "version"}]
+    assert not plan["laterIncludeCurrent"]
     deleted = open_api.delete_version(second, with_later_versions=True)
     assert deleted["deletedCount"] == 2
-    assert [snapshot["label"] for snapshot in deleted["project"]["snapshots"]] == ["v1.0"]
+    assert [snapshot["label"] for snapshot in versions(deleted["project"])] == ["v1.0"]
 
 
 def test_each_call_is_logged_and_failures_say_why(
@@ -846,7 +937,7 @@ def test_deletes_the_project_history_and_goes_back_to_the_start(
     reporting_api.open_project(str(song_project.folder))
     reporting_api.create_snapshot("v1.0", "")
     plan = reporting_api.get_history_removal_plan()
-    assert (plan["projectName"], plan["versionCount"]) == ("Song Project", 1)
+    assert (plan["projectName"], plan["versionCount"]) == ("Song Project", 2)  # + start
     assert reporting_api.delete_project_history() == []
     assert shell.trashed == [song_project.folder / ".dawlogue"]
     assert (song_project.folder / "Song.als").is_file()
@@ -891,7 +982,7 @@ def test_updates_the_current_version_and_undoes_it(
     snapshot_id = open_api.create_snapshot("v1.0", "start")["snapshotId"]
     song_project.save_set(tempo=124, track_names=["Drums"])
     updated = open_api.update_current_version()
-    [version] = updated["project"]["snapshots"]
+    [version] = versions(updated["project"])
     assert (updated["snapshotId"], version["label"], version["note"]) == (
         snapshot_id,
         "v1.0",
@@ -906,20 +997,24 @@ def test_updates_the_current_version_and_undoes_it(
 
 
 def test_a_version_saved_while_a_file_is_held_open_completes_later(
-    open_api: FrontendApi, song_project: SongProject, held_files: HeldFiles
+    api: FrontendApi, song_project: SongProject, held_files: HeldFiles
 ) -> None:
     take = song_project.folder / "Samples" / "Recorded" / "take.wav"
     take.parent.mkdir(parents=True)
     take.write_bytes(b"recording")
     held_files.hold(take)
+    open_api = api
+    open_api.open_project(str(song_project.folder))
+    song_project.save_set(tempo=124, track_names=["Drums"])
     created = open_api.create_snapshot("v1.0", "")
-    [version] = created["project"]["snapshots"]
+    [version] = versions(created["project"])
     assert (version["pendingFileCount"], version["missingFileCount"]) == (1, 0)
     assert created["project"]["status"]["filesInUse"] == ["Samples/Recorded/take.wav"]
 
     held_files.release(take)
     status = open_api.get_working_status()
-    assert status["completedVersions"] == ["v1.0"]
+    snapshots = open_api.get_project()["snapshots"]
+    assert status["completedVersions"] == [snapshot["id"] for snapshot in snapshots]  # v1.0, start
     assert open_api.get_project()["snapshots"][0]["pendingFileCount"] == 0
 
 
@@ -939,3 +1034,43 @@ def test_moves_unused_audio_to_the_recycle_bin(
     assert (moved["movedCount"], moved["failedFiles"]) == (1, [])
     assert shell.trashed == [leftover]
     assert moved["project"]["status"]["isModified"]  # save a snapshot to keep the tidied folder
+
+
+def test_opening_a_project_for_the_first_time_starts_its_history(
+    api: FrontendApi, song_project: SongProject
+) -> None:
+    assert api.get_new_project_size(str(song_project.folder)) == len(b"kick") + len(
+        song_project.read_file("Song.als")
+    )
+    project = api.open_project(str(song_project.folder))
+    [start] = project["snapshots"]
+    # Named and described by its kind, in the window's language: nothing stored in words.
+    assert (start["label"], start["note"], start["kind"]) == ("", "", "starting_point")
+    assert project["status"]["headSnapshotId"] == start["id"]
+    assert api.prepare_snapshot()["suggestedLabel"] == "v1.0"
+    assert api.get_new_project_size(str(song_project.folder)) is None  # it has a history now
+
+
+def test_opening_a_project_again_adds_no_second_starting_point(
+    api: FrontendApi, song_project: SongProject
+) -> None:
+    api.open_project(str(song_project.folder))
+    api.close_project()
+    assert len(api.open_recent_project(str(song_project.folder))["snapshots"]) == 1
+
+
+def test_a_set_saved_while_the_app_was_closed_is_not_kept_as_a_save_on_opening(
+    open_api: FrontendApi, song_project: SongProject
+) -> None:
+    open_api.close_project()
+    song_project.save_set(tempo=96, track_names=["Drums"])  # saved in Live, DAWlogue closed
+    open_api.open_recent_project(str(song_project.folder))
+    assert [open_api.keep_new_save() for _ in range(3)] == [False, False, False]
+    assert open_api.get_working_status()["isModified"]
+
+
+def test_a_save_right_after_opening_counts_although_no_check_ran_yet(
+    open_api: FrontendApi, song_project: SongProject
+) -> None:
+    song_project.save_set(tempo=96, track_names=["Drums"])  # seconds after opening
+    assert [open_api.keep_new_save(), open_api.keep_new_save()] == [False, True]

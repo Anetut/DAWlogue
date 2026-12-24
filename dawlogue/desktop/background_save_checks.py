@@ -1,0 +1,69 @@
+"""Look for a new save in the DAW every few seconds, on a background thread, and tell the window.
+
+It runs whether or not the window is visible: producers save in Live with DAWlogue behind it or
+minimized. The check itself goes through the frontend API (FrontendApi.keep_new_save), so it never
+runs at the same time as something the user started in the window.
+"""
+
+import logging
+import threading
+from collections.abc import Callable
+
+from dawlogue.errors import DawlogueError
+
+CHECK_INTERVAL_SECONDS = 4.0
+# Fired on the window when a save was kept; the frontend reloads the project.
+SAVE_KEPT_EVENT_SCRIPT = "window.dispatchEvent(new Event('dawlogue-save-kept'))"
+_STOP_TIMEOUT_SECONDS = 10.0
+
+_logger = logging.getLogger("dawlogue.desktop.background_save_checks")
+
+
+class BackgroundSaveChecks:
+    def __init__(
+        self,
+        keep_new_save: Callable[[], bool],
+        on_save_kept: Callable[[], None],
+        interval_seconds: float = CHECK_INTERVAL_SECONDS,
+    ) -> None:
+        self._keep_new_save = keep_new_save
+        self._on_save_kept = on_save_kept
+        self._interval_seconds = interval_seconds
+        self._stopped = threading.Event()
+        self._thread = threading.Thread(target=self._run, name="save-checks", daemon=True)
+        self._last_error: str | None = None  # logged once, not every few seconds
+
+    def start(self) -> None:
+        self._thread.start()
+
+    def stop(self) -> None:
+        """Waits for a check that is running to finish: it may be storing files."""
+        self._stopped.set()
+        if self._thread.is_alive():
+            self._thread.join(_STOP_TIMEOUT_SECONDS)
+
+    def check_once(self) -> None:
+        """One check; a problem is logged once and tried again next time."""
+        try:
+            is_kept = self._keep_new_save()
+        except DawlogueError as error:  # e.g. the project folder's drive was unplugged
+            self._log_once(str(error))
+            return
+        self._last_error = None
+        if is_kept:
+            self._notify_window()
+
+    def _run(self) -> None:
+        while not self._stopped.wait(self._interval_seconds):
+            self.check_once()
+
+    def _notify_window(self) -> None:
+        try:
+            self._on_save_kept()
+        except Exception:  # the window may be closing; the next reload shows the save
+            _logger.debug("Could not tell the window about a kept save", exc_info=True)
+
+    def _log_once(self, message: str) -> None:
+        if message != self._last_error:
+            _logger.warning("Checking for a new save failed: %s", message)
+            self._last_error = message

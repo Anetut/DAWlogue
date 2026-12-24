@@ -2,6 +2,7 @@ import type { CleanupDialogTexts } from "./cleanup-dialog-texts";
 import type { CommonTexts } from "./common-texts";
 import type { DetailsTexts } from "./details-texts";
 import type { HeaderTexts } from "./header-texts";
+import type { HistoryTexts } from "./history-texts";
 import type { ProblemReportTexts } from "./problem-report-texts";
 import type { ProjectFilesDialogTexts } from "./project-files-dialog-texts";
 import type { ProjectTexts } from "./project-texts";
@@ -13,6 +14,7 @@ export interface AppTexts {
   common: CommonTexts;
   project: ProjectTexts;
   header: HeaderTexts;
+  history: HistoryTexts;
   details: DetailsTexts;
   snapshotDialog: SnapshotDialogTexts;
   restoreDialog: RestoreDialogTexts;

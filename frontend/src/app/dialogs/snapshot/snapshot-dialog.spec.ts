@@ -6,7 +6,8 @@ import { SnapshotDialog } from "./snapshot-dialog";
 
 const OPEN_STATE: SnapshotDialogState = {
   suggestedLabel: "v1.1",
-  headLabel: "v1.0",
+  head: { label: "v1.0", kind: "version" },
+  comparedLabel: "v1.0",
   dawShortName: "Ableton",
   isModified: true,
   changeSummary: [
@@ -56,7 +57,9 @@ describe("SnapshotDialog", () => {
   });
 
   it("points out an earlier version the project is back at", async () => {
-    const { page } = await renderDialog({ matchingVersion: { label: "v0.9", isExact: true } });
+    const { page } = await renderDialog({
+      matchingVersion: { label: "v0.9", kind: "version", isExact: true },
+    });
     expect(page.querySelector("app-matching-version-hint")?.textContent).toContain("Back to v0.9:");
   });
 
@@ -67,7 +70,8 @@ describe("SnapshotDialog", () => {
 
   it("describes the project before the very first snapshot", async () => {
     const { page } = await renderDialog({
-      headLabel: null,
+      head: null,
+      comparedLabel: null,
       changeSummary: [
         TestPayloads.changeGroup("general", "", ["First snapshot: 2 tracks, 120 BPM, 5 files"]),
       ],
@@ -78,7 +82,10 @@ describe("SnapshotDialog", () => {
   });
 
   it("says saving is under way, and why the very first snapshot takes long", async () => {
-    const { page } = await renderDialog({ headLabel: null, isSaving: true });
+    const { page } = await renderDialog({
+      head: null,
+      isSaving: true,
+    });
     expect(page.querySelector("button[type=submit]")?.textContent.trim()).toBe("Saving…");
     expect(page.querySelector(".busy-message")?.textContent).toContain(
       "The first snapshot copies the whole project",
@@ -126,7 +133,7 @@ describe("SnapshotDialog", () => {
   });
 
   it("offers no update for the very first snapshot", async () => {
-    const { page } = await renderDialog({ headLabel: null });
+    const { page } = await renderDialog({ head: null });
     expect(page.querySelector(".save-as")).toBeNull();
   });
 

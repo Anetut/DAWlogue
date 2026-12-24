@@ -20,9 +20,11 @@ class RestoreTexts:
         """Follows the files named in a message: "'a.wav', 'b.wav' and 3 more"."""
         return f" and {count} more"
 
-    def changes_are_safe_in(self, label: str) -> str:
+    def changes_are_safe_in(self, name: str) -> str:
         """Added to a failed restore's message: where the unsnapshotted changes went first."""
-        return f" Changes that were not in a snapshot are safe in {label}."
+        return f" Changes that were not in a snapshot are safe in {name}."
+
+    a_save = "a save"  # where unsnapshotted changes went, when they were kept as a save
 
     def write_failed(self, reason: str | None, file_name: str | None, daw_name: str) -> str:
         return (

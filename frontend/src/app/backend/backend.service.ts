@@ -14,6 +14,7 @@ import type { EmailService } from "./models/email-service";
 import type { ExternalSamplePayload } from "./models/external-sample-payload";
 import type { LayoutPayload } from "./models/layout-payload";
 import type { PendingSnapshotPayload } from "./models/pending-snapshot-payload";
+import type { PreferencesPayload } from "./models/preferences-payload";
 import type { PreparedReportPayload } from "./models/prepared-report-payload";
 import type { ProblemReportInfoPayload } from "./models/problem-report-info-payload";
 import type { ProjectPayload } from "./models/project-payload";
@@ -86,6 +87,19 @@ export class BackendService {
 
   async setDetailsPanelCollapsed(isCollapsed: boolean): Promise<void> {
     await this.call((api) => api.set_details_panel_collapsed(isCollapsed));
+  }
+
+  getPreferences(): Promise<PreferencesPayload> {
+    return this.call((api) => api.get_preferences());
+  }
+
+  setKeepEverySave(keepsEverySave: boolean): Promise<PreferencesPayload> {
+    return this.call((api) => api.set_keep_every_save(keepsEverySave));
+  }
+
+  /** Bytes opening the folder copies into a new history; null when it has a history. */
+  getNewProjectSize(folder: string): Promise<number | null> {
+    return this.call((api) => api.get_new_project_size(folder));
   }
 
   reopenLastProject(): Promise<ProjectPayload | null> {

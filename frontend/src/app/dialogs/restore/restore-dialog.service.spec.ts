@@ -26,7 +26,7 @@ describe("RestoreDialogService", () => {
     const status = TestPayloads.status({ headSnapshotId: "s1" });
     backend.restoreSnapshot.mockResolvedValue({
       restoredLabel: "v1.0",
-      safetySnapshotLabel: "v1.2",
+      safetySnapshot: { label: "v1.2", kind: "automatic" },
       missingFiles: [],
       project: TestPayloads.project({ snapshots: [newer, older], status }),
     });
@@ -39,6 +39,7 @@ describe("RestoreDialogService", () => {
     expect(dialog.state()).toEqual({
       snapshotId: "s1",
       label: "v1.0",
+      keepsSaves: true,
       dawShortName: "Ableton",
       isModified: true,
       isDawRunning: true,
@@ -59,7 +60,7 @@ describe("RestoreDialogService", () => {
     expect(backend.restoreSnapshot).toHaveBeenCalledWith("s1");
     expect(store.selectedSnapshotId()).toBe("s1");
     expect(store.headSnapshot()?.label).toBe("v1.0");
-    expect(dialog.state()?.outcome).toEqual({ safetySnapshotLabel: "v1.2" });
+    expect(dialog.state()?.outcome).toEqual({ safetyText: "saved as v1.2" });
     expect(store.isBusy()).toBe(false);
   });
 

@@ -1,9 +1,11 @@
 import type { ProjectPayload } from "./project-payload";
+import type { SnapshotNamePayload } from "./snapshot-name-payload";
 
 /** Answer to "restore a version". Mirrors RestoredPayload in dawlogue/api/payloads.py. */
 export interface RestoredPayload {
   restoredLabel: string;
-  safetySnapshotLabel: string | null; // changes not in a snapshot, saved automatically first
+  // Changes not in a snapshot yet, kept right before restoring: a save or an automatic version.
+  safetySnapshot: SnapshotNamePayload | null;
   missingFiles: string[]; // pending files of the version that are not in the folder
   project: ProjectPayload;
 }

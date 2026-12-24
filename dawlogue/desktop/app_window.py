@@ -6,6 +6,7 @@ import webview
 from dawlogue.api.frontend_api import FrontendApi
 from dawlogue.constants import APP_NAME
 from dawlogue.desktop.app_logging import configure_logging, default_log_folder, log_startup
+from dawlogue.desktop.background_save_checks import SAVE_KEPT_EVENT_SCRIPT, BackgroundSaveChecks
 from dawlogue.desktop.daw_programs import SystemDawPrograms
 from dawlogue.desktop.downloads_folder import problem_report_folder
 from dawlogue.desktop.frontend_location import resolve_frontend_url
@@ -33,18 +34,19 @@ def run_app(use_dev_server: bool = False) -> None:
     previews = PreviewMediaServer(
         lambda snapshot_id: get_preview_file(session.repository, snapshot_id)
     )
+    api = FrontendApi(
+        session,
+        dialogs,
+        SystemDawPrograms(),
+        previews,
+        FileManagerLogFolder(log_folder),
+        DesktopShell(),
+        problem_report_folder(),
+    )
     window = webview.create_window(
         APP_NAME,
         url=resolve_frontend_url(use_dev_server),
-        js_api=FrontendApi(
-            session,
-            dialogs,
-            SystemDawPrograms(),
-            previews,
-            FileManagerLogFolder(log_folder),
-            DesktopShell(),
-            problem_report_folder(),
-        ),
+        js_api=api,
         width=INITIAL_WINDOW_WIDTH,
         height=INITIAL_WINDOW_HEIGHT,
         min_size=MINIMUM_WINDOW_SIZE,
@@ -53,9 +55,14 @@ def run_app(use_dev_server: bool = False) -> None:
     if window is None:
         raise RuntimeError("pywebview could not create the application window.")
     dialogs.attach_window(window)
+    save_checks = BackgroundSaveChecks(
+        api.keep_new_save, lambda: window.evaluate_js(SAVE_KEPT_EVENT_SCRIPT)
+    )
     previews.start()
+    save_checks.start()
     try:
         webview.start(debug=use_dev_server, icon=str(window_icon_path()))
     finally:
+        save_checks.stop()
         previews.stop()
         session.shut_down()

@@ -7,6 +7,7 @@ from dawlogue.api.payloads import ProjectPayload
 from dawlogue.api.ports import DawPrograms, LogFolder, NativeDialogs, PreviewServer, SystemShell
 from dawlogue.api.serializers import serialize_project
 from dawlogue.services.app_session import AppSession
+from dawlogue.services.auto_save import SaveWatcher
 from dawlogue.services.working_status import get_working_status
 
 
@@ -32,6 +33,7 @@ class FrontendApiBase:
         self._shell = shell
         self._report_folder = report_folder  # where problem reports are saved, e.g. Downloads
         self._lock = threading.RLock()
+        self._save_watcher = SaveWatcher()
 
     def _project_payload(self) -> ProjectPayload:
         repository = self._session.repository

@@ -3,11 +3,13 @@
   [project]="store.project()"
   [recentProjects]="store.recentProjects()"
   [isPreparingSnapshot]="snapshotDialog.isPreparing()"
+  [keepsEverySave]="store.keepsEverySave()"
   (openProject)="actions.openProject()"
   (openRecentProject)="actions.openRecentProject($event)"
   (removeRecentProject)="actions.removeRecentProject($event)"
   (createSnapshot)="snapshotDialog.open()"
   (openInDaw)="actions.openInDaw()"
+  (toggleKeepEverySave)="actions.toggleKeepEverySave()"
   (viewChanges)="unsavedChangesDialog.open()"
   (viewExternalSamples)="externalSamplesDialog.open()"
   (cleanUpHistory)="cleanupDialog.open()"
@@ -30,8 +32,11 @@
       [project]="project"
       [selectedSnapshotId]="store.selectedSnapshotId()"
       [playingSnapshotId]="previewPlayback.playingSnapshotId()"
+      [expandedSaveGroups]="store.expandedSaveGroups()"
+      [keepsEverySave]="store.keepsEverySave()"
       (selectSnapshot)="store.select($event)"
       (togglePreview)="previewPlayback.toggle($event)"
+      (toggleSaveGroup)="store.toggleSaveGroup($event)"
     />
     @let isCollapsed = store.isDetailsPanelCollapsed();
     <aside class="details" [class.details--collapsed]="isCollapsed">
@@ -51,10 +56,10 @@
           type="button"
           class="details-strip"
           tabindex="-1"
-          [title]="'Show details of ' + (store.selectedSnapshot()?.label ?? 'the selected version')"
+          [title]="'Show details of ' + (selectedName() ?? 'the selected version')"
           (click)="actions.toggleDetailsPanel()"
         >
-          {{ store.selectedSnapshot()?.label }}
+          {{ selectedName() }}
         </button>
       } @else {
         <app-snapshot-details

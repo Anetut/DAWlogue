@@ -3,6 +3,7 @@ import type { DeletionPlanPayload } from "../../../backend/models/deletion-plan-
 /** What the open "Delete version" dialog shows. */
 export interface DeleteVersionDialogState {
   snapshotId: string;
+  name: string; // the version's label, or the save's time
   plan: DeletionPlanPayload;
   withLaterVersions: boolean; // the user's choice: delete what came from it too
   isDeleting: boolean;

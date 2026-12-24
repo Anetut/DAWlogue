@@ -6,30 +6,35 @@ branch, the name moves to the version that now starts it.
 With them: it goes with everything saved from it, on every branch that grew out of it.
 The version the project is on is never deleted. Files only the deleted versions used are then
 removed (see cleanup_service).
+
+Saves are deleted the same way. The plan lists what comes after the snapshot, with each one's
+kind; whoever shows it names the versions and counts the saves (they have no names). Deleting a
+version also updates the versions that described their changes against it across saves
+(HistoryGraph.compared_to).
 """
 
 import dataclasses
 from collections.abc import Collection
 from dataclasses import dataclass
 
-from dawlogue.core.change_summarizer import describe_initial_snapshot, summarize_changes
-from dawlogue.core.models.change_summary import ChangeSummary
 from dawlogue.core.models.snapshot import Snapshot
+from dawlogue.core.models.snapshot_kind import SnapshotKind
 from dawlogue.errors import HistoryStoreError, SnapshotNotFoundError
+from dawlogue.services.change_description import describe_snapshot_changes
 from dawlogue.services.cleanup_service import clean_up
-from dawlogue.services.external_samples import find_collected_samples
 from dawlogue.services.project.project_repository import ProjectRepository
 from dawlogue.texts import texts
 
 
 @dataclass(frozen=True, slots=True)
 class DeletionPlan:
-    label: str
-    later_labels: tuple[str, ...]  # versions saved directly from it
-    parent_label: str | None  # where they follow on from when kept (None: they become a start)
+    label: str  # empty for a save
+    kind: SnapshotKind
+    later: tuple[Snapshot, ...]  # what was saved or kept directly after it, oldest first
+    parent: Snapshot | None  # where they follow on from when kept (None: a start, or a save)
     freed_bytes: int  # deleting only this version: files no other version or preview uses
     is_current: bool  # the version the project is on: can't be deleted
-    all_later_labels: tuple[str, ...]  # everything that came from it, newest first
+    all_later: tuple[Snapshot, ...]  # everything that came from it, newest first
     freed_bytes_with_later: int  # deleting it with everything that came from it
     later_include_current: bool  # the project is on one of them: they can't all go
 
@@ -46,13 +51,15 @@ def plan_deletion(repository: ProjectRepository, snapshot_id: str) -> DeletionPl
     parent = _parent_of(repository, snapshot)
     descendants = _descendants_of(repository, snapshot_id)
     head_id = repository.state.head_snapshot_id
+    children = _children_of(repository, snapshot_id)
     return DeletionPlan(
         label=snapshot.label,
-        later_labels=tuple(child.label for child in _children_of(repository, snapshot_id)),
-        parent_label=parent.label if parent else None,
+        kind=snapshot.kind,
+        later=tuple(children),
+        parent=parent if parent and not parent.is_save else None,
         freed_bytes=_bytes_only_used_by(repository, {snapshot_id}),
         is_current=head_id == snapshot_id,
-        all_later_labels=tuple(descendant.label for descendant in descendants),
+        all_later=tuple(descendants),
         freed_bytes_with_later=_bytes_only_used_by(
             repository, {snapshot_id, *(d.snapshot_id for d in descendants)}
         ),
@@ -87,14 +94,27 @@ def delete_version(
 def _delete_keeping_later_versions(repository: ProjectRepository, snapshot_id: str) -> None:
     snapshot = repository.get_snapshot(snapshot_id)
     parent = _parent_of(repository, snapshot)
+    parent_id = parent.snapshot_id if parent else None
     children = _children_of(repository, snapshot_id)
+    dependents = (
+        [] if snapshot.is_save else _versions_compared_across_saves(repository, snapshot_id)
+    )
     # Children first: if this stops halfway, the history is still whole (the version is a leaf).
     for child in children:
+        base = repository.history_graph().compared_to(child.kind, parent_id)
         repository.update_snapshot_metadata(
             dataclasses.replace(
                 child,
-                parent_id=parent.snapshot_id if parent else None,
-                change_summary=_describe(repository, parent, child),
+                parent_id=parent_id,
+                change_summary=describe_snapshot_changes(repository, base, child),
+            )
+        )
+    new_base = repository.history_graph().nearest_version(parent_id)
+    for dependent in dependents:
+        repository.update_snapshot_metadata(
+            dataclasses.replace(
+                dependent,
+                change_summary=describe_snapshot_changes(repository, new_base, dependent),
             )
         )
     branch_start = (
@@ -103,6 +123,21 @@ def _delete_keeping_later_versions(repository: ProjectRepository, snapshot_id: s
         else None
     )
     repository.remove_snapshot(snapshot_id, branch_start)
+
+
+def _versions_compared_across_saves(
+    repository: ProjectRepository, snapshot_id: str
+) -> list[Snapshot]:
+    """Versions after saves that came from the version: they describe their changes against it."""
+    graph = repository.history_graph()
+    return [
+        descendant
+        for descendant in _descendants_of(repository, snapshot_id)
+        if not descendant.is_save
+        and descendant.parent_id != snapshot_id
+        and (base := graph.nearest_version(descendant.parent_id)) is not None
+        and base.snapshot_id == snapshot_id
+    ]
 
 
 def _descendants_of(repository: ProjectRepository, snapshot_id: str) -> list[Snapshot]:
@@ -133,23 +168,6 @@ def _parent_of(repository: ProjectRepository, snapshot: Snapshot) -> Snapshot | 
         return repository.get_snapshot(snapshot.parent_id)
     except SnapshotNotFoundError:
         return None
-
-
-def _describe(
-    repository: ProjectRepository, parent: Snapshot | None, child: Snapshot
-) -> ChangeSummary:
-    """What changed from `parent` to `child`, as if `child` had been saved right after it."""
-    if parent is None:
-        return describe_initial_snapshot(child.project_summary, file_count=len(child.manifest))
-    return summarize_changes(
-        parent.project_summary,
-        child.project_summary,
-        child.manifest.compare_to(parent.manifest),
-        child.main_set_path,
-        find_collected_samples(
-            repository.project_folder, parent.project_summary, child.project_summary, child.manifest
-        ),
-    )
 
 
 def _bytes_only_used_by(repository: ProjectRepository, snapshot_ids: Collection[str]) -> int:

@@ -11,6 +11,7 @@ from dawlogue.constants import HISTORY_SCHEMA_VERSION
 from dawlogue.core.models.change_summary import ChangeGroup, ChangeGroupKind, ChangeSummary
 from dawlogue.core.models.file_manifest import FileEntry, FileManifest
 from dawlogue.core.models.snapshot import PreviewAttachment, Snapshot, SnapshotContent
+from dawlogue.core.models.snapshot_kind import SnapshotKind
 from dawlogue.errors import HistoryStoreError
 from dawlogue.storage.records.project_summary_serialization import (
     project_summary_from_json,
@@ -32,7 +33,7 @@ def snapshot_to_json(snapshot: Snapshot) -> JsonObject:
         "note": snapshot.note,
         "created_at": snapshot.created_at.isoformat(),
         "parent_id": snapshot.parent_id,
-        "is_automatic": snapshot.is_automatic,
+        "kind": snapshot.kind.value,
         "preview": _preview_to_json(snapshot.preview),
         "updated_at": snapshot.updated_at.isoformat() if snapshot.updated_at else None,
         "previous_content": (
@@ -61,7 +62,7 @@ def snapshot_from_json(record: JsonObject) -> Snapshot:
             note=data["note"],
             created_at=datetime.fromisoformat(data["created_at"]),
             parent_id=data["parent_id"],
-            is_automatic=data["is_automatic"],
+            kind=SnapshotKind(data["kind"]),
             main_set_path=content.main_set_path,
             change_summary=content.change_summary,
             preview=_preview_from_json(data["preview"]),

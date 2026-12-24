@@ -14,7 +14,7 @@ LOG_FOLDER_NAME = "logs"  # next to settings.json
 LOG_FILE_NAME = "dawlogue.log"
 MAXIMUM_RECENT_PROJECTS = 10  # in the project switcher
 
-HISTORY_SCHEMA_VERSION = 1
+HISTORY_SCHEMA_VERSION = 2
 
 # Never copied into snapshots, whatever the DAW (each DAW adds its own: core.daw.DawFormat).
 FILE_NAMES_EXCLUDED_FROM_SNAPSHOTS = frozenset({"desktop.ini", "thumbs.db", ".ds_store"})

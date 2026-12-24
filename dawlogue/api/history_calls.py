@@ -34,6 +34,7 @@ from dawlogue.api.serializers import (
     serialize_unsaved_changes,
     serialize_unused_audio,
 )
+from dawlogue.core.models.snapshot_kind import SnapshotKind
 from dawlogue.errors import DawlogueError
 from dawlogue.services.cleanup_service import clean_up, plan_cleanup
 from dawlogue.services.delete_service import delete_version, plan_deletion
@@ -65,8 +66,18 @@ class HistoryCalls(FrontendApiBase):
     # Snapshots
 
     @exclusive_frontend_call
+    def keep_new_save(self) -> bool:
+        """Keep a save if the set was saved in the DAW since the last snapshot; True when one was
+        kept. Called every few seconds by the desktop's background thread, not by the frontend."""
+        if not self._session.has_open_project or not self._session.keeps_every_save():
+            return False
+        return self._save_watcher.check_for_new_save(self._session.repository) is not None
+
+    @exclusive_frontend_call
     def get_unsaved_changes(self) -> UnsavedChangesPayload:
-        return serialize_unsaved_changes(describe_unsaved_changes(self._session.repository))
+        """What changed since the snapshot the project is on ("View changes")."""
+        repository = self._session.repository
+        return serialize_unsaved_changes(describe_unsaved_changes(repository, SnapshotKind.SAVE))
 
     @exclusive_frontend_call
     def prepare_snapshot(self) -> PendingSnapshotPayload:
@@ -202,7 +213,9 @@ class HistoryCalls(FrontendApiBase):
 
     @exclusive_frontend_call
     def restore_snapshot(self, snapshot_id: str) -> RestoredPayload:
-        result = restore_into_working_project(self._session.repository, snapshot_id)
+        result = restore_into_working_project(
+            self._session.repository, snapshot_id, keeps_saves=self._session.keeps_every_save()
+        )
         return serialize_restore(result, self._project_payload())
 
     @exclusive_frontend_call

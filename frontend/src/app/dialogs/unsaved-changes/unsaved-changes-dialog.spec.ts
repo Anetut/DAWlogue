@@ -8,7 +8,7 @@ async function renderDialog() {
   fixture.componentRef.setInput("state", {
     headLabel: "v1.0",
     changeSummary: [TestPayloads.changeGroup("general", "", ["Tempo 120 → 124 BPM"])],
-    matchingVersion: { label: "v0.9", isExact: false },
+    matchingVersion: { label: "v0.9", kind: "version", isExact: false },
   });
   await fixture.whenStable();
   return { dialog: fixture.componentInstance, page: fixture.nativeElement as HTMLElement };

@@ -60,8 +60,8 @@ class FileTexts:
         "Save a first snapshot first: then these files are also kept in the history."
     )
 
-    def unused_audio_needs_snapshot(self, label: str) -> str:
+    def unused_audio_needs_snapshot(self, name: str) -> str:
         return (
-            f"Save a snapshot first: the project folder changed since {label}, and these files "
+            f"Save a snapshot first: the project folder changed since {name}, and these files "
             "should also be kept in the history before they go."
         )

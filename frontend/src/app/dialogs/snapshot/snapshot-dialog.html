@@ -13,13 +13,16 @@
     what is on disk.
   </p>
 
-  @if (state().isModified) {
+  @if (state().isModified || isOnSave()) {
     @if (state().matchingVersion; as match) {
       <app-matching-version-hint [match]="match" />
     }
+    @if (isOnSave() && !state().isModified) {
+      <p class="hint names-save">The save you are on becomes this version.</p>
+    }
     <app-change-list [heading]="changesHeading()" [groups]="state().changeSummary" />
   } @else {
-    <p class="warning">Nothing changed on disk since {{ state().headLabel }}.</p>
+    <p class="warning">Nothing changed on disk since {{ headLabel() }}.</p>
   }
 
   @if (unusedAudioHint(); as hint) {
@@ -47,7 +50,7 @@
           (change)="updateChange.emit(true)"
         />
         <span>
-          Update {{ state().headLabel }} with these changes
+          Update {{ headLabel() }} with these changes
           <span class="choice-detail">
             {{
               state().updateBlockedReason ??

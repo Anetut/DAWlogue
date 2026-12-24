@@ -4,6 +4,16 @@ import { TextUtils } from "../utils/text.utils";
 export const PROJECT_TEXTS_EN: ProjectTexts = {
   opening: (projectName) => `Opening ${projectName}…`,
   projectFallbackName: "project",
+  settingUpHistory: (projectName, size) =>
+    `Setting up the history of ${projectName} · copying ${size}…`,
+  historyStarted: (size, dawShortName, keepsEverySave) =>
+    `History started with the project as it is now (${size}).` +
+    (keepsEverySave ? ` Every save in ${dawShortName} is kept from here on.` : ""),
+  keepingEverySave: (dawShortName) =>
+    `Every save in ${dawShortName} is kept from now on, while DAWlogue is open.`,
+  notKeepingSaves: (dawShortName) =>
+    `Saves in ${dawShortName} are no longer kept by themselves. Save versions with “Save ` +
+    "snapshot”.",
   notFound: (folder) => `Not found: ${folder}`,
   removeFromList: (projectName) => `Remove ${projectName} from this list`,
   openProjectFolder: "Open project folder…",

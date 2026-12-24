@@ -14,11 +14,12 @@ describe("DeleteVersionDialogService", () => {
 
   const plan = (overrides: Partial<DeletionPlanPayload> = {}): DeletionPlanPayload => ({
     label: "v1.1",
-    laterLabels: ["v1.0.1"],
-    parentLabel: "v1.0",
+    kind: "version",
+    later: [{ label: "v1.0.1", kind: "version" }],
+    parent: { label: "v1.0", kind: "version" },
     freedBytes: 12 * 1024 * 1024,
     isCurrent: false,
-    allLaterLabels: ["v1.0.1"],
+    allLater: [{ label: "v1.0.1", kind: "version" }],
     freedBytesWithLater: 20 * 1024 * 1024,
     laterIncludeCurrent: false,
     ...overrides,
@@ -70,7 +71,7 @@ describe("DeleteVersionDialogService", () => {
     dialog.chooseWithLaterVersions(true);
     await dialog.confirm();
     expect(backend.deleteVersion).toHaveBeenCalledWith("s2", true);
-    expect(shownToasts()).toEqual(["Deleted v1.1 and 1 later version, freed 20 MB"]);
+    expect(shownToasts()).toEqual(["Deleted v1.1 and 1 later one, freed 20 MB"]);
   });
 
   it("never deletes the version the project is on", async () => {

@@ -11,6 +11,8 @@ function provideBackend(project: ProjectPayload | null) {
     useValue: {
       getAppInfo: () => Promise.resolve({ name: "DAWlogue", version: "1.0.0" }),
       getLayout: () => Promise.resolve({ isDetailsPanelCollapsed: false }),
+      getPreferences: () => Promise.resolve({ keepsEverySave: true }),
+      getNewProjectSize: () => Promise.resolve(null),
       setDetailsPanelCollapsed: () => Promise.resolve(),
       reopenLastProject: () => Promise.resolve(project),
       getRecentProjects: () =>
@@ -40,7 +42,7 @@ describe("App", () => {
     const { page } = await renderApp(TestPayloads.project());
     expect(page.querySelector("app-welcome-screen")).toBeNull();
     expect(page.querySelector(".project-name")?.textContent).toBe("Song Project");
-    expect(page.querySelectorAll(".snapshot-card")).toHaveLength(1);
+    expect(page.querySelectorAll(".row")).toHaveLength(1);
     expect(page.querySelector("app-snapshot-details .label")?.textContent).toBe("v1.0");
   });
 
@@ -76,6 +78,8 @@ describe("App", () => {
           useValue: {
             getAppInfo: () => Promise.resolve({ name: "DAWlogue", version: "1.0.0" }),
             getLayout: () => Promise.resolve({ isDetailsPanelCollapsed: false }),
+            getPreferences: () => Promise.resolve({ keepsEverySave: true }),
+            getNewProjectSize: () => Promise.resolve(null),
             getRecentProjects: () => Promise.resolve([TestPayloads.recentProject()]),
             reopenLastProject: () =>
               new Promise<ProjectPayload>((resolve) => (finishOpening = resolve)),
@@ -96,6 +100,6 @@ describe("App", () => {
     await new Promise((resolve) => setTimeout(resolve));
     await fixture.whenStable();
     expect(page.querySelector("app-loading-indicator")).toBeNull();
-    expect(page.querySelectorAll(".snapshot-card")).toHaveLength(1);
+    expect(page.querySelectorAll(".row")).toHaveLength(1);
   });
 });

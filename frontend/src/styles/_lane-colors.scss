@@ -1,5 +1,6 @@
 // Each branch of the tree gets one color, used by its line, dot, card and tag.
 // `.lane-color-N` sets `--lane-color`; GraphGeometryUtils.laneColorClass picks N.
+// Adding or removing a colour: change HistoryTreeLayout.LANE_COLOR_COUNT to match.
 
 @use "sass:list";
 

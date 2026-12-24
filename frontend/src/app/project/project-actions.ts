@@ -9,6 +9,8 @@ import { ErrorUtils } from "../shared/utils/error.utils";
 import { FormatUtils } from "../shared/utils/format.utils";
 import { ProjectStore } from "./project.store";
 import { Texts } from "../shared/texts/texts";
+import { SnapshotNameUtils } from "../shared/utils/snapshot-name.utils";
+import { ProjectUtils } from "./utils/project.utils";
 
 /** What the user can do: call Python, update the store, and report problems as toasts. */
 @Injectable({ providedIn: "root" })
@@ -18,6 +20,7 @@ export class ProjectActions {
   private readonly store = inject(ProjectStore);
   private readonly toasts = inject(ToastService);
   private isCheckingStatus = false; // background checks never overlap
+  private hasUnshownSave = false; // a save was kept while the app was busy: show it when free
 
   /** On launch: show the app version and reopen the project from last time. */
   async start(): Promise<void> {
@@ -27,13 +30,14 @@ export class ProjectActions {
         this.store.setDetailsPanelCollapsed(
           (await this.backend.getLayout()).isDetailsPanelCollapsed,
         );
+        this.store.setKeepsEverySave((await this.backend.getPreferences()).keepsEverySave);
         const recentProjects = await this.backend.getRecentProjects();
         this.store.setRecentProjects(recentProjects);
         const lastProject = recentProjects[0];
         if (!lastProject?.isAvailable) return; // nothing to reopen: the welcome screen
-        this.store.setLoadingMessage(Texts.current.project.opening(lastProject.name));
+        const newSize = await this.announceOpening(lastProject.folder, lastProject.name);
         const project = await this.backend.reopenLastProject(); // null when it was closed
-        if (project) this.showOpenedProject(project);
+        if (project) this.showOpenedProject(project, newSize);
         this.store.setRecentProjects(await this.backend.getRecentProjects());
       });
     } finally {
@@ -48,8 +52,8 @@ export class ProjectActions {
       await this.run(async () => {
         const folder = await this.backend.chooseProjectFolder();
         if (!folder) return; // the folder choice was cancelled
-        this.store.setLoadingMessage(Texts.current.project.opening(FormatUtils.folderName(folder)));
-        this.showOpenedProject(await this.backend.openProject(folder));
+        const newSize = await this.announceOpening(folder, FormatUtils.folderName(folder));
+        this.showOpenedProject(await this.backend.openProject(folder), newSize);
         this.store.setRecentProjects(await this.backend.getRecentProjects());
       });
     } finally {
@@ -77,6 +81,44 @@ export class ProjectActions {
     }
   }
 
+  /** Turn keeping a save on every save in the DAW on or off; the same for every project. */
+  async toggleKeepEverySave(): Promise<void> {
+    await this.run(async () => {
+      const preferences = await this.backend.setKeepEverySave(!this.store.keepsEverySave());
+      this.store.setKeepsEverySave(preferences.keepsEverySave);
+      const texts = Texts.current;
+      const daw = this.store.project()?.daw.shortName ?? texts.header.musicProgramFallbackName;
+      this.toasts.show(
+        preferences.keepsEverySave
+          ? texts.project.keepingEverySave(daw)
+          : texts.project.notKeepingSaves(daw),
+        "info",
+      );
+    });
+  }
+
+  /** Python kept a save (the set was saved in the DAW): show it, once nothing else is running. */
+  async showKeptSave(): Promise<void> {
+    if (!this.store.project()) return;
+    if (this.store.isBusy()) {
+      this.hasUnshownSave = true; // the next status check shows it
+      return;
+    }
+    this.hasUnshownSave = false;
+    const wasOnHead =
+      this.store.selectedSnapshotId() === this.store.project()?.status.headSnapshotId;
+    try {
+      const project = await this.backend.getProject();
+      // Looking at where you were: follow along to the new save.
+      this.store.setProject(
+        project,
+        wasOnHead ? (project.status.headSnapshotId ?? undefined) : undefined,
+      );
+    } catch {
+      this.hasUnshownSave = true; // tried again with the next status check
+    }
+  }
+
   /** Only the list changes: the project folder and its history stay where they are. */
   async removeRecentProject(folder: string): Promise<void> {
     await this.run(async () => {
@@ -92,7 +134,9 @@ export class ProjectActions {
     );
     try {
       await this.run(async () => {
-        this.showOpenedProject(await this.backend.openRecentProject(folder));
+        const projectName = name ?? Texts.current.project.projectFallbackName;
+        const newSize = await this.announceOpening(folder, projectName);
+        this.showOpenedProject(await this.backend.openRecentProject(folder), newSize);
         this.store.setRecentProjects(await this.backend.getRecentProjects());
       });
     } finally {
@@ -134,7 +178,8 @@ export class ProjectActions {
 
   /** The version gets its files from before the update back; the project folder stays. */
   async undoVersionUpdate(snapshotId: string): Promise<void> {
-    const label = this.store.project()?.snapshots.find((item) => item.id === snapshotId)?.label;
+    const snapshot = ProjectUtils.findSnapshot(this.store.project(), snapshotId);
+    const label = snapshot ? SnapshotNameUtils.nameOf(snapshot) : undefined;
     await this.run(async () => {
       this.store.setProject(await this.backend.undoVersionUpdate(snapshotId));
       const texts = Texts.current.project;
@@ -185,10 +230,15 @@ export class ProjectActions {
       const status = await this.backend.getWorkingStatus();
       // An action or another project may have arrived meanwhile with a newer status.
       if (this.store.project()?.folder !== project.folder || this.store.isBusy()) return;
-      if (status.completedVersions.length > 0) {
+      if (this.hasUnshownSave) {
+        this.hasUnshownSave = false;
+        this.store.setProject(await this.backend.getProject());
+      } else if (status.completedVersions.length > 0) {
         this.store.setProject(await this.backend.getProject()); // their pending files are in
         this.toasts.show(
-          Texts.current.project.versionsComplete(status.completedVersions),
+          Texts.current.project.versionsComplete(
+            ProjectActions.namesOf(this.store.project(), status.completedVersions),
+          ),
           "success",
         );
       } else {
@@ -201,9 +251,41 @@ export class ProjectActions {
     }
   }
 
+  /** The names of the snapshots with these ids, as the window shows them. */
+  private static namesOf(project: ProjectPayload | null, snapshotIds: string[]): string[] {
+    return snapshotIds.map((snapshotId) => {
+      const snapshot = ProjectUtils.findSnapshot(project, snapshotId);
+      return snapshot ? SnapshotNameUtils.nameOf(snapshot) : snapshotId;
+    });
+  }
+
+  /**
+   * "Opening Song…", or, the first time, that opening sets up the history and copies the project:
+   * that can take a while for a big one. The size copied, or null for a project with a history.
+   */
+  private async announceOpening(folder: string, name: string): Promise<number | null> {
+    const texts = Texts.current.project;
+    this.store.setLoadingMessage(texts.opening(name));
+    const newSize = await this.backend.getNewProjectSize(folder).catch(() => null);
+    if (newSize !== null) {
+      this.store.setLoadingMessage(texts.settingUpHistory(name, FormatUtils.formatBytes(newSize)));
+    }
+    return newSize;
+  }
+
   /** Show a project that was just opened, and say if some of its versions could not be read. */
-  private showOpenedProject(project: ProjectPayload): void {
+  private showOpenedProject(project: ProjectPayload, newSize: number | null = null): void {
     this.store.setProject(project);
+    const isNewHistory =
+      newSize !== null && project.snapshots.some((snapshot) => snapshot.kind === "starting_point");
+    if (isNewHistory) {
+      const daw = project.daw.shortName;
+      const size = FormatUtils.formatBytes(newSize);
+      this.toasts.show(
+        Texts.current.project.historyStarted(size, daw, this.store.keepsEverySave()),
+        "success",
+      );
+    }
     const unreadable = project.unreadableSnapshotRecords;
     if (unreadable.length === 0) return;
     this.toasts.show(

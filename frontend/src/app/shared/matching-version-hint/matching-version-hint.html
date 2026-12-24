@@ -1,8 +1,8 @@
 <p class="matching-version-hint" role="note">
   @if (match().isExact) {
-    <strong>Back to {{ match().label }}:</strong> every file is identical to it.
+    <strong>Back to {{ name() }}:</strong> every file is identical to it.
   } @else {
-    <strong>Sounds like {{ match().label }} again:</strong> tempo, tracks, devices, notes, mixer and
+    <strong>Sounds like {{ name() }} again:</strong> tempo, tracks, devices, notes, mixer and
     automation all match it.
   }
   You can still save it as a new version.

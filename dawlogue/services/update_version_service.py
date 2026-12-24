@@ -9,6 +9,7 @@ it held before is kept (Snapshot.previous_content), so the update can be undone,
 import dataclasses
 
 from dawlogue.core.models.snapshot import Snapshot, SnapshotContent
+from dawlogue.core.models.snapshot_kind import SnapshotKind
 from dawlogue.errors import VersionUpdateError
 from dawlogue.services.change_description import describe_changes_since
 from dawlogue.services.external_samples import find_external_samples
@@ -23,8 +24,16 @@ def why_head_cannot_be_updated(repository: ProjectRepository) -> str | None:
     head = repository.head_snapshot()
     if head is None:
         return texts().history.no_version_to_update_yet
-    if repository.history_graph().children_of(head.snapshot_id):
-        return texts().history.update_blocked_by_later_versions(head.label)
+    if head.is_save:
+        return texts().history.update_blocked_on_save
+    if head.kind is SnapshotKind.STARTING_POINT:
+        return texts().history.update_blocked_on_starting_point
+    children = repository.history_graph().children_of(head.snapshot_id)
+    if children:
+        history = texts().history
+        if all(child.is_save for child in children):
+            return history.update_blocked_by_later_saves(head.label)
+        return history.update_blocked_by_later_versions(head.label)
     return None
 
 
@@ -37,13 +46,15 @@ def update_head(repository: ProjectRepository) -> SnapshotCreation:
     files = repository.scan_working_files()
     working = WorkingProject.from_files(repository, files, store_working_files(repository, files))
     if working.manifest.compare_to(head.manifest).is_empty:
-        raise VersionUpdateError(texts().history.nothing_changed_since(head.label))
+        raise VersionUpdateError(texts().history.nothing_changed_since(head.name_in_text))
     updated = dataclasses.replace(
         head,
         manifest=working.manifest,
         main_set_path=working.main_set_path,
         project_summary=working.set_summary,
-        change_summary=describe_changes_since(_parent_of(repository, head), working),
+        change_summary=describe_changes_since(
+            repository.history_graph().compared_to(SnapshotKind.VERSION, head.parent_id), working
+        ),
         updated_at=repository.now(),
         previous_content=_content_of(head),
     )
@@ -73,14 +84,4 @@ def undo_update(repository: ProjectRepository, snapshot_id: str) -> Snapshot:
 def _content_of(snapshot: Snapshot) -> SnapshotContent:
     return SnapshotContent(
         snapshot.manifest, snapshot.main_set_path, snapshot.project_summary, snapshot.change_summary
-    )
-
-
-def _parent_of(repository: ProjectRepository, snapshot: Snapshot) -> Snapshot | None:
-    """None for a first version, and for a parent whose record could not be read."""
-    if snapshot.parent_id is None:
-        return None
-    graph = repository.history_graph()
-    return next(
-        (s for s in graph.snapshots_newest_first if s.snapshot_id == snapshot.parent_id), None
     )

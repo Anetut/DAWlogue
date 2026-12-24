@@ -13,6 +13,7 @@ _RECENT_PROJECT_FOLDERS_KEY = "recent_project_folders"
 _LAST_PROJECT_FOLDER_KEY = "last_project_folder"  # the only key before version 0.16
 _REOPEN_LAST_PROJECT_KEY = "reopen_last_project"  # false after the user closed the project
 _DETAILS_PANEL_COLLAPSED_KEY = "details_panel_collapsed"
+_KEEP_EVERY_SAVE_KEY = "keep_every_save"  # on unless the user turned it off
 
 
 def default_app_settings_path() -> Path:
@@ -65,6 +66,12 @@ class AppSettingsFile:
 
     def remember_details_panel_collapsed(self, is_collapsed: bool) -> None:
         self._update({_DETAILS_PANEL_COLLAPSED_KEY: is_collapsed})
+
+    def keeps_every_save(self) -> bool:
+        return self._load().get(_KEEP_EVERY_SAVE_KEY) is not False
+
+    def remember_keep_every_save(self, keeps_every_save: bool) -> None:
+        self._update({_KEEP_EVERY_SAVE_KEY: keeps_every_save})
 
     def _recent_folders_except(self, folder: Path) -> list[Path]:
         return [f for f in self.load_recent_project_folders() if not _is_same_folder(f, folder)]

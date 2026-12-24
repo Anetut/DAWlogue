@@ -112,3 +112,23 @@
   gap: var(--spacing-small);
   white-space: nowrap;
 }
+
+// On the latest save: a gentle nudge that the moment can become a version.
+.name-save-hint {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-small);
+  margin: 0;
+  padding: var(--spacing-small) var(--spacing-medium);
+  border-radius: var(--radius-medium);
+  background: color-mix(in srgb, var(--color-accent) 10%, transparent);
+  color: var(--color-text);
+  font-size: var(--font-size-small);
+
+  app-icon {
+    flex-shrink: 0;
+    width: 14px;
+    height: 14px;
+    color: var(--color-accent);
+  }
+}

@@ -44,7 +44,7 @@ describe("RestoreDialog", () => {
     const before = (await renderDialog({ isDawRunning: true })).page;
     expect(before.querySelector(".warning")?.textContent).toContain("Ableton is open");
     expect(before.querySelectorAll(".steps li")).toHaveLength(3);
-    const outcome = { safetySnapshotLabel: null };
+    const outcome = { safetyText: null };
     const { page } = await renderDialog({ isDawRunning: true, outcome });
     expect(page.querySelector(".warning")?.textContent).toContain("Don't Save");
   });
@@ -58,7 +58,7 @@ describe("RestoreDialog", () => {
   });
 
   it("offers to open the restored set in the project's DAW", async () => {
-    const outcome = { safetySnapshotLabel: "v1.2" };
+    const outcome = { safetyText: "saved as v1.2" };
     const { dialog, page } = await renderDialog({ outcome });
     const opened = vi.fn();
     dialog.openInDaw.subscribe(opened);

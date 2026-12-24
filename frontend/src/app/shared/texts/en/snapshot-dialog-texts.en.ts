@@ -31,4 +31,5 @@ export const SNAPSHOT_DIALOG_TEXTS_EN: SnapshotDialogTexts = {
     "Ableton to include them.",
   nothingChangedSince: (versionLabel) => `Nothing changed on disk since ${versionLabel}.`,
   lastSnapshotFallbackName: "the last snapshot",
+  saveYouAreOn: "the save you are on",
 };

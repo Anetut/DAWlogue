@@ -5,6 +5,7 @@ from datetime import UTC, datetime, timedelta
 from dawlogue.core.models.change_summary import ChangeSummary
 from dawlogue.core.models.file_manifest import FileManifest
 from dawlogue.core.models.snapshot import Snapshot
+from dawlogue.core.models.snapshot_kind import SnapshotKind
 
 BASE_TIME = datetime(2026, 1, 1, 12, 0, tzinfo=UTC)
 
@@ -14,10 +15,12 @@ def make_snapshot(
     parent_id: str | None = None,
     label: str | None = None,
     minutes_after_start: int = 0,
+    kind: SnapshotKind = SnapshotKind.VERSION,
 ) -> Snapshot:
+    """A save gets no label, as in a real history."""
     return Snapshot(
         snapshot_id=snapshot_id,
-        label=label or snapshot_id,
+        label="" if kind is SnapshotKind.SAVE else label or snapshot_id,
         note="",
         created_at=BASE_TIME + timedelta(minutes=minutes_after_start),
         parent_id=parent_id,
@@ -25,4 +28,5 @@ def make_snapshot(
         main_set_path=None,
         project_summary=None,
         change_summary=ChangeSummary(groups=()),
+        kind=kind,
     )

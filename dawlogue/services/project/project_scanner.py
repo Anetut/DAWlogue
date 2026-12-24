@@ -1,6 +1,7 @@
 """List the files of a working project that belong in a snapshot."""
 
 import os
+from collections.abc import Iterable
 from dataclasses import dataclass
 from pathlib import Path
 
@@ -35,6 +36,26 @@ def scan_project_files(project_folder: Path, daw: DawFormat) -> list[ScannedFile
     return sorted(scanned_files, key=lambda scanned_file: scanned_file.relative_path)
 
 
+def scan_set_files(
+    project_folder: Path, daw: DawFormat, known_relative_paths: Iterable[str]
+) -> list[ScannedFile]:
+    """The sets in the project folder itself, and the known ones further in that still exist: a
+    handful of files, where scan_project_files looks at every file."""
+    found: dict[str, ScannedFile] = {}
+    with os.scandir(project_folder) as entries:
+        for entry in entries:
+            if entry.is_file() and _is_set_file(entry.name, daw):
+                found[entry.name] = _scan_file(project_folder, Path(entry.path))
+    for relative_path in known_relative_paths:
+        if relative_path in found:
+            continue
+        try:
+            found[relative_path] = _scan_file(project_folder, project_folder / relative_path)
+        except FileNotFoundError:
+            continue  # moved or deleted since: the next full scan finds where it went
+    return sorted(found.values(), key=lambda scanned_file: scanned_file.relative_path)
+
+
 def find_main_set(scanned_files: list[ScannedFile], daw: DawFormat) -> ScannedFile | None:
     """The set saved most recently: the one being worked on when there are several."""
     sets = [
@@ -43,6 +64,12 @@ def find_main_set(scanned_files: list[ScannedFile], daw: DawFormat) -> ScannedFi
         if file.relative_path.lower().endswith(daw.set_file_extension)
     ]
     return max(sets, key=lambda file: file.status.modified_time_ns, default=None)
+
+
+def _is_set_file(file_name: str, daw: DawFormat) -> bool:
+    return file_name.lower().endswith(daw.set_file_extension) and _is_snapshot_worthy_file(
+        file_name, daw
+    )
 
 
 def _is_snapshot_worthy_file(file_name: str, daw: DawFormat) -> bool:

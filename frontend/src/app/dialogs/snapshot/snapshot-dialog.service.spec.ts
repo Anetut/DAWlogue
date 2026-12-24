@@ -41,7 +41,8 @@ describe("SnapshotDialogService", () => {
     await dialog.open();
     expect(dialog.state()).toEqual({
       suggestedLabel: "v1.1",
-      headLabel: "v1.0",
+      head: { label: "v1.0", kind: "version" },
+      comparedLabel: "v1.0",
       dawShortName: "Ableton",
       isModified: true,
       changeSummary: [TestPayloads.changeGroup("general", "", ["Tempo 120 → 124 BPM"])],

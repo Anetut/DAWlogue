@@ -14,7 +14,7 @@ async function renderTree(
   fixture.componentInstance.selectSnapshot.subscribe(onSelect);
   await fixture.whenStable();
   const page = fixture.nativeElement as HTMLElement;
-  return { page, cards: [...page.querySelectorAll<HTMLElement>(".snapshot-card")] };
+  return { page, cards: [...page.querySelectorAll<HTMLElement>(".row")] };
 }
 
 function cardTags(card: HTMLElement | undefined): string[] {
@@ -77,15 +77,36 @@ describe("HistoryTree", () => {
   it("highlights the selected card and reports clicks and Enter", async () => {
     const onSelect = vi.fn();
     const { cards } = await renderTree(TestPayloads.branchedProject(), onSelect);
-    expect(cards[1]?.classList.contains("snapshot-card--selected")).toBe(true);
+    expect(cards[1]?.classList.contains("row--selected")).toBe(true);
     cards[2]?.click();
     cards[0]?.dispatchEvent(new KeyboardEvent("keydown", { key: "Enter" }));
     expect(onSelect.mock.calls).toEqual([["s1"], ["s3"]]);
   });
 
-  it("explains what to do when there are no versions yet", async () => {
+  it("explains that every save is kept when there is nothing yet", async () => {
     const { page } = await renderTree(TestPayloads.project({ snapshots: [] }));
-    expect(page.textContent).toContain("No snapshots yet.");
+    expect(page.textContent).toContain("Every save is kept from here on.");
+  });
+
+  it("shows a run of saves as one row that opens and closes", async () => {
+    const fixture = TestBed.createComponent(HistoryTree);
+    fixture.componentRef.setInput("project", TestPayloads.projectWithSaves());
+    const toggled = vi.fn();
+    fixture.componentInstance.toggleSaveGroup.subscribe(toggled);
+    await fixture.whenStable();
+    const page = fixture.nativeElement as HTMLElement;
+    const group = page.querySelector<HTMLElement>(".row--save-group");
+    expect(group?.textContent).toContain("3 saves");
+    expect(group?.textContent).toContain("since v1.0");
+    expect(group?.getAttribute("aria-expanded")).toBe("false");
+    group?.click();
+    expect(toggled).toHaveBeenCalledWith("save1");
+    fixture.componentRef.setInput("expandedSaveGroups", new Set(["save1"]));
+    await fixture.whenStable();
+    expect(page.querySelectorAll(".row--save")).toHaveLength(3);
+    expect(page.querySelector(".row--save-group-heading")?.getAttribute("aria-expanded")).toBe(
+      "true",
+    );
   });
 
   it("plays a preview from its card without selecting the card", async () => {
@@ -130,7 +151,7 @@ describe("HistoryTree", () => {
     await fixture.whenStable();
     const page = fixture.nativeElement as HTMLElement;
     const dots = () => [...page.querySelectorAll(".node-group")];
-    const cards = () => [...page.querySelectorAll(".snapshot-card")];
+    const cards = () => [...page.querySelectorAll(".row")];
     cards()[0]?.dispatchEvent(new MouseEvent("mouseenter"));
     await fixture.whenStable();
     expect(dots()[0]?.classList.contains("node-group--highlighted")).toBe(true);
@@ -138,7 +159,7 @@ describe("HistoryTree", () => {
     cards()[0]?.dispatchEvent(new MouseEvent("mouseleave"));
     dots()[1]?.dispatchEvent(new MouseEvent("mouseenter"));
     await fixture.whenStable();
-    expect(cards()[1]?.classList.contains("snapshot-card--hovered")).toBe(true);
+    expect(cards()[1]?.classList.contains("row--hovered")).toBe(true);
     expect(dots()[0]?.classList.contains("node-group--highlighted")).toBe(false);
   });
 });

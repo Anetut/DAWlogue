@@ -3,12 +3,14 @@ import { Injectable, inject, signal } from "@angular/core";
 import { BackendService } from "../../backend/backend.service";
 import type { ProjectPayload } from "../../backend/models/project-payload";
 import { ProjectStore } from "../../project/project.store";
+import { ProjectUtils } from "../../project/utils/project.utils";
 import { DialogState } from "../../shared/dialog-state/dialog-state";
 import { ToastService } from "../../shared/toasts/toast.service";
 import { ErrorUtils } from "../../shared/utils/error.utils";
 import type { SnapshotDialogState } from "./models/snapshot-dialog-state";
 import type { SnapshotDraft } from "./models/snapshot-draft";
 import { Texts } from "../../shared/texts/texts";
+import { SnapshotNameUtils } from "../../shared/utils/snapshot-name.utils";
 
 /**
  * The "Save snapshot" flow: open the dialog with a suggested name and what changed, save, and
@@ -34,9 +36,12 @@ export class SnapshotDialogService {
     this.preparingState.set(true);
     try {
       const pending = await this.backend.prepareSnapshot();
+      const head = this.store.headSnapshot();
+      const compared = ProjectUtils.nearestVersion(project, head?.id ?? null);
       this.dialog.open({
         ...pending,
-        headLabel: this.store.headSnapshot()?.label ?? null,
+        head: head ? { label: SnapshotNameUtils.nameOf(head), kind: head.kind } : null,
+        comparedLabel: compared ? SnapshotNameUtils.nameOf(compared) : null,
         dawShortName: project.daw.shortName,
         isUpdate: false,
         isSaving: false,
@@ -69,7 +74,7 @@ export class SnapshotDialogService {
       );
       this.store.setProject(created.project, created.snapshotId);
       this.dialog.close();
-      const label = state.isUpdate ? (state.headLabel ?? "") : draft.label.trim();
+      const label = state.isUpdate ? (state.head?.label ?? "") : draft.label.trim();
       const texts = Texts.current.snapshotDialog;
       this.toasts.show(state.isUpdate ? texts.updated(label) : texts.saved(label), "success");
       this.warnAboutExternalSamples(created.externalSamplePaths);

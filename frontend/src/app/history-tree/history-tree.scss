@@ -7,9 +7,16 @@
 }
 
 .empty {
+  max-width: 420px;
+  margin: 0 auto;
   color: var(--color-text-muted);
   text-align: center;
   padding: var(--spacing-large);
+
+  .empty-title {
+    color: var(--color-text);
+    font-weight: 600;
+  }
 }
 
 // The SVG graph on the left: lines between versions, a dot per version.
@@ -60,6 +67,43 @@
       fill: var(--color-background);
       stroke: var(--lane-color);
     }
+
+    &--start {
+      fill: var(--color-background);
+      stroke: var(--lane-color);
+      stroke-width: 2.5;
+    }
+
+    // A save: a smaller dot, so the versions stand out as the milestones.
+    &--save {
+      stroke-width: 1.5;
+    }
+  }
+
+  // A run of saves shown as one row: three dots stacked, fading towards the back.
+  .stack {
+    fill: var(--lane-color);
+    stroke: var(--color-background);
+    stroke-width: 1.5;
+    transform-box: fill-box;
+    transform-origin: center;
+    transition: transform 0.15s ease-out;
+
+    &--back {
+      opacity: 0.45;
+    }
+
+    &--middle {
+      opacity: 0.7;
+    }
+  }
+
+  .node-group--highlighted .stack--back {
+    transform: translateY(2px);
+  }
+
+  .node-group--highlighted .stack--front {
+    transform: translateY(-2px);
   }
 
   .head-ring {
@@ -79,7 +123,7 @@
   padding: 0 var(--spacing-medium) 0 0;
 }
 
-.snapshot-card {
+.row {
   display: flex;
   flex-direction: column;
   justify-content: center;
@@ -101,6 +145,11 @@
     background-color: var(--color-surface);
   }
 
+  &:focus-visible {
+    outline: 2px solid var(--color-accent);
+    outline-offset: -2px;
+  }
+
   &--selected {
     background-color: var(--color-surface-raised);
     background-image: linear-gradient(
@@ -113,6 +162,102 @@
 
   &--automatic .label {
     color: var(--color-text-muted);
+  }
+
+  // A save on its own row: one slim line, quieter than a version.
+  &--save {
+    gap: 0;
+    padding-left: var(--spacing-large);
+    background-image: linear-gradient(
+      90deg,
+      color-mix(in srgb, var(--lane-color) 5%, transparent),
+      transparent 40%
+    );
+
+    .label {
+      font-weight: 500;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .save-icon {
+      width: 12px;
+      height: 12px;
+      flex-shrink: 0;
+      color: var(--lane-color);
+      opacity: 0.8;
+    }
+
+    .inline-summary {
+      flex: 1;
+      color: var(--color-text-muted);
+      font-size: var(--font-size-small);
+    }
+  }
+
+  // Saves kept one after another, as one row until opened.
+  &--save-group {
+    .save-count {
+      display: inline-flex;
+    }
+
+    .count-pulse {
+      display: inline-block;
+      animation: count-pulse 0.6s ease-out;
+    }
+
+    .since {
+      color: var(--color-text-muted);
+      font-size: var(--font-size-small);
+    }
+
+    .chevron {
+      flex-shrink: 0;
+      width: 14px;
+      height: 14px;
+      color: var(--color-text-muted);
+      transition: transform 0.15s ease-out;
+    }
+  }
+
+  // The heading above an opened run of saves: click it to fold them back into one row.
+  &--save-group-heading {
+    flex-direction: row;
+    align-items: center;
+    background-image: none;
+    color: var(--color-text-muted);
+    font-size: var(--font-size-small);
+
+    .top {
+      flex: 1;
+    }
+
+    .heading-text {
+      color: var(--color-text);
+      font-weight: 600;
+      letter-spacing: 0.02em;
+    }
+
+    .collapse-hint {
+      margin-left: auto;
+      opacity: 0;
+      transition: opacity 0.15s ease-out;
+    }
+
+    &:hover .collapse-hint,
+    &:focus-visible .collapse-hint {
+      opacity: 1;
+    }
+
+    .chevron {
+      width: 14px;
+      height: 14px;
+      transform: rotate(180deg);
+    }
+  }
+
+  // A save kept moments ago slides in with a short glow of its line's colour.
+  &--just-kept {
+    animation: just-kept 1.6s ease-out;
   }
 
   .top {
@@ -209,5 +354,41 @@
   &--playing {
     background: var(--color-accent);
     color: var(--color-on-accent);
+  }
+}
+
+@keyframes just-kept {
+  0% {
+    opacity: 0;
+    transform: translateY(-6px);
+    box-shadow: inset 3px 0 0 var(--lane-color);
+    background-color: color-mix(in srgb, var(--lane-color) 22%, transparent);
+  }
+
+  20% {
+    opacity: 1;
+    transform: none;
+  }
+
+  100% {
+    box-shadow: inset 3px 0 0 transparent;
+  }
+}
+
+@keyframes count-pulse {
+  0% {
+    color: var(--lane-color);
+    transform: scale(1.12);
+  }
+
+  100% {
+    transform: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .row--just-kept,
+  .row--save-group .count-pulse {
+    animation: none;
   }
 }

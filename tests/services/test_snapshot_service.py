@@ -8,6 +8,7 @@ from dawlogue.errors import InvalidVersionLabelError, NotADawProjectError
 from dawlogue.services.project.project_repository import ProjectRepository
 from dawlogue.services.project.project_scanner import scan_project_files
 from dawlogue.services.snapshot_service import (
+    create_save,
     create_snapshot,
     suggest_next_label,
 )
@@ -144,3 +145,66 @@ def test_a_different_sample_with_the_same_name_is_not_collected(
     lines = create_snapshot(repository, "v1.1", "").snapshot.change_summary.lines
     assert "1 new sample used" in lines
     assert "1 sample no longer used" in lines
+
+
+def test_a_version_after_saves_describes_everything_since_the_version_before(
+    song_project: SongProject, repository: ProjectRepository
+) -> None:
+    create_snapshot(repository, "v1.0", "")
+    song_project.save_set(tempo=124, track_names=["Drums"])
+    create_save(repository)
+    song_project.save_set(tempo=124, track_names=["Drums", "Bass"])
+    save = create_save(repository).snapshot
+    assert save.change_summary.lines[0] == "Added audio track 'Bass'"  # since the save before
+    song_project.save_set(tempo=128, track_names=["Drums", "Bass"])
+    version = create_snapshot(repository, "v1.1", "").snapshot
+    assert version.parent_id == save.snapshot_id
+    assert {"Tempo 120 → 128 BPM", "Added audio track 'Bass'"} <= set(version.change_summary.lines)
+
+
+def test_naming_the_save_the_project_is_on_turns_it_into_the_version(
+    song_project: SongProject, repository: ProjectRepository
+) -> None:
+    create_snapshot(repository, "v1.0", "")
+    song_project.save_set(tempo=124, track_names=["Drums"])
+    create_save(repository)
+    song_project.save_set(tempo=128, track_names=["Drums", "Bass"])
+    save = create_save(repository).snapshot
+    version = create_snapshot(repository, "v1.1", " the bass ").snapshot
+    assert (version.snapshot_id, version.label, version.note, version.is_save) == (
+        save.snapshot_id,
+        "v1.1",
+        "the bass",
+        False,
+    )
+    assert "Tempo 120 → 128 BPM" in version.change_summary.lines  # since v1.0, not the save
+    assert len(repository.history_graph().snapshots_newest_first) == 3
+
+
+def test_a_save_something_follows_stays_a_save_and_the_version_comes_after_it(
+    song_project: SongProject, repository: ProjectRepository
+) -> None:
+    create_snapshot(repository, "v1.0", "")
+    song_project.save_set(tempo=124, track_names=["Drums"])
+    save = create_save(repository).snapshot
+    song_project.save_set(tempo=128, track_names=["Drums"])
+    create_save(repository)
+    repository.set_head(save.snapshot_id)  # as after restoring the save
+    song_project.save_set(tempo=124, track_names=["Drums"])
+    version = create_snapshot(repository, "v1.1", "").snapshot
+    assert version.parent_id == save.snapshot_id
+    assert repository.get_snapshot(save.snapshot_id).is_save
+
+
+def test_the_next_label_follows_the_version_the_saves_came_from(
+    song_project: SongProject, repository: ProjectRepository
+) -> None:
+    create_snapshot(repository, "v1.0", "")
+    song_project.save_set(tempo=124, track_names=["Drums"])
+    create_save(repository)
+    assert suggest_next_label(repository) == "v1.1"
+
+
+def test_a_save_takes_no_label_away(repository: ProjectRepository) -> None:
+    create_save(repository)
+    assert suggest_next_label(repository) == "v1.0"

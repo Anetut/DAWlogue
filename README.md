@@ -1,6 +1,6 @@
 # <img src="frontend/public/icon.svg" alt="" width="36" align="absmiddle"> DAWlogue
 
-Version control for Ableton Live projects. Save snapshots, browse your project's history as a tree, and roll back to any version. Everything stays local; samples are stored only once.
+Version control for Ableton Live projects. Every save in Live is kept by itself; name the moments that matter as versions, browse your project's history as a tree, and roll back to any version. Everything stays local; samples are stored only once.
 
 ## See it in action
 
@@ -15,11 +15,11 @@ The history tree with its branches, and a version selected: what changed, in wor
 ![A version selected: the history tree with its branches, and what changed in words, with the buttons to restore it or open it as a copy](docs/images/version-details.png)
 
 ## Requirements
-- Windows 10/11, macOS or Linux. The window uses the system's own web view: Edge WebView2 on Windows, WebKit on macOS, WebKitGTK on Linux.
+- Windows 10/11 or macOS, where Ableton Live runs. The window uses the system's own web view: Edge WebView2 on Windows, WebKit on macOS.
 - Python 3.13+
 - Node.js 22.22+ or 24.15+ (only for building the Angular frontend)
 
-Ableton Live itself runs on Windows and macOS only. On Linux the app tracks, restores and copies projects, but **Open in Ableton** only works if a program (for example Live under Wine) is set up to open `.als` files.
+There is no Linux build, because Ableton Live has no Linux version. The code still runs on Linux from source (with WebKitGTK, see below) and is tested there, ready for a DAW that runs on Linux; **Open in Ableton** then only works if a program (for example Live under Wine) is set up to open `.als` files.
 
 ## Setup
 Windows:
@@ -54,8 +54,8 @@ python -m dawlogue
 ```
 
 ## Using it
-1. Open your Ableton project folder in the app.
-2. Save your set in Ableton, then save a snapshot. Each version lists what changed, such as tempo, tracks, devices and notes.
+1. Open your Ableton project folder in the app. The first time, its history starts with the project as it is: the **Starting point**.
+2. Save your set in Ableton as usual: each save is kept by itself and appears in the tree. Name the moments that matter with **Save snapshot**. Each save and version lists what changed, such as tempo, tracks, devices and notes.
 3. Restore any version, or open it as a copy next to your project. Every new idea after a restore becomes its own branch.
 4. Attach an exported mix to a version to listen to it later.
 
@@ -102,7 +102,7 @@ Tests live in `tests/`, which mirrors the package: `tests/core/test_version_labe
 GitHub runs all of these checks on every push (`.github/workflows/checks.yml`), the Python ones on Windows, macOS and Linux, together with a version check: a `feat` commit must raise the minor version in `dawlogue/__init__.py`, a `fix` the patch version, and other commit types must leave it unchanged. Run it locally with `python -m tools.check_version_bump origin/main HEAD`.
 
 ## How it works
-Snapshots are kept in a hidden `.dawlogue/` folder inside your project. Every file is stored once by its content hash, so unchanged samples cost no extra disk space between versions.
+Snapshots are kept in a hidden `.dawlogue/` folder inside your project. While the app is open, a background check notices each save in Live and keeps it as a save: a snapshot without a name, shown folded between the versions. Every file is stored once by its content hash, so unchanged samples cost no extra disk space between versions.
 
 - How to use the app, step by step: [docs/USER_GUIDE.md](docs/USER_GUIDE.md)
 - How the code is organised, with diagrams: [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md)

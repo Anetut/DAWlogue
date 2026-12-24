@@ -6,6 +6,8 @@ import { ProjectStore } from "../../project/project.store";
 import { DialogState } from "../../shared/dialog-state/dialog-state";
 import { ToastService } from "../../shared/toasts/toast.service";
 import { ErrorUtils } from "../../shared/utils/error.utils";
+import { ProjectUtils } from "../../project/utils/project.utils";
+import { SnapshotNameUtils } from "../../shared/utils/snapshot-name.utils";
 import type { CopyDialogState } from "./models/copy-dialog-state";
 import { Texts } from "../../shared/texts/texts";
 
@@ -33,11 +35,13 @@ export class CopyDialogService {
       const project = this.store.project();
       if (!copied || !project) return; // the folder choice was cancelled
       const { missingFiles, ...copy } = copied;
+      const snapshot = ProjectUtils.findSnapshot(project, snapshotId);
       if (missingFiles.length > 0) {
         this.toasts.show(Texts.current.restoreDialog.notInCopy(missingFiles), "warning");
       }
       this.dialog.open({
         ...copy,
+        label: snapshot ? SnapshotNameUtils.nameOf(snapshot) : copy.label,
         dawShortName: project.daw.shortName,
         isDawRunning: await this.daw.isRunning(),
         isBusy: false,

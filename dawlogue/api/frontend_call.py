@@ -18,7 +18,7 @@ from dawlogue.texts import texts
 _logger = logging.getLogger("dawlogue.api.frontend_api")
 
 # Called every few seconds in the background: logged only when they fail, not to flood the log.
-_QUIET_METHODS = frozenset({"get_working_status", "is_daw_running"})
+_QUIET_METHODS = frozenset({"get_working_status", "is_daw_running", "keep_new_save"})
 _MAXIMUM_LOGGED_ARGUMENT_LENGTH = 200
 
 

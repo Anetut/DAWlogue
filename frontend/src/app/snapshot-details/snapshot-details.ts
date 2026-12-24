@@ -6,10 +6,12 @@ import { GraphGeometryUtils } from "../history-tree/utils/graph-geometry.utils";
 import { ChangeGroups } from "../shared/change-groups/change-groups";
 import { Icon } from "../shared/icon/icon";
 import { FormatUtils } from "../shared/utils/format.utils";
+import { SnapshotNameUtils } from "../shared/utils/snapshot-name.utils";
 import type { NoteEdit } from "./models/note-edit";
 import { NoteEditor } from "./note-editor/note-editor";
 import { PreviewPanel } from "./preview-panel/preview-panel";
 import { ProjectFactUtils } from "./utils/project-fact.utils";
+import { Texts } from "../shared/texts/texts";
 
 /** Side panel describing the selected snapshot: what changed and what the project looked like. */
 @Component({
@@ -39,6 +41,14 @@ export class SnapshotDetails {
     () => this.editingNoteOf() !== null && this.editingNoteOf() === this.snapshot()?.id,
   );
 
+  protected readonly name = computed(() => {
+    const snapshot = this.snapshot();
+    return snapshot ? SnapshotNameUtils.nameOf(snapshot) : "";
+  });
+  /** How the buttons call it: "Restore this save…", "Delete this version…". */
+  protected readonly kind = computed(
+    () => Texts.current.history.kindNoun[this.snapshot()?.kind ?? "version"],
+  );
   protected readonly isHead = computed(
     () => this.snapshot()?.id === this.project().status.headSnapshotId,
   );

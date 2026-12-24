@@ -1,5 +1,6 @@
+from dawlogue.core.models.snapshot_kind import SnapshotKind
 from dawlogue.services.project.project_repository import ProjectRepository
-from dawlogue.services.snapshot_service import create_snapshot
+from dawlogue.services.snapshot_service import create_save, create_snapshot
 from dawlogue.services.unsaved_changes import describe_unsaved_changes
 from tests.builders.projects import SongProject
 
@@ -56,3 +57,28 @@ def test_saving_again_without_changes_is_described_as_such(
     unsaved = describe_unsaved_changes(repository)
     assert unsaved.is_modified
     assert unsaved.change_summary.lines == ("Set saved again, but nothing the app tracks changed",)
+
+
+def test_on_an_unchanged_save_nothing_is_unsaved_but_naming_it_shows_its_changes(
+    song_project: SongProject, repository: ProjectRepository
+) -> None:
+    create_snapshot(repository, "v1.0", "")
+    song_project.save_set(tempo=124, track_names=["Drums"])
+    create_save(repository)
+    unsaved = describe_unsaved_changes(repository)
+    assert not unsaved.is_modified
+    assert "Tempo 120 → 124 BPM" in unsaved.change_summary.lines
+    assert unsaved.matching_version is None
+
+
+def test_viewing_changes_on_a_save_shows_what_changed_since_that_save(
+    song_project: SongProject, repository: ProjectRepository
+) -> None:
+    create_snapshot(repository, "v1.0", "")
+    song_project.save_set(tempo=124, track_names=["Drums"])
+    create_save(repository)
+    song_project.save_set(tempo=128, track_names=["Drums"])
+    since_save = describe_unsaved_changes(repository, SnapshotKind.SAVE)
+    as_version = describe_unsaved_changes(repository)
+    assert "Tempo 124 → 128 BPM" in since_save.change_summary.lines
+    assert "Tempo 120 → 128 BPM" in as_version.change_summary.lines

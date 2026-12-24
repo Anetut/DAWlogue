@@ -17,7 +17,8 @@ from dawlogue.storage.blobs.file_hash_cache import FileStatus
 
 
 def fill_in_pending_files(repository: ProjectRepository) -> tuple[str, ...]:
-    """Store every pending file that can be read now; the labels of versions now complete."""
+    """Store every pending file that can be read now; the ids of versions now complete (saves
+    complete quietly), for the window to name."""
     waiting = [s for s in repository.history_graph().snapshots_newest_first if s.manifest.pending]
     if not waiting:
         return ()
@@ -29,8 +30,8 @@ def fill_in_pending_files(repository: ProjectRepository) -> tuple[str, ...]:
         entries = {path: stored[path] for path in snapshot.manifest.pending if path in stored}
         if entries:
             filled = repository.fill_in_pending_files(snapshot.snapshot_id, entries)
-            if not filled.manifest.pending:
-                completed.append(snapshot.label)
+            if not filled.manifest.pending and not snapshot.is_save:
+                completed.append(snapshot.snapshot_id)
     return tuple(completed)
 
 

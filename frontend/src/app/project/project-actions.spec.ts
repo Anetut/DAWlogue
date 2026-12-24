@@ -11,6 +11,8 @@ function createBackendMock() {
   return {
     getAppInfo: vi.fn(),
     getLayout: vi.fn().mockResolvedValue({ isDetailsPanelCollapsed: false }),
+    getPreferences: vi.fn().mockResolvedValue({ keepsEverySave: true }),
+    getNewProjectSize: vi.fn().mockResolvedValue(null),
     setDetailsPanelCollapsed: vi.fn().mockResolvedValue(undefined),
     closeProject: vi.fn(),
     reopenLastProject: vi.fn(),
@@ -149,6 +151,26 @@ describe("ProjectActions", () => {
     expect(backend.openProject).toHaveBeenCalledWith("D:\\Music\\Beat Project");
     expect(messagesWhileOpening).toEqual(["Opening Beat Project…"]);
     expect(store.loadingMessage()).toBeNull();
+  });
+
+  it("says that the first open sets up the history, and that it started", async () => {
+    backend.chooseProjectFolder.mockResolvedValue("D:\\Music\\Beat Project");
+    backend.getNewProjectSize.mockResolvedValue(3 * 1024 * 1024);
+    const messagesWhileOpening: (string | null)[] = [];
+    const start = TestPayloads.snapshot({ label: "Starting point", kind: "starting_point" });
+    backend.openProject.mockImplementation(() => {
+      messagesWhileOpening.push(store.loadingMessage());
+      return Promise.resolve(TestPayloads.project({ snapshots: [start] }));
+    });
+    backend.getRecentProjects.mockResolvedValue([]);
+    await actions.openProject();
+    expect(messagesWhileOpening).toEqual([
+      "Setting up the history of Beat Project · copying 3.0 MB…",
+    ]);
+    expect(shownToasts()).toEqual([
+      "History started with the project as it is now (3.0 MB). Every save in Ableton is kept " +
+        "from here on.",
+    ]);
   });
 
   it("warns about versions that could not be read when a project opens", async () => {
@@ -322,6 +344,58 @@ describe("ProjectActions", () => {
       store.setBusy(true);
       await actions.refreshWorkingStatus();
       expect(backend.getWorkingStatus).not.toHaveBeenCalled();
+    });
+  });
+
+  describe("showKeptSave", () => {
+    const withSave = () =>
+      TestPayloads.project({
+        snapshots: [
+          TestPayloads.snapshot({ id: "save1", label: "", kind: "save", parentId: "s1", row: 0 }),
+          TestPayloads.snapshot({ id: "s1", row: 1, isTip: false }),
+        ],
+        status: TestPayloads.status({ headSnapshotId: "save1" }),
+      });
+
+    it("shows the new save and follows along when you were looking at where you were", async () => {
+      store.setProject(TestPayloads.project());
+      backend.getProject.mockResolvedValue(withSave());
+      await actions.showKeptSave();
+      expect(store.selectedSnapshotId()).toBe("save1");
+    });
+
+    it("keeps the selection on an older version you were looking at", async () => {
+      store.setProject(
+        TestPayloads.project({ status: TestPayloads.status({ headSnapshotId: "other" }) }),
+        "s1",
+      );
+      backend.getProject.mockResolvedValue(withSave());
+      await actions.showKeptSave();
+      expect(store.selectedSnapshotId()).toBe("s1");
+    });
+
+    it("waits for a running action and shows the save with the next status check", async () => {
+      store.setProject(TestPayloads.project());
+      store.setBusy(true);
+      await actions.showKeptSave();
+      expect(backend.getProject).not.toHaveBeenCalled();
+      store.setBusy(false);
+      backend.getWorkingStatus.mockResolvedValue(TestPayloads.status());
+      backend.getProject.mockResolvedValue(withSave());
+      await actions.refreshWorkingStatus();
+      expect(store.project()?.snapshots).toHaveLength(2);
+    });
+  });
+
+  describe("toggleKeepEverySave", () => {
+    it("turns keeping every save off and says what that means", async () => {
+      Object.assign(backend, {
+        setKeepEverySave: vi.fn().mockResolvedValue({ keepsEverySave: false }),
+      });
+      store.setProject(TestPayloads.project());
+      await actions.toggleKeepEverySave();
+      expect(store.keepsEverySave()).toBe(false);
+      expect(shownToasts()[0]).toContain("no longer kept by themselves");
     });
   });
 

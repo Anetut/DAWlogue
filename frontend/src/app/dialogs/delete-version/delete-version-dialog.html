@@ -1,5 +1,5 @@
 <app-modal-dialog
-  [title]="'Delete ' + plan().label"
+  [title]="'Delete ' + name()"
   [confirmLabel]="confirmLabel()"
   [cancelLabel]="plan().isCurrent ? null : 'Cancel'"
   [isDangerous]="!isBlocked()"
@@ -10,17 +10,17 @@
 >
   @if (plan().isCurrent) {
     <p class="current">
-      {{ plan().label }} is the version your project is on, so it can't be deleted. Restore another
+      {{ name() }} is the {{ kind() }} your project is on, so it can't be deleted. Restore another
       version first.
     </p>
   } @else {
     <p class="what-goes">
-      {{ plan().label }} is removed from the history, with its note and audio preview. Your project
-      folder is not touched.
+      {{ name() }} is removed from the history, with its note and audio preview. Your project folder
+      is not touched.
     </p>
     @if (hasLaterVersions()) {
       <fieldset class="choices">
-        <legend class="field__label">Versions saved from it</legend>
+        <legend class="field__label">What came after it</legend>
         <label class="choice keep">
           <input
             type="radio"
@@ -31,8 +31,8 @@
           <span>
             Keep {{ laterVersions() }}
             <span class="choice-detail">
-              @if (plan().parentLabel; as parentLabel) {
-                They will follow on from {{ parentLabel }}; what changed is worked out again.
+              @if (parentName(); as parentName) {
+                They will follow on from {{ parentName }}; what changed is worked out again.
               } @else {
                 They become the start of the history.
               }
@@ -56,7 +56,7 @@
               @if (plan().laterIncludeCurrent) {
                 Not possible: your project is on one of them.
               } @else {
-                Every branch that grew out of {{ plan().label }} goes. Frees about
+                Every branch that grew out of {{ name() }} goes. Frees about
                 {{ freedSizeWithLater() }}.
               }
             </span>

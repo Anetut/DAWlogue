@@ -10,6 +10,7 @@ from dawlogue.api.frontend_call import exclusive_frontend_call
 from dawlogue.api.payloads import (
     AppInfo,
     LayoutPayload,
+    PreferencesPayload,
     ProjectPayload,
     RecentProjectPayload,
     WorkingStatusPayload,
@@ -18,6 +19,8 @@ from dawlogue.api.serializers import serialize_recent_projects, serialize_workin
 from dawlogue.constants import APP_NAME
 from dawlogue.errors import DawlogueError
 from dawlogue.services.daw_sets import existing_set_path, working_set_path
+from dawlogue.services.project.project_repository import ProjectRepository
+from dawlogue.services.starting_point import size_of_new_project, start_history
 from dawlogue.services.working_status import get_working_status
 from dawlogue.texts import texts
 
@@ -56,8 +59,30 @@ class ProjectCalls(FrontendApiBase):
         self._session.set_details_panel_collapsed(is_collapsed)
 
     @exclusive_frontend_call
+    def get_preferences(self) -> PreferencesPayload:
+        return {"keepsEverySave": self._session.keeps_every_save()}
+
+    @exclusive_frontend_call
+    def set_keep_every_save(self, keeps_every_save: bool) -> PreferencesPayload:
+        """Turn keeping a save on every save in the DAW on or off, for every project. Turned on,
+        only saves from now on count: not one made while it was off."""
+        self._session.set_keep_every_save(keeps_every_save)
+        if keeps_every_save and self._session.has_open_project:
+            self._save_watcher.watch(self._session.repository)
+        return {"keepsEverySave": self._session.keeps_every_save()}
+
+    @exclusive_frontend_call
     def reopen_last_project(self) -> ProjectPayload | None:
-        return self._project_payload() if self._session.reopen_last_project() else None
+        repository = self._session.reopen_last_project()
+        if repository is None:
+            return None
+        self._start_watching(repository)
+        return self._project_payload()
+
+    @exclusive_frontend_call
+    def get_new_project_size(self, folder: str) -> int | None:
+        """Bytes opening the folder copies into a new history; None when it has one already."""
+        return size_of_new_project(Path(folder))
 
     @exclusive_frontend_call
     def choose_project_folder(self) -> str | None:
@@ -68,7 +93,8 @@ class ProjectCalls(FrontendApiBase):
 
     @exclusive_frontend_call
     def open_project(self, folder: str) -> ProjectPayload:
-        self._session.open_project(Path(folder))
+        """Opening a project for the first time starts its history (starting_point.py)."""
+        self._start_watching(self._session.open_project(Path(folder)))
         return self._project_payload()
 
     @exclusive_frontend_call
@@ -78,7 +104,7 @@ class ProjectCalls(FrontendApiBase):
 
     @exclusive_frontend_call
     def open_recent_project(self, folder: str) -> ProjectPayload:
-        self._session.open_recent_project(Path(folder))
+        self._start_watching(self._session.open_recent_project(Path(folder)))
         return self._project_payload()
 
     @exclusive_frontend_call
@@ -99,6 +125,9 @@ class ProjectCalls(FrontendApiBase):
 
     @exclusive_frontend_call
     def get_working_status(self) -> WorkingStatusPayload:
+        """Asked when the user comes back to the window, and every few seconds while it shows:
+        the next save check then looks at every file too, not only the sets (auto_save.py)."""
+        self._save_watcher.look_everywhere_next_time()
         return serialize_working_status(get_working_status(self._session.repository))
 
     @exclusive_frontend_call
@@ -124,3 +153,9 @@ class ProjectCalls(FrontendApiBase):
     def open_set_in_daw(self, set_path: str) -> None:
         """Open a set the app wrote itself, such as a copy, in the project's DAW."""
         self._daw_programs.open_set(existing_set_path(self._session.repository, set_path))
+
+    def _start_watching(self, repository: ProjectRepository) -> None:
+        """A project just opened: its history starts if it has none, and from now on each save in
+        the DAW counts (auto_save.py)."""
+        start_history(repository)
+        self._save_watcher.watch(repository)

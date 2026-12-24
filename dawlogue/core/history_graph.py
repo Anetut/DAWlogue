@@ -5,6 +5,9 @@ Branching rule: a snapshot continues its parent's branch if it is the child chos
 other child of the same parent starts a new branch (that's what restoring an old version and
 snapshotting again produces). A branch's id is the id of its first snapshot. The branch holding the
 very first snapshot is the main one and takes the leftmost lane.
+
+Saves (SnapshotKind.SAVE) are snapshots like any other here: they branch and continue the same way.
+They have no label, so naming and comparing look past them to the nearest version.
 """
 
 from collections.abc import Iterable, Mapping
@@ -12,6 +15,7 @@ from collections.abc import Iterable, Mapping
 from dawlogue.core.models.branch import Branch
 from dawlogue.core.models.graph_node import GraphNode
 from dawlogue.core.models.snapshot import Snapshot
+from dawlogue.core.models.snapshot_kind import SnapshotKind
 from dawlogue.errors import SnapshotNotFoundError
 from dawlogue.texts import texts
 
@@ -59,7 +63,25 @@ class HistoryGraph:
         return self.branch_of(snapshot_id).tip_id == snapshot_id
 
     def all_labels(self) -> list[str]:
-        return [snapshot.label for snapshot in self._snapshots_oldest_first]
+        """The versions' labels; saves have none."""
+        return [snapshot.label for snapshot in self._snapshots_oldest_first if not snapshot.is_save]
+
+    def nearest_version(self, snapshot_id: str | None) -> Snapshot | None:
+        """The snapshot itself if it is a version, else the version its line came from (None
+        when only saves come before it)."""
+        snapshot = self._snapshots_by_id.get(snapshot_id) if snapshot_id else None
+        while snapshot is not None and snapshot.is_save:
+            parent_id = snapshot.parent_id
+            snapshot = self._snapshots_by_id.get(parent_id) if parent_id else None
+        return snapshot
+
+    def compared_to(self, kind: SnapshotKind, parent_id: str | None) -> Snapshot | None:
+        """What a snapshot of `kind` on top of `parent_id` describes its changes against: a save
+        against its parent, any other against the version before it, so saves in between don't
+        split what changed in it."""
+        if kind is SnapshotKind.SAVE:
+            return self._snapshots_by_id.get(parent_id) if parent_id else None
+        return self.nearest_version(parent_id)
 
     def layout(self) -> list[GraphNode]:
         """Place every snapshot on a row (newest first) and a lane (branch column)."""
@@ -126,7 +148,9 @@ class HistoryGraph:
         parent_id = self._snapshots_by_id[branch_id].parent_id
         if parent_id is None or parent_id not in self._snapshots_by_id:
             return texts().history.main_branch_name
-        return texts().history.branch_from(self._snapshots_by_id[parent_id].label)
+        version = self.nearest_version(parent_id)
+        history = texts().history
+        return history.branch_from(version.name_in_text) if version else history.branch_from_a_save
 
     def _assign_lanes(self, row_by_id: Mapping[str, int]) -> dict[str, int]:
         """Greedy interval packing: a branch occupies its lane from its fork point to its tip.

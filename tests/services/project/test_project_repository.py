@@ -107,3 +107,19 @@ def test_a_folder_with_sets_of_both_daws_opens_as_the_one_the_history_recorded(
     rewrite_state(song_project, daw_id=other_daw.daw_id)
     write_file(song_project.folder / "Song.oth", b"other set")
     assert song_project.open_repository().daw is other_daw
+
+
+def test_scanning_the_sets_looks_in_the_project_folder_and_at_known_sets_only(
+    song_project: SongProject,
+) -> None:
+    repository = song_project.open_repository()
+    write_file(song_project.folder / "Ideas" / "Alt.als", b"alt")
+    write_file(song_project.folder / "Ideas" / "Other.als", b"other")
+    write_file(song_project.folder / "Samples" / "kick.wav", b"kick")
+    write_file(song_project.folder / "Notes.txt", b"notes")
+
+    def scanned(known: list[str]) -> list[str]:
+        return [file.relative_path for file in repository.scan_set_files(known)]
+
+    assert scanned([]) == ["Song.als"]
+    assert scanned(["Ideas/Alt.als", "Gone/Old.als", "Song.als"]) == ["Ideas/Alt.als", "Song.als"]

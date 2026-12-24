@@ -3,7 +3,7 @@ from pathlib import Path
 from dawlogue.services.pending_files import fill_in_pending_files
 from dawlogue.services.project.project_repository import ProjectRepository
 from dawlogue.services.restore_service import restore_as_copy, restore_into_working_project
-from dawlogue.services.snapshot_service import create_snapshot
+from dawlogue.services.snapshot_service import create_save, create_snapshot
 from dawlogue.services.working_status import get_working_status
 from tests.builders.files import write_file
 from tests.builders.held_files import HeldFiles
@@ -43,7 +43,7 @@ def test_once_released_the_recording_is_stored_in_every_version_waiting_for_it(
     take.write_bytes(b"recording, finished")  # Live finishes the file when it lets go
 
     status = get_working_status(repository)
-    assert set(status.completed_versions) == {"v1.0", "v1.1"}
+    assert set(status.completed_versions) == {first.snapshot_id, second.snapshot_id}
     for snapshot_id in (first.snapshot_id, second.snapshot_id):
         manifest = repository.get_snapshot(snapshot_id).manifest
         assert dict(manifest.pending) == {}
@@ -110,3 +110,15 @@ def test_a_copy_names_the_files_it_could_not_get_yet(
     assert result.missing_files == (TAKE,)
     assert (copy / "Song.als").is_file()
     assert not (copy / TAKE).exists()
+
+
+def test_a_save_whose_files_are_in_completes_quietly(
+    song_project: SongProject, repository: ProjectRepository, held_files: HeldFiles
+) -> None:
+    take = song_project.folder / "Samples" / "Recorded" / "take.wav"
+    write_file(take, b"take")
+    held_files.hold(take)
+    save = create_save(repository).snapshot
+    held_files.release(take)
+    assert fill_in_pending_files(repository) == ()
+    assert not repository.get_snapshot(save.snapshot_id).manifest.pending

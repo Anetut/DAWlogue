@@ -114,5 +114,5 @@ def _why_not_now(repository: ProjectRepository, working: WorkingProject) -> str 
     if head is None:
         return texts().files.unused_audio_needs_first_snapshot
     if not working.manifest.compare_to(head.manifest).is_empty:
-        return texts().files.unused_audio_needs_snapshot(head.label)
+        return texts().files.unused_audio_needs_snapshot(head.name_in_text)
     return None
