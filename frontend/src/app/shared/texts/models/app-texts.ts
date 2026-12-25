@@ -1,3 +1,4 @@
+import type { ActivityTexts } from "./activity-texts";
 import type { CleanupDialogTexts } from "./cleanup-dialog-texts";
 import type { CommonTexts } from "./common-texts";
 import type { DetailsTexts } from "./details-texts";
@@ -21,4 +22,5 @@ export interface AppTexts {
   cleanupDialog: CleanupDialogTexts;
   projectFilesDialog: ProjectFilesDialogTexts;
   problemReport: ProblemReportTexts;
+  activity: ActivityTexts;
 }

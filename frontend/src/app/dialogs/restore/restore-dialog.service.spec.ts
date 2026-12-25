@@ -2,6 +2,7 @@ import { TestBed } from "@angular/core/testing";
 
 import { TestBackends } from "../../testing/test-backends";
 import { ProjectStore } from "../../project/project.store";
+import { TaskQueue } from "../../shared/task-queue/task-queue";
 import { TestPayloads } from "../../testing/test-payloads";
 import { RestoreDialogService } from "./restore-dialog.service";
 
@@ -61,7 +62,7 @@ describe("RestoreDialogService", () => {
     expect(store.selectedSnapshotId()).toBe("s1");
     expect(store.headSnapshot()?.label).toBe("v1.0");
     expect(dialog.state()?.outcome).toEqual({ safetyText: "saved as v1.2" });
-    expect(store.isBusy()).toBe(false);
+    expect(TestBed.inject(TaskQueue).isBusy()).toBe(false);
   });
 
   it("opens the restored set in Ableton and closes", async () => {

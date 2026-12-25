@@ -3,6 +3,7 @@ import { ChangeDetectionStrategy, Component, DestroyRef, computed, inject } from
 
 import { DeleteModeBar } from "./delete-mode/delete-mode-bar/delete-mode-bar";
 import { DeleteModeService } from "./delete-mode/delete-mode.service";
+import { TaskQueue } from "./shared/task-queue/task-queue";
 import { TidyUpDialogService } from "./dialogs/tidy-up/tidy-up-dialog.service";
 import { NameSaveDialogService } from "./dialogs/name-save/name-save-dialog.service";
 
@@ -55,6 +56,7 @@ import { WelcomeScreen } from "./welcome-screen/welcome-screen";
   styleUrl: "./app.scss",
   changeDetection: ChangeDetectionStrategy.OnPush,
   host: {
+    "[class.is-working]": "queue.activity() !== null",
     "(document:keydown)": "onKeydown($event)",
     // Python's background thread kept a save: the set was saved in the DAW.
     "(window:dawlogue-save-kept)": "actions.showKeptSave()",
@@ -77,6 +79,7 @@ export class App {
   protected readonly documentDialog = inject(DocumentDialogService);
   protected readonly problemReportDialog = inject(ProblemReportDialogService);
   protected readonly deleteMode = inject(DeleteModeService);
+  protected readonly queue = inject(TaskQueue);
   protected readonly tidyUpDialog = inject(TidyUpDialogService);
   protected readonly nameSaveDialog = inject(NameSaveDialogService);
   protected readonly documents = AppDocumentsUtils;

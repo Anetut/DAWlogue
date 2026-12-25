@@ -2,6 +2,7 @@ import { Injectable, inject } from "@angular/core";
 
 import { HistoryBackendService } from "../../backend/history/history-backend.service";
 import { ProjectStore } from "../../project/project.store";
+import { TaskQueue } from "../../shared/task-queue/task-queue";
 import { DialogState } from "../../shared/dialog-state/dialog-state";
 import { ToastService } from "../../shared/toasts/toast.service";
 import { ErrorUtils } from "../../shared/utils/error.utils";
@@ -13,6 +14,7 @@ import { Texts } from "../../shared/texts/texts";
 export class RenameBranchDialogService {
   private readonly historyBackend = inject(HistoryBackendService);
   private readonly store = inject(ProjectStore);
+  private readonly queue = inject(TaskQueue);
   private readonly toasts = inject(ToastService);
   private readonly dialog = new DialogState<RenameBranchDialogState>();
 
@@ -34,7 +36,7 @@ export class RenameBranchDialogService {
     if (!state || state.isSaving) return;
     this.dialog.update({ isSaving: true, errorMessage: null });
     try {
-      const project = await this.store.whileBusy(() =>
+      const project = await this.queue.run(Texts.current.activity.renamingBranch, () =>
         this.historyBackend.renameBranch(state.branchId, name),
       );
       this.store.setProject(project);

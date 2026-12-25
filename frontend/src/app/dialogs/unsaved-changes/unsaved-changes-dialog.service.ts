@@ -3,6 +3,7 @@ import { Injectable, inject } from "@angular/core";
 import { HistoryBackendService } from "../../backend/history/history-backend.service";
 import { ProjectActions } from "../../project/project-actions";
 import { ProjectStore } from "../../project/project.store";
+import { TaskQueue } from "../../shared/task-queue/task-queue";
 import { DialogState } from "../../shared/dialog-state/dialog-state";
 import { ToastService } from "../../shared/toasts/toast.service";
 import { ErrorUtils } from "../../shared/utils/error.utils";
@@ -16,6 +17,7 @@ import { SnapshotNameUtils } from "../../shared/utils/snapshot-name.utils";
 export class UnsavedChangesDialogService {
   private readonly historyBackend = inject(HistoryBackendService);
   private readonly store = inject(ProjectStore);
+  private readonly queue = inject(TaskQueue);
   private readonly actions = inject(ProjectActions);
   private readonly toasts = inject(ToastService);
   private readonly snapshotDialog = inject(SnapshotDialogService);
@@ -26,7 +28,9 @@ export class UnsavedChangesDialogService {
   async open(): Promise<void> {
     if (!this.store.project() || this.dialog.isOpen) return;
     try {
-      const unsaved = await this.historyBackend.getUnsavedChanges();
+      const unsaved = await this.queue.run(Texts.current.activity.lookingAtChanges, () =>
+        this.historyBackend.getUnsavedChanges(),
+      );
       const head = this.store.headSnapshot();
       const headLabel = head
         ? head.kind === "save"

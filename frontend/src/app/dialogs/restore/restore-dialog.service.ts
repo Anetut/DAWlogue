@@ -3,6 +3,7 @@ import { Injectable, inject } from "@angular/core";
 import { DawService } from "../../daw/daw.service";
 import { HistoryBackendService } from "../../backend/history/history-backend.service";
 import { ProjectStore } from "../../project/project.store";
+import { TaskQueue } from "../../shared/task-queue/task-queue";
 import { ProjectUtils } from "../../project/utils/project.utils";
 import { DialogState } from "../../shared/dialog-state/dialog-state";
 import { ToastService } from "../../shared/toasts/toast.service";
@@ -21,6 +22,7 @@ export class RestoreDialogService {
   private readonly historyBackend = inject(HistoryBackendService);
   private readonly daw = inject(DawService);
   private readonly store = inject(ProjectStore);
+  private readonly queue = inject(TaskQueue);
   private readonly toasts = inject(ToastService);
   private readonly dialog = new DialogState<RestoreDialogState>();
 
@@ -44,7 +46,8 @@ export class RestoreDialogService {
   }
 
   async confirm(): Promise<void> {
-    await this.runStep(async (state) => {
+    const name = this.state()?.label ?? "";
+    await this.runStep(Texts.current.activity.restoring(name), async (state) => {
       const restored = await this.historyBackend.restoreSnapshot(state.snapshotId);
       this.store.setProject(restored.project, state.snapshotId);
       const safety = restored.safetySnapshot;
@@ -61,7 +64,8 @@ export class RestoreDialogService {
   }
 
   async openInDaw(): Promise<void> {
-    await this.runStep(async () => {
+    const daw = this.state()?.dawShortName ?? "";
+    await this.runStep(Texts.current.activity.openingInDaw(daw), async () => {
       await this.daw.openWorkingSet();
       this.dialog.close();
     });
@@ -72,12 +76,15 @@ export class RestoreDialogService {
   }
 
   /** Busy while the step runs; its error is shown in the dialog, which stays open. */
-  private async runStep(step: (state: RestoreDialogState) => Promise<void>): Promise<void> {
+  private async runStep(
+    name: string,
+    step: (state: RestoreDialogState) => Promise<void>,
+  ): Promise<void> {
     const state = this.state();
     if (!state || state.isBusy) return;
     this.dialog.update({ isBusy: true, errorMessage: null });
     try {
-      await this.store.whileBusy(() => step(state));
+      await this.queue.run(name, () => step(state));
     } catch (error) {
       this.dialog.update({ errorMessage: ErrorUtils.messageOf(error) });
     } finally {

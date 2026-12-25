@@ -2,6 +2,7 @@ import { Injectable, inject } from "@angular/core";
 
 import { CleanupBackendService } from "../../backend/cleanup/cleanup-backend.service";
 import { ProjectStore } from "../../project/project.store";
+import { TaskQueue } from "../../shared/task-queue/task-queue";
 import { DialogState } from "../../shared/dialog-state/dialog-state";
 import { ToastService } from "../../shared/toasts/toast.service";
 import { ErrorUtils } from "../../shared/utils/error.utils";
@@ -18,6 +19,7 @@ import { Texts } from "../../shared/texts/texts";
 export class UnusedAudioDialogService {
   private readonly cleanupBackend = inject(CleanupBackendService);
   private readonly store = inject(ProjectStore);
+  private readonly queue = inject(TaskQueue);
   private readonly toasts = inject(ToastService);
   private readonly dialog = new DialogState<UnusedAudioDialogState>();
 
@@ -26,7 +28,9 @@ export class UnusedAudioDialogService {
   async open(): Promise<void> {
     if (!this.store.project() || this.dialog.isOpen) return;
     try {
-      const unused = await this.store.whileBusy(() => this.cleanupBackend.getUnusedAudio());
+      const unused = await this.queue.run(Texts.current.activity.lookingForUnusedAudio, () =>
+        this.cleanupBackend.getUnusedAudio(),
+      );
       this.dialog.open({ unused, leftOutFolders: [], isMoving: false, errorMessage: null });
     } catch (error) {
       this.toasts.show(ErrorUtils.messageOf(error), "error");
@@ -53,7 +57,7 @@ export class UnusedAudioDialogService {
     }
     this.dialog.update({ isMoving: true, errorMessage: null });
     try {
-      const moved = await this.store.whileBusy(() =>
+      const moved = await this.queue.run(Texts.current.activity.movingUnusedAudio, () =>
         this.cleanupBackend.moveUnusedAudioToTrash(chosen.map((file) => file.path)),
       );
       this.store.setProject(moved.project);

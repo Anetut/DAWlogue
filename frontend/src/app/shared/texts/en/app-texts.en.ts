@@ -1,4 +1,5 @@
 import type { AppTexts } from "../models/app-texts";
+import { ACTIVITY_TEXTS_EN } from "./activity-texts.en";
 import { CLEANUP_DIALOG_TEXTS_EN } from "./cleanup-dialog-texts.en";
 import { COMMON_TEXTS_EN } from "./common-texts.en";
 import { DETAILS_TEXTS_EN } from "./details-texts.en";
@@ -22,4 +23,5 @@ export const APP_TEXTS_EN: AppTexts = {
   cleanupDialog: CLEANUP_DIALOG_TEXTS_EN,
   projectFilesDialog: PROJECT_FILES_DIALOG_TEXTS_EN,
   problemReport: PROBLEM_REPORT_TEXTS_EN,
+  activity: ACTIVITY_TEXTS_EN,
 };

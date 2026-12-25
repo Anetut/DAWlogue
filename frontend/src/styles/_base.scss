@@ -15,6 +15,13 @@ app-root {
   display: block;
 }
 
+// While an action takes a moment (TaskQueue): the "working" pointer, wherever the mouse is.
+// Clicking still works: what you start waits for its turn.
+app-root.is-working,
+app-root.is-working * {
+  cursor: progress !important;
+}
+
 body {
   background: var(--color-background);
   color: var(--color-text);

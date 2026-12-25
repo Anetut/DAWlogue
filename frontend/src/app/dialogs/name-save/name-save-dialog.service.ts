@@ -2,6 +2,7 @@ import { Injectable, inject } from "@angular/core";
 
 import { HistoryBackendService } from "../../backend/history/history-backend.service";
 import { ProjectStore } from "../../project/project.store";
+import { TaskQueue } from "../../shared/task-queue/task-queue";
 import { ProjectUtils } from "../../project/utils/project.utils";
 import { DialogState } from "../../shared/dialog-state/dialog-state";
 import { Texts } from "../../shared/texts/texts";
@@ -18,6 +19,7 @@ import type { NameSaveDialogState } from "./models/name-save-dialog-state";
 export class NameSaveDialogService {
   private readonly historyBackend = inject(HistoryBackendService);
   private readonly store = inject(ProjectStore);
+  private readonly queue = inject(TaskQueue);
   private readonly toasts = inject(ToastService);
   private readonly dialog = new DialogState<NameSaveDialogState>();
 
@@ -27,7 +29,7 @@ export class NameSaveDialogService {
     const save = ProjectUtils.findSnapshot(this.store.project(), snapshotId);
     if (save?.kind !== "save" || this.dialog.isOpen) return;
     try {
-      const suggestedLabel = await this.store.whileBusy(() =>
+      const suggestedLabel = await this.queue.run(Texts.current.activity.gettingReady, () =>
         this.historyBackend.suggestSaveLabel(snapshotId),
       );
       this.dialog.open({
@@ -48,7 +50,7 @@ export class NameSaveDialogService {
     if (!state || state.isSaving) return;
     this.dialog.update({ isSaving: true, errorMessage: null });
     try {
-      const project = await this.store.whileBusy(() =>
+      const project = await this.queue.run(Texts.current.activity.namingSave, () =>
         this.historyBackend.nameSave(state.snapshotId, label, note),
       );
       this.store.setProject(project, state.snapshotId);

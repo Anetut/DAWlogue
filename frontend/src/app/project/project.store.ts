@@ -13,7 +13,6 @@ export class ProjectStore {
   private readonly projectState = signal<ProjectPayload | null>(null);
   private readonly recentProjectsState = signal<RecentProjectPayload[]>([]);
   private readonly selectedIdState = signal<string | null>(null);
-  private readonly busyState = signal(false);
   private readonly detailsPanelCollapsedState = signal(false);
   private readonly keepsEverySaveState = signal(true);
   // Runs of saves the tree shows one by one, by the id of the oldest save in the run.
@@ -25,8 +24,6 @@ export class ProjectStore {
   readonly project = this.projectState.asReadonly();
   readonly recentProjects = this.recentProjectsState.asReadonly();
   readonly selectedSnapshotId = this.selectedIdState.asReadonly();
-  /** True while an action runs; the background status check waits for it. */
-  readonly isBusy = this.busyState.asReadonly();
   readonly isDetailsPanelCollapsed = this.detailsPanelCollapsedState.asReadonly();
   /** Whether a save is kept each time the set is saved in the DAW. */
   readonly keepsEverySave = this.keepsEverySaveState.asReadonly();
@@ -93,19 +90,5 @@ export class ProjectStore {
 
   setLoadingMessage(message: string | null): void {
     this.loadingMessageState.set(message);
-  }
-
-  setBusy(isBusy: boolean): void {
-    this.busyState.set(isBusy);
-  }
-
-  /** Runs `task` with the app marked busy, so the background status check waits for it. */
-  async whileBusy<Result>(task: () => Promise<Result>): Promise<Result> {
-    this.busyState.set(true);
-    try {
-      return await task();
-    } finally {
-      this.busyState.set(false);
-    }
   }
 }

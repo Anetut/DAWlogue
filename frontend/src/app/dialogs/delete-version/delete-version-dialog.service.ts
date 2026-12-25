@@ -2,6 +2,7 @@ import { Injectable, inject } from "@angular/core";
 
 import { CleanupBackendService } from "../../backend/cleanup/cleanup-backend.service";
 import { ProjectStore } from "../../project/project.store";
+import { TaskQueue } from "../../shared/task-queue/task-queue";
 import { DialogState } from "../../shared/dialog-state/dialog-state";
 import { ToastService } from "../../shared/toasts/toast.service";
 import { ErrorUtils } from "../../shared/utils/error.utils";
@@ -16,6 +17,7 @@ import { Texts } from "../../shared/texts/texts";
 export class DeleteVersionDialogService {
   private readonly cleanupBackend = inject(CleanupBackendService);
   private readonly store = inject(ProjectStore);
+  private readonly queue = inject(TaskQueue);
   private readonly toasts = inject(ToastService);
   private readonly dialog = new DialogState<DeleteVersionDialogState>();
 
@@ -25,7 +27,7 @@ export class DeleteVersionDialogService {
     const snapshot = ProjectUtils.findSnapshot(this.store.project(), snapshotId);
     if (!snapshot || this.dialog.isOpen) return;
     try {
-      const plan = await this.store.whileBusy(() =>
+      const plan = await this.queue.run(Texts.current.activity.workingOutSpace, () =>
         this.cleanupBackend.getDeletionPlan(snapshotId),
       );
       this.dialog.open({
@@ -50,7 +52,7 @@ export class DeleteVersionDialogService {
     }
     this.dialog.update({ isDeleting: true, errorMessage: null });
     try {
-      const deleted = await this.store.whileBusy(() =>
+      const deleted = await this.queue.run(Texts.current.activity.deleting(state.name), () =>
         this.cleanupBackend.deleteVersion(state.snapshotId, state.withLaterVersions),
       );
       this.store.setProject(deleted.project);

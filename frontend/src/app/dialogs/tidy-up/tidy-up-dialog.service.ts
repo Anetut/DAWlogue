@@ -3,6 +3,7 @@ import { Injectable, inject } from "@angular/core";
 import { CleanupBackendService } from "../../backend/cleanup/cleanup-backend.service";
 import { DeleteModeService } from "../../delete-mode/delete-mode.service";
 import { ProjectStore } from "../../project/project.store";
+import { TaskQueue } from "../../shared/task-queue/task-queue";
 import { DialogState } from "../../shared/dialog-state/dialog-state";
 import { Texts } from "../../shared/texts/texts";
 import { ToastService } from "../../shared/toasts/toast.service";
@@ -18,6 +19,7 @@ import type { TidyUpDialogState } from "./models/tidy-up-dialog-state";
 export class TidyUpDialogService {
   private readonly cleanupBackend = inject(CleanupBackendService);
   private readonly store = inject(ProjectStore);
+  private readonly queue = inject(TaskQueue);
   private readonly toasts = inject(ToastService);
   private readonly deleteMode = inject(DeleteModeService);
   private readonly dialog = new DialogState<TidyUpDialogState>();
@@ -27,7 +29,9 @@ export class TidyUpDialogService {
   async open(): Promise<void> {
     if (this.dialog.isOpen) return;
     try {
-      const plan = await this.store.whileBusy(() => this.cleanupBackend.getThinningPlan());
+      const plan = await this.queue.run(Texts.current.activity.workingOutSpace, () =>
+        this.cleanupBackend.getThinningPlan(),
+      );
       this.dialog.open({ plan, isDeleting: false, errorMessage: null });
     } catch (error) {
       this.toasts.show(ErrorUtils.messageOf(error), "error");
@@ -44,8 +48,9 @@ export class TidyUpDialogService {
     }
     this.dialog.update({ isDeleting: true, errorMessage: null });
     try {
-      const deleted = await this.store.whileBusy(() =>
-        this.cleanupBackend.deleteSelection(saveIds),
+      const deleted = await this.queue.run(
+        Texts.current.activity.deleting(Texts.current.history.saveCount(saveIds.length)),
+        () => this.cleanupBackend.deleteSelection(saveIds),
       );
       this.store.setProject(deleted.project);
       this.dialog.close();

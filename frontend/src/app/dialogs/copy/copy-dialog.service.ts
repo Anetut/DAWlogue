@@ -3,6 +3,7 @@ import { Injectable, inject } from "@angular/core";
 import { DawService } from "../../daw/daw.service";
 import { HistoryBackendService } from "../../backend/history/history-backend.service";
 import { ProjectStore } from "../../project/project.store";
+import { TaskQueue } from "../../shared/task-queue/task-queue";
 import { DialogState } from "../../shared/dialog-state/dialog-state";
 import { ToastService } from "../../shared/toasts/toast.service";
 import { ErrorUtils } from "../../shared/utils/error.utils";
@@ -21,21 +22,23 @@ export class CopyDialogService {
   private readonly historyBackend = inject(HistoryBackendService);
   private readonly daw = inject(DawService);
   private readonly store = inject(ProjectStore);
+  private readonly queue = inject(TaskQueue);
   private readonly toasts = inject(ToastService);
   private readonly dialog = new DialogState<CopyDialogState>();
 
   readonly state = this.dialog.state;
 
   async copy(snapshotId: string): Promise<void> {
-    if (this.store.isBusy() || this.dialog.isOpen) return;
+    if (this.dialog.isOpen) return;
+    const snapshot = ProjectUtils.findSnapshot(this.store.project(), snapshotId);
+    const name = snapshot ? SnapshotNameUtils.nameOf(snapshot) : snapshotId;
     try {
-      const copied = await this.store.whileBusy(() =>
+      const copied = await this.queue.run(Texts.current.activity.writingCopy(name), () =>
         this.historyBackend.restoreSnapshotAsCopy(snapshotId),
       );
       const project = this.store.project();
       if (!copied || !project) return; // the folder choice was cancelled
       const { missingFiles, ...copy } = copied;
-      const snapshot = ProjectUtils.findSnapshot(project, snapshotId);
       if (missingFiles.length > 0) {
         this.toasts.show(Texts.current.restoreDialog.notInCopy(missingFiles), "warning");
       }

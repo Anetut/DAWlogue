@@ -3,6 +3,7 @@ import { Injectable, inject, signal } from "@angular/core";
 import { HistoryBackendService } from "../../backend/history/history-backend.service";
 import type { ProjectPayload } from "../../backend/project/models/project-payload";
 import { ProjectStore } from "../../project/project.store";
+import { TaskQueue } from "../../shared/task-queue/task-queue";
 import { ProjectUtils } from "../../project/utils/project.utils";
 import { DialogState } from "../../shared/dialog-state/dialog-state";
 import { ToastService } from "../../shared/toasts/toast.service";
@@ -21,6 +22,7 @@ import { SnapshotNameUtils } from "../../shared/utils/snapshot-name.utils";
 export class SnapshotDialogService {
   private readonly historyBackend = inject(HistoryBackendService);
   private readonly store = inject(ProjectStore);
+  private readonly queue = inject(TaskQueue);
   private readonly toasts = inject(ToastService);
   private readonly dialog = new DialogState<SnapshotDialogState>();
 
@@ -35,7 +37,9 @@ export class SnapshotDialogService {
     if (!project || this.dialog.isOpen || this.preparingState()) return;
     this.preparingState.set(true);
     try {
-      const pending = await this.historyBackend.prepareSnapshot();
+      const pending = await this.queue.run(Texts.current.activity.lookingAtChanges, () =>
+        this.historyBackend.prepareSnapshot(),
+      );
       const head = this.store.headSnapshot();
       const compared = ProjectUtils.nearestVersion(project, head?.id ?? null);
       this.dialog.open({
@@ -67,10 +71,14 @@ export class SnapshotDialogService {
     if (!state || state.isSaving) return;
     this.dialog.update({ isSaving: true, errorMessage: null });
     try {
-      const created = await this.store.whileBusy(() =>
+      const created = await this.queue.run(
         state.isUpdate
-          ? this.historyBackend.updateCurrentVersion()
-          : this.historyBackend.createSnapshot(draft.label, draft.note),
+          ? Texts.current.activity.updatingVersion(state.head?.label ?? "")
+          : Texts.current.activity.savingVersion(draft.label.trim()),
+        () =>
+          state.isUpdate
+            ? this.historyBackend.updateCurrentVersion()
+            : this.historyBackend.createSnapshot(draft.label, draft.note),
       );
       this.store.setProject(created.project, created.snapshotId);
       this.dialog.close();

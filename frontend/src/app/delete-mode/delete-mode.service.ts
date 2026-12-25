@@ -2,6 +2,7 @@ import { Injectable, computed, inject, signal } from "@angular/core";
 
 import { CleanupBackendService } from "../backend/cleanup/cleanup-backend.service";
 import { ProjectStore } from "../project/project.store";
+import { TaskQueue } from "../shared/task-queue/task-queue";
 import { DialogState } from "../shared/dialog-state/dialog-state";
 import { Texts } from "../shared/texts/texts";
 import { ToastService } from "../shared/toasts/toast.service";
@@ -19,12 +20,12 @@ import type { DeleteSelectionDialogState } from "./models/delete-selection-dialo
 export class DeleteModeService {
   private readonly cleanupBackend = inject(CleanupBackendService);
   private readonly store = inject(ProjectStore);
+  private readonly queue = inject(TaskQueue);
   private readonly toasts = inject(ToastService);
   private readonly confirmation = new DialogState<DeleteSelectionDialogState>();
   private readonly projectFolderState = signal<string | null>(null); // where delete mode started
   private readonly tickedState = signal<ReadonlySet<string>>(new Set());
   private readonly freedBytesState = signal<number | null>(0); // null while working it out
-  private planRequest = 0; // only the answer to the latest question counts
 
   readonly confirmationState = this.confirmation.state;
   readonly isActive = computed(() => {
@@ -122,7 +123,9 @@ export class DeleteModeService {
     this.confirmation.update({ isDeleting: true, errorMessage: null });
     try {
       const ids = [...this.tickedIds()];
-      const deleted = await this.store.whileBusy(() => this.cleanupBackend.deleteSelection(ids));
+      const deleted = await this.queue.run(Texts.current.activity.deleting(state.ticked), () =>
+        this.cleanupBackend.deleteSelection(ids),
+      );
       this.store.setProject(deleted.project);
       this.confirmation.close();
       this.stop();
@@ -137,17 +140,17 @@ export class DeleteModeService {
     if (!this.confirmationState()?.isDeleting) this.confirmation.close();
   }
 
+  /** Each tick asks again; only the answer to the latest question counts. */
   private async updateFreedBytes(): Promise<void> {
-    const request = ++this.planRequest;
     const ids = [...this.tickedIds()];
-    if (ids.length === 0) {
-      this.freedBytesState.set(0);
-      return;
-    }
-    this.freedBytesState.set(null);
+    this.freedBytesState.set(ids.length === 0 ? 0 : null);
     try {
-      const plan = await this.cleanupBackend.getSelectionDeletionPlan(ids);
-      if (request === this.planRequest) this.freedBytesState.set(plan.freedBytes);
+      const plan = await this.queue.latest("freed-bytes", () =>
+        ids.length === 0
+          ? Promise.resolve(null)
+          : this.cleanupBackend.getSelectionDeletionPlan(ids),
+      );
+      if (plan) this.freedBytesState.set(plan.freedBytes);
     } catch {
       // Not shown: deleting says what went wrong, if anything still does.
     }

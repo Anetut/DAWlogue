@@ -5,6 +5,7 @@ import { ToastService } from "../shared/toasts/toast.service";
 import { TestPayloads } from "../testing/test-payloads";
 import { ProjectActions } from "./project-actions";
 import { ProjectStore } from "./project.store";
+import { TaskQueue } from "../shared/task-queue/task-queue";
 
 // Python is not running in tests: every backend call is a mock the test controls.
 function createBackendMock() {
@@ -62,7 +63,7 @@ describe("ProjectActions", () => {
       expect(store.appInfo()?.version).toBe("1.0.0");
       expect(store.project()?.name).toBe("Song Project");
       expect(store.recentProjects()).toHaveLength(1);
-      expect(store.isBusy()).toBe(false);
+      expect(TestBed.inject(TaskQueue).isBusy()).toBe(false);
       expect(store.loadingMessage()).toBeNull();
     });
 
@@ -333,17 +334,30 @@ describe("ProjectActions", () => {
       let answer: (status: unknown) => void = () => undefined;
       backend.getWorkingStatus.mockReturnValue(new Promise((resolve) => (answer = resolve)));
       const check = actions.refreshWorkingStatus();
+      await vi.waitFor(() => {
+        expect(backend.getWorkingStatus).toHaveBeenCalled(); // asked Python about Song Project
+      });
       store.setProject(TestPayloads.project({ folder: "C:/Music/Beat Project" }));
       answer(TestPayloads.status({ isModified: true }));
       await check;
       expect(store.project()?.status.isModified).toBe(false);
     });
 
-    it("waits while another action is busy", async () => {
+    it("waits for a running action, then checks once", async () => {
       store.setProject(TestPayloads.project());
-      store.setBusy(true);
-      await actions.refreshWorkingStatus();
+      backend.getWorkingStatus.mockResolvedValue(TestPayloads.status());
+      let finish: () => void = () => undefined;
+      const action = TestBed.inject(TaskQueue).run(
+        "Restoring v1.0",
+        () => new Promise<void>((resolve) => (finish = resolve)),
+      );
+      const checks = Promise.all([actions.refreshWorkingStatus(), actions.refreshWorkingStatus()]);
+      await new Promise((resolve) => setTimeout(resolve));
       expect(backend.getWorkingStatus).not.toHaveBeenCalled();
+      finish();
+      await action;
+      await checks;
+      expect(backend.getWorkingStatus).toHaveBeenCalledOnce();
     });
   });
 
@@ -374,13 +388,28 @@ describe("ProjectActions", () => {
       expect(store.selectedSnapshotId()).toBe("s1");
     });
 
-    it("waits for a running action and shows the save with the next status check", async () => {
+    it("waits for a running action, then shows the save", async () => {
       store.setProject(TestPayloads.project());
-      store.setBusy(true);
-      await actions.showKeptSave();
+      backend.getProject.mockResolvedValue(withSave());
+      let finish: () => void = () => undefined;
+      const action = TestBed.inject(TaskQueue).run(
+        "Restoring v1.0",
+        () => new Promise<void>((resolve) => (finish = resolve)),
+      );
+      const shown = actions.showKeptSave();
+      await new Promise((resolve) => setTimeout(resolve));
       expect(backend.getProject).not.toHaveBeenCalled();
-      store.setBusy(false);
-      backend.getWorkingStatus.mockResolvedValue(TestPayloads.status());
+      finish();
+      await action;
+      await shown;
+      expect(store.project()?.snapshots).toHaveLength(2);
+    });
+
+    it("is shown by the next status check when showing it failed", async () => {
+      store.setProject(TestPayloads.project());
+      backend.getProject.mockRejectedValueOnce(new Error("busy disk"));
+      await actions.showKeptSave();
+      backend.getWorkingStatus.mockResolvedValue(TestPayloads.status({ headSnapshotId: "save1" }));
       backend.getProject.mockResolvedValue(withSave());
       await actions.refreshWorkingStatus();
       expect(store.project()?.snapshots).toHaveLength(2);
@@ -416,7 +445,7 @@ describe("ProjectActions", () => {
       backend.updateNote.mockRejectedValue(new Error("Snapshot s9 does not exist."));
       await actions.saveNote({ snapshotId: "s9", note: "x" });
       expect(shownToasts()).toEqual(["Snapshot s9 does not exist."]);
-      expect(store.isBusy()).toBe(false);
+      expect(TestBed.inject(TaskQueue).isBusy()).toBe(false);
     });
   });
 

@@ -3,6 +3,7 @@
   [project]="store.project()"
   [recentProjects]="store.recentProjects()"
   [isPreparingSnapshot]="snapshotDialog.isPreparing()"
+  [activity]="queue.activity()"
   [keepsEverySave]="store.keepsEverySave()"
   (openProject)="actions.openProject()"
   (openRecentProject)="actions.openRecentProject($event)"

@@ -2,6 +2,7 @@ import { TestBed } from "@angular/core/testing";
 
 import { TestBackends } from "../../testing/test-backends";
 import { ProjectStore } from "../../project/project.store";
+import { TaskQueue } from "../../shared/task-queue/task-queue";
 import { ToastService } from "../../shared/toasts/toast.service";
 import { TestPayloads } from "../../testing/test-payloads";
 import { RenameBranchDialogService } from "./rename-branch-dialog.service";
@@ -55,6 +56,6 @@ describe("RenameBranchDialogService", () => {
     dialog.open("main");
     await dialog.rename("x");
     expect(dialog.state()?.errorMessage).toBe("Snapshot x does not exist.");
-    expect(store.isBusy()).toBe(false);
+    expect(TestBed.inject(TaskQueue).isBusy()).toBe(false);
   });
 });

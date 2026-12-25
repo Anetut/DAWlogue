@@ -10,6 +10,7 @@ import type { NoteEdit } from "../snapshot-details/models/note-edit";
 import { ErrorUtils } from "../shared/utils/error.utils";
 import { FormatUtils } from "../shared/utils/format.utils";
 import { ProjectStore } from "./project.store";
+import { TaskQueue } from "../shared/task-queue/task-queue";
 import { Texts } from "../shared/texts/texts";
 import { SnapshotNameUtils } from "../shared/utils/snapshot-name.utils";
 import { ProjectUtils } from "./utils/project.utils";
@@ -23,13 +24,12 @@ export class ProjectActions {
   private readonly daw = inject(DawService);
   private readonly store = inject(ProjectStore);
   private readonly toasts = inject(ToastService);
-  private isCheckingStatus = false; // background checks never overlap
-  private hasUnshownSave = false; // a save was kept while the app was busy: show it when free
+  private readonly queue = inject(TaskQueue);
 
   /** On launch: show the app version and reopen the project from last time. */
   async start(): Promise<void> {
     try {
-      await this.run(async () => {
+      await this.run(Texts.current.activity.startingUp, async () => {
         this.store.setAppInfo(await this.appBackend.getAppInfo());
         this.store.setDetailsPanelCollapsed(
           (await this.appBackend.getLayout()).isDetailsPanelCollapsed,
@@ -53,7 +53,7 @@ export class ProjectActions {
    * big project, so the window says so instead of looking frozen. */
   async openProject(): Promise<void> {
     try {
-      await this.run(async () => {
+      await this.run(Texts.current.activity.gettingReady, async () => {
         const folder = await this.projectBackend.chooseProjectFolder();
         if (!folder) return; // the folder choice was cancelled
         const newSize = await this.announceOpening(folder, FormatUtils.folderName(folder));
@@ -67,7 +67,7 @@ export class ProjectActions {
 
   /** Back to the welcome screen; the project folder and its history stay as they are. */
   async closeProject(): Promise<void> {
-    await this.run(async () => {
+    await this.run(Texts.current.activity.closingProject, async () => {
       const recentProjects = await this.projectBackend.closeProject();
       this.store.clearProject();
       this.store.setRecentProjects(recentProjects);
@@ -87,7 +87,7 @@ export class ProjectActions {
 
   /** Turn keeping a save on every save in the DAW on or off; the same for every project. */
   async toggleKeepEverySave(): Promise<void> {
-    await this.run(async () => {
+    await this.run(Texts.current.activity.changingSetting, async () => {
       const preferences = await this.appBackend.setKeepEverySave(!this.store.keepsEverySave());
       this.store.setKeepsEverySave(preferences.keepsEverySave);
       const texts = Texts.current;
@@ -101,31 +101,25 @@ export class ProjectActions {
     });
   }
 
-  /** Python kept a save (the set was saved in the DAW): show it, once nothing else is running. */
-  async showKeptSave(): Promise<void> {
-    if (!this.store.project()) return;
-    if (this.store.isBusy()) {
-      this.hasUnshownSave = true; // the next status check shows it
-      return;
-    }
-    this.hasUnshownSave = false;
-    const wasOnHead =
-      this.store.selectedSnapshotId() === this.store.project()?.status.headSnapshotId;
-    try {
+  /** Python kept a save (the set was saved in the DAW): show it, once nothing else is running.
+   * Should this fail, the next status check sees the new head and shows it. */
+  showKeptSave(): Promise<void> {
+    return this.queue.whenIdle("show-kept-save", async () => {
+      if (!this.store.project()) return;
+      const wasOnHead =
+        this.store.selectedSnapshotId() === this.store.project()?.status.headSnapshotId;
       const project = await this.projectBackend.getProject();
       // Looking at where you were: follow along to the new save.
       this.store.setProject(
         project,
         wasOnHead ? (project.status.headSnapshotId ?? undefined) : undefined,
       );
-    } catch {
-      this.hasUnshownSave = true; // tried again with the next status check
-    }
+    });
   }
 
   /** Only the list changes: the project folder and its history stay where they are. */
   async removeRecentProject(folder: string): Promise<void> {
-    await this.run(async () => {
+    await this.run(Texts.current.activity.updatingProjectList, async () => {
       this.store.setRecentProjects(await this.projectBackend.removeRecentProject(folder));
     });
   }
@@ -137,12 +131,15 @@ export class ProjectActions {
       Texts.current.project.opening(name ?? Texts.current.project.projectFallbackName),
     );
     try {
-      await this.run(async () => {
-        const projectName = name ?? Texts.current.project.projectFallbackName;
-        const newSize = await this.announceOpening(folder, projectName);
-        this.showOpenedProject(await this.projectBackend.openRecentProject(folder), newSize);
-        this.store.setRecentProjects(await this.projectBackend.getRecentProjects());
-      });
+      await this.run(
+        Texts.current.activity.openingProject(name ?? Texts.current.project.projectFallbackName),
+        async () => {
+          const projectName = name ?? Texts.current.project.projectFallbackName;
+          const newSize = await this.announceOpening(folder, projectName);
+          this.showOpenedProject(await this.projectBackend.openRecentProject(folder), newSize);
+          this.store.setRecentProjects(await this.projectBackend.getRecentProjects());
+        },
+      );
     } finally {
       this.store.setLoadingMessage(null);
     }
@@ -150,22 +147,29 @@ export class ProjectActions {
 
   /** The project folder itself, to get at its sets, samples and recordings. */
   async showProjectFolder(): Promise<void> {
-    await this.run(() => this.projectBackend.showProjectFolder());
+    await this.run(Texts.current.activity.openingFolder, () =>
+      this.projectBackend.showProjectFolder(),
+    );
   }
 
   /** The log files, to look at or send along when something went wrong. */
   async openLogFolder(): Promise<void> {
-    await this.run(() => this.appBackend.openLogFolder());
+    await this.run(Texts.current.activity.openingFolder, () => this.appBackend.openLogFolder());
   }
 
   /** Open the project folder's own set (not a copy) in the project's DAW. */
   async openInDaw(): Promise<void> {
-    await this.run(async () => {
-      await this.daw.openWorkingSet();
-      const texts = Texts.current.project;
-      const dawName = this.store.project()?.daw.name ?? texts.musicProgramFallbackName;
-      this.toasts.show(texts.openingInDaw(dawName), "info");
-    });
+    await this.run(
+      Texts.current.activity.openingInDaw(
+        this.store.project()?.daw.name ?? Texts.current.project.musicProgramFallbackName,
+      ),
+      async () => {
+        await this.daw.openWorkingSet();
+        const texts = Texts.current.project;
+        const dawName = this.store.project()?.daw.name ?? texts.musicProgramFallbackName;
+        this.toasts.show(texts.openingInDaw(dawName), "info");
+      },
+    );
   }
 
   /** Only how the tree is drawn changes, so no confirmation: making the other line main undoes it. */
@@ -173,7 +177,7 @@ export class ProjectActions {
     const project = this.store.project();
     const snapshot = project?.snapshots.find((item) => item.id === snapshotId);
     const branchName = project?.branches.find((branch) => branch.id === snapshot?.branchId)?.name;
-    await this.run(async () => {
+    await this.run(Texts.current.activity.changingMainLine, async () => {
       this.store.setProject(await this.historyBackend.makeMainBranch(snapshotId));
       const texts = Texts.current.project;
       this.toasts.show(texts.mainLineChanged(branchName ?? texts.branchFallbackName), "success");
@@ -184,22 +188,25 @@ export class ProjectActions {
   async undoVersionUpdate(snapshotId: string): Promise<void> {
     const snapshot = ProjectUtils.findSnapshot(this.store.project(), snapshotId);
     const label = snapshot ? SnapshotNameUtils.nameOf(snapshot) : undefined;
-    await this.run(async () => {
-      this.store.setProject(await this.historyBackend.undoVersionUpdate(snapshotId));
-      const texts = Texts.current.project;
-      this.toasts.show(texts.updateUndone(label ?? texts.versionFallbackName), "success");
-    });
+    await this.run(
+      Texts.current.activity.undoingUpdate(label ?? Texts.current.project.versionFallbackName),
+      async () => {
+        this.store.setProject(await this.historyBackend.undoVersionUpdate(snapshotId));
+        const texts = Texts.current.project;
+        this.toasts.show(texts.updateUndone(label ?? texts.versionFallbackName), "success");
+      },
+    );
   }
 
   async saveNote(edit: NoteEdit): Promise<void> {
-    await this.run(async () => {
+    await this.run(Texts.current.activity.savingNote, async () => {
       this.store.setProject(await this.historyBackend.updateNote(edit.snapshotId, edit.note));
       this.toasts.show(Texts.current.project.noteSaved, "success");
     });
   }
 
   async choosePreview(snapshotId: string): Promise<void> {
-    await this.run(async () => {
+    await this.run(Texts.current.activity.attachingAudio, async () => {
       const project = await this.historyBackend.choosePreview(snapshotId);
       if (!project) return; // the file choice was cancelled
       this.store.setProject(project);
@@ -211,7 +218,7 @@ export class ProjectActions {
   }
 
   async downloadPreview(snapshotId: string): Promise<void> {
-    await this.run(async () => {
+    await this.run(Texts.current.activity.savingAudio, async () => {
       const savedPath = await this.historyBackend.downloadPreview(snapshotId);
       if (savedPath)
         this.toasts.show(Texts.current.project.previewDownloaded(savedPath), "success");
@@ -219,24 +226,22 @@ export class ProjectActions {
   }
 
   async removePreview(snapshotId: string): Promise<void> {
-    await this.run(async () => {
+    await this.run(Texts.current.activity.removingAudio, async () => {
       this.store.setProject(await this.historyBackend.removePreview(snapshotId));
       this.toasts.show(Texts.current.project.previewRemoved, "success");
     });
   }
 
-  /** Background check whether files changed since the head snapshot; failures are ignored. */
-  async refreshWorkingStatus(): Promise<void> {
-    const project = this.store.project();
-    if (!project || this.store.isBusy() || this.isCheckingStatus) return;
-    this.isCheckingStatus = true;
-    try {
+  /** Background check whether files changed since the head snapshot, once nothing else runs;
+   * asked again meanwhile, it still runs once. Failures are left for the next check. */
+  refreshWorkingStatus(): Promise<void> {
+    return this.queue.whenIdle("working-status", async () => {
+      const project = this.store.project();
+      if (!project) return;
       const status = await this.projectBackend.getWorkingStatus();
-      // An action or another project may have arrived meanwhile with a newer status.
-      if (this.store.project()?.folder !== project.folder || this.store.isBusy()) return;
-      if (this.hasUnshownSave) {
-        this.hasUnshownSave = false;
-        this.store.setProject(await this.projectBackend.getProject());
+      if (this.store.project()?.folder !== project.folder) return; // another project opened
+      if (status.headSnapshotId !== project.status.headSnapshotId) {
+        this.store.setProject(await this.projectBackend.getProject()); // a save not shown yet
       } else if (status.completedVersions.length > 0) {
         this.store.setProject(await this.projectBackend.getProject()); // their pending files are in
         this.toasts.show(
@@ -248,11 +253,7 @@ export class ProjectActions {
       } else {
         this.store.setWorkingStatus(status);
       }
-    } catch {
-      // The next check will try again; a transient error isn't worth interrupting the user.
-    } finally {
-      this.isCheckingStatus = false;
-    }
+    });
   }
 
   /** The names of the snapshots with these ids, as the window shows them. */
@@ -298,9 +299,10 @@ export class ProjectActions {
     );
   }
 
-  private async run(action: () => Promise<void>): Promise<void> {
+  /** Runs the action in its turn (TaskQueue), named for the header while it takes a moment. */
+  private async run(name: string, action: () => Promise<void>): Promise<void> {
     try {
-      await this.store.whileBusy(action);
+      await this.queue.run(name, action);
     } catch (error) {
       this.toasts.show(ErrorUtils.messageOf(error), "error");
     }

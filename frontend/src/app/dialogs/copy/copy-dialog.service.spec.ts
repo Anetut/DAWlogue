@@ -2,6 +2,7 @@ import { TestBed } from "@angular/core/testing";
 
 import { TestBackends } from "../../testing/test-backends";
 import { ProjectStore } from "../../project/project.store";
+import { TaskQueue } from "../../shared/task-queue/task-queue";
 import { ToastService } from "../../shared/toasts/toast.service";
 import { TestPayloads } from "../../testing/test-payloads";
 import { CopyDialogService } from "./copy-dialog.service";
@@ -56,7 +57,7 @@ describe("CopyDialogService", () => {
       isBusy: false,
       errorMessage: null,
     });
-    expect(store.isBusy()).toBe(false);
+    expect(TestBed.inject(TaskQueue).isBusy()).toBe(false);
   });
 
   it("does nothing when the folder choice is cancelled", async () => {

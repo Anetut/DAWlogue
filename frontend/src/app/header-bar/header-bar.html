@@ -19,7 +19,13 @@
   }
 </div>
 
-@if (statusBadge(); as badge) {
+@if (activityText(); as activity) {
+  <!-- While something takes a moment: what, in place of the status, which is out of date anyway. -->
+  <span class="activity" role="status">
+    <span class="activity__spinner" aria-hidden="true"></span>
+    {{ activity }}
+  </span>
+} @else if (statusBadge(); as badge) {
   <span
     class="status-badge"
     [class.status-badge--modified]="badge.isModified"

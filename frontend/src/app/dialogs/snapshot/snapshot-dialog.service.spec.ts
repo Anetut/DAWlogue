@@ -2,6 +2,7 @@ import { TestBed } from "@angular/core/testing";
 
 import { TestBackends } from "../../testing/test-backends";
 import { ProjectStore } from "../../project/project.store";
+import { TaskQueue } from "../../shared/task-queue/task-queue";
 import { ToastService } from "../../shared/toasts/toast.service";
 import { TestPayloads } from "../../testing/test-payloads";
 import { SnapshotDialogService } from "./snapshot-dialog.service";
@@ -114,7 +115,7 @@ describe("SnapshotDialogService", () => {
     await dialog.save({ label: "v1.0", note: "typed note" });
     expect(dialog.state()?.errorMessage).toBe("A version named v1.0 already exists.");
     expect(dialog.state()?.isSaving).toBe(false);
-    expect(store.isBusy()).toBe(false);
+    expect(TestBed.inject(TaskQueue).isBusy()).toBe(false);
   });
 
   it("is preparing while it works out what changed, and only once at a time", async () => {

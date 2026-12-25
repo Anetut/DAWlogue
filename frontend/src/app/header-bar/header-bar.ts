@@ -47,6 +47,8 @@ export class HeaderBar {
   /** "Save snapshot" was clicked and the changes are being worked out before its dialog opens. */
   readonly isPreparingSnapshot = input(false);
   readonly keepsEverySave = input(true);
+  /** What the app is doing, while it takes a moment (TaskQueue); null otherwise. */
+  readonly activity = input<string | null>(null);
   readonly openProject = output();
   readonly openRecentProject = output<string>(); // the project folder
   readonly removeRecentProject = output<string>(); // the project folder
@@ -152,6 +154,11 @@ export class HeaderBar {
       text: header.filesInUse(files.length),
       details: header.filesInUseDetails(daw, shown, hasMore),
     };
+  });
+
+  protected readonly activityText = computed(() => {
+    const activity = this.activity();
+    return activity === null ? null : Texts.current.activity.running(activity);
   });
 
   protected readonly externalSamplesText = computed(() => {
