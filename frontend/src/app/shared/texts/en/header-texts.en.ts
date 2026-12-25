@@ -70,11 +70,13 @@ export const HEADER_TEXTS_EN: HeaderTexts = {
     `Only what is saved to disk counts: changes you have not saved in ${dawShortName} ` +
     `(${saveShortcut}) are not detected.`,
   filesInUse: (count) => `${COMMON_TEXTS_EN.files(count)} in use`,
+  filesInUseShort: (count) => `${count} in use`,
   filesInUseDetails: (dawShortName, fileNames, hasMore) =>
     `${dawShortName} has ${fileNames}${hasMore ? " and more" : ""} open (it keeps new recordings ` +
     "and consolidated clips open until the set is closed), so the app can't read them yet. You " +
     `can still save snapshots: these files are added by themselves once ${dawShortName} lets go ` +
     "of them.",
+  samplesOutsideShort: (count) => `${count} outside`,
   samplesOutside: (count) =>
     TextUtils.plural(count, {
       one: "# sample outside the project",

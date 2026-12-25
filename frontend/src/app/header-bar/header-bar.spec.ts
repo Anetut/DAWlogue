@@ -32,8 +32,9 @@ describe("HeaderBar", () => {
       ".status-badge",
     );
     expect(badge?.textContent.trim()).toBe("Modified on disk since v1.0");
+    // The status itself first: in a narrow window the badge may end in "…".
     expect(badge?.getAttribute("title")).toMatch(
-      /^2 files changed since v1\.0\. Only what is saved/,
+      /^Modified on disk since v1\.0 · 2 files changed since v1\.0\. Only what is saved/,
     );
   });
 
@@ -47,7 +48,11 @@ describe("HeaderBar", () => {
     const chip = (fixture.nativeElement as HTMLElement).querySelector<HTMLElement>(
       ".external-samples",
     );
-    expect(chip?.textContent.trim()).toBe("3 samples outside the project");
+    // One label per window width: CSS shows the one that fits.
+    expect(chip?.querySelector(".wide-only")?.textContent).toBe("3 samples outside the project");
+    expect(chip?.querySelector(".narrow-only")?.textContent).toBe("3 outside");
+    expect(chip?.querySelector(".tight-only")?.textContent).toBe("3");
+    expect(chip?.getAttribute("title")).toMatch(/^3 samples outside the project: snapshots/);
     expect(chip?.querySelector("app-icon")?.getAttribute("data-icon")).toBe("warning");
     chip?.click();
     expect(viewed).toHaveBeenCalledOnce();
@@ -105,7 +110,8 @@ describe("HeaderBar", () => {
       "On v1.0 · nothing changed on disk",
     );
     const note = header.querySelector(".files-in-use");
-    expect(note?.textContent.trim()).toBe("1 file in use");
+    expect(note?.querySelector(".wide-only")?.textContent).toBe("1 file in use");
+    expect(note?.querySelector(".narrow-only")?.textContent).toBe("1 in use");
     expect(note?.getAttribute("title")).toContain("Ableton has Samples/Recorded/take.wav open");
     expect(note?.getAttribute("title")).toContain("You can still save snapshots");
   });

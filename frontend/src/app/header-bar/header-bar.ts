@@ -152,6 +152,8 @@ export class HeaderBar {
     const header = Texts.current.header;
     return {
       text: header.filesInUse(files.length),
+      shortText: header.filesInUseShort(files.length),
+      count: files.length,
       details: header.filesInUseDetails(daw, shown, hasMore),
     };
   });
@@ -161,9 +163,15 @@ export class HeaderBar {
     return activity === null ? null : Texts.current.activity.running(activity);
   });
 
-  protected readonly externalSamplesText = computed(() => {
+  protected readonly externalSamples = computed(() => {
     const count = this.project()?.status.externalSampleCount ?? 0;
-    return count > 0 ? Texts.current.header.samplesOutside(count) : null;
+    if (count === 0) return null;
+    const header = Texts.current.header;
+    return {
+      text: header.samplesOutside(count),
+      shortText: header.samplesOutsideShort(count),
+      count,
+    };
   });
 
   protected readonly statusBadge = computed((): WorkingStatusBadge | null => {

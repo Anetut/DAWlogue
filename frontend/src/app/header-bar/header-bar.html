@@ -1,7 +1,7 @@
 <div class="title">
   <span class="app-name">
     <img class="app-icon" src="icon.svg" alt="" width="20" height="20" />
-    {{ appInfo()?.name }}
+    <span class="roomy-only">{{ appInfo()?.name }}</span>
   </span>
   @if (project(); as project) {
     <app-menu-button
@@ -19,44 +19,62 @@
   }
 </div>
 
-@if (activityText(); as activity) {
-  <!-- While something takes a moment: what, in place of the status, which is out of date anyway. -->
-  <span class="activity" role="status">
-    <span class="activity__spinner" aria-hidden="true"></span>
-    {{ activity }}
-  </span>
-} @else if (statusBadge(); as badge) {
-  <span
-    class="status-badge"
-    [class.status-badge--modified]="badge.isModified"
-    [class.status-badge--clean]="!badge.isModified"
-    [title]="badge.details"
-  >
-    {{ badge.text }}
-  </span>
-  @if (badge.isModified) {
-    <button type="button" class="button button--ghost view-changes" (click)="viewChanges.emit()">
-      <app-icon name="list" />
-      View changes
+<!-- What the project folder is up to. It gives way first in a narrow window: the long labels
+     step down to short ones, then the text ends in "…" (the full text stays in the tooltip). -->
+<div class="status">
+  @if (activityText(); as activity) {
+    <!-- While something takes a moment: what, in place of the status, out of date anyway. -->
+    <span class="activity" role="status">
+      <span class="activity__spinner" aria-hidden="true"></span>
+      <span class="truncated">{{ activity }}</span>
+    </span>
+  } @else if (statusBadge(); as badge) {
+    <span
+      class="status-badge"
+      [class.status-badge--modified]="badge.isModified"
+      [class.status-badge--clean]="!badge.isModified"
+      [title]="badge.text + ' · ' + badge.details"
+    >
+      <span class="truncated">{{ badge.text }}</span>
+    </span>
+    @if (badge.isModified) {
+      <button
+        type="button"
+        class="button button--ghost view-changes"
+        title="View changes"
+        (click)="viewChanges.emit()"
+      >
+        <app-icon name="list" />
+        <span class="wide-only">View changes</span>
+      </button>
+    }
+  }
+
+  @if (filesInUse(); as inUse) {
+    <span class="files-in-use" [title]="inUse.text + ' · ' + inUse.details">
+      <app-icon class="tight-only" name="file-audio" />
+      <span class="wide-only">{{ inUse.text }}</span>
+      <span class="narrow-only">{{ inUse.shortText }}</span>
+      <span class="tight-only">{{ inUse.count }}</span>
+    </span>
+  }
+
+  @if (externalSamples(); as samples) {
+    <button
+      type="button"
+      class="external-samples"
+      [title]="
+        samples.text + ': snapshots cannot save these files. Click to see them and how to fix it.'
+      "
+      (click)="viewExternalSamples.emit()"
+    >
+      <app-icon name="warning" />
+      <span class="wide-only">{{ samples.text }}</span>
+      <span class="narrow-only">{{ samples.shortText }}</span>
+      <span class="tight-only">{{ samples.count }}</span>
     </button>
   }
-}
-
-@if (filesInUse(); as inUse) {
-  <span class="files-in-use" [title]="inUse.details">{{ inUse.text }}</span>
-}
-
-@if (externalSamplesText(); as text) {
-  <button
-    type="button"
-    class="external-samples"
-    title="Snapshots cannot save these files. Click to see them and how to fix it."
-    (click)="viewExternalSamples.emit()"
-  >
-    <app-icon name="warning" />
-    {{ text }}
-  </button>
-}
+</div>
 
 <div class="actions">
   @if (project(); as project) {
@@ -67,7 +85,7 @@
       (click)="openInDaw.emit()"
     >
       <app-icon name="external-link" />
-      Open in {{ project.daw.shortName }}
+      <span class="roomy-only">Open in {{ project.daw.shortName }}</span>
     </button>
     <button
       type="button"

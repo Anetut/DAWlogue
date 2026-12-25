@@ -32,6 +32,8 @@ export interface HeaderTexts {
   modifiedDetails(changedFiles: string, name: string, diskNote: string): string;
   onlyWhatIsSavedCounts(dawShortName: string, saveShortcut: string): string;
   filesInUse(count: number): string;
+  filesInUseShort(count: number): string; // in a narrow window: "2 in use"
   filesInUseDetails(dawShortName: string, fileNames: string, hasMore: boolean): string;
   samplesOutside(count: number): string;
+  samplesOutsideShort(count: number): string; // in a narrow window: "39 outside"
 }

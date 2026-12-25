@@ -1,8 +1,11 @@
+// Three zones: the title, the status (gives way first in a narrow window) and the buttons (never
+// squeezed). The header is a size container, so the labels step down by its own width.
 :host {
   position: relative;
   display: flex;
   align-items: center;
   gap: var(--spacing-medium);
+  container: header / inline-size;
   padding: var(--spacing-small) var(--spacing-medium);
   background: var(--color-surface);
   border-bottom: 1px solid var(--color-border);
@@ -28,9 +31,10 @@
 
 .title {
   display: flex;
+  flex: 0 1 auto;
   align-items: baseline;
   gap: var(--spacing-small);
-  min-width: 0;
+  min-width: 120px; // the project name shortens with "…", it never disappears
 }
 
 .app-name {
@@ -65,13 +69,75 @@
   vertical-align: -0.05em;
 }
 
+.status {
+  display: flex;
+  flex: 1 1 0;
+  align-items: center;
+  gap: var(--spacing-small);
+  min-width: 0;
+  overflow: hidden;
+
+  > * {
+    flex-shrink: 0;
+  }
+
+  // The status text is the one that shortens, with "…": the small notes beside it stay whole.
+  > .status-badge,
+  > .activity {
+    display: inline-flex;
+    flex-shrink: 1;
+    min-width: 0;
+  }
+}
+
+.truncated {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
 // The toolbar: the frequent actions with labels, the one primary (Save snapshot), then the
 // labeled Project menu and Help.
 .actions {
   margin-left: auto;
   display: flex;
+  flex-shrink: 0;
   align-items: center;
   gap: var(--spacing-small);
+}
+
+// Labels that step down as the header narrows, so the status itself shortens last: long notes
+// to short ones, then words to icons, then the notes to an icon and their number.
+.narrow-only,
+.tight-only {
+  display: none;
+}
+
+@container header (max-width: 1250px) {
+  .wide-only {
+    display: none;
+  }
+
+  .narrow-only {
+    display: inline;
+  }
+}
+
+@container header (max-width: 1000px) {
+  .roomy-only {
+    display: none;
+  }
+}
+
+@container header (max-width: 880px) {
+  .narrow-only {
+    display: none;
+  }
+
+  .tight-only {
+    display: inline-block;
+  }
 }
 
 .menu-label {
@@ -166,6 +232,9 @@
 
 // A note, not an alarm: snapshots still work, these files just come later.
 .files-in-use {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
   padding: 2px 10px;
   border: 1px dashed color-mix(in srgb, var(--color-warning) 60%, transparent);
   border-radius: 999px;
