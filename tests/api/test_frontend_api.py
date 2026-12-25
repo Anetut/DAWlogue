@@ -796,6 +796,15 @@ def test_deletes_the_versions_and_saves_ticked_in_delete_mode(
     assert [snapshot["label"] for snapshot in versions(deleted["project"])] == ["v1.1"]
 
 
+def test_recent_saves_are_not_offered_for_tidying_up(
+    open_api: FrontendApi, song_project: SongProject
+) -> None:
+    open_api.create_snapshot("v1.0", "")
+    song_project.save_set(tempo=124, track_names=["Drums"])
+    assert [open_api.keep_new_save(), open_api.keep_new_save()] == [False, True]
+    assert open_api.get_thinning_plan() == {"saveIds": [], "saveCount": 1, "freedBytes": 0}
+
+
 def test_each_call_is_logged_and_failures_say_why(
     open_api: FrontendApi, caplog: pytest.LogCaptureFixture
 ) -> None:

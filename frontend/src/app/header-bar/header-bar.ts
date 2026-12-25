@@ -30,6 +30,7 @@ export class HeaderBar {
   private static readonly SHOW_FOLDER_ITEM_ID = "show-folder";
   private static readonly CLEAN_UP_ITEM_ID = "clean-up";
   private static readonly UNUSED_AUDIO_ITEM_ID = "unused-audio";
+  private static readonly TIDY_UP_SAVES_ITEM_ID = "tidy-up-saves";
   private static readonly DELETE_SAVES_ITEM_ID = "delete-saves";
   private static readonly KEEP_EVERY_SAVE_ITEM_ID = "keep-every-save";
   private static readonly NAMED_FILES_IN_USE = 3;
@@ -57,6 +58,7 @@ export class HeaderBar {
   readonly showProjectFolder = output();
   readonly cleanUpHistory = output();
   readonly reviewUnusedAudio = output();
+  readonly tidyUpSaves = output();
   readonly deleteSaves = output();
   readonly deleteProjectHistory = output();
   readonly closeProject = output();
@@ -76,6 +78,11 @@ export class HeaderBar {
       id: HeaderBar.UNUSED_AUDIO_ITEM_ID,
       ...Texts.current.header.unusedAudio,
       icon: "file-audio",
+    },
+    {
+      id: HeaderBar.TIDY_UP_SAVES_ITEM_ID,
+      ...Texts.current.header.tidyUpSaves,
+      icon: "clock",
     },
     {
       id: HeaderBar.DELETE_SAVES_ITEM_ID,
@@ -229,6 +236,7 @@ export class HeaderBar {
     if (itemId === HeaderBar.SHOW_FOLDER_ITEM_ID) this.showProjectFolder.emit();
     else if (itemId === HeaderBar.CLEAN_UP_ITEM_ID) this.cleanUpHistory.emit();
     else if (itemId === HeaderBar.UNUSED_AUDIO_ITEM_ID) this.reviewUnusedAudio.emit();
+    else if (itemId === HeaderBar.TIDY_UP_SAVES_ITEM_ID) this.tidyUpSaves.emit();
     else if (itemId === HeaderBar.DELETE_SAVES_ITEM_ID) this.deleteSaves.emit();
     else if (itemId === HeaderBar.KEEP_EVERY_SAVE_ITEM_ID) this.toggleKeepEverySave.emit();
     else if (itemId === HeaderBar.CLOSE_PROJECT_ITEM_ID) this.closeProject.emit();

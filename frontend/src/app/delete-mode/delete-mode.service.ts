@@ -69,8 +69,13 @@ export class DeleteModeService {
 
   /** Project › Delete saves…: delete mode with every save ticked, to untick the ones to keep. */
   startWithAllSaves(): void {
+    this.startWithTicked(this.tickableSaveIds());
+  }
+
+  /** Tidy up saves › Review them first: delete mode with the saves it would delete ticked. */
+  startWithTicked(snapshotIds: readonly string[]): void {
     this.start();
-    this.toggle(this.tickableSaveIds());
+    this.toggle(snapshotIds);
   }
 
   /** Tick every save, or untick them all when they all are. */

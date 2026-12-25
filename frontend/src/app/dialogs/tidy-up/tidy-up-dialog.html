@@ -1,0 +1,47 @@
+<app-modal-dialog
+  title="Tidy up saves"
+  [confirmLabel]="confirmLabel()"
+  busyLabel="Deleting…"
+  [cancelLabel]="hasSomethingToTidy() ? 'Cancel' : null"
+  [isDangerous]="hasSomethingToTidy()"
+  [isBusy]="state().isDeleting"
+  [errorMessage]="state().errorMessage"
+  (confirmed)="confirmed.emit()"
+  (cancelled)="cancelled.emit()"
+>
+  @if (hasSomethingToTidy()) {
+    <p class="summary">
+      <span class="kept">{{ kept() }}</span>
+      @if (freedSize(); as freedSize) {
+        <span class="freed">· frees about {{ freedSize }}</span>
+      }
+    </p>
+  } @else {
+    <p class="nothing">Nothing to tidy up yet: no save is old enough to let go.</p>
+  }
+  <ul class="rules">
+    <li>Every save from the last day stays.</li>
+    <li>
+      Older ones thin out: the newest save of each hour for a week, of each day for a month, then of
+      each week.
+    </li>
+    <li>
+      Always kept: your versions, saves with a note or an audio preview, the save you are on and the
+      last save of each branch.
+    </li>
+  </ul>
+  @if (hasSomethingToTidy()) {
+    <p class="review-line">
+      <button
+        type="button"
+        class="link-button review"
+        [disabled]="state().isDeleting"
+        (click)="review.emit()"
+      >
+        Review them first
+      </button>
+      <span class="review-hint">ticked in the tree, to untick any you want to keep</span>
+    </p>
+    <p class="warning">The other saves are deleted. This can't be undone.</p>
+  }
+</app-modal-dialog>

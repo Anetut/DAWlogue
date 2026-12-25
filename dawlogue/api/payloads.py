@@ -54,6 +54,12 @@ class SelectionDeletionPlanPayload(TypedDict):
     includesCurrent: bool  # the version the project is on is among them: none can go
 
 
+class ThinningPlanPayload(TypedDict):
+    saveIds: list[str]  # the saves "Tidy up saves" would delete, newest first
+    saveCount: int  # every save in the history, these included
+    freedBytes: int
+
+
 class DeletedPayload(TypedDict):
     label: str
     deletedCount: int

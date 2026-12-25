@@ -1,0 +1,28 @@
+.summary {
+  font-size: 1.05em;
+}
+
+.kept {
+  font-weight: 600;
+}
+
+.freed {
+  margin-left: var(--spacing-tiny);
+  color: var(--color-text-muted);
+}
+
+.rules {
+  margin: var(--spacing-small) 0;
+  padding-left: var(--spacing-large);
+  color: var(--color-text-muted);
+
+  li + li {
+    margin-top: var(--spacing-tiny);
+  }
+}
+
+.review-hint {
+  margin-left: var(--spacing-small);
+  color: var(--color-text-muted);
+  font-size: var(--font-size-small);
+}

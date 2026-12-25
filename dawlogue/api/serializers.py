@@ -19,6 +19,7 @@ from dawlogue.api.payloads import (
     SnapshotCreatedPayload,
     SnapshotNamePayload,
     SnapshotPayload,
+    ThinningPlanPayload,
     UnsavedChangesPayload,
     UnusedAudioPayload,
     WorkingStatusPayload,
@@ -39,6 +40,7 @@ from dawlogue.services.external_samples import ExternalSample, find_external_sam
 from dawlogue.services.history_removal import HistoryRemovalPlan
 from dawlogue.services.project.project_repository import ProjectRepository
 from dawlogue.services.restore_service import RestoreResult
+from dawlogue.services.save_thinning import ThinningPlan
 from dawlogue.services.snapshot_service import SnapshotCreation
 from dawlogue.services.unsaved_changes import UnsavedChanges
 from dawlogue.services.unused_audio import MovedAudio, UnusedAudio
@@ -165,6 +167,14 @@ def serialize_selection_deletion_plan(
     plan: SelectionDeletionPlan,
 ) -> SelectionDeletionPlanPayload:
     return {"freedBytes": plan.freed_bytes, "includesCurrent": plan.includes_current}
+
+
+def serialize_thinning_plan(plan: ThinningPlan) -> ThinningPlanPayload:
+    return {
+        "saveIds": [save.snapshot_id for save in plan.to_delete],
+        "saveCount": plan.save_count,
+        "freedBytes": plan.freed_bytes,
+    }
 
 
 def serialize_deletion(result: DeletionResult, project: ProjectPayload) -> DeletedPayload:

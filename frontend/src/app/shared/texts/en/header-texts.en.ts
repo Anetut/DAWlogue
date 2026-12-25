@@ -16,6 +16,10 @@ export const HEADER_TEXTS_EN: HeaderTexts = {
     label: "Unused audio…",
     hint: "Audio files no set uses, such as clips left behind by Consolidate: to the Recycle Bin",
   },
+  tidyUpSaves: {
+    label: "Tidy up saves…",
+    hint: "Let older saves thin out: one per hour, day or week; versions always stay",
+  },
   deleteSaves: {
     label: "Delete saves…",
     hint: "Every save ticked to delete: untick the ones to keep, then delete the rest",

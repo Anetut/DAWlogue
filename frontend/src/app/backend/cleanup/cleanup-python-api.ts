@@ -6,6 +6,7 @@ import type { HistoryRemovalPlanPayload } from "./models/history-removal-plan-pa
 import type { MovedAudioPayload } from "./models/moved-audio-payload";
 import type { RecentProjectPayload } from "../project/models/recent-project-payload";
 import type { SelectionDeletionPlanPayload } from "./models/selection-deletion-plan-payload";
+import type { ThinningPlanPayload } from "./models/thinning-plan-payload";
 import type { UnusedAudioPayload } from "./models/unused-audio-payload";
 
 /**
@@ -17,6 +18,7 @@ export interface CleanupPythonApi {
   delete_version(snapshot_id: string, with_later_versions: boolean): Promise<DeletedPayload>;
   get_selection_deletion_plan(snapshot_ids: string[]): Promise<SelectionDeletionPlanPayload>;
   delete_selection(snapshot_ids: string[]): Promise<DeletedPayload>;
+  get_thinning_plan(): Promise<ThinningPlanPayload>;
   get_cleanup_plan(): Promise<CleanupPlanPayload>;
   clean_up_history(): Promise<CleanupResultPayload>;
   get_history_removal_plan(): Promise<HistoryRemovalPlanPayload>;

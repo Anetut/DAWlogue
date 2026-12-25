@@ -70,6 +70,15 @@
   />
 }
 
+@if (tidyUpDialog.state(); as tidyUpState) {
+  <app-tidy-up-dialog
+    [state]="tidyUpState"
+    (confirmed)="tidyUpDialog.confirm()"
+    (review)="tidyUpDialog.review()"
+    (cancelled)="tidyUpDialog.cancel()"
+  />
+}
+
 @if (deleteMode.confirmationState(); as deleteSelectionState) {
   <app-delete-selection-dialog
     [state]="deleteSelectionState"

@@ -19,4 +19,7 @@ export interface CleanupDialogTexts {
   deleteTickedTitle(ticked: string): string; // the confirmation's title
   deletedTicked(ticked: string, freedSize: string | null): string;
   cannotTickCurrent: string; // on the tick box of the snapshot the project is on
+  // Tidy up saves.
+  keepOfSaves(keptCount: number, saveCount: number): string; // "Keep 40 of 220 saves"
+  tidiedUp(deletedCount: number, freedSize: string | null): string;
 }

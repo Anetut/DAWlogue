@@ -9,6 +9,7 @@ import type { HistoryRemovalPlanPayload } from "./models/history-removal-plan-pa
 import type { MovedAudioPayload } from "./models/moved-audio-payload";
 import type { RecentProjectPayload } from "../project/models/recent-project-payload";
 import type { SelectionDeletionPlanPayload } from "./models/selection-deletion-plan-payload";
+import type { ThinningPlanPayload } from "./models/thinning-plan-payload";
 import type { UnusedAudioPayload } from "./models/unused-audio-payload";
 
 /**
@@ -37,6 +38,11 @@ export class CleanupBackendService {
   /** Delete the ticked snapshots; what came after them stays. */
   deleteSelection(snapshotIds: string[]): Promise<DeletedPayload> {
     return this.python.call((api) => api.delete_selection(snapshotIds));
+  }
+
+  /** The older saves "Tidy up saves" would delete; deleting them is `deleteSelection`. */
+  getThinningPlan(): Promise<ThinningPlanPayload> {
+    return this.python.call((api) => api.get_thinning_plan());
   }
 
   /** How much space "Clean up history" would free; nothing is removed yet. */

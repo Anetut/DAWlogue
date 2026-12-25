@@ -46,4 +46,12 @@ export const CLEANUP_DIALOG_TEXTS_EN: CleanupDialogTexts = {
   deletedTicked: (ticked, freedSize) =>
     `Deleted ${ticked}` + (freedSize ? `, freed ${freedSize}` : ""),
   cannotTickCurrent: "Your project is on this one, so it can't be deleted",
+  keepOfSaves: (keptCount, saveCount) =>
+    TextUtils.plural(saveCount, {
+      one: `Keep ${keptCount} of # save`,
+      other: `Keep ${keptCount} of # saves`,
+    }),
+  tidiedUp: (deletedCount, freedSize) =>
+    `Tidied up: deleted ${HISTORY_TEXTS_EN.saveCount(deletedCount)}` +
+    (freedSize ? `, freed ${freedSize}` : ""),
 };

@@ -17,6 +17,7 @@ from dawlogue.api.payloads import (
     RestoredPayload,
     SelectionDeletionPlanPayload,
     SnapshotCreatedPayload,
+    ThinningPlanPayload,
     UnsavedChangesPayload,
     UnusedAudioPayload,
 )
@@ -33,6 +34,7 @@ from dawlogue.api.serializers import (
     serialize_restore,
     serialize_selection_deletion_plan,
     serialize_snapshot_creation,
+    serialize_thinning_plan,
     serialize_unsaved_changes,
     serialize_unused_audio,
 )
@@ -58,6 +60,7 @@ from dawlogue.services.restore_service import (
     restore_as_named_copy,
     restore_into_working_project,
 )
+from dawlogue.services.save_thinning import plan_thinning
 from dawlogue.services.snapshot_service import create_snapshot, suggest_next_label
 from dawlogue.services.unsaved_changes import describe_unsaved_changes
 from dawlogue.services.unused_audio import find_unused_audio, move_unused_audio_to_trash
@@ -190,6 +193,11 @@ class HistoryCalls(FrontendApiBase):
         """Delete the ticked snapshots; what came after them stays."""
         result = delete_selection(self._session.repository, snapshot_ids)
         return serialize_deletion(result, self._project_payload())
+
+    @exclusive_frontend_call
+    def get_thinning_plan(self) -> ThinningPlanPayload:
+        """The older saves "Tidy up saves" would delete; deleting them is delete_selection."""
+        return serialize_thinning_plan(plan_thinning(self._session.repository))
 
     @exclusive_frontend_call
     def get_cleanup_plan(self) -> CleanupPlanPayload:

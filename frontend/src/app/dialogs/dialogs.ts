@@ -21,6 +21,8 @@ import { RenameBranchDialogService } from "./rename-branch/rename-branch-dialog.
 import { RestoreDialog } from "./restore/restore-dialog";
 import { RestoreDialogService } from "./restore/restore-dialog.service";
 import { SnapshotDialog } from "./snapshot/snapshot-dialog";
+import { TidyUpDialog } from "./tidy-up/tidy-up-dialog";
+import { TidyUpDialogService } from "./tidy-up/tidy-up-dialog.service";
 import { SnapshotDialogService } from "./snapshot/snapshot-dialog.service";
 import { UnusedAudioDialog } from "./unused-audio/unused-audio-dialog";
 import { UnusedAudioDialogService } from "./unused-audio/unused-audio-dialog.service";
@@ -45,6 +47,7 @@ import { UnsavedChangesDialogService } from "./unsaved-changes/unsaved-changes-d
     RenameBranchDialog,
     RestoreDialog,
     SnapshotDialog,
+    TidyUpDialog,
     UnsavedChangesDialog,
     UnusedAudioDialog,
   ],
@@ -65,4 +68,5 @@ export class Dialogs {
   protected readonly deleteVersionDialog = inject(DeleteVersionDialogService);
   protected readonly problemReportDialog = inject(ProblemReportDialogService);
   protected readonly deleteMode = inject(DeleteModeService);
+  protected readonly tidyUpDialog = inject(TidyUpDialogService);
 }

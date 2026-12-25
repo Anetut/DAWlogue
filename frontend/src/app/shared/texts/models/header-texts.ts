@@ -6,6 +6,7 @@ export interface HeaderTexts {
   showIn(fileManagerName: string): MenuItemTexts; // "Show in Explorer"
   fileManagerFallbackName: string;
   cleanUp: MenuItemTexts;
+  tidyUpSaves: MenuItemTexts;
   deleteSaves: MenuItemTexts;
   unusedAudio: MenuItemTexts;
   closeProject: MenuItemTexts;
