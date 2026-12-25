@@ -15,4 +15,5 @@ export interface AppPythonApi {
   get_preferences(): Promise<PreferencesPayload>;
   set_keep_every_save(keeps_every_save: boolean): Promise<PreferencesPayload>;
   set_follow_daw(follows_daw: boolean): Promise<PreferencesPayload>;
+  set_start_at_login(starts_at_login: boolean): Promise<PreferencesPayload>;
 }

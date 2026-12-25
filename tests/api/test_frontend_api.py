@@ -399,8 +399,38 @@ def test_keeping_every_save_is_on_until_turned_off(api: FrontendApi) -> None:
 
 
 def test_following_the_daw_is_on_until_turned_off(api: FrontendApi) -> None:
-    assert api.get_preferences() == {"keepsEverySave": True, "followsDaw": True}
-    assert api.set_follow_daw(False) == {"keepsEverySave": True, "followsDaw": False}
+    assert api.get_preferences()["followsDaw"] is True
+    assert api.set_follow_daw(False)["followsDaw"] is False
+
+
+class FakeLoginStart:
+    def __init__(self) -> None:
+        self.enabled = False
+        self.is_available = True
+
+    def is_enabled(self) -> bool:
+        return self.enabled
+
+    def set_enabled(self, enabled: bool) -> None:
+        self.enabled = enabled
+
+
+def test_starting_at_login_is_offered_where_the_system_allows_it(
+    dialogs: FakeDialogs, daw_programs: FakeDawPrograms, session: AppSession
+) -> None:
+    login_start = FakeLoginStart()
+    api = FrontendApi(session, dialogs, daw_programs, FakePreviewServer(), login_start=login_start)
+    assert api.get_preferences()["startsAtLogin"] is False
+    assert api.set_start_at_login(True)["startsAtLogin"] is True
+    assert login_start.enabled
+    login_start.is_available = False
+    assert api.get_preferences()["startsAtLogin"] is None
+    with pytest.raises(DawlogueError, match="not available on this system"):
+        api.set_start_at_login(True)
+
+
+def test_starting_at_login_is_not_offered_without_a_system_to_ask(api: FrontendApi) -> None:
+    assert api.get_preferences()["startsAtLogin"] is None
 
 
 def test_a_save_in_the_daw_is_kept_once_the_set_file_settled(

@@ -1,11 +1,16 @@
-"""Assemble the application (session, preview server, API, dialogs, DAW programs) and run the
-window."""
+"""Assemble the application (session, preview server, API, dialogs, DAW programs, tray) and run
+the window."""
+
+import logging
+from pathlib import Path
 
 import webview
 
 from dawlogue.api.frontend_api import FrontendApi
+from dawlogue.app_data_folder import app_data_folder
 from dawlogue.constants import APP_NAME
 from dawlogue.desktop.app_logging import configure_logging, default_log_folder, log_startup
+from dawlogue.desktop.background_running import BackgroundRunning
 from dawlogue.desktop.background_save_checks import (
     SAVE_KEPT_EVENT_SCRIPT,
     BackgroundSaveChecks,
@@ -15,8 +20,10 @@ from dawlogue.desktop.daw_programs import SystemDawPrograms
 from dawlogue.desktop.downloads_folder import problem_report_folder
 from dawlogue.desktop.frontend_location import resolve_frontend_url
 from dawlogue.desktop.log_folder import FileManagerLogFolder
+from dawlogue.desktop.login_start import SystemLoginStart
 from dawlogue.desktop.native_dialogs import PywebviewDialogs
 from dawlogue.desktop.preview_media_server import PreviewMediaServer
+from dawlogue.desktop.single_instance import SingleInstance
 from dawlogue.desktop.system_shell import DesktopShell
 from dawlogue.desktop.window_icon import use_own_taskbar_entry, window_icon_path
 from dawlogue.services.app_session import AppSession
@@ -26,14 +33,44 @@ INITIAL_WINDOW_WIDTH = 1200
 INITIAL_WINDOW_HEIGHT = 760
 MINIMUM_WINDOW_SIZE = (800, 500)
 
+_logger = logging.getLogger(__name__)
 
-def run_app(use_dev_server: bool = False) -> None:
-    """Open the app window and block until it is closed."""
+
+def run_app(use_dev_server: bool = False, minimized: bool = False) -> None:
+    """Open the app window and block until DAWlogue quits. `minimized`: started at login, it
+    waits in the tray (or the taskbar, the Dock) instead of popping up. When DAWlogue already
+    runs, that one shows its window instead, and this one ends at once."""
     log_folder = default_log_folder()
     configure_logging(log_folder)
     log_startup()
-    use_own_taskbar_entry()
-    session = AppSession.create_default()
+    single_instance = SingleInstance(app_data_folder())
+    if not single_instance.claim():
+        if minimized or single_instance.ask_running_one_to_show():
+            return
+        _logger.warning("DAWlogue seems to run already but does not answer: starting anyway")
+    try:
+        use_own_taskbar_entry()
+        session = AppSession.create_default()
+        background = BackgroundRunning(
+            session.has_shown_background_notice, session.remember_background_notice_shown
+        )
+        try:
+            _run_window(session, background, single_instance, log_folder, use_dev_server, minimized)
+        finally:
+            background.stop()
+    finally:
+        single_instance.release()
+
+
+def _run_window(
+    session: AppSession,
+    background: BackgroundRunning,
+    single_instance: SingleInstance,
+    log_folder: Path,
+    use_dev_server: bool,
+    minimized: bool,
+) -> None:
+    is_in_tray = background.start_tray()
     dialogs = PywebviewDialogs()
     previews = PreviewMediaServer(
         lambda snapshot_id: get_preview_file(session.repository, snapshot_id)
@@ -46,6 +83,7 @@ def run_app(use_dev_server: bool = False) -> None:
         FileManagerLogFolder(log_folder),
         DesktopShell(),
         problem_report_folder(),
+        login_start=SystemLoginStart(),
     )
     window = webview.create_window(
         APP_NAME,
@@ -55,10 +93,15 @@ def run_app(use_dev_server: bool = False) -> None:
         height=INITIAL_WINDOW_HEIGHT,
         min_size=MINIMUM_WINDOW_SIZE,
         background_color="#1e1f22",
+        hidden=minimized and is_in_tray,
+        minimized=minimized and not is_in_tray,
     )
     if window is None:
         raise RuntimeError("pywebview could not create the application window.")
     dialogs.attach_window(window)
+    background.attach_window(window)
+    window.events.closing += background.stays_open_on_close
+    single_instance.listen(background.show_window)
     save_checks = BackgroundSaveChecks(
         api.keep_new_save,
         lambda: window.evaluate_js(SAVE_KEPT_EVENT_SCRIPT),

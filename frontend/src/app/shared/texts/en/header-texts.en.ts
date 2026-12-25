@@ -44,6 +44,12 @@ export const HEADER_TEXTS_EN: HeaderTexts = {
       ? `On: when you open another song in ${dawShortName}, DAWlogue switches to it. Click to turn it off.`
       : `Off: DAWlogue stays on its project when you open another song in ${dawShortName}.`,
   }),
+  startAtLogin: (isOn) => ({
+    label: "Start DAWlogue when you log in",
+    hint: isOn
+      ? "On: DAWlogue starts quietly when you log in to this computer. Click to turn it off."
+      : "Off: start DAWlogue yourself. Click to have it start quietly when you log in.",
+  }),
   musicProgramFallbackName: "your music program",
   userGuide: { label: "How to use DAWlogue", hint: "The user guide, step by step" },
   licenseAndPrivacy: {

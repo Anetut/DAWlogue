@@ -16,6 +16,7 @@ export class ProjectStore {
   private readonly detailsPanelCollapsedState = signal(false);
   private readonly keepsEverySaveState = signal(true);
   private readonly followsDawState = signal(true);
+  private readonly startsAtLoginState = signal<boolean | null>(null);
   // Runs of saves the tree shows one by one, by the id of the oldest save in the run.
   private readonly expandedSaveGroupsState = signal<ReadonlySet<string>>(new Set());
   // The app starts by looking for the last project, so it is loading until start() says otherwise.
@@ -30,6 +31,8 @@ export class ProjectStore {
   readonly keepsEverySave = this.keepsEverySaveState.asReadonly();
   /** Whether the window switches to the project opened in the DAW. */
   readonly followsDaw = this.followsDawState.asReadonly();
+  /** Whether DAWlogue starts when the user logs in; null where the system doesn't offer it. */
+  readonly startsAtLogin = this.startsAtLoginState.asReadonly();
   readonly expandedSaveGroups = this.expandedSaveGroupsState.asReadonly();
   /** While a project opens: what to show instead of the welcome screen or the old project. */
   readonly loadingMessage = this.loadingMessageState.asReadonly();
@@ -71,6 +74,10 @@ export class ProjectStore {
 
   setFollowsDaw(followsDaw: boolean): void {
     this.followsDawState.set(followsDaw);
+  }
+
+  setStartsAtLogin(startsAtLogin: boolean | null): void {
+    this.startsAtLoginState.set(startsAtLogin);
   }
 
   /** Show a run of saves one by one, or as one row again. */

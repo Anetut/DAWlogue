@@ -7,6 +7,8 @@ export interface ProjectTexts {
   keepingEverySave(dawShortName: string): string;
   notKeepingSaves(dawShortName: string): string;
   followingDaw(dawShortName: string): string;
+  startingAtLogin: string;
+  notStartingAtLogin: string;
   notFollowingDaw(dawShortName: string): string;
   followedDaw(dawShortName: string, projectName: string): string; // switched by itself
   // The project switcher.

@@ -45,4 +45,9 @@ export class AppBackendService {
   setFollowDaw(followsDaw: boolean): Promise<PreferencesPayload> {
     return this.python.call((api) => api.set_follow_daw(followsDaw));
   }
+
+  /** Start DAWlogue, minimized, when the user logs in to the computer, or not. */
+  setStartAtLogin(startsAtLogin: boolean): Promise<PreferencesPayload> {
+    return this.python.call((api) => api.set_start_at_login(startsAtLogin));
+  }
 }

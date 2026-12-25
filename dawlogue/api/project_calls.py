@@ -79,6 +79,14 @@ class ProjectCalls(FrontendApiBase):
         return self._preferences()
 
     @exclusive_frontend_call
+    def set_start_at_login(self, starts_at_login: bool) -> PreferencesPayload:
+        """Start DAWlogue, minimized, when the user logs in to the computer, or not."""
+        if self._login_start is None or not self._login_start.is_available:
+            raise DawlogueError(texts().app.login_start_unavailable)
+        self._login_start.set_enabled(starts_at_login)
+        return self._preferences()
+
+    @exclusive_frontend_call
     def find_project_opened_in_daw(self) -> OpenedProjectPayload | None:
         """The project whose set the DAW just opened, when following is on and it is not the one
         open here. Called every few seconds by the desktop's background thread, not the window."""
@@ -182,6 +190,11 @@ class ProjectCalls(FrontendApiBase):
         return {
             "keepsEverySave": self._session.keeps_every_save(),
             "followsDaw": self._session.follows_daw(),
+            "startsAtLogin": (
+                self._login_start.is_enabled()
+                if self._login_start is not None and self._login_start.is_available
+                else None
+            ),
         }
 
     def _start_watching(self, repository: ProjectRepository) -> None:

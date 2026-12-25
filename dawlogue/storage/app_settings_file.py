@@ -15,6 +15,7 @@ _REOPEN_LAST_PROJECT_KEY = "reopen_last_project"  # false after the user closed 
 _DETAILS_PANEL_COLLAPSED_KEY = "details_panel_collapsed"
 _KEEP_EVERY_SAVE_KEY = "keep_every_save"  # on unless the user turned it off
 _FOLLOW_DAW_KEY = "follow_daw"  # on unless the user turned it off
+_BACKGROUND_NOTICE_SHOWN_KEY = "background_notice_shown"  # "still running in the tray", once
 
 
 def default_app_settings_path() -> Path:
@@ -79,6 +80,12 @@ class AppSettingsFile:
 
     def remember_follow_daw(self, follows_daw: bool) -> None:
         self._update({_FOLLOW_DAW_KEY: follows_daw})
+
+    def has_shown_background_notice(self) -> bool:
+        return self._load().get(_BACKGROUND_NOTICE_SHOWN_KEY) is True
+
+    def remember_background_notice_shown(self) -> None:
+        self._update({_BACKGROUND_NOTICE_SHOWN_KEY: True})
 
     def _recent_folders_except(self, folder: Path) -> list[Path]:
         return [f for f in self.load_recent_project_folders() if not _is_same_folder(f, folder)]

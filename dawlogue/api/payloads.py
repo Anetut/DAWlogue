@@ -22,6 +22,7 @@ class LayoutPayload(TypedDict):
 class PreferencesPayload(TypedDict):
     keepsEverySave: bool  # a save is kept each time the set is saved in the DAW
     followsDaw: bool  # the window follows the project open in the DAW
+    startsAtLogin: bool | None  # DAWlogue starts when the user logs in; None: not offered here
 
 
 class OpenedProjectPayload(TypedDict):

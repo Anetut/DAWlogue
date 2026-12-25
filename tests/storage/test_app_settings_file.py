@@ -80,3 +80,10 @@ def test_every_save_is_kept_until_turned_off(tmp_path: Path) -> None:
     assert settings.keeps_every_save()
     settings.remember_keep_every_save(False)
     assert not AppSettingsFile(tmp_path / "settings.json").keeps_every_save()
+
+
+def test_the_still_running_notice_is_remembered_once_shown(tmp_path: Path) -> None:
+    settings = AppSettingsFile(tmp_path / "settings.json")
+    assert not settings.has_shown_background_notice()
+    settings.remember_background_notice_shown()
+    assert AppSettingsFile(tmp_path / "settings.json").has_shown_background_notice()

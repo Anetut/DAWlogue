@@ -71,3 +71,17 @@ class SystemShell(Protocol):
         """Open a web address in the browser, or a mailto link in the email program; False when
         nothing could open it."""
         ...
+
+
+class LoginStart(Protocol):
+    """Starting DAWlogue, minimized, when the user logs in to the computer."""
+
+    @property
+    def is_available(self) -> bool:
+        """False on a system where DAWlogue doesn't know how: the option is then not offered."""
+        ...
+
+    def is_enabled(self) -> bool: ...
+
+    def set_enabled(self, enabled: bool) -> None:
+        """DawlogueError when the system refused the change."""

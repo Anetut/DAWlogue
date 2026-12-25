@@ -14,6 +14,9 @@ export const PROJECT_TEXTS_EN: ProjectTexts = {
   notKeepingSaves: (dawShortName) =>
     `Saves in ${dawShortName} are no longer kept by themselves. Save versions with “Save ` +
     "snapshot”.",
+  startingAtLogin:
+    "DAWlogue now starts by itself, quietly, when you log in, so every save is kept from the start.",
+  notStartingAtLogin: "DAWlogue no longer starts by itself when you log in.",
   followingDaw: (dawShortName) =>
     `When you open another song in ${dawShortName}, DAWlogue switches to it.`,
   notFollowingDaw: (dawShortName) =>

@@ -107,6 +107,13 @@ class AppSession:
     def set_follow_daw(self, follows_daw: bool) -> None:
         self._settings_file.remember_follow_daw(follows_daw)
 
+    def has_shown_background_notice(self) -> bool:
+        """Whether the user was told, once, that closing the window keeps DAWlogue running."""
+        return self._settings_file.has_shown_background_notice()
+
+    def remember_background_notice_shown(self) -> None:
+        self._settings_file.remember_background_notice_shown()
+
     def _release_lock(self) -> None:
         if self._lock:
             self._lock.release()

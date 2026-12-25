@@ -57,3 +57,27 @@ def test_module_only_imports_from_lower_layers(layer: str, module_path: Path) ->
 
 def test_entry_point_imports() -> None:
     importlib.import_module("dawlogue.__main__")
+
+
+TRAY_FOLDER = PACKAGE_ROOT / "desktop" / "tray"
+
+
+@pytest.mark.parametrize(
+    "module_path", sorted(TRAY_FOLDER.glob("*.py")), ids=lambda path: path.name
+)
+def test_the_tray_imports_nothing_else_of_dawlogue(module_path: Path) -> None:
+    """So it can become a package of its own (desktop/tray/__init__.py)."""
+    tree = ast.parse(module_path.read_text(encoding="utf-8"))
+    imported = [node.module or "" for node in ast.walk(tree) if isinstance(node, ast.ImportFrom)]
+    imported += [
+        alias.name
+        for node in ast.walk(tree)
+        if isinstance(node, ast.Import)
+        for alias in node.names
+    ]
+    outside = [
+        name
+        for name in imported
+        if name.startswith("dawlogue") and not name.startswith("dawlogue.desktop.tray")
+    ]
+    assert not outside, f"imports other DAWlogue modules: {outside}"

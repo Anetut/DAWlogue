@@ -10,3 +10,15 @@ class AppTexts:
     recycle_bin_unavailable = "Moving files to the Recycle Bin is not available in this setup."
     history_removal_unavailable = "Deleting a project's history is not available in this setup."
     problem_reports_unavailable = "Problem reports are not available in this setup."
+
+    login_start_unavailable = "Starting DAWlogue when you log in is not available on this system."
+
+    def cannot_change_login_start(self, error: object) -> str:
+        return f"Could not change whether DAWlogue starts when you log in: {error}"
+
+    tray_open = "Open DAWlogue"
+    tray_quit = "Quit DAWlogue"
+    still_running_title = "DAWlogue is still running"
+    still_running_message = (
+        "It keeps a save each time you save your set. Open it, or quit it, from this icon."
+    )

@@ -37,6 +37,7 @@ export class ProjectActions {
         const preferences = await this.appBackend.getPreferences();
         this.store.setKeepsEverySave(preferences.keepsEverySave);
         this.store.setFollowsDaw(preferences.followsDaw);
+        this.store.setStartsAtLogin(preferences.startsAtLogin);
         const recentProjects = await this.projectBackend.getRecentProjects();
         this.store.setRecentProjects(recentProjects);
         const lastProject = recentProjects[0];
@@ -114,6 +115,19 @@ export class ProjectActions {
         preferences.followsDaw
           ? texts.project.followingDaw(daw)
           : texts.project.notFollowingDaw(daw),
+        "info",
+      );
+    });
+  }
+
+  /** Start DAWlogue, minimized, when the user logs in to the computer, or not. */
+  async toggleStartAtLogin(): Promise<void> {
+    await this.run(Texts.current.activity.changingSetting, async () => {
+      const preferences = await this.appBackend.setStartAtLogin(!this.store.startsAtLogin());
+      this.store.setStartsAtLogin(preferences.startsAtLogin);
+      const texts = Texts.current.project;
+      this.toasts.show(
+        preferences.startsAtLogin ? texts.startingAtLogin : texts.notStartingAtLogin,
         "info",
       );
     });

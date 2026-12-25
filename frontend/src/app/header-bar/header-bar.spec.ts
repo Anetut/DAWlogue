@@ -325,6 +325,31 @@ describe("HeaderBar", () => {
     expect(deleted).toHaveBeenCalledOnce();
   });
 
+  it("offers starting at login only where the system allows it", async () => {
+    const fixture = TestBed.createComponent(HeaderBar);
+    fixture.componentRef.setInput("project", TestPayloads.project());
+    const toggled = vi.fn();
+    fixture.componentInstance.toggleStartAtLogin.subscribe(toggled);
+    const header = fixture.nativeElement as HTMLElement;
+    const loginItem = async (): Promise<HTMLElement | undefined> => {
+      await fixture.whenStable();
+      header.querySelector<HTMLElement>(".project-menu .trigger")?.click();
+      await fixture.whenStable();
+      const items = [...header.querySelectorAll<HTMLElement>(".project-menu .menu-item")];
+      const item = items.find((menuItem) => menuItem.textContent.includes("when you log in"));
+      header.querySelector<HTMLElement>(".project-menu .trigger")?.click(); // close again
+      return item;
+    };
+    expect(await loginItem()).toBeUndefined(); // null: not offered here
+    fixture.componentRef.setInput("startsAtLogin", false);
+    const item = await loginItem();
+    expect(item?.querySelector(".menu-item-label")?.textContent).toBe(
+      "Start DAWlogue when you log in",
+    );
+    item?.click();
+    expect(toggled).toHaveBeenCalledOnce();
+  });
+
   it("opens delete mode with every save ticked from Project › Delete saves…", async () => {
     const fixture = TestBed.createComponent(HeaderBar);
     fixture.componentRef.setInput("project", TestPayloads.project());

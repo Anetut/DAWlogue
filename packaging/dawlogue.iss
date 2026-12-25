@@ -44,8 +44,12 @@ Source: "{#AppFolder}\*"; DestDir: "{app}"; Flags: recursesubdirs ignoreversion
 Source: "{#WebView2Installer}"; DestDir: "{tmp}"; Flags: deleteafterinstall; Check: NeedsWebView2
 
 [Icons]
-Name: "{autoprograms}\DAWlogue"; Filename: "{app}\DAWlogue.exe"
-Name: "{autodesktop}\DAWlogue"; Filename: "{app}\DAWlogue.exe"; Tasks: desktopicon
+; The same app id the app gives its window (dawlogue/desktop/window_icon.py): through it Windows
+; finds the name "DAWlogue" for the tray's notices and its settings, and a pinned shortcut and the
+; running window share one taskbar button.
+Name: "{autoprograms}\DAWlogue"; Filename: "{app}\DAWlogue.exe"; AppUserModelID: "DAWlogue.App"
+Name: "{autodesktop}\DAWlogue"; Filename: "{app}\DAWlogue.exe"; Tasks: desktopicon; \
+  AppUserModelID: "DAWlogue.App"
 
 [Run]
 ; The app's window needs Microsoft Edge WebView2. Windows 11 always has it; some Windows 10
