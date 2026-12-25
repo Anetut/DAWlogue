@@ -114,6 +114,27 @@
 }
 
 // On a save: a gentle nudge, and the link, to make the moment a version.
+.live-backup-note {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--spacing-small);
+  margin: 0 0 var(--spacing-small);
+  padding: var(--spacing-small) var(--spacing-medium);
+  border-radius: var(--radius-medium);
+  background: color-mix(in srgb, var(--color-accent-secondary) 8%, transparent);
+  color: var(--color-text-muted);
+  font-size: var(--font-size-small);
+  line-height: 1.4;
+
+  app-icon {
+    flex-shrink: 0;
+    width: 14px;
+    height: 14px;
+    margin-top: 2px;
+    color: var(--color-accent-secondary);
+  }
+}
+
 .name-save-hint {
   display: flex;
   align-items: center;

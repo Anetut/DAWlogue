@@ -9,6 +9,7 @@
 | Feature | What it means for you |
 |---|---|
 | **Keeps every save** | Save in Live as usual; each save appears in the history a few seconds later. |
+| **Starts with your song's past** | The first time you open a project, the older sets Live kept in its Backup folder become the start of its history. |
 | **Names versions** | Click **Save snapshot** to turn a moment into v1.0, v1.1… with a note. |
 | **Says what changed** | Tempo, tracks, devices, notes, mixer, automation, samples: in words, for every save and version. |
 | **Goes back safely** | Restore any version; what you had is kept first, so nothing is lost. A new idea after going back becomes its own branch. |

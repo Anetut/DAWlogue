@@ -45,6 +45,14 @@ To switch projects, click the project name at the top left. It lists the open pr
 
 A project's history lives in a hidden `.dawlogue` folder inside the project folder. Move or copy the project folder, and its history goes with it.
 
+### Your song's past, from Live's backups
+
+Each time you save, Live keeps the set you saved over in the project's `Backup` folder, up to ten per set. On the first open, DAWlogue turns them into saves, oldest first and dated when Live wrote them, before the Starting point. So the history doesn't start empty: you can see how the song got here, restore an earlier state, or name one as a version. Sets you later saved under another name (Save As) come along too, so the history can start with your first sketch.
+
+![Saves from Live's Backup folder under the Starting point, one selected, with a note on what it holds](images/live-backups.png)
+
+They are tagged **Live backup**. Live's backups keep only the set, so in these saves the samples and other files are as they were on the first open. A backup saved again with nothing changed, or one that can't be read, is left out. It happens once, on the first open: Live's backups after that are not needed, since DAWlogue keeps every save itself.
+
 ## 2. Every save is kept
 
 While DAWlogue runs, each time you save your set in Live it keeps that save by itself, a few seconds later. It also works while DAWlogue is minimized, behind Live, or closed to the tray (see [Running in the background](#running-in-the-background)).

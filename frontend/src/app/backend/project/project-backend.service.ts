@@ -1,6 +1,7 @@
 import { Injectable, inject } from "@angular/core";
 
 import { PythonBridge } from "../python-bridge";
+import type { NewProjectPayload } from "./models/new-project-payload";
 import type { ExternalSamplePayload } from "./models/external-sample-payload";
 import type { ProjectPayload } from "./models/project-payload";
 import type { RecentProjectPayload } from "./models/recent-project-payload";
@@ -23,8 +24,8 @@ export class ProjectBackendService {
   }
 
   /** Bytes opening the folder copies into a new history; null when it has a history. */
-  getNewProjectSize(folder: string): Promise<number | null> {
-    return this.python.call((api) => api.get_new_project_size(folder));
+  getNewProject(folder: string): Promise<NewProjectPayload | null> {
+    return this.python.call((api) => api.get_new_project(folder));
   }
 
   /** The folder picked in the folder dialog, or null when cancelled; opening it is separate. */

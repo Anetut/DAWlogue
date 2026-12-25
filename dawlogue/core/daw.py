@@ -10,6 +10,7 @@ from collections.abc import Hashable, Mapping
 from pathlib import Path
 from typing import Protocol
 
+from dawlogue.core.models.backup_set import BackupSet
 from dawlogue.core.models.project_summary import ProjectSummary
 
 
@@ -50,6 +51,11 @@ class DawFormat(Hashable, Protocol):
 
     def read_set_summary(self, set_path: Path) -> ProjectSummary:
         """The musical facts of a set on disk. Raises InvalidSetError when it can't be read."""
+        ...
+
+    def find_backup_sets(self, project_folder: Path) -> list[BackupSet]:
+        """Older copies of the project's sets the program kept by itself, oldest first; empty
+        when it keeps none. A history's first open turns them into saves (backup_import.py)."""
         ...
 
     def is_running_in(self, process_list: str, platform: str) -> bool:

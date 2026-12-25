@@ -207,3 +207,52 @@ describe("HistoryTree", () => {
     expect(dots()[0]?.classList.contains("node-group--highlighted")).toBe(false);
   });
 });
+
+describe("HistoryTree, Live's backups", () => {
+  it("tags a save made from Live's Backup folder", async () => {
+    const backup = TestPayloads.snapshot({
+      id: "b1",
+      label: "",
+      kind: "save",
+      row: 1,
+      isTip: false,
+      importedFrom: "Song [2025-12-01 101010].als",
+    });
+    const start = TestPayloads.snapshot({
+      id: "s1",
+      label: "",
+      kind: "starting_point",
+      parentId: "b1",
+    });
+    const { page } = await renderTree(TestPayloads.project({ snapshots: [start, backup] }));
+    const tag = page.querySelector(".live-backup");
+    expect(tag?.textContent.trim()).toBe("Live backup");
+    expect(tag?.getAttribute("title")).toBe("Song [2025-12-01 101010].als");
+  });
+
+  it("tags a folded run of saves that all came from Live's Backup folder", async () => {
+    const backup = (id: string, row: number, parentId: string | null) =>
+      TestPayloads.snapshot({
+        id,
+        label: "",
+        kind: "save",
+        row,
+        parentId,
+        isTip: false,
+        importedFrom: `Song [${id}].als`,
+      });
+    const start = TestPayloads.snapshot({ id: "s1", label: "", kind: "starting_point" });
+    const project = TestPayloads.project({
+      snapshots: [
+        { ...start, parentId: "b3" },
+        backup("b3", 1, "b2"),
+        backup("b2", 2, "b1"),
+        backup("b1", 3, null),
+      ],
+    });
+    const { page } = await renderTree(project);
+    expect(page.querySelector(".row--save-group .live-backup")?.textContent.trim()).toBe(
+      "Live backup",
+    );
+  });
+});

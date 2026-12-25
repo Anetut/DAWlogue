@@ -52,14 +52,14 @@ What the app must do. Each flow below says which ones it checks.
 
 ### 1. Open a project (R1)
 
-1. Click **Open project…** and pick the project folder.
+1. Click **Open project…** and pick a project folder whose `Backup` folder holds older sets (any project you saved in Live a few times).
 2. Close and restart the app.
 3. Open a second project from the project name at the top left › **Open project folder…**, then switch back through the list. Click **×** next to one.
 4. **Project › Close project**, then restart the app.
 5. Fold the details panel with the arrow at its edge, restart, open it again.
 6. **? › How to use DAWlogue**: scroll to the end, close with **Close** and with Esc. The same with **? › License and privacy**.
 
-Expect: a **Starting point** appears at the bottom of the tree; after the restart the same project opens; **×** only takes it off the list. After closing, the app starts on the welcome screen. The panel stays folded after the restart. The guide shows the same text and pictures as docs/USER_GUIDE.md, with its tables; diagrams are left out.
+Expect: while opening, the window says how many older saves it reads from Live's Backup folder; they appear under the **Starting point** as a run of saves tagged **Live backup**, oldest at the bottom, with Live's dates, and each one's details say only its set comes from then; restoring one brings its set back; after the restart the same project opens; **×** only takes it off the list. After closing, the app starts on the welcome screen. The panel stays folded after the restart. The guide shows the same text and pictures as docs/USER_GUIDE.md, with its tables; diagrams are left out.
 
 ### 2. Saves are kept by themselves (R3, R5, R15)
 

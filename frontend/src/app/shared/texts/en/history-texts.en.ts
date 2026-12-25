@@ -8,4 +8,9 @@ export const HISTORY_TEXTS_EN: HistoryTexts = {
   kindNoun: { version: "version", automatic: "version", save: "save", starting_point: "version" },
   saveCount: (count) => TextUtils.plural(count, { one: "# save", other: "# saves" }),
   timeRange: (from, to) => `${from} – ${to}`,
+  liveBackupTag: "Live backup",
+  liveBackupHint: (fileName, dawShortName) =>
+    `Made from ${dawShortName}'s Backup folder (${fileName}) when DAWlogue first opened the ` +
+    "project. Only the set comes from then: samples and other files are as they were at that " +
+    "first open.",
 };

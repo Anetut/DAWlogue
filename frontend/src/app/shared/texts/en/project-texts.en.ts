@@ -4,10 +4,22 @@ import { TextUtils } from "../utils/text.utils";
 export const PROJECT_TEXTS_EN: ProjectTexts = {
   opening: (projectName) => `Opening ${projectName}…`,
   projectFallbackName: "project",
-  settingUpHistory: (projectName, size) =>
-    `Setting up the history of ${projectName} · copying ${size}…`,
-  historyStarted: (size, dawShortName, keepsEverySave) =>
-    `History started with the project as it is now (${size}).` +
+  settingUpHistory: (projectName, size, backupCount) =>
+    `Setting up the history of ${projectName} · copying ${size}` +
+    (backupCount > 0
+      ? TextUtils.plural(backupCount, {
+          one: " and reading # older save from Live's Backup folder…",
+          other: " and reading # older saves from Live's Backup folder…",
+        })
+      : "…"),
+  historyStarted: (size, dawShortName, keepsEverySave, importedCount) =>
+    `History started with the project as it is now (${size})` +
+    (importedCount > 0
+      ? TextUtils.plural(importedCount, {
+          one: `, after # older save from ${dawShortName}'s Backup folder.`,
+          other: `, after # older saves from ${dawShortName}'s Backup folder.`,
+        })
+      : ".") +
     (keepsEverySave ? ` Every save in ${dawShortName} is kept from here on.` : ""),
   followedDaw: (dawShortName, projectName) =>
     `${dawShortName} opened ${projectName}: DAWlogue is on it now.`,

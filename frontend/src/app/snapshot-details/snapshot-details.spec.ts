@@ -233,3 +233,24 @@ describe("SnapshotDetails", () => {
     expect(page.querySelector(".delete-hint")?.textContent).toContain("can't be deleted");
   });
 });
+
+describe("SnapshotDetails, Live's backups", () => {
+  it("says a save came from Live's Backup folder, and what that means", async () => {
+    const backup = TestPayloads.snapshot({
+      id: "b1",
+      label: "",
+      kind: "save",
+      importedFrom: "Song [2025-12-01 101010].als",
+    });
+    const fixture = TestBed.createComponent(SnapshotDetails);
+    fixture.componentRef.setInput("project", TestPayloads.project({ snapshots: [backup] }));
+    fixture.componentRef.setInput("snapshot", backup);
+    await fixture.whenStable();
+    const details = fixture.nativeElement as HTMLElement;
+    expect(details.querySelector(".live-backup")?.textContent.trim()).toBe("Live backup");
+    expect(details.querySelector(".kept-save")).toBeNull();
+    expect(details.querySelector(".live-backup-note")?.textContent).toContain(
+      "Only the set comes from then",
+    );
+  });
+});

@@ -6,7 +6,7 @@ from dawlogue.core.models.snapshot_kind import SnapshotKind
 from dawlogue.services.project.project_repository import ProjectRepository
 from dawlogue.services.restore_service import restore_as_named_copy
 from dawlogue.services.snapshot_service import create_snapshot, suggest_next_label
-from dawlogue.services.starting_point import size_of_new_project, start_history
+from dawlogue.services.starting_point import describe_new_project, start_history
 from dawlogue.services.update_version_service import why_head_cannot_be_updated
 from tests.builders.projects import SongProject
 
@@ -57,14 +57,16 @@ def test_a_project_still_opens_when_the_starting_point_cannot_be_stored(
     assert repository.history_graph().is_empty
 
 
-def test_the_size_of_a_new_project_is_what_its_history_will_copy(
+def test_a_new_project_says_what_its_history_will_copy(
     song_project: SongProject, tmp_path: Path
 ) -> None:
     expected = len(b"kick") + len(song_project.read_file("Song.als"))  # no backups, no .asd
-    assert size_of_new_project(song_project.folder) == expected
-    assert size_of_new_project(tmp_path / "not a project") is None
+    new_project = describe_new_project(song_project.folder)
+    assert new_project is not None
+    assert (new_project.size_bytes, new_project.backup_count) == (expected, 0)
+    assert describe_new_project(tmp_path / "not a project") is None
     ProjectRepository.open(song_project.folder)  # creates the history folder
-    assert size_of_new_project(song_project.folder) is None
+    assert describe_new_project(song_project.folder) is None
 
 
 def test_the_starting_point_is_never_updated(repository: ProjectRepository) -> None:

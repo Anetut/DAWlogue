@@ -10,7 +10,7 @@ import { DawFollowService } from "./daw-follow.service";
 describe("DawFollowService", () => {
   const beat = TestPayloads.project({ name: "Beat Project", folder: "D:/Music/Beat Project" });
   const backend = {
-    getNewProjectSize: vi.fn(),
+    getNewProject: vi.fn(),
     openRecentProject: vi.fn(),
     getRecentProjects: vi.fn(),
   };
@@ -33,7 +33,7 @@ describe("DawFollowService", () => {
 
   beforeEach(() => {
     vi.resetAllMocks();
-    backend.getNewProjectSize.mockResolvedValue(null);
+    backend.getNewProject.mockResolvedValue(null);
     backend.openRecentProject.mockResolvedValue(beat);
     backend.getRecentProjects.mockResolvedValue([]);
     TestBed.configureTestingModule({ providers: TestBackends.provide(backend) });

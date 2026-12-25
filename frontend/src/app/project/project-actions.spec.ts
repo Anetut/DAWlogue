@@ -13,7 +13,7 @@ function createBackendMock() {
     getAppInfo: vi.fn(),
     getLayout: vi.fn().mockResolvedValue({ isDetailsPanelCollapsed: false }),
     getPreferences: vi.fn().mockResolvedValue({ keepsEverySave: true }),
-    getNewProjectSize: vi.fn().mockResolvedValue(null),
+    getNewProject: vi.fn().mockResolvedValue(null),
     setDetailsPanelCollapsed: vi.fn().mockResolvedValue(undefined),
     closeProject: vi.fn(),
     reopenLastProject: vi.fn(),
@@ -156,7 +156,7 @@ describe("ProjectActions", () => {
 
   it("says that the first open sets up the history, and that it started", async () => {
     backend.chooseProjectFolder.mockResolvedValue("D:\\Music\\Beat Project");
-    backend.getNewProjectSize.mockResolvedValue(3 * 1024 * 1024);
+    backend.getNewProject.mockResolvedValue({ sizeBytes: 3 * 1024 * 1024, backupCount: 0 });
     const messagesWhileOpening: (string | null)[] = [];
     const start = TestPayloads.snapshot({ label: "Starting point", kind: "starting_point" });
     backend.openProject.mockImplementation(() => {
@@ -172,6 +172,31 @@ describe("ProjectActions", () => {
       "History started with the project as it is now (3.0 MB). Every save in Ableton is kept " +
         "from here on.",
     ]);
+  });
+
+  it("says it reads Live's backups on a first open, and how many became saves", async () => {
+    backend.chooseProjectFolder.mockResolvedValue("D:\\Music\\Beat Project");
+    backend.getNewProject.mockResolvedValue({ sizeBytes: 3 * 1024 * 1024, backupCount: 3 });
+    const messagesWhileOpening: (string | null)[] = [];
+    const imported = (id: string) =>
+      TestPayloads.snapshot({ id, label: "", kind: "save", importedFrom: `Beat [${id}].als` });
+    const start = TestPayloads.snapshot({ id: "start", label: "", kind: "starting_point" });
+    backend.openProject.mockImplementation(() => {
+      messagesWhileOpening.push(store.loadingMessage());
+      return Promise.resolve(
+        TestPayloads.project({ snapshots: [start, imported("b2"), imported("b1")] }),
+      );
+    });
+    backend.getRecentProjects.mockResolvedValue([]);
+    await actions.openProject();
+    expect(messagesWhileOpening).toEqual([
+      "Setting up the history of Beat Project · copying 3.0 MB and reading 3 older saves from " +
+        "Live's Backup folder…",
+    ]);
+    expect(shownToasts()[0]).toBe(
+      "History started with the project as it is now (3.0 MB), after 2 older saves from " +
+        "Ableton's Backup folder. Every save in Ableton is kept from here on.",
+    );
   });
 
   it("warns about versions that could not be read when a project opens", async () => {

@@ -36,6 +36,8 @@ export class SnapshotDetails {
   readonly deleteVersion = output<string>();
   readonly nameSave = output<string>(); // a save, to name as a version
 
+  protected readonly historyTexts = Texts.current.history;
+
   /** The version whose note is being edited; selecting another version ends the edit. */
   private readonly editingNoteOf = signal<string | null>(null);
   protected readonly isEditingNote = computed(

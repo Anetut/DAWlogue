@@ -11,6 +11,7 @@ from dawlogue.api.frontend_call import exclusive_frontend_call
 from dawlogue.api.payloads import (
     AppInfo,
     LayoutPayload,
+    NewProjectPayload,
     OpenedProjectPayload,
     PreferencesChanges,
     PreferencesPayload,
@@ -23,7 +24,7 @@ from dawlogue.constants import APP_NAME
 from dawlogue.errors import DawlogueError
 from dawlogue.services.daw_sets import existing_set_path, working_set_path
 from dawlogue.services.project.project_repository import ProjectRepository
-from dawlogue.services.starting_point import size_of_new_project, start_history
+from dawlogue.services.starting_point import describe_new_project, start_history
 from dawlogue.services.working_status import get_working_status
 from dawlogue.texts import texts
 
@@ -115,9 +116,13 @@ class ProjectCalls(FrontendApiBase):
         return self._project_payload()
 
     @exclusive_frontend_call
-    def get_new_project_size(self, folder: str) -> int | None:
-        """Bytes opening the folder copies into a new history; None when it has one already."""
-        return size_of_new_project(Path(folder))
+    def get_new_project(self, folder: str) -> NewProjectPayload | None:
+        """What opening the folder starts a new history with (the size it copies, the DAW's older
+        copies of its sets that become saves); None when it has a history already."""
+        new_project = describe_new_project(Path(folder))
+        if new_project is None:
+            return None
+        return {"sizeBytes": new_project.size_bytes, "backupCount": new_project.backup_count}
 
     @exclusive_frontend_call
     def choose_project_folder(self) -> str | None:

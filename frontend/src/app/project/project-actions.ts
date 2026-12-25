@@ -4,6 +4,7 @@ import { DawService } from "../daw/daw.service";
 import { AppBackendService } from "../backend/app/app-backend.service";
 import { ProjectBackendService } from "../backend/project/project-backend.service";
 import { HistoryBackendService } from "../backend/history/history-backend.service";
+import type { NewProjectPayload } from "../backend/project/models/new-project-payload";
 import type { ProjectPayload } from "../backend/project/models/project-payload";
 import { ToastService } from "../shared/toasts/toast.service";
 import type { NoteEdit } from "../snapshot-details/models/note-edit";
@@ -39,9 +40,9 @@ export class ProjectActions {
         this.store.setRecentProjects(recentProjects);
         const lastProject = recentProjects[0];
         if (!lastProject?.isAvailable) return; // nothing to reopen: the welcome screen
-        const newSize = await this.announceOpening(lastProject.folder, lastProject.name);
+        const newProject = await this.announceOpening(lastProject.folder, lastProject.name);
         const project = await this.projectBackend.reopenLastProject(); // null when it was closed
-        if (project) this.showOpenedProject(project, newSize);
+        if (project) this.showOpenedProject(project, newProject);
         this.store.setRecentProjects(await this.projectBackend.getRecentProjects());
       });
     } finally {
@@ -56,8 +57,8 @@ export class ProjectActions {
       await this.run(Texts.current.activity.gettingReady, async () => {
         const folder = await this.projectBackend.chooseProjectFolder();
         if (!folder) return; // the folder choice was cancelled
-        const newSize = await this.announceOpening(folder, FormatUtils.folderName(folder));
-        this.showOpenedProject(await this.projectBackend.openProject(folder), newSize);
+        const newProject = await this.announceOpening(folder, FormatUtils.folderName(folder));
+        this.showOpenedProject(await this.projectBackend.openProject(folder), newProject);
         this.store.setRecentProjects(await this.projectBackend.getRecentProjects());
       });
     } finally {
@@ -120,8 +121,8 @@ export class ProjectActions {
         Texts.current.activity.openingProject(name ?? Texts.current.project.projectFallbackName),
         async () => {
           const projectName = name ?? Texts.current.project.projectFallbackName;
-          const newSize = await this.announceOpening(folder, projectName);
-          this.showOpenedProject(await this.projectBackend.openRecentProject(folder), newSize);
+          const newProject = await this.announceOpening(folder, projectName);
+          this.showOpenedProject(await this.projectBackend.openRecentProject(folder), newProject);
           this.store.setRecentProjects(await this.projectBackend.getRecentProjects());
         },
       );
@@ -250,29 +251,35 @@ export class ProjectActions {
   }
 
   /**
-   * "Opening Song…", or, the first time, that opening sets up the history and copies the project:
-   * that can take a while for a big one. The size copied, or null for a project with a history.
+   * "Opening Song…", or, the first time, that opening sets up the history, copies the project and
+   * reads Live's backups: that can take a while for a big one. Null for a project with a history.
    */
-  private async announceOpening(folder: string, name: string): Promise<number | null> {
+  private async announceOpening(folder: string, name: string): Promise<NewProjectPayload | null> {
     const texts = Texts.current.project;
     this.store.setLoadingMessage(texts.opening(name));
-    const newSize = await this.projectBackend.getNewProjectSize(folder).catch(() => null);
-    if (newSize !== null) {
-      this.store.setLoadingMessage(texts.settingUpHistory(name, FormatUtils.formatBytes(newSize)));
+    const newProject = await this.projectBackend.getNewProject(folder).catch(() => null);
+    if (newProject !== null) {
+      const size = FormatUtils.formatBytes(newProject.sizeBytes);
+      this.store.setLoadingMessage(texts.settingUpHistory(name, size, newProject.backupCount));
     }
-    return newSize;
+    return newProject;
   }
 
   /** Show a project that was just opened, and say if some of its versions could not be read. */
-  private showOpenedProject(project: ProjectPayload, newSize: number | null = null): void {
+  private showOpenedProject(
+    project: ProjectPayload,
+    newProject: NewProjectPayload | null = null,
+  ): void {
     this.store.setProject(project);
     const isNewHistory =
-      newSize !== null && project.snapshots.some((snapshot) => snapshot.kind === "starting_point");
+      newProject !== null &&
+      project.snapshots.some((snapshot) => snapshot.kind === "starting_point");
     if (isNewHistory) {
       const daw = project.daw.shortName;
-      const size = FormatUtils.formatBytes(newSize);
+      const size = FormatUtils.formatBytes(newProject.sizeBytes);
+      const imported = project.snapshots.filter((snapshot) => snapshot.importedFrom).length;
       this.toasts.show(
-        Texts.current.project.historyStarted(size, daw, this.store.keepsEverySave()),
+        Texts.current.project.historyStarted(size, daw, this.store.keepsEverySave(), imported),
         "success",
       );
     }

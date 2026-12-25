@@ -1185,16 +1185,17 @@ def test_moves_unused_audio_to_the_recycle_bin(
 def test_opening_a_project_for_the_first_time_starts_its_history(
     api: FrontendApi, song_project: SongProject
 ) -> None:
-    assert api.get_new_project_size(str(song_project.folder)) == len(b"kick") + len(
-        song_project.read_file("Song.als")
-    )
+    assert api.get_new_project(str(song_project.folder)) == {
+        "sizeBytes": len(b"kick") + len(song_project.read_file("Song.als")),
+        "backupCount": 0,
+    }
     project = api.open_project(str(song_project.folder))
     [start] = project["snapshots"]
     # Named and described by its kind, in the window's language: nothing stored in words.
     assert (start["label"], start["note"], start["kind"]) == ("", "", "starting_point")
     assert project["status"]["headSnapshotId"] == start["id"]
     assert api.prepare_snapshot()["suggestedLabel"] == "v1.0"
-    assert api.get_new_project_size(str(song_project.folder)) is None  # it has a history now
+    assert api.get_new_project(str(song_project.folder)) is None  # it has a history now
 
 
 def test_opening_a_project_again_adds_no_second_starting_point(

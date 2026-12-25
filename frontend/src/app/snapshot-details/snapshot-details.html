@@ -48,7 +48,13 @@
             >starting point</span
           >
         }
-        @if (snapshot.kind === "save") {
+        @if (snapshot.importedFrom; as fileName) {
+          <span
+            class="tag tag--muted live-backup"
+            [title]="historyTexts.liveBackupHint(fileName, project().daw.shortName)"
+            ><app-icon name="history" />{{ historyTexts.liveBackupTag }}</span
+          >
+        } @else if (snapshot.kind === "save") {
           <span
             class="tag tag--muted kept-save"
             [title]="'Kept by itself when you saved the set in ' + project().daw.shortName"
@@ -118,6 +124,12 @@
     </div>
   </div>
 
+  @if (snapshot.importedFrom; as fileName) {
+    <p class="live-backup-note">
+      <app-icon name="history" />
+      {{ historyTexts.liveBackupHint(fileName, project().daw.shortName) }}
+    </p>
+  }
   @if (snapshot.kind === "save") {
     <p class="name-save-hint">
       <app-icon name="zap" />

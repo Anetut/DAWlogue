@@ -27,6 +27,7 @@ export class TestPayloads {
       missingFileCount: 0,
       updatedAt: null,
       canUndoUpdate: false,
+      importedFrom: null,
       changeSummary: [
         TestPayloads.changeGroup("song", "Song", ["First snapshot: 1 track, 120 BPM, 1 file"]),
       ],

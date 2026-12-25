@@ -271,4 +271,5 @@ def _serialize_snapshot(
             else None
         ),
         "totalSizeBytes": snapshot.manifest.total_size_bytes,
+        "importedFrom": snapshot.imported_from,
     }

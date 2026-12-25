@@ -15,6 +15,13 @@ class AppInfo(TypedDict):
     fileManagerName: str  # "Explorer", "Finder" or "file manager", for "Show in Explorer"
 
 
+class NewProjectPayload(TypedDict):
+    """What a project's first open starts its history with, shown while it does."""
+
+    sizeBytes: int  # copied into the new history
+    backupCount: int  # older copies of its sets the DAW kept, which become saves
+
+
 class LayoutPayload(TypedDict):
     isDetailsPanelCollapsed: bool
 
@@ -155,6 +162,7 @@ class SnapshotPayload(TypedDict):
     missingFileCount: int  # of those, the ones no longer in the project folder
     updatedAt: str | None  # ISO 8601, UTC: when "Update this version" last replaced its files
     canUndoUpdate: bool  # it was updated and nothing was saved from it since
+    importedFrom: str | None  # a save made from Live's Backup folder: the copy's file name
 
 
 class BranchPayload(TypedDict):

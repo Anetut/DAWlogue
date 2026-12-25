@@ -47,6 +47,7 @@ export class HistoryTree {
 
   protected readonly hitRadius = HistoryTreeLayout.HIT_RADIUS_PX;
   protected readonly cannotTickCurrent = Texts.current.cleanupDialog.cannotTickCurrent;
+  protected readonly historyTexts = Texts.current.history;
   protected readonly rows = computed(() =>
     HistoryRowsUtils.build(this.project(), this.expandedSaveGroups(), this.selectedSnapshotId()),
   );
@@ -136,6 +137,11 @@ export class HistoryTree {
 
   protected saveCount(group: SaveGroup): string {
     return Texts.current.history.saveCount(group.saves.length);
+  }
+
+  /** A run made only of saves from Live's Backup folder says so, folded too. */
+  protected isFromLiveBackups(group: SaveGroup): boolean {
+    return group.saves.every((save) => save.importedFrom !== null);
   }
 
   /** Plays without selecting: the click must not reach the card. */

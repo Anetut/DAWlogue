@@ -1,0 +1,5 @@
+/** What a first open starts the history with. Mirrors NewProjectPayload in payloads.py. */
+export interface NewProjectPayload {
+  sizeBytes: number; // copied into the new history
+  backupCount: number; // older copies of its sets the DAW kept, which become saves
+}

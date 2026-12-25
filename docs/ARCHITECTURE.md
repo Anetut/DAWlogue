@@ -250,6 +250,7 @@ DAWlogue/
 | **Atomic writes** | Every file is written to a temporary name and swapped in, so a crash never leaves half a record. |
 | **Never lose work** | Restoring over changes not in the history keeps them as a save first (an automatic version when keeping saves is off). |
 | **A history starts with the project as it is** | The **Starting point** gives every later change something to compare with, and the untouched project can always come back. |
+| **…after the song's past from the DAW's own backups** | On the first open, the older sets the DAW kept (`DawFormat.find_backup_sets`; for Live, `Backup/Song [2026-12-01 101010].als`, `daws/ableton/live_backups.py`) become saves first, oldest first, dated when the DAW wrote them (`services/backup_import.py`). Each is the project as it is then, with that set put back; `Snapshot.imported_from` names the copy. Copies saved again with nothing changed (`is_only_saved_again`, as for automatic saves) or unreadable are left out. |
 | **Saves are snapshots too**, of another kind | Restoring, copies, deleting and cleanup work on them unchanged. A version describes its changes against the version before it, not the last save (`HistoryGraph.compared_to`). |
 | **Every record carries its format version** | Older records are upgraded step by step (`storage/records/record_versions.py`); a history written by a newer app is refused, so an older app can't damage it. |
 | **Logic in Python, the page only displays** | The page never touches files; one lock in the API keeps two operations from changing the history at once. |

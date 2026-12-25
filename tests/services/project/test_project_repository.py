@@ -5,6 +5,7 @@ from pathlib import Path
 import pytest
 
 from dawlogue.constants import HISTORY_STORE_FOLDER_NAME
+from dawlogue.core.models.backup_set import BackupSet
 from dawlogue.core.models.project_summary import ProjectSummary
 from dawlogue.daws import registry
 from dawlogue.errors import HistoryStoreError, NotADawProjectError
@@ -29,6 +30,9 @@ class OtherDaw:
 
     def is_running_in(self, process_list: str, platform: str) -> bool:
         return False
+
+    def find_backup_sets(self, project_folder: Path) -> list[BackupSet]:
+        return []
 
     def opened_set_logs(
         self, platform: str, home: Path, environment: Mapping[str, str]

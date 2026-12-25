@@ -27,4 +27,5 @@ export interface SnapshotPayload {
   missingFileCount: number; // of those, the ones no longer in the project folder
   updatedAt: string | null; // ISO 8601: when "Update this version" last replaced its files
   canUndoUpdate: boolean; // it was updated and nothing was saved from it since
+  importedFrom: string | null; // a save made from Live's Backup folder: the copy's file name
 }

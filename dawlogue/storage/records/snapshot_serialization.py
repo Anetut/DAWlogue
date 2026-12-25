@@ -39,6 +39,7 @@ def snapshot_to_json(snapshot: Snapshot) -> JsonObject:
         "previous_content": (
             _content_to_json(snapshot.previous_content) if snapshot.previous_content else None
         ),
+        "imported_from": snapshot.imported_from,
         **_content_to_json(_content_of(snapshot)),
     }
 
@@ -46,8 +47,8 @@ def snapshot_to_json(snapshot: Snapshot) -> JsonObject:
 def snapshot_from_json(record: JsonObject) -> Snapshot:
     """Raises HistoryFromNewerAppError for a newer format, HistoryStoreError if damaged.
 
-    "updated_at", "previous_content" and "pending_files" came later than the other keys, so they
-    are optional.
+    "updated_at", "previous_content", "pending_files" and "imported_from" came later than the
+    other keys, so they are optional.
     """
     if not isinstance(record, dict):
         raise HistoryStoreError(texts().history_format.snapshot_record_not_an_object)
@@ -70,6 +71,7 @@ def snapshot_from_json(record: JsonObject) -> Snapshot:
             manifest=content.manifest,
             updated_at=datetime.fromisoformat(updated_at) if updated_at else None,
             previous_content=_content_from_json(previous) if previous else None,
+            imported_from=data.get("imported_from"),
         )
     except (KeyError, TypeError, ValueError) as error:
         raise HistoryStoreError(texts().history_format.snapshot_record_damaged(error)) from error

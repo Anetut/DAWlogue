@@ -117,6 +117,9 @@
                 @if (group.sinceLabel) {
                   <span class="since">since {{ group.sinceLabel }}</span>
                 }
+                @if (isFromLiveBackups(group)) {
+                  <span class="tag tag--muted live-backup">{{ historyTexts.liveBackupTag }}</span>
+                }
                 @if (group.isHeadInside) {
                   <span class="tag tag--head">You are here</span>
                 }
@@ -159,6 +162,11 @@
                 }
                 @if (card.snapshot.kind === "automatic") {
                   <span class="tag tag--muted">auto</span>
+                }
+                @if (card.snapshot.importedFrom) {
+                  <span class="tag tag--muted live-backup" [title]="card.snapshot.importedFrom">{{
+                    historyTexts.liveBackupTag
+                  }}</span>
                 }
                 @if (card.snapshot.kind === "save") {
                   <span class="summary-text inline-summary">{{ card.summary }}</span>

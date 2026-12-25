@@ -1,3 +1,4 @@
+import type { NewProjectPayload } from "./models/new-project-payload";
 import type { ExternalSamplePayload } from "./models/external-sample-payload";
 import type { ProjectPayload } from "./models/project-payload";
 import type { RecentProjectPayload } from "./models/recent-project-payload";
@@ -10,7 +11,7 @@ import type { WorkingStatusPayload } from "./models/working-status-payload";
 export interface ProjectPythonApi {
   show_project_folder(): Promise<null>;
   reopen_last_project(): Promise<ProjectPayload | null>;
-  get_new_project_size(folder: string): Promise<number | null>;
+  get_new_project(folder: string): Promise<NewProjectPayload | null>;
   choose_project_folder(): Promise<string | null>;
   open_project(folder: string): Promise<ProjectPayload>;
   get_recent_projects(): Promise<RecentProjectPayload[]>;

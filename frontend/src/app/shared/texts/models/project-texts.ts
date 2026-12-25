@@ -2,8 +2,13 @@
 export interface ProjectTexts {
   opening(projectName: string): string; // "Opening Song…", while a project opens
   projectFallbackName: string; // when the name is not known yet
-  settingUpHistory(projectName: string, size: string): string; // the first open copies it all
-  historyStarted(size: string, dawShortName: string, keepsEverySave: boolean): string;
+  settingUpHistory(projectName: string, size: string, backupCount: number): string; // first open
+  historyStarted(
+    size: string,
+    dawShortName: string,
+    keepsEverySave: boolean,
+    importedCount: number,
+  ): string;
   followedDaw(dawShortName: string, projectName: string): string; // switched by itself
   // The project switcher.
   notFound(folder: string): string;

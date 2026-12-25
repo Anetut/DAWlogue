@@ -54,6 +54,10 @@ class Snapshot:
     kind: SnapshotKind = SnapshotKind.VERSION
     updated_at: datetime | None = None  # when "Update this version" last replaced the content
     previous_content: SnapshotContent | None = None
+    # A save made from an older copy the DAW kept by itself (Live's Backup folder), on the first
+    # open: the copy's file name. Only its set comes from then; the other files are as they were
+    # when it was imported.
+    imported_from: str | None = None
 
     @property
     def is_save(self) -> bool:

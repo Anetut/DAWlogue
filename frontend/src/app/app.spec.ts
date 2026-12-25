@@ -10,7 +10,7 @@ function provideBackend(project: ProjectPayload | null) {
     getAppInfo: () => Promise.resolve({ name: "DAWlogue", version: "1.0.0" }),
     getLayout: () => Promise.resolve({ isDetailsPanelCollapsed: false }),
     getPreferences: () => Promise.resolve({ keepsEverySave: true }),
-    getNewProjectSize: () => Promise.resolve(null),
+    getNewProject: () => Promise.resolve(null),
     setDetailsPanelCollapsed: () => Promise.resolve(),
     reopenLastProject: () => Promise.resolve(project),
     getRecentProjects: () =>
@@ -73,7 +73,7 @@ describe("App", () => {
         getAppInfo: () => Promise.resolve({ name: "DAWlogue", version: "1.0.0" }),
         getLayout: () => Promise.resolve({ isDetailsPanelCollapsed: false }),
         getPreferences: () => Promise.resolve({ keepsEverySave: true }),
-        getNewProjectSize: () => Promise.resolve(null),
+        getNewProject: () => Promise.resolve(null),
         getRecentProjects: () => Promise.resolve([TestPayloads.recentProject()]),
         reopenLastProject: () =>
           new Promise<ProjectPayload>((resolve) => (finishOpening = resolve)),

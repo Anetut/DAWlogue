@@ -4,9 +4,11 @@ import csv
 from collections.abc import Mapping
 from pathlib import Path
 
+from dawlogue.core.models.backup_set import BackupSet
 from dawlogue.core.models.project_summary import ProjectSummary
 from dawlogue.daws.ableton.als.als_reader import read_als_file
 from dawlogue.daws.ableton.als.summary_extractor import extract_project_summary
+from dawlogue.daws.ableton.live_backups import BACKUP_FOLDER_NAME, find_backup_sets
 from dawlogue.daws.ableton.live_log import live_log_paths, sets_opened_in_log
 
 # On Windows (and under Wine on Linux) Live's program is named after its edition: "Ableton Live
@@ -24,13 +26,17 @@ class AbletonLive:
     name = "Ableton Live"
     short_name = "Ableton"
     set_file_extension = ".als"
-    # Live's own auto-backups of the set: it keeps several per save, so they are never versioned.
-    excluded_folder_names = frozenset({"Backup"})
+    # Live's own copies of earlier saves: never versioned as files, but a history's first open
+    # turns them into saves (find_backup_sets).
+    excluded_folder_names = frozenset({BACKUP_FOLDER_NAME})
     # .asd files are Live's waveform/warp analysis cache; Live regenerates them when missing.
     excluded_file_suffixes = frozenset({".asd"})
 
     def read_set_summary(self, set_path: Path) -> ProjectSummary:
         return extract_project_summary(read_als_file(set_path))
+
+    def find_backup_sets(self, project_folder: Path) -> list[BackupSet]:
+        return find_backup_sets(project_folder)
 
     def is_running_in(self, process_list: str, platform: str) -> bool:
         if platform == "win32":
