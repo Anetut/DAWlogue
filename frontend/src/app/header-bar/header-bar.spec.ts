@@ -309,10 +309,8 @@ describe("HeaderBar", () => {
     await fixture.whenStable();
     const items = [...header.querySelectorAll<HTMLElement>(".project-menu .menu-item")];
     const labels = items.map((item) => item.querySelector(".menu-item-label")?.textContent);
-    expect(labels.slice(0, 9)).toEqual([
+    expect(labels).toEqual([
       "Show in file manager",
-      "Keep every save",
-      "Follow the project open in Ableton",
       "Clean up history…",
       "Unused audio…",
       "Tidy up saves…",
@@ -320,34 +318,35 @@ describe("HeaderBar", () => {
       "Close project",
       "Delete project history…",
     ]);
-    expect(items[8]?.classList).toContain("menu-item--dangerous");
-    items[8]?.click();
+    expect(items[6]?.classList).toContain("menu-item--dangerous");
+    items[6]?.click();
     expect(deleted).toHaveBeenCalledOnce();
   });
 
-  it("offers starting at login only where the system allows it", async () => {
+  it("names the Project menu for screen readers, also when a tight header shows only its icon", async () => {
     const fixture = TestBed.createComponent(HeaderBar);
     fixture.componentRef.setInput("project", TestPayloads.project());
-    const toggled = vi.fn();
-    fixture.componentInstance.toggleStartAtLogin.subscribe(toggled);
-    const header = fixture.nativeElement as HTMLElement;
-    const loginItem = async (): Promise<HTMLElement | undefined> => {
-      await fixture.whenStable();
-      header.querySelector<HTMLElement>(".project-menu .trigger")?.click();
-      await fixture.whenStable();
-      const items = [...header.querySelectorAll<HTMLElement>(".project-menu .menu-item")];
-      const item = items.find((menuItem) => menuItem.textContent.includes("when you log in"));
-      header.querySelector<HTMLElement>(".project-menu .trigger")?.click(); // close again
-      return item;
-    };
-    expect(await loginItem()).toBeUndefined(); // null: not offered here
-    fixture.componentRef.setInput("startsAtLogin", false);
-    const item = await loginItem();
-    expect(item?.querySelector(".menu-item-label")?.textContent).toBe(
-      "Start DAWlogue when you log in",
+    await fixture.whenStable();
+    const menu = (fixture.nativeElement as HTMLElement).querySelector(".project-menu");
+    expect(menu?.querySelector(".trigger")?.getAttribute("aria-label")).toBe("Project actions");
+    expect(menu?.querySelector(".menu-label.not-tight")?.textContent).toBe("Project");
+    expect(menu?.querySelector("app-icon.menu-icon.tight-only")?.getAttribute("data-icon")).toBe(
+      "more",
     );
-    item?.click();
-    expect(toggled).toHaveBeenCalledOnce();
+  });
+
+  it("opens Settings from the header, with or without a project", async () => {
+    const fixture = TestBed.createComponent(HeaderBar);
+    const opened = vi.fn();
+    fixture.componentInstance.openSettings.subscribe(opened);
+    await fixture.whenStable();
+    const header = fixture.nativeElement as HTMLElement;
+    header.querySelector<HTMLElement>(".settings")?.click();
+    fixture.componentRef.setInput("project", TestPayloads.project());
+    await fixture.whenStable();
+    header.querySelector<HTMLElement>(".settings")?.click();
+    expect(opened).toHaveBeenCalledTimes(2);
+    expect(header.querySelector(".settings")?.getAttribute("aria-label")).toBe("Settings");
   });
 
   it("opens delete mode with every save ticked from Project › Delete saves…", async () => {

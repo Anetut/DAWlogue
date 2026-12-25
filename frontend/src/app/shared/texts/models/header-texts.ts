@@ -11,9 +11,7 @@ export interface HeaderTexts {
   unusedAudio: MenuItemTexts;
   closeProject: MenuItemTexts;
   deleteHistory: MenuItemTexts;
-  keepEverySave(isOn: boolean, dawShortName: string): MenuItemTexts;
-  followDaw(isOn: boolean, dawShortName: string): MenuItemTexts;
-  startAtLogin(isOn: boolean): MenuItemTexts;
+  settings: MenuItemTexts; // the button with faders, always in the header
   musicProgramFallbackName: string; // when no project is open
   // The Help menu.
   userGuide: MenuItemTexts;

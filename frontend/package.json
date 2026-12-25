@@ -5,7 +5,9 @@
   "type": "module",
   "scripts": {
     "ng": "ng",
+    "predev": "node scripts/copy-doc-images.mjs",
     "dev": "ng serve",
+    "prebuild": "node scripts/copy-doc-images.mjs",
     "build": "ng build",
     "test": "ng test --watch=false",
     "test:watch": "ng test",

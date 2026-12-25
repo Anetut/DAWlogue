@@ -12,8 +12,10 @@
         @case ("heading") {
           @if (block.level === 1) {
             <h3 class="document-title">{{ block.text }}</h3>
-          } @else {
+          } @else if (block.level === 2) {
             <h4>{{ block.text }}</h4>
+          } @else {
+            <h5>{{ block.text }}</h5>
           }
         }
         @case ("paragraph") {
@@ -33,6 +35,35 @@
               }
             </ul>
           }
+        }
+        @case ("table") {
+          <div class="table-scroll">
+            <table>
+              <thead>
+                <tr>
+                  @for (cell of block.header; track $index) {
+                    <th>
+                      <ng-container *ngTemplateOutlet="line; context: { $implicit: cell }" />
+                    </th>
+                  }
+                </tr>
+              </thead>
+              <tbody>
+                @for (row of block.rows; track $index) {
+                  <tr>
+                    @for (cell of row; track $index) {
+                      <td>
+                        <ng-container *ngTemplateOutlet="line; context: { $implicit: cell }" />
+                      </td>
+                    }
+                  </tr>
+                }
+              </tbody>
+            </table>
+          </div>
+        }
+        @case ("image") {
+          <img class="picture" [src]="block.src" [alt]="block.alt" loading="lazy" />
         }
         @case ("preformatted") {
           <pre>{{ block.text }}</pre>

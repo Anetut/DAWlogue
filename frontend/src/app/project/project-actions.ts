@@ -34,10 +34,7 @@ export class ProjectActions {
         this.store.setDetailsPanelCollapsed(
           (await this.appBackend.getLayout()).isDetailsPanelCollapsed,
         );
-        const preferences = await this.appBackend.getPreferences();
-        this.store.setKeepsEverySave(preferences.keepsEverySave);
-        this.store.setFollowsDaw(preferences.followsDaw);
-        this.store.setStartsAtLogin(preferences.startsAtLogin);
+        this.store.setPreferences(await this.appBackend.getPreferences());
         const recentProjects = await this.projectBackend.getRecentProjects();
         this.store.setRecentProjects(recentProjects);
         const lastProject = recentProjects[0];
@@ -86,51 +83,6 @@ export class ProjectActions {
     } catch (error) {
       this.toasts.show(ErrorUtils.messageOf(error), "error");
     }
-  }
-
-  /** Turn keeping a save on every save in the DAW on or off; the same for every project. */
-  async toggleKeepEverySave(): Promise<void> {
-    await this.run(Texts.current.activity.changingSetting, async () => {
-      const preferences = await this.appBackend.setKeepEverySave(!this.store.keepsEverySave());
-      this.store.setKeepsEverySave(preferences.keepsEverySave);
-      const texts = Texts.current;
-      const daw = this.store.project()?.daw.shortName ?? texts.header.musicProgramFallbackName;
-      this.toasts.show(
-        preferences.keepsEverySave
-          ? texts.project.keepingEverySave(daw)
-          : texts.project.notKeepingSaves(daw),
-        "info",
-      );
-    });
-  }
-
-  /** Switch to the project opened in the DAW, or stay put; the same for every project. */
-  async toggleFollowDaw(): Promise<void> {
-    await this.run(Texts.current.activity.changingSetting, async () => {
-      const preferences = await this.appBackend.setFollowDaw(!this.store.followsDaw());
-      this.store.setFollowsDaw(preferences.followsDaw);
-      const texts = Texts.current;
-      const daw = this.store.project()?.daw.shortName ?? texts.header.musicProgramFallbackName;
-      this.toasts.show(
-        preferences.followsDaw
-          ? texts.project.followingDaw(daw)
-          : texts.project.notFollowingDaw(daw),
-        "info",
-      );
-    });
-  }
-
-  /** Start DAWlogue, minimized, when the user logs in to the computer, or not. */
-  async toggleStartAtLogin(): Promise<void> {
-    await this.run(Texts.current.activity.changingSetting, async () => {
-      const preferences = await this.appBackend.setStartAtLogin(!this.store.startsAtLogin());
-      this.store.setStartsAtLogin(preferences.startsAtLogin);
-      const texts = Texts.current.project;
-      this.toasts.show(
-        preferences.startsAtLogin ? texts.startingAtLogin : texts.notStartingAtLogin,
-        "info",
-      );
-    });
   }
 
   /** Python kept a save (the set was saved in the DAW): show it, once nothing else is running.

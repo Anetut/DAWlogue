@@ -23,3 +23,6 @@ sandbox/
 node_modules/
 frontend/.angular/
 dawlogue/web/
+
+# Copied from docs/images/ before each frontend build (frontend/scripts/copy-doc-images.mjs).
+frontend/public/docs/

@@ -109,8 +109,11 @@
       [items]="projectItems()"
       (selected)="onMenuItem($event)"
     >
-      <span class="menu-label">Project</span>
-      <app-icon class="chevron" name="chevron-down" />
+      <!-- The word while there is room; in a tight header the usual "more" icon, its name kept
+           in the tooltip and for screen readers (label above). -->
+      <span class="menu-label not-tight">Project</span>
+      <app-icon class="chevron not-tight" name="chevron-down" />
+      <app-icon class="menu-icon tight-only" name="more" />
     </app-menu-button>
   } @else {
     <button type="button" class="button button--ghost open-project" (click)="openProject.emit()">
@@ -118,6 +121,15 @@
       Open project…
     </button>
   }
+  <button
+    type="button"
+    class="settings"
+    [attr.aria-label]="settingsTexts.label"
+    [title]="settingsTexts.label + ' · ' + settingsTexts.hint"
+    (click)="openSettings.emit()"
+  >
+    <app-icon name="settings" />
+  </button>
   <app-menu-button
     class="help-menu"
     label="Help"

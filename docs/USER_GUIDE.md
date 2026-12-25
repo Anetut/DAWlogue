@@ -1,24 +1,219 @@
 # DAWlogue user guide
 
-## Before you start
-The app works with what Ableton has saved to disk. Changes you have not saved in Ableton (Ctrl+S, ⌘S on a Mac) are not detected, so save your set before taking a snapshot or restoring.
+DAWlogue keeps every version of your Ableton songs, so you can try ideas without being afraid of losing what you had. Everything stays on your computer: nothing is uploaded, and you don't need an account.
 
-## Step by step
-1. **Open project…** and pick the Ableton project folder (the one containing your `.als`). The first time, the app starts the project's history with a **Starting point**: the project exactly as it is, so you can always go back to it. That copies the whole project into the history once (the window says how much while it does), and your first named version is still v1.0. The app reopens the project next time. To switch between projects, click the project name at the top left: it lists the open project first, ticked, then the last 10 projects you opened, each with the folder it is in, plus **Open project folder…** for a new one. Pointing at the project name shows its folder too. The **×** next to a project takes it off the list; the project folder and its history stay untouched. To get to the project's files (its sets, samples and recordings), choose **Project › Show in Explorer** (**Show in Finder** on a Mac): it opens the project folder. To close the project, choose **Project › Close project**: the app goes back to the start screen and opens on it next time too. When you no longer want versions of a song, **Project › Delete project history…** moves its whole history (every version, note and preview) to the Recycle Bin (the Trash on a Mac) and closes it; you confirm by typing the project name. The project folder itself, with your sets and samples, is not changed. A project can be open in only one DAWlogue window at a time, so two windows never change its history at once.
-2. The tree shows every version with what changed: tempo, tracks, devices, notes, mixer, automation, samples, files. Each card shows the first two changes, with changed tracks summed up ("12 tracks changed"); **+3 more** means there are more. The details panel lists them all in groups: the song (tempo, time signature, locators), tracks added or removed, then each changed track under its name, then samples and files. The first version has nothing to compare with, so it describes the whole project instead: tempo, time signature, locators and the Live version that saved it, every track with its clips and devices, and the samples and files. Point at a card or a dot to highlight both; clicking a dot selects its version. "You are here" marks the version the project folder matches; the header shows when you have changed anything since then (it checks when you switch back to the app, for example after saving in Ableton, and every 15 seconds), and **View changes** lists what. Ableton keeps new recordings and consolidated clips open until the set is closed, and nothing else can read them meanwhile; the header then also says **N files in use** (point at it to see which). You can still save snapshots: such files are saved as **pending**, shown on the version, and added by themselves as soon as Ableton lets go of them (when you close or switch the set, or the next time you open the project). A toast says when a version is complete. The details panel on the right shows the selected version; the small arrow in its corner collapses it to a thin strip to give the tree more room, and the app remembers your choice.
-3. **Every save is kept.** While DAWlogue is open (also minimized or behind Live), each time you save your set in Ableton the app keeps that save by itself, a few seconds later. Saving again without changing anything keeps nothing, and a set you saved while DAWlogue was closed is not kept as a save when you open the app: the header shows it as changed, and your next save keeps it. Saves have no name, only the time they were kept, and in the tree they sit between your versions: one after another they fold into one row (**12 saves since v1.2**), which opens with a click (on the row or on its stack of dots in the graph) into a slim row per save, and closes again with a click on its heading (the arrow on the right) or on the small ring with an up arrow that takes the stack's place in the graph. Select a save to see what changed in it, restore it or open it as a copy, just like a version. A version still describes everything since the version before it, not only since the last save. To turn a moment into a version, click **Save snapshot**: on the save you are on, that save itself becomes the version. Any other save can become a version too: select it and click **Name it as a version…** in its details. You get the name after the version it came from (v1.0.1 after v1.0, for example) and can add a note; the files stay as they are, and the versions after it then describe their changes since it. To stop keeping saves, untick **Project › Keep every save** (the same for every project); then only the versions you save are kept. DAWlogue also follows the song you open in Live: open another song there and DAWlogue switches to it by itself, if it already keeps its versions. A song it doesn't keep yet, or a moment when a dialog is open, gets a bar under the header instead (**Switch to it**, or **Start its history**; **×** stays on the current project). To turn this off, untick **Project › Follow the project open in Ableton**. Only songs opened while DAWlogue runs count. Closing the window doesn't stop this: DAWlogue keeps running in the tray (by the clock on Windows; in the menu bar on a Mac), the first time with a short notice saying so. Click its icon to bring the window back, or right-click it (on a Mac: click it) for **Open DAWlogue** and **Quit DAWlogue**. Starting DAWlogue again while it runs brings back the window that is already open instead of a second copy. On Linux there is no tray yet: closing the window quits. So that every save is kept from the moment you sit down, tick **Project › Start DAWlogue when you log in**: it then starts each time you log in to the computer, quietly in the tray (on Linux, minimized in the taskbar). You can also turn it off in the system's own settings (on Windows: Task Manager, Startup apps).
-4. Save your set in Ableton, then **Save snapshot** (or Ctrl+S / ⌘S). The dialog first lists what changed since your current version, so you can decide whether it is worth a new one. If you undid your way back to an earlier version, it says so ("Sounds like v1.0 again"). The name is filled in with the next version (v1.2 after v1.1); change it if you like and add a note.
-5. To go back, save your set in Live, select a version and click **Restore this version…**. The project folder becomes exactly that version; changes in the folder that are not in a snapshot yet are kept as a save first (as an automatic snapshot when **Keep every save** is off). Restoring the version you are on throws away what changed since (it is kept that way too). Then click **Open in Ableton**. If Live asks whether to save the current set, choose **Don't Save**, or the old set is written over the restored one.
-6. Your next snapshot after a restore starts a new branch, drawn to the right of the line it comes from. Its name adds a level: the first branch from v1.5 is v1.5.1 (then v1.5.2, v1.5.3 on that branch), later branches from v1.5 are v1.5a, v1.5b. A name without a number continues with .1: test → test.1 → test.2. To put small fixes into the version you are on instead of making a new one, choose **Update vX with these changes** in the **Save snapshot** dialog: the version keeps its name, note and audio preview and gets your current files. That works only on a version nothing was saved from yet; the dialog says when it can't. **Undo update** in the version's details gives it its previous files back (your project folder stays as it is).
-7. On the version you are on ("You are here"), **Open in Ableton** opens the set in your project folder itself, not a copy. To look at an old version without touching your project, click **Open as copy…** and pick where to put it. The version is written into a new folder (`<project> v1.0`), which you can open in Ableton straight away.
-8. If your set uses samples from outside the project folder (a sample library, Downloads, another project), the header shows **⚠ N samples outside the project**. Snapshots cannot save those files; click the warning to see them, then use **File › Collect All and Save** in Live to copy them into the project. The next snapshot then says `1 sample collected into the project`.
-9. To hear a version later, export its mix from Ableton (File › Export Audio/Video), select the version and click **Attach audio file…** under **Audio preview** in the details panel. The app keeps its own copy of the file, so you can move or delete the export afterwards. The panel shows a player: **▶**/**❚❚** to play and pause, a slider to jump around in the mix, and the time. Versions with a preview also get the same **▶**/**❚❚** button on their card in the tree. Both control the same player: a mix started from the tree moves in the details panel when that version is selected, pressing **▶** again continues where you paused, and only one preview plays at a time. The **⋮** button next to the player has **Replace audio file…**, **Download preview…**, which saves the audio file wherever you want it (for example to send the mix to someone), and **Remove preview…**, which unlinks the audio from the version after asking.
-10. Click **Add a note** or **Edit note** under a version to write its note (Ctrl+Enter or ⌘Return saves), and **Rename** next to its branch to give a line of versions a name such as "half time". An empty name brings back the automatic one. When a branch turns out to be the real song, click **Make main** next to its name: it becomes the main line, drawn first and running from the first version on, and the line it replaces becomes a branch, which takes the chosen branch's name (or "previous main"). No version changes; making the other line main again undoes it.
-11. To free disk space, choose **Project › Clean up history…** in the header. It shows how much the history takes and how much is no longer needed by any version (replaced or removed previews, leftovers of an interrupted save), and removes only that. No version changes. **Project › Unused audio…** lists audio files in the project folder that no set in it uses (often clips left behind by Consolidate, or takes you did not keep), grouped by folder, and moves the ones you leave ticked to the Recycle Bin. It works once everything is saved in a snapshot, so every file is also kept in the history; save a snapshot afterwards to keep the tidied project as a version. Plug-ins that load audio themselves are not seen, so check the list. The **Save snapshot** dialog mentions it once there is more than 50 MB of such audio.
-12. To delete a version you don't need, select it and click **Delete this version…** (**Delete this save…** for a save) at the bottom of the details panel. If versions or saves came after it, you choose: keep them (they follow on from the version before it, with what changed worked out again) or delete them too, with every branch that grew out of it. The dialog shows how much space each choice frees. The version your project is on can't be deleted, and your project folder is never touched. To delete several at once, click **Select** above the tree: each version and save gets a tick box. Click a version or save to tick it, or tick a run of saves with its box (click the run itself to open it and pick single saves). Ticked rows turn red and their dots fade, and the bar at the bottom says what is ticked and how much space it frees. **Delete** asks once, then deletes them all; what came after them stays, following on from what is left before it. **Cancel** or **Esc** leaves delete mode without deleting anything. **Tick all saves** above the tree ticks every save at once (and **Untick all saves** unticks them again); **Project › Delete saves…** opens delete mode with every save already ticked, so you only untick the ones to keep. Versions stay unticked either way. When saves pile up, **Project › Tidy up saves…** lets the older ones thin out the way you would remember them: every save from the last day stays, then the newest save of each hour for a week, of each day for a month, and of each week after that. Your versions, saves with a note or an audio preview, the save you are on and the last save of each branch always stay. The dialog says how many saves stay and how much space it frees; **Review them first** ticks the saves it would delete in delete mode, so you can untick any you want to keep. Nothing is thinned by itself.
+![DAWlogue with a song open: the history on the left, the selected version's details on the right](images/history.png)
+
+## In short
+
+| You do this | DAWlogue does this |
+|---|---|
+| Open your project folder, once | Starts the song's history with the project as it is: the **Starting point** |
+| Save your set in Live (Ctrl+S) | Keeps that save by itself, a few seconds later |
+| Click **Save snapshot** | Turns this moment into a named version: v1.0, v1.1… |
+| Click **Restore this version…** | Puts your project folder back exactly as that version was |
+| Change something after going back | Starts a new branch, so the line you came from stays as it was |
+
+One rule to remember: DAWlogue sees only what Live has saved to disk. Save your set in Live (Ctrl+S, ⌘S on a Mac) before you take a snapshot or go back to a version.
+
+## What you see in the history
+
+The history is a tree, newest at the top. The line on the left connects each version to the one it came from; a branch gets its own line, in its own colour.
+
+| In the tree | What it is | How it gets there |
+|---|---|---|
+| **Starting point** (diamond) | Your project exactly as it was when DAWlogue first opened it | By itself, once |
+| **Save** (small dot, a time like 8:20 PM) | One save in Live | By itself, each time you save in Live |
+| **Version** (big dot, a name like v1.0) | A moment you named, with a note if you like | **Save snapshot**, or **Name it as a version…** on a save |
+| **Automatic version** | Work not kept yet, saved just before you went back to an older version | By itself, only when **Keep every save** is off |
+
+**You are here** marks the version or save your project folder matches right now. The header next to the project name says whether anything changed since: **On v1.1 · nothing changed on disk**, or **Modified on disk since v1.1** with a button to see what. DAWlogue checks when you come back to its window and every 15 seconds.
+
+Click any row to see its details on the right: everything that changed, in words. The song first (tempo, time signature, locators), then tracks added or removed, then each changed track under its name, then samples and files. The first version has nothing before it, so it describes the whole project instead. The small arrow at the edge of the details panel folds it away to give the tree more room.
+
+Which changes DAWlogue can put into words is listed in [What the change summary understands](ABLETON_FEATURES.md). Every version still keeps your whole project, whether a change is described or not.
+
+## 1. Open a project
+
+1. Click **Open project…** and pick the folder that holds your `.als` set.
+2. The first time, DAWlogue copies the whole project into its history once (it shows how much while it does). That copy is the **Starting point**, so you can always get back to the song as it was.
+3. Next time you start DAWlogue, it opens the same project again.
+
+![The start screen, with the button to open a project folder and the recent projects](images/welcome.png)
+
+To switch projects, click the project name at the top left. It lists the open project first, then the last 10 you opened, and **Open project folder…** for a new one. The **×** next to a project only takes it off the list: the folder and its history stay as they are.
+
+A project's history lives in a hidden `.dawlogue` folder inside the project folder. Move or copy the project folder, and its history goes with it.
+
+## 2. Every save is kept
+
+While DAWlogue runs, each time you save your set in Live it keeps that save by itself, a few seconds later. It also works while DAWlogue is minimized, behind Live, or closed to the tray (see [Running in the background](#running-in-the-background)).
+
+- Saving again without changing anything keeps nothing.
+- A set you saved while DAWlogue wasn't running isn't kept as a save: the header shows it as changed, and your next save keeps it.
+- Saves in a row fold into one line, like **2 saves since v1.0**. Click it to see each save; click its heading again, or the small ring in the graph, to fold it back.
+
+![A run of saves opened, with one save selected and its "Name it as a version" offer](images/saves.png)
+
+Select a save to see what changed in it. You can restore it or open it as a copy, just like a version. A moment worth keeping? Click **Name it as a version…** in its details: it gets a name after the version it came from (v1.0.1 after v1.0, say), and you can add a note. Nothing is copied again.
+
+Don't want saves kept? Turn off **Keep every save** in [Settings](#settings). Then only the versions you save are kept.
+
+## 3. Save a version
+
+1. Save your set in Live.
+2. Click **Save snapshot** (or press Ctrl+S, ⌘S on a Mac, in DAWlogue).
+3. Read what changed since your current version. The next name is filled in (v1.2 after v1.1): keep it or type your own, add a note, and save.
+
+![The Save snapshot dialog: what changed, the suggested name and a note](images/snapshot-dialog.png)
+
+- If you undid your way back to an earlier version, the dialog says so ("Sounds like v1.0 again").
+- To put small fixes into the version you are on instead of making a new one, choose **Update v1.1 with these changes**. The version keeps its name, note and audio preview. **Undo update** in its details gives it its old files back.
+- On the save you are on, **Save snapshot** turns that save itself into the version.
+
+## 4. Go back to a version
+
+1. Save your set in Live.
+2. Select a version and click **Restore this version…**, then confirm.
+3. Click **Open in Ableton**. If Live asks whether to save the current set, choose **Don't Save**: otherwise the old set is written over the one you just restored.
+
+![The Restore dialog, with the steps to follow when Live is open](images/restore-dialog.png)
+
+Nothing is lost when you go back: whatever changed in the folder since the last save or version is kept as a save first. Restoring the version you are on throws away what changed since, and that is kept the same way.
+
+### Branches
+
+After going back, your next version starts a new branch, drawn to the right of the line it came from. Its name tells you where it grew from:
+
+| You are on | Next on the same line | First branch from it | Later branches from it |
+|---|---|---|---|
+| v1.5 | v1.6 | v1.5.1, then v1.5.2… | v1.5a, v1.5b… |
+| a name without a number, like "test" | test.1, then test.2… | | test-a, test-b… |
+
+Click **Rename** next to a branch to give it a name such as "half time" (an empty name brings back the automatic one). When a branch turns out to be the real song, click **Make main**: it becomes the main line, drawn first. No version changes, and making the other line main again undoes it.
+
+## 5. Look at an old version without changing anything
+
+Click **Open as copy…** and pick where to put it. The version is written into a new folder (`Night Drive Project v1.0`), which you can open in Live straight away. Your project folder stays exactly as it is.
+
+On the version you are on, **Open in Ableton** opens the set in your project folder itself, not a copy.
+
+## 6. Listen to a version
+
+1. Export the mix from Live (File › Export Audio/Video).
+2. Select the version and click **Attach audio file…** under **Audio preview**.
+
+DAWlogue keeps its own copy, so you can move or delete the export afterwards. Versions with a preview get a play button in the tree too. Only one preview plays at a time, and pressing play again continues where you paused.
+
+![A version with an audio preview: the player in the details panel and the play button in the tree](images/version-with-preview.png)
+
+The **⋮** button next to the player can replace the audio file, save a copy of it somewhere (to send the mix to someone, say), or remove it.
+
+## 7. Notes
+
+Click **Add a note** or **Edit note** under a version to write what you tried. Ctrl+Enter (⌘Return on a Mac) saves it.
+
+## 8. Samples from outside the project
+
+If your set uses samples from somewhere else (a sample library, Downloads, another project), the header shows **⚠ 3 samples outside the project**. Versions can't keep those files. Click the warning to see which ones, then use **File › Collect All and Save** in Live to copy them into the project. The next version then says `1 sample collected into the project`.
+
+## 9. Free up space
+
+| To | Use | What happens |
+|---|---|---|
+| Remove leftovers no version needs | **Project › Clean up history…** | Removes stored data that no version uses any more (replaced previews, half-finished saves). No version changes. |
+| Remove audio no set uses | **Project › Unused audio…** | Lists audio files in the project folder that no set uses (often left behind by Consolidate) and moves the ones you leave ticked to the Recycle Bin. Plug-ins that load audio themselves aren't seen, so check the list. |
+| Delete one version or save | **Delete this version…** in its details | You choose whether what came after it stays or goes too. The dialog shows how much space each choice frees. |
+| Delete several at once | **Select** above the tree | Tick versions and saves, then **Delete**. **Esc** leaves without deleting. |
+| Delete most saves | **Project › Delete saves…** | Opens Select with every save ticked: untick the ones to keep. |
+| Thin out old saves | **Project › Tidy up saves…** | Keeps fewer saves the older they get (see below), after showing you what goes. |
+
+![Select mode: one save ticked, and the bar that deletes it](images/delete-mode.png)
+
+**Tidy up saves** keeps saves the way you'd remember them:
+
+| How old | What stays |
+|---|---|
+| Up to a day | Every save |
+| Up to a week | The newest save of each hour |
+| Up to a month | The newest save of each day |
+| Older | The newest save of each week |
+
+Always kept: your versions, saves with a note or an audio preview, the save you are on, and the last save of each branch. **Review them first** shows the saves it would delete in Select mode, so you can untick any. Nothing is ever thinned by itself.
+
+The version your project is on can't be deleted, and your project folder is never touched. When you no longer want versions of a song at all, **Project › Delete project history…** moves its whole history to the Recycle Bin (the Trash on a Mac); you confirm by typing the project name.
+
+## Settings
+
+Click the faders button at the top right, next to **?**. It's always there, also before you open a project.
+
+![The Settings window: keep every save, follow the project open in Ableton, keep running when the window is closed, start when you log in](images/settings.png)
+
+| Setting | On | Off |
+|---|---|---|
+| **Keep every save** | Each save in Live is kept | Only the versions you save are kept |
+| **Follow the project open in Ableton** | Open another song in Live and DAWlogue switches to it, or offers to | DAWlogue stays on its project |
+| **Keep running when the window is closed** | Closing the window leaves DAWlogue in the tray, still keeping your saves | Closing quits; saves in Live aren't kept until you open DAWlogue again |
+| **Start when you log in** | DAWlogue starts quietly each time you log in to the computer | You start DAWlogue yourself |
+
+A switch changes at once; there is nothing to save. Your settings are yours on this computer and the same for every project. **Start when you log in** uses the system's own list of startup apps, so you can also turn it off there (on Windows: Task Manager › Startup apps). On Linux, which has no tray yet, **Keep running when the window is closed** isn't offered.
+
+## Running in the background
+
+Closing the window doesn't stop DAWlogue: it keeps running in the tray, by the clock on Windows or in the menu bar on a Mac, and keeps your saves. The first time, a short notice says so. Would you rather have closing quit? Turn off **Keep running when the window is closed** in [Settings](#settings).
+
+| To | Do this |
+|---|---|
+| Bring the window back | Click the DAWlogue icon in the tray (on a Mac: click it, then **Open DAWlogue**) |
+| Quit DAWlogue | Right-click the icon (on a Mac: click it), then **Quit DAWlogue** |
+
+Only one DAWlogue runs at a time: starting it again brings back the window that's already open. On Linux there is no tray yet, so closing the window quits: Linux desktops don't agree on one tray (plain GNOME shows none at all), and Ableton Live doesn't run there anyway.
+
+When **Follow the project open in Ableton** is on and you open another song in Live, DAWlogue switches to it if it already keeps its versions. Otherwise a bar under the header offers **Switch to it** or **Start its history**; **×** stays on the current project.
+
+## The Project menu
+
+It sits next to **Save snapshot**. In a narrow window it shrinks to **⋮** (point at it and it says "Project actions").
+
+| Item | What it does |
+|---|---|
+| **Show in Explorer** (Finder on a Mac) | Opens the project folder, with its sets, samples and recordings |
+| **Clean up history…** | Frees space no version needs |
+| **Unused audio…** | Audio files no set uses, to the Recycle Bin |
+| **Tidy up saves…** | Thins out older saves |
+| **Delete saves…** | Select mode with every save ticked |
+| **Close project** | Back to the start screen; nothing on disk changes |
+| **Delete project history…** | Stops keeping versions of this song |
+
+![The Project menu](images/project-menu.png)
+
+## Keyboard shortcuts
+
+| Keys (Mac) | What they do |
+|---|---|
+| Ctrl+S (⌘S) | **Save snapshot** |
+| Ctrl+Enter (⌘Return) | Save the note you are writing |
+| Esc | Close a dialog, or leave Select mode |
+
+## Files Live keeps open
+
+Live keeps new recordings and consolidated clips locked until the set is closed. The header then says **2 files in use** (point at it to see which). You can still save versions: such files are marked **pending** and added by themselves as soon as Live lets go of them, when you close or switch the set, or the next time you open the project.
 
 ## If something goes wrong
 
-The app writes what it does to a log file, `dawlogue.log`, in `%APPDATA%\DAWlogue\logs` on Windows, `~/Library/Application Support/DAWlogue/logs` on macOS and `~/.config/DAWlogue/logs` on Linux (the last five older ones are kept next to it, up to 1 MB each). Choose **? › Open log folder** in the header to find it. Each line says what was done and how long it took; failures say why, and unexpected errors include the full technical details. The log contains file and folder names from your projects, but nothing is ever sent anywhere.
+DAWlogue writes what it does to a log file. Choose **? › Open log folder** to find it.
 
-To tell us about a problem, choose **? › Report a problem…**. Write what you did and what went wrong, and add screenshots if they help. **Save report** saves a zip with your text, the screenshots, the log files and your app, system and Live versions to your Downloads folder, and shows it selected in its folder. Then choose where to write the email: **Gmail** or **Outlook.com** open a new message in your browser, **Email program** opens one in Outlook, Mail or Thunderbird if you have one set up. The message has the address and your text filled in: drag the zip into it and press Send. **Write a plain email** skips the zip. You can also copy the address and write from anywhere else. The app never sends anything by itself.
+| System | Log folder |
+|---|---|
+| Windows | `%APPDATA%\DAWlogue\logs` |
+| macOS | `~/Library/Application Support/DAWlogue/logs` |
+| Linux | `~/.config/DAWlogue/logs` |
+
+The log has file and folder names from your projects, but nothing is ever sent anywhere by itself.
+
+To tell us about a problem:
+
+1. Choose **? › Report a problem…**.
+2. Write what you did and what went wrong, and add screenshots if they help.
+3. Click **Save report**: a zip with your text, the screenshots, the logs and your app, system and Live versions goes to your Downloads folder.
+4. Pick where to write the email (**Gmail**, **Outlook.com** or your **Email program**), drag the zip into the message and press Send.

@@ -20,9 +20,21 @@ class LayoutPayload(TypedDict):
 
 
 class PreferencesPayload(TypedDict):
+    """The user's preferences, the same for every project, as the Settings window shows them."""
+
     keepsEverySave: bool  # a save is kept each time the set is saved in the DAW
     followsDaw: bool  # the window follows the project open in the DAW
     startsAtLogin: bool | None  # DAWlogue starts when the user logs in; None: not offered here
+    keepsRunningWhenClosed: bool | None  # closing leaves it in the tray; None: no tray here
+
+
+class PreferencesChanges(TypedDict, total=False):
+    """Only the preferences to change; the others stay as they are."""
+
+    keepsEverySave: bool
+    followsDaw: bool
+    startsAtLogin: bool
+    keepsRunningWhenClosed: bool
 
 
 class OpenedProjectPayload(TypedDict):

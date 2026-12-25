@@ -48,7 +48,9 @@ class Notice:
         self.is_shown = True
 
 
-def start(tray: FakeTray | None) -> tuple[BackgroundRunning, FakeWindow, Notice, bool]:
+def start(
+    tray: FakeTray | None, keeps_running: bool = True
+) -> tuple[BackgroundRunning, FakeWindow, Notice, bool]:
     notice = Notice()
 
     def factory(items: list[TrayItem]) -> Tray | None:
@@ -56,7 +58,9 @@ def start(tray: FakeTray | None) -> tuple[BackgroundRunning, FakeWindow, Notice,
             tray.items = items
         return tray
 
-    background = BackgroundRunning(lambda: notice.is_shown, notice.remember, factory)
+    background = BackgroundRunning(
+        lambda: notice.is_shown, notice.remember, lambda: keeps_running, factory
+    )
     is_in_tray = background.start_tray()
     window = FakeWindow()
     background.attach_window(window)
@@ -104,3 +108,11 @@ def test_a_tray_that_could_not_show_does_not_keep_the_window() -> None:
     background, _, _, is_in_tray = start(FakeTray(shows=False))
     assert not is_in_tray
     assert background.stays_open_on_close() is True
+
+
+def test_closing_quits_when_the_user_turned_keeping_running_off() -> None:
+    background, window, _, is_in_tray = start(FakeTray(), keeps_running=False)
+    assert is_in_tray  # the tray still shows, with Open and Quit
+    assert background.is_available
+    assert background.stays_open_on_close() is True
+    assert window.calls == []

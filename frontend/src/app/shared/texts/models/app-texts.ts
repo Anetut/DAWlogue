@@ -8,6 +8,7 @@ import type { ProblemReportTexts } from "./problem-report-texts";
 import type { ProjectFilesDialogTexts } from "./project-files-dialog-texts";
 import type { ProjectTexts } from "./project-texts";
 import type { RestoreDialogTexts } from "./restore-dialog-texts";
+import type { SettingsTexts } from "./settings-texts";
 import type { SnapshotDialogTexts } from "./snapshot-dialog-texts";
 
 /** Every text the window builds in code, by area. A translation fills each one. */
@@ -22,5 +23,6 @@ export interface AppTexts {
   cleanupDialog: CleanupDialogTexts;
   projectFilesDialog: ProjectFilesDialogTexts;
   problemReport: ProblemReportTexts;
+  settings: SettingsTexts;
   activity: ActivityTexts;
 }

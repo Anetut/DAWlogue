@@ -3,6 +3,7 @@ import { Injectable, inject } from "@angular/core";
 import { PythonBridge } from "../python-bridge";
 import type { AppInfo } from "./models/app-info";
 import type { LayoutPayload } from "./models/layout-payload";
+import type { PreferencesChanges } from "./models/preferences-changes";
 import type { PreferencesPayload } from "./models/preferences-payload";
 
 /** Python calls about the app itself: its version, the window layout, preferences and the log. */
@@ -37,17 +38,8 @@ export class AppBackendService {
     return this.python.call((api) => api.get_preferences());
   }
 
-  setKeepEverySave(keepsEverySave: boolean): Promise<PreferencesPayload> {
-    return this.python.call((api) => api.set_keep_every_save(keepsEverySave));
-  }
-
-  /** Switch to the project opened in the DAW (see DawFollowService), or stay put. */
-  setFollowDaw(followsDaw: boolean): Promise<PreferencesPayload> {
-    return this.python.call((api) => api.set_follow_daw(followsDaw));
-  }
-
-  /** Start DAWlogue, minimized, when the user logs in to the computer, or not. */
-  setStartAtLogin(startsAtLogin: boolean): Promise<PreferencesPayload> {
-    return this.python.call((api) => api.set_start_at_login(startsAtLogin));
+  /** Change some preferences (the Settings window); the answer has all of them, as now. */
+  updatePreferences(changes: PreferencesChanges): Promise<PreferencesPayload> {
+    return this.python.call((api) => api.update_preferences(changes));
   }
 }

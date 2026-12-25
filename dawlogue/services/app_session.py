@@ -3,6 +3,7 @@
 from dataclasses import dataclass
 from pathlib import Path
 
+from dawlogue.core.models.user_preferences import UserPreferences
 from dawlogue.errors import (
     DawlogueError,
     NotADawProjectError,
@@ -93,19 +94,12 @@ class AppSession:
         """Remembered across launches, like the recent projects."""
         self._settings_file.remember_details_panel_collapsed(is_collapsed)
 
-    def keeps_every_save(self) -> bool:
-        """Whether a save is kept each time the set is saved in the DAW (see auto_save.py)."""
-        return self._settings_file.keeps_every_save()
+    def preferences(self) -> UserPreferences:
+        """The user's own choices, the same for every project (core/models/user_preferences.py)."""
+        return self._settings_file.load_preferences()
 
-    def set_keep_every_save(self, keeps_every_save: bool) -> None:
-        self._settings_file.remember_keep_every_save(keeps_every_save)
-
-    def follows_daw(self) -> bool:
-        """Whether the window follows the project open in the DAW (see daw_follow.py)."""
-        return self._settings_file.follows_daw()
-
-    def set_follow_daw(self, follows_daw: bool) -> None:
-        self._settings_file.remember_follow_daw(follows_daw)
+    def set_preferences(self, preferences: UserPreferences) -> None:
+        self._settings_file.remember_preferences(preferences)
 
     def has_shown_background_notice(self) -> bool:
         """Whether the user was told, once, that closing the window keeps DAWlogue running."""

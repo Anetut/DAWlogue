@@ -11,7 +11,11 @@ import { Texts } from "../../../shared/texts/texts";
  */
 export class AppDocumentsUtils {
   static userGuide(): AppDocument {
-    return { title: Texts.current.header.userGuide.label, markdownFiles: [userGuide] };
+    return {
+      title: Texts.current.header.userGuide.label,
+      markdownFiles: [userGuide],
+      imageFolder: "docs/",
+    };
   }
 
   static licenseAndPrivacy(): AppDocument {

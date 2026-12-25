@@ -1,18 +1,49 @@
 # Architecture
 
-DAWlogue is a Python app that opens a native window showing an Angular UI. All logic and all file access live in Python; the UI only displays data and forwards clicks. The history of a project is kept in a hidden folder next to it.
+How DAWlogue is built, for anyone reading or changing the code. How to use the app is in the [user guide](USER_GUIDE.md).
+
+## The big picture
+
+DAWlogue is a Python program that opens a native window with an Angular page inside. Python does everything that matters: it reads the project, stores versions and talks to the system. The page only shows what Python sends and passes on what the user clicks.
+
+```mermaid
+flowchart LR
+    user(("You"))
+    live["Ableton Live"]
+    subgraph app["DAWlogue"]
+        window["Window<br/>Angular page"]
+        python["Python<br/>all logic and file access"]
+        window -- "clicks → calls<br/>(window.pywebview.api)" --> python
+        python -- "answers, and events<br/>(a save was kept)" --> window
+    end
+    project[("Your project folder<br/>sets, samples")]
+    history[(".dawlogue/<br/>the history")]
+    settings[("App data folder<br/>settings, logs")]
+
+    user --> window
+    user --> live
+    live -- "saves the set" --> project
+    python -- "reads, restores" --> project
+    python -- "stores versions" --> history
+    python -- "preferences" --> settings
+```
+
+- **pywebview** opens the window with the system's own web view (Edge WebView2 on Windows, WebKit on macOS and Linux) and connects the page to a Python object, `FrontendApi`.
+- **Nothing leaves the computer.** There is no server and no account. The only network socket is on 127.0.0.1: it streams audio previews to the page and lets a second start find the running DAWlogue.
 
 ## Layers
 
+The Python package `dawlogue/` is split into layers. Each may import only the layers under it, and `tests/test_package_layout.py` fails when one doesn't.
+
 ```mermaid
 flowchart TB
-    frontend["<b>frontend/</b><br/>Angular UI: components, store"]
-    desktop["<b>desktop/</b><br/>opens the window, wires everything together"]
-    api["<b>api/</b><br/>the methods JavaScript may call"]
-    services["<b>services/</b><br/>use cases: snapshot, restore, status, previews"]
-    daws["<b>daws/</b><br/>one adapter per DAW: Ableton Live"]
-    storage["<b>storage/</b><br/>the history on disk"]
-    core["<b>core/</b><br/>the rules · <b>core/models/</b> the data"]
+    frontend["<b>frontend/</b><br/>Angular page: components, store"]
+    desktop["<b>desktop/</b><br/>window, tray, system calls; wires it all"]
+    api["<b>api/</b><br/>the calls the page may make"]
+    services["<b>services/</b><br/>what the user can do"]
+    daws["<b>daws/</b><br/>one adapter per DAW"]
+    storage["<b>storage/</b><br/>files on disk"]
+    core["<b>core/</b><br/>rules and data, no files"]
 
     frontend -- "window.pywebview.api" --> api
     desktop --> api
@@ -24,40 +55,114 @@ flowchart TB
     storage --> core
 ```
 
-Each layer may only import the layers below it; `tests/test_package_layout.py` checks this.
-
-| Layer | In one line |
+| Layer | What lives there |
 |---|---|
-| `core/` | Pure rules, no files: history tree and branches, version labels, change summaries (`core/changes/`). `core/models/` holds the immutable data everything passes around. `core/daw.py` is `DawFormat`, the interface every supported DAW implements. |
-| `daws/` | One package per DAW. `daws/ableton/` is Ableton Live: `ableton_live.py` (its set extension, its own folders and caches, how its program shows in the process list) and `als/`, which unzips an `.als` (gzipped XML) and reads it into a `ProjectSummary`, one module per piece of a set in `als/parts/`. `registry.py` lists the supported DAWs and finds the one a folder or set file belongs to. |
-| `storage/` | The hidden `.dawlogue/` folder: file contents, snapshot records, state. |
-| `services/` | One module per thing the user can do; combines core, daws and storage. `services/project/` is the open project they all work on: its DAW, its history, and `WorkingProject`, the folder as it is on disk, read once per question. |
-| `api/` | `FrontendApi`: thin methods that call a service and return plain dictionaries, grouped by area (`project_calls.py`, `history_calls.py`, `problem_report_calls.py`); `frontend_call.py` runs each call under one lock and logs it (`serializers.py` builds them, `payloads.py` describes them, mirrored in the `models/` folders of `frontend/src/app/backend/`). `ports.py` lists what the API needs from the outside (folder and audio file pickers, the DAW programs, preview links), which `desktop/` provides. |
-| `desktop/` | Creates everything and opens the window. The only place that knows how the pieces connect. It sets up the log file (`app_logging.py`: every API call, warnings for expected errors, tracebacks for unexpected ones, errors from the window) and also runs `preview_media_server.py`, a tiny server on 127.0.0.1 that streams audio previews to the player (a random secret in every link keeps other programs out). It is also the only place that differs per system: `default_app.py` opens files like a double-click and `daw_programs.py` lists the running processes, in which each DAW recognises its program (Live: Windows, macOS, or Wine on Linux). |
-| `texts/` | Every text Python shows the user, one class per area (`restore_texts.py`, `history_texts.py`…): fixed texts are attributes, texts with values in them are small methods whose arguments name the values. Any layer may use it through `texts()`; it uses nothing. |
-| `frontend/` | Angular. A click calls `ProjectActions` or a dialog's service (`dialogs/`) → the backend service of its area (`backend/app/`, `project/`, `history/`, `cleanup/`, `problem-report/`, each with its payload models and its part of the Python API), which calls through `PythonBridge` (the only code talking to Python), in its turn: `shared/task-queue/task-queue.ts` runs what the user started one at a time, in order (as Python handles its calls one at a time), names it in the header while it takes a moment and says what a new action waits for, and runs background work (the status check, showing a kept save) only when nothing else runs → the answer goes into `ProjectStore` (signals) or the dialog's state → components redraw. |
+| `core/` | Pure rules, no files: the history tree and branches (`history_graph.py`), version names (`version_label.py`), change summaries (`changes/`). `core/models/` holds the frozen data everything passes around (`Snapshot`, `UserPreferences`…). `core/daw.py` is `DawFormat`, the interface every DAW implements. |
+| `daws/` | One package per DAW. `daws/ableton/` reads Live's `.als` sets (gzipped XML) into a `ProjectSummary`, one module per part of a set in `als/parts/`, and knows Live's own folders, caches and log. `registry.py` lists the supported DAWs. |
+| `storage/` | Files on disk: the hidden `.dawlogue/` history (contents, snapshot records, state) and the per-user settings file. Every write is atomic. |
+| `services/` | One module per thing the user can do: snapshot, restore, delete, tidy up, previews, keeping saves, following the DAW. `services/project/` is the open project they all work on. |
+| `api/` | `FrontendApi`, the object the page calls: thin methods grouped by area (`project_calls.py`, `history_calls.py`, `problem_report_calls.py`) that call a service and return plain dictionaries (`payloads.py`). `ports.py` lists what it needs from the system (dialogs, the DAW programs, starting at login), which `desktop/` provides. |
+| `desktop/` | The composition root: creates everything, opens the window, and holds all code that differs per system (opening files, finding Live, the tray, starting at login). |
+| `texts/` | Every text Python shows the user, one class per area. Any layer may use it. |
+
+## The frontend
+
+The page follows one path for everything the user does:
+
+```mermaid
+flowchart LR
+    component["Component<br/>(header-bar, history-tree…)"]
+    action["ProjectActions or a<br/>dialog's service"]
+    queue["TaskQueue<br/>one at a time, in order"]
+    backend["Area backend service<br/>(backend/app, project, history…)"]
+    bridge["PythonBridge"]
+    python["FrontendApi"]
+    store["ProjectStore<br/>(signals)"]
+
+    component -- "click" --> action
+    action --> queue
+    queue --> backend
+    backend --> bridge
+    bridge -- "window.pywebview.api" --> python
+    python -- "answer" --> action
+    action -- "new state" --> store
+    store -- "redraw" --> component
+```
+
+| Piece | Where | Why |
+|---|---|---|
+| `ProjectStore` | `project/project.store.ts` | The single source of what the page shows: the project, the selection, the user's preferences. Signals, so components redraw by themselves. |
+| `ProjectActions` and dialog services | `project/`, `dialogs/<name>/` | What a click does: ask Python, put the answer in the store or the dialog's state, show a toast. |
+| `TaskQueue` | `shared/task-queue/` | Runs user actions one at a time, in order (Python handles one call at a time anyway), names the running one in the header, and says what a new action waits for. Background work (status checks) runs only when nothing else does. |
+| Backend services | `backend/<area>/` | One per area of the Python API, each with its payload models. `PythonBridge` is the only code that touches pywebview, so tests fake everything with `TestBackends.provide(fake)`. |
+| Texts | `shared/texts/` | Every text the page writes in code: an interface per area in `models/`, the English wording in `en/`. |
+
+## Background work
+
+Some things happen without a click. They run on Python threads of their own:
+
+```mermaid
+flowchart TB
+    subgraph threads["Python threads"]
+        checks["Background checks<br/>every 4 s"]
+        tray["Tray icon<br/>own message loop"]
+        instance["Single instance<br/>listens on 127.0.0.1"]
+        previews["Preview server<br/>127.0.0.1"]
+    end
+    api["FrontendApi<br/>(one lock for every call)"]
+    page["The page"]
+
+    checks -- "keep_new_save()" --> api
+    checks -- "find_project_opened_in_daw()" --> api
+    checks -- "event: a save was kept,<br/>a project opened in Live" --> page
+    tray -- "Open / Quit" --> window["The window"]
+    instance -- "a second start: show" --> window
+    previews -- "audio" --> page
+```
+
+- **Keeping saves** (`desktop/background_save_checks.py` → `services/auto_save.py`). Between saves, a check looks only at the set files; it looks at every file when a set changed, when the page asks (you came back to the window), and every 5 minutes. A save is kept once the set file looked the same at two checks in a row (Live has finished writing), it can be read, and more than Live's bookkeeping changed. Because every call goes through the API's lock, a check never runs at the same time as something you clicked.
+- **Following Live** (`services/daw_follow.py`). Live writes `Loading document "…"` to its own `Log.txt` when it opens a set. The check reads only what Live added since the last look (`daws/ableton/live_log.py`), and the page switches, or offers the project in a bar (`frontend/src/app/daw-follow/`).
+- **The tray** (`desktop/tray/`, `desktop/background_running.py`). Closing the window hides it while there is a tray, unless the user turned **Keep running when the window is closed** off in Settings; then closing quits. The tray uses each system's own calls, with no extra library: `Shell_NotifyIcon` through `ctypes` on Windows, an `NSStatusItem` through PyObjC on macOS, none on Linux, where desktops don't share one tray (the old XEmbed tray is gone from GTK 4, and plain GNOME shows no StatusNotifierItem without an extension). It imports nothing else of DAWlogue (a test checks it), so it can become a package of its own.
+- **One DAWlogue at a time** (`desktop/single_instance.py`). The first start holds a lock on a file in the app data folder and listens on a local port written next to it. A later start asks it to show its window and ends; a start at login just ends.
+
+## The user's preferences
+
+Preferences are the user's, the same for every project, and kept per user on this computer. The page shows them in the Settings window (`dialogs/settings/`) and changes them with one call, `update_preferences`, sending only what changed.
+
+```mermaid
+flowchart LR
+    settings["Settings window"] -- "update_preferences({keepsEverySave: false})" --> api["FrontendApi"]
+    api --> session["AppSession<br/>preferences()"]
+    session --> file[("settings.json<br/>its preferences group")]
+    api -- "startsAtLogin" --> login["LoginStart port<br/>desktop/login_start.py"]
+    login --> system[("The system's startup list<br/>Run key · LaunchAgent · autostart")]
+```
+
+| Preference | Kept in | Read |
+|---|---|---|
+| Keep every save, follow the DAW, keep running when the window is closed | `settings.json`, in its `preferences` group (`core/models/user_preferences.py`) | From the file each time; the last one when the window closes. It is offered only with a tray (`api/ports.py BackgroundRunning`) |
+| Start when you log in | The system's own startup list: the user's Run key on Windows, a LaunchAgent on macOS, an autostart entry on Linux | From the system each time, so turning it off in the system's settings shows in the app too |
+
+A new preference is one field in `UserPreferences`, one in `PreferencesPayload` and `PreferencesChanges`, and one row in the Settings window.
 
 ## Supporting several DAWs
 
-Everything that differs between music programs sits behind one interface, `DawFormat` in `core/daw.py`; the rest of the app (history, snapshots, restore, change summaries) never names a DAW.
+Everything that differs between music programs sits behind one interface, `DawFormat` in `core/daw.py`. The rest of the app never names a DAW.
 
 ```mermaid
 flowchart LR
     services["services/<br/>ProjectRepository, scanner, set summaries"] -- "uses" --> port["core/daw.py<br/><b>DawFormat</b> (interface)"]
-    registry["daws/registry.py<br/>SUPPORTED_DAWS, find_daw_for_folder()"] -- "lists" --> live["daws/ableton/<br/><b>AbletonLive</b>"]
+    registry["daws/registry.py<br/>SUPPORTED_DAWS"] -- "lists" --> live["daws/ableton/<br/><b>AbletonLive</b>"]
     live -. "implements" .-> port
     services -- "asks which DAW" --> registry
-    desktop["desktop/daw_programs.py<br/>process list"] -- "asks is_running_in()" --> port
+    desktop["desktop/<br/>process list, startup"] -- "asks" --> port
 ```
 
-- **Strategy:** each DAW is one class with the same methods: its set extension (`.als`), the folders and caches the program writes for itself (`Backup/`, `.asd`), `read_set_summary()` (set file → `ProjectSummary`) and `is_running_in()` (is the program in a process list).
-- **Registry:** `daws/registry.py` lists the supported DAWs and picks one for a folder (by the set files in it) or for a set file (by its extension).
-- **Ports and adapters:** `DawFormat` is the port, defined in `core`; `daws/` holds the adapters. `ProjectRepository` gets its DAW once when the project opens and passes it on, so nothing below asks "which DAW?" again.
-- The history remembers its DAW (`daw_id` in `state.json`), so a folder that later holds sets of two programs still opens as the one it was made for. Older histories get it filled in when they are first opened. A history that ends up next to another program's project (its `.dawlogue` folder copied over) is refused: the folder has no set of the history's DAW but does have another DAW's, and saving or restoring there would mix the two projects' files.
-- The `ProjectSummary` model is shared: a DAW fills in what its files record and leaves the rest empty. What only a DAW knows travels as data, not as code in `core`: for example `rendered_sample_paths`, the samples the DAW rendered itself (Live's Consolidate), which `core/changes/consolidation.py` uses to recognise a consolidation.
-- The frontend gets the DAW's name with the project (`ProjectPayload.daw`) and uses it in buttons and messages ("Open in Ableton", "Save your set in Ableton first").
+- Each DAW is one class: its set extension (`.als`), the folders and caches the program writes for itself (`Backup/`, `.asd`), how to read a set into a `ProjectSummary`, how its program shows in the process list, and where its log says which set it opened.
+- The history remembers its DAW (`daw_id` in `state.json`). A history copied next to another program's project is refused, so two projects' files never mix.
+- The page gets the DAW's name with the project and uses it in buttons and messages ("Open in Ableton").
 
-**Adding a DAW:** a package `daws/<name>/` with a class implementing `DawFormat` and a reader for its set files, listed in `SUPPORTED_DAWS`; tests in `tests/daws/<name>/`. Still Ableton-specific today: the advice texts in some dialogs (Live's "Collect All and Save", "Don't Save") and the welcome screen; they become per-DAW once a second DAW needs different wording.
+**Adding a DAW:** a package `daws/<name>/` with a class implementing `DawFormat` and a reader for its sets, listed in `SUPPORTED_DAWS`, with tests in `tests/daws/<name>/`.
 
 ## Taking a snapshot
 
@@ -65,7 +170,7 @@ From the **Save snapshot** button to `services/snapshot_service.py`:
 
 ```mermaid
 sequenceDiagram
-    participant U as frontend
+    participant U as page
     participant P as api
     participant S as services
     participant St as storage
@@ -74,28 +179,27 @@ sequenceDiagram
 
     Note over U: Save snapshot (or Ctrl+S)
     U->>P: prepare_snapshot()
-    P-->>U: suggested name "v1.2" + what changed so far (nothing stored yet)
+    P-->>U: suggested name "v1.2" + what changed so far
     U->>P: create_snapshot("v1.2", note)
     P->>S: create_snapshot(label, note)
     S->>St: scan the project folder
-    St-->>S: files + content hashes (hash cache skips unchanged files)
+    St-->>S: files + content hashes (unchanged files skipped)
     S->>St: store only new contents in objects/
-    S->>A: read the newest .als
+    S->>A: read the set
     A-->>S: tempo, tracks, devices, notes, automation, samples
-    S->>C: compare with the current snapshot
-    C-->>S: "Tempo 120 → 124 BPM", "'Keys': notes 12 added", …
-    S->>St: save snapshots/<id>.json, move head to it
-    S-->>P: the new snapshot + samples outside the project folder
-    P-->>U: snapshot id + updated project → tree selects the new version
+    S->>C: compare with the version before
+    C-->>S: "Tempo 120 → 124 BPM", "'Keys': notes 12 added"…
+    S->>St: write snapshots/<id>.json, move head to it
+    P-->>U: the updated project → the tree selects the new version
 ```
 
 ## Restoring a version
 
-From the **Restore this version…** button to `services/restore_service.py`:
+From **Restore this version…** to `services/restore_service.py`:
 
 ```mermaid
 sequenceDiagram
-    participant U as frontend
+    participant U as page
     participant P as api
     participant S as services
     participant St as storage
@@ -103,49 +207,62 @@ sequenceDiagram
     Note over U: Restore this version… → confirm
     U->>P: restore_snapshot(v1.0)
     P->>S: restore_into_working_project(v1.0)
-    opt project changed since the last snapshot
-        S->>St: save an automatic snapshot first, so nothing is lost
+    opt the folder changed since the last snapshot
+        S->>St: keep it as a save first, so nothing is lost
     end
     S->>St: delete files v1.0 does not have
-    S->>St: copy back files whose content differs (from objects/)
+    S->>St: copy back files whose content differs
     S->>St: move head to v1.0
-    P-->>U: restored + automatic snapshot name + updated project
+    P-->>U: restored + the updated project
     Note over U: Open in Ableton
-    U->>P: open_working_set()
-    Note over P: desktop opens the .als like a double-click
 ```
 
-Your next snapshot after a restore starts a **new branch** automatically: v1.0 already has a child (v1.1), so the new one forks. It is suggested as v1.0.1; a later fork from v1.0 as v1.0a (`core/version_label.py`). In the tree, a branch always gets a lane to the right of the one it forks from (`HistoryGraph.layout`). **Open as copy** (`restore_as_copy`) does the same copying, but into a new, empty folder, and leaves your project alone.
+The next snapshot after a restore starts a **branch** by itself: v1.0 already has a child, so the new one forks, named v1.0.1 (a later fork v1.0a, `core/version_label.py`). In the tree a branch gets a lane to the right of the one it forks from (`HistoryGraph.layout`). **Open as copy** copies the same way into a new, empty folder and leaves the project alone.
 
 ## On disk
 
+In each project folder:
+
 ```
 <your project>/
-  .dawlogue/                  hidden
-    objects/ab/cdef…             file contents, named by their SHA-256 hash
-    snapshots/<id>.json          one record per snapshot: label, note, file list, summary
-    state.json                   head (where you are), branch names
-    hash-cache.json              size + modified time → known hash (speed-up only; files saved in the last 2 s are re-read)
+  .dawlogue/                   hidden
+    objects/ab/cdef…              file contents, named by their SHA-256 hash
+    snapshots/<id>.json           one record per snapshot: kind, label, note, files, summary
+    state.json                    head (where you are), branch names, the DAW
+    hash-cache.json               size + modified time → known hash (only a speed-up)
+```
+
+Per user (`%APPDATA%\DAWlogue` on Windows, `~/Library/Application Support/DAWlogue` on macOS, `~/.config/DAWlogue` on Linux):
+
+```
+DAWlogue/
+  settings.json                   recent projects, window layout, "preferences"
+  logs/dawlogue.log               what the app did, kept up to 5 older files
+  instance.lock, instance.port    while DAWlogue runs: one at a time
 ```
 
 ## Key decisions
 
-- **One code base for Windows, macOS and Linux.** Everything that differs per system sits in `desktop/` (opening files, finding Live) and `app_data_folder.py` (where settings and logs go). Sample paths in a set are read the way the system that saved it reads them (`services/external_samples.py`): `C:/...` ignores case, `/Users/...` does not.
-- **Files are stored by content hash.** A sample used by ten snapshots is stored once, as in Git. Nothing in `objects/` is deleted except by **Clean up history** (`services/cleanup_service.py`), which removes only files no snapshot or preview refers to, and does nothing while any snapshot record is unreadable. Deleting a version (`services/delete_service.py`) either re-links its children to its parent (recalculating their change summaries and moving a custom branch name along) or removes it with all its descendants, newest first; then it runs that cleanup. Delete mode (`delete_selection`, frontend `delete-mode/`) deletes several snapshots the same way as a single one kept apart from its descendants, newest first, so the history stays whole if it stops halfway, and runs the cleanup once at the end. **Tidy up saves** (`services/save_thinning.py`) only picks saves to delete (one per hour, day or week as they age, per branch and version they follow; never versions, marked saves, the head or a branch's last save); deleting them goes through the same `delete_selection`.
-- **A hash cache instead of re-reading files.** Checking for changes costs one `stat` per file, not reading gigabytes of audio.
-- **Atomic writes.** Every file is written to a temporary name and then swapped in, so a crash never leaves a half-written record.
-- **Never lose work that is not in a snapshot.** Restoring over changes that were not snapshotted keeps them as a save first (an automatic version when keeping saves is off).
-- **A history starts with the project as it is.** Opening a project with no history (`services/starting_point.py`) stores a **Starting point** version first, so every later change is described against something and the untouched project can always be restored. It is stored without a label or note: each side names and describes it by its kind, in the app's language (`texts/`), as with saves. The first open reads every file anyway, and storing a file fingerprints it while copying, so it costs little extra; the window shows the size first (`get_new_project_size`). If storing fails, the project still opens without it.
-- **Every save in the DAW is kept, as a snapshot without a label.** `desktop/background_save_checks.py` asks `FrontendApi.keep_new_save` every 4 seconds, on its own thread, so it works while the window is minimized and never runs at the same time as a user action (the API lock). `services/auto_save.py` only counts saves made while it watches (opening a project, or turning the setting on, remembers the set file), and keeps a save once the set file looked the same at two checks (the DAW has finished writing), it can be read, and more than Live's bookkeeping changed. Between saves a check only looks at the sets: those in the project folder itself and those the last full look found further in. It looks at every file when a set changed, when the window refreshes its status (you came back to it, or it is showing), and at least every 5 minutes, which finds a set saved somewhere new. Saves are ordinary snapshots of another kind (`Snapshot.kind`: version, automatic, save or starting point; `core/models/snapshot_kind.py`), so restoring, copies, pending files, deleting and cleanup work on them unchanged; only naming and comparing look past them: a version describes its changes against the version before it (`HistoryGraph.compared_to`), and **Save snapshot** on an unchanged save turns that save into the version instead of storing it twice. Any save can be named the same way (`snapshot_service.name_save_as_version`); the versions after it are then described against it. The tree folds a run of saves into one row (`history-tree/utils/history-rows.utils.ts`). The same background thread follows the project open in the DAW: `services/daw_follow.py` reads what the DAW added to its own log since the last look (`DawFormat.opened_set_logs` / `sets_opened_in_log`; for Live, the `Loading document "…"` lines of `Log.txt` in its preferences folder, `daws/ableton/live_log.py`), and the window switches to that project, or offers it in a bar when it has no history or a dialog is open (`frontend/src/app/daw-follow/`). Starting at login is the system's own way, behind `api/ports.py LoginStart` (`desktop/login_start.py`: the user's Run key on Windows, a LaunchAgent on macOS, an autostart entry on Linux); it starts the app with `--minimized`, and whether it is on is read from the system each time, so turning it off in the system's settings shows in the app too. Closing the window hides it while there is a tray (`desktop/background_running.py`, through pywebview's closing event); the tray is written on each system's own calls, without a dependency (`desktop/tray/`: Shell_NotifyIcon through ctypes on Windows, an NSStatusItem through PyObjC on macOS, none on Linux) and imports nothing else of DAWlogue, a rule `tests/test_package_layout.py` checks, so it can become a package of its own. Only one DAWlogue runs at a time (`desktop/single_instance.py`): the first holds a lock on a file in the app data folder and listens on a 127.0.0.1 port written next to it; a later start asks it to show its window and ends (a start at login just ends).
-- **Every record carries its format version.** Reading upgrades older records step by step (`storage/records/record_versions.py`); history written by a newer app is refused, so an older app can never damage it. One damaged snapshot record hides only that version (the project still opens, with a warning) and is left on disk untouched.
-- **Wording lives in text catalogs, not in code.** Python's texts are in `dawlogue/texts/`, the window's in `frontend/src/app/shared/texts/` (an interface per area in `models/`, the English wording in `en/`, read through `Texts.current`; plurals through `TextUtils.plural`, which follows each language's plural rules). Changing what the app says means editing those files only. A translation adds a class or folder per language: TypeScript and mypy then check that it has every text, with the same values. Each side keeps the texts it shows itself; Python sends the frontend codes and values, not finished words, wherever it can.
-- **Logic in Python, UI only displays.** The frontend never touches files; one lock in the API makes sure two operations never change the history at the same time.
-- **Tolerant .als reading.** A missing XML element gives a partial summary, not an error. Device settings are fingerprinted: we can say *that* Serum changed, not *how*. Plugins are judged by the parameter values Live shows for them; their own saved state is opaque and also changes when the sound does not (Addictive Drums 2 stores whether its recorder is running), so it only counts for plugins that show Live no parameters.
+| Decision | Why |
+|---|---|
+| **Files are stored by content hash**, as in Git | A sample used by ten versions is stored once. Nothing in `objects/` is deleted except by cleanup, which removes only what no snapshot or preview refers to. |
+| **A hash cache** instead of re-reading files | Checking for changes costs one `stat` per file, not reading gigabytes of audio. |
+| **Atomic writes** | Every file is written to a temporary name and swapped in, so a crash never leaves half a record. |
+| **Never lose work** | Restoring over changes not in the history keeps them as a save first (an automatic version when keeping saves is off). |
+| **A history starts with the project as it is** | The **Starting point** gives every later change something to compare with, and the untouched project can always come back. |
+| **Saves are snapshots too**, of another kind | Restoring, copies, deleting and cleanup work on them unchanged. A version describes its changes against the version before it, not the last save (`HistoryGraph.compared_to`). |
+| **Every record carries its format version** | Older records are upgraded step by step (`storage/records/record_versions.py`); a history written by a newer app is refused, so an older app can't damage it. |
+| **Logic in Python, the page only displays** | The page never touches files; one lock in the API keeps two operations from changing the history at once. |
+| **Wording in text catalogs** | Python's texts in `dawlogue/texts/`, the page's in `shared/texts/`. A translation adds a folder; the type checkers make sure it has every text. |
+| **One code base for Windows, macOS and Linux** | What differs per system sits in `desktop/` and `app_data_folder.py`. |
+| **Tolerant set reading** | A missing XML element gives a partial summary, not an error. Device settings are fingerprinted: DAWlogue can say *that* a plug-in changed, not *how*. |
+| **No new dependencies without a reason** | The tray and starting at login use the system's own calls rather than a library. |
 
 ## Where to start reading
 
 1. `core/models/snapshot.py`: what a snapshot is.
 2. `services/snapshot_service.py`: the snapshot flow above, in code.
 3. `core/history_graph.py`: how the tree and its branches are worked out.
+4. `frontend/src/app/project/project-actions.ts`: what the page does on each click.
 
 Every module starts with a short docstring saying what it does.

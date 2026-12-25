@@ -1,3 +1,3 @@
 """DAWlogue: local version control for music projects (DAWs), starting with Ableton Live."""
 
-__version__ = "0.48.0"
+__version__ = "0.49.0"

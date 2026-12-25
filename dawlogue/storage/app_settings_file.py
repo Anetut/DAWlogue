@@ -1,11 +1,14 @@
-"""Per-user app settings (e.g. the recently opened projects), stored in the app data folder."""
+"""Per-user app settings, stored in the app data folder: the recently opened projects, how the
+window was arranged, and the user's preferences (in a group of their own, "preferences")."""
 
 import os
+from dataclasses import fields
 from pathlib import Path
 from typing import Any
 
 from dawlogue.app_data_folder import app_data_folder
 from dawlogue.constants import APP_SETTINGS_FILE_NAME, MAXIMUM_RECENT_PROJECTS
+from dawlogue.core.models.user_preferences import UserPreferences
 from dawlogue.errors import HistoryStoreError
 from dawlogue.storage.files.json_files import read_json_file, write_json_atomically
 
@@ -13,8 +16,7 @@ _RECENT_PROJECT_FOLDERS_KEY = "recent_project_folders"
 _LAST_PROJECT_FOLDER_KEY = "last_project_folder"  # the only key before version 0.16
 _REOPEN_LAST_PROJECT_KEY = "reopen_last_project"  # false after the user closed the project
 _DETAILS_PANEL_COLLAPSED_KEY = "details_panel_collapsed"
-_KEEP_EVERY_SAVE_KEY = "keep_every_save"  # on unless the user turned it off
-_FOLLOW_DAW_KEY = "follow_daw"  # on unless the user turned it off
+_PREFERENCES_KEY = "preferences"  # UserPreferences, its field names as keys
 _BACKGROUND_NOTICE_SHOWN_KEY = "background_notice_shown"  # "still running in the tray", once
 
 
@@ -69,17 +71,22 @@ class AppSettingsFile:
     def remember_details_panel_collapsed(self, is_collapsed: bool) -> None:
         self._update({_DETAILS_PANEL_COLLAPSED_KEY: is_collapsed})
 
-    def keeps_every_save(self) -> bool:
-        return self._load().get(_KEEP_EVERY_SAVE_KEY) is not False
+    def load_preferences(self) -> UserPreferences:
+        """A preference missing or unreadable in the file keeps its default."""
+        stored = self._load().get(_PREFERENCES_KEY)
+        if not isinstance(stored, dict):
+            return UserPreferences()
+        defaults = UserPreferences()
+        return UserPreferences(
+            **{
+                field.name: _bool_or(stored.get(field.name), getattr(defaults, field.name))
+                for field in fields(UserPreferences)
+            }
+        )
 
-    def remember_keep_every_save(self, keeps_every_save: bool) -> None:
-        self._update({_KEEP_EVERY_SAVE_KEY: keeps_every_save})
-
-    def follows_daw(self) -> bool:
-        return self._load().get(_FOLLOW_DAW_KEY) is not False
-
-    def remember_follow_daw(self, follows_daw: bool) -> None:
-        self._update({_FOLLOW_DAW_KEY: follows_daw})
+    def remember_preferences(self, preferences: UserPreferences) -> None:
+        stored = {field.name: getattr(preferences, field.name) for field in fields(preferences)}
+        self._update({_PREFERENCES_KEY: stored})
 
     def has_shown_background_notice(self) -> bool:
         return self._load().get(_BACKGROUND_NOTICE_SHOWN_KEY) is True
@@ -109,6 +116,10 @@ class AppSettingsFile:
 def _is_same_folder(first: Path, second: Path) -> bool:
     """On Windows, paths ignore case and slash direction: C:/Music/Song is c:\\music\\song."""
     return os.path.normcase(os.path.normpath(first)) == os.path.normcase(os.path.normpath(second))
+
+
+def _bool_or(value: object, default: bool) -> bool:
+    return value if isinstance(value, bool) else default
 
 
 def _as_strings(folders: list[Path]) -> list[str]:

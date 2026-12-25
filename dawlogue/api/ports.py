@@ -73,6 +73,15 @@ class SystemShell(Protocol):
         ...
 
 
+class BackgroundRunning(Protocol):
+    """Keeping DAWlogue running, in the tray, when its window is closed."""
+
+    @property
+    def is_available(self) -> bool:
+        """False without a tray (Linux): closing always quits, and the option is not offered."""
+        ...
+
+
 class LoginStart(Protocol):
     """Starting DAWlogue, minimized, when the user logs in to the computer."""
 

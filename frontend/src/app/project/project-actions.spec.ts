@@ -416,18 +416,6 @@ describe("ProjectActions", () => {
     });
   });
 
-  describe("toggleKeepEverySave", () => {
-    it("turns keeping every save off and says what that means", async () => {
-      Object.assign(backend, {
-        setKeepEverySave: vi.fn().mockResolvedValue({ keepsEverySave: false }),
-      });
-      store.setProject(TestPayloads.project());
-      await actions.toggleKeepEverySave();
-      expect(store.keepsEverySave()).toBe(false);
-      expect(shownToasts()[0]).toContain("no longer kept by themselves");
-    });
-  });
-
   describe("saveNote", () => {
     it("saves the note and shows the updated version", async () => {
       store.setProject(TestPayloads.project());

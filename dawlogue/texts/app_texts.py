@@ -20,5 +20,6 @@ class AppTexts:
     tray_quit = "Quit DAWlogue"
     still_running_title = "DAWlogue is still running"
     still_running_message = (
-        "It keeps a save each time you save your set. Open it, or quit it, from this icon."
+        "It keeps a save each time you save your set. Open it, or quit it, from this icon. "
+        "To have closing quit instead, turn it off in Settings."
     )

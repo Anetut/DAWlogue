@@ -5,6 +5,7 @@ from pathlib import Path
 
 from dawlogue.api.payloads import ProjectPayload
 from dawlogue.api.ports import (
+    BackgroundRunning,
     DawPrograms,
     LogFolder,
     LoginStart,
@@ -34,6 +35,7 @@ class FrontendApiBase:
         report_folder: Path | None = None,
         daw_follower: DawFollower | None = None,
         login_start: LoginStart | None = None,
+        background_running: BackgroundRunning | None = None,
     ) -> None:
         self._session = session
         self._dialogs = dialogs
@@ -46,6 +48,7 @@ class FrontendApiBase:
         self._save_watcher = SaveWatcher()
         self._daw_follower = daw_follower or DawFollower.for_supported_daws()
         self._login_start = login_start  # None: starting at login is not offered
+        self._background_running = background_running  # None: closing quits, not offered
 
     def _project_payload(self) -> ProjectPayload:
         repository = self._session.repository

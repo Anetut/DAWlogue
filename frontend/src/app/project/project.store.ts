@@ -1,6 +1,7 @@
 import { Injectable, computed, signal } from "@angular/core";
 
 import type { AppInfo } from "../backend/app/models/app-info";
+import type { PreferencesPayload } from "../backend/app/models/preferences-payload";
 import type { ProjectPayload } from "../backend/project/models/project-payload";
 import type { RecentProjectPayload } from "../backend/project/models/recent-project-payload";
 import type { WorkingStatusPayload } from "../backend/project/models/working-status-payload";
@@ -14,9 +15,12 @@ export class ProjectStore {
   private readonly recentProjectsState = signal<RecentProjectPayload[]>([]);
   private readonly selectedIdState = signal<string | null>(null);
   private readonly detailsPanelCollapsedState = signal(false);
-  private readonly keepsEverySaveState = signal(true);
-  private readonly followsDawState = signal(true);
-  private readonly startsAtLoginState = signal<boolean | null>(null);
+  private readonly preferencesState = signal<PreferencesPayload>({
+    keepsEverySave: true,
+    followsDaw: true,
+    startsAtLogin: null,
+    keepsRunningWhenClosed: null,
+  });
   // Runs of saves the tree shows one by one, by the id of the oldest save in the run.
   private readonly expandedSaveGroupsState = signal<ReadonlySet<string>>(new Set());
   // The app starts by looking for the last project, so it is loading until start() says otherwise.
@@ -27,12 +31,12 @@ export class ProjectStore {
   readonly recentProjects = this.recentProjectsState.asReadonly();
   readonly selectedSnapshotId = this.selectedIdState.asReadonly();
   readonly isDetailsPanelCollapsed = this.detailsPanelCollapsedState.asReadonly();
+  /** The user's preferences, the same for every project (the Settings window). */
+  readonly preferences = this.preferencesState.asReadonly();
   /** Whether a save is kept each time the set is saved in the DAW. */
-  readonly keepsEverySave = this.keepsEverySaveState.asReadonly();
+  readonly keepsEverySave = computed(() => this.preferencesState().keepsEverySave);
   /** Whether the window switches to the project opened in the DAW. */
-  readonly followsDaw = this.followsDawState.asReadonly();
-  /** Whether DAWlogue starts when the user logs in; null where the system doesn't offer it. */
-  readonly startsAtLogin = this.startsAtLoginState.asReadonly();
+  readonly followsDaw = computed(() => this.preferencesState().followsDaw);
   readonly expandedSaveGroups = this.expandedSaveGroupsState.asReadonly();
   /** While a project opens: what to show instead of the welcome screen or the old project. */
   readonly loadingMessage = this.loadingMessageState.asReadonly();
@@ -68,16 +72,8 @@ export class ProjectStore {
     this.expandedSaveGroupsState.set(new Set());
   }
 
-  setKeepsEverySave(keepsEverySave: boolean): void {
-    this.keepsEverySaveState.set(keepsEverySave);
-  }
-
-  setFollowsDaw(followsDaw: boolean): void {
-    this.followsDawState.set(followsDaw);
-  }
-
-  setStartsAtLogin(startsAtLogin: boolean | null): void {
-    this.startsAtLoginState.set(startsAtLogin);
+  setPreferences(preferences: PreferencesPayload): void {
+    this.preferencesState.set(preferences);
   }
 
   /** Show a run of saves one by one, or as one row again. */

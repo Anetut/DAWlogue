@@ -52,7 +52,9 @@ def run_app(use_dev_server: bool = False, minimized: bool = False) -> None:
         use_own_taskbar_entry()
         session = AppSession.create_default()
         background = BackgroundRunning(
-            session.has_shown_background_notice, session.remember_background_notice_shown
+            session.has_shown_background_notice,
+            session.remember_background_notice_shown,
+            lambda: session.preferences().keeps_running_when_closed,
         )
         try:
             _run_window(session, background, single_instance, log_folder, use_dev_server, minimized)
@@ -84,6 +86,7 @@ def _run_window(
         DesktopShell(),
         problem_report_folder(),
         login_start=SystemLoginStart(),
+        background_running=background,
     )
     window = webview.create_window(
         APP_NAME,

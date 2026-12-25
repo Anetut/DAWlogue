@@ -98,7 +98,7 @@
 }
 
 // The toolbar: the frequent actions with labels, the one primary (Save snapshot), then the
-// labeled Project menu and Help.
+// labeled Project menu, Settings and Help.
 .actions {
   margin-left: auto;
   display: flex;
@@ -131,12 +131,34 @@
 }
 
 @container header (max-width: 880px) {
-  .narrow-only {
+  .narrow-only,
+  .not-tight {
     display: none;
   }
 
   .tight-only {
     display: inline-block;
+  }
+}
+
+// Settings, beside Help and looking like it: always there, with or without a project.
+.settings {
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  border: 1px solid transparent;
+  border-radius: var(--radius-small);
+  background: transparent;
+  color: var(--color-text-muted);
+  font-size: 1.1rem;
+  cursor: pointer;
+
+  &:hover,
+  &:focus-visible {
+    background: var(--color-surface-hover);
+    color: var(--color-text);
   }
 }
 

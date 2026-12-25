@@ -16,12 +16,51 @@
   }
 
   h4 {
-    margin: var(--spacing-medium) 0 var(--spacing-small);
-    font-size: 1rem;
+    margin: var(--spacing-large) 0 var(--spacing-small);
+    color: var(--color-accent);
+    font-size: 1.05rem;
 
     &:first-child {
       margin-top: 0;
     }
+  }
+
+  h5 {
+    margin: var(--spacing-medium) 0 var(--spacing-small);
+    font-size: 0.95rem;
+  }
+
+  // Screenshots of the app itself, framed like a window.
+  .picture {
+    display: block;
+    max-width: 100%;
+    margin: var(--spacing-small) 0 var(--spacing-medium);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-medium);
+  }
+
+  .table-scroll {
+    margin: 0 0 var(--spacing-medium);
+    overflow-x: auto;
+  }
+
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.9rem;
+  }
+
+  th,
+  td {
+    padding: 6px var(--spacing-small);
+    border-bottom: 1px solid var(--color-border);
+    text-align: left;
+    vertical-align: top;
+  }
+
+  th {
+    color: var(--color-text-muted);
+    font-weight: 600;
   }
 
   p {

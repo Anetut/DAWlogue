@@ -84,7 +84,7 @@ class HistoryCalls(FrontendApiBase):
     def keep_new_save(self) -> bool:
         """Keep a save if the set was saved in the DAW since the last snapshot; True when one was
         kept. Called every few seconds by the desktop's background thread, not by the frontend."""
-        if not self._session.has_open_project or not self._session.keeps_every_save():
+        if not self._session.has_open_project or not self._session.preferences().keeps_every_save:
             return False
         return self._save_watcher.check_for_new_save(self._session.repository) is not None
 
@@ -257,7 +257,9 @@ class HistoryCalls(FrontendApiBase):
     @exclusive_frontend_call
     def restore_snapshot(self, snapshot_id: str) -> RestoredPayload:
         result = restore_into_working_project(
-            self._session.repository, snapshot_id, keeps_saves=self._session.keeps_every_save()
+            self._session.repository,
+            snapshot_id,
+            keeps_saves=self._session.preferences().keeps_every_save,
         )
         return serialize_restore(result, self._project_payload())
 

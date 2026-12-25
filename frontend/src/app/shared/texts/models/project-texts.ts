@@ -4,12 +4,6 @@ export interface ProjectTexts {
   projectFallbackName: string; // when the name is not known yet
   settingUpHistory(projectName: string, size: string): string; // the first open copies it all
   historyStarted(size: string, dawShortName: string, keepsEverySave: boolean): string;
-  keepingEverySave(dawShortName: string): string;
-  notKeepingSaves(dawShortName: string): string;
-  followingDaw(dawShortName: string): string;
-  startingAtLogin: string;
-  notStartingAtLogin: string;
-  notFollowingDaw(dawShortName: string): string;
   followedDaw(dawShortName: string, projectName: string): string; // switched by itself
   // The project switcher.
   notFound(folder: string): string;

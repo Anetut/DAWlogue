@@ -15,7 +15,9 @@ export class DocumentDialogService {
 
   open(document: AppDocument): void {
     if (this.dialog.isOpen) return;
-    const files = document.markdownFiles.map((markdown) => MarkdownUtils.parse(markdown));
+    const files = document.markdownFiles.map((markdown) =>
+      MarkdownUtils.parse(markdown, document.imageFolder),
+    );
     // One file: its own # title would repeat the dialog's. Several: their titles separate them.
     const blocks =
       files.length === 1 ? DocumentDialogService.withoutTitle(files[0] ?? []) : files.flat();

@@ -2,6 +2,7 @@
 and its DAW."""
 
 import logging
+from dataclasses import replace
 from pathlib import Path
 
 from dawlogue import __version__
@@ -11,6 +12,7 @@ from dawlogue.api.payloads import (
     AppInfo,
     LayoutPayload,
     OpenedProjectPayload,
+    PreferencesChanges,
     PreferencesPayload,
     ProjectPayload,
     RecentProjectPayload,
@@ -64,26 +66,27 @@ class ProjectCalls(FrontendApiBase):
         return self._preferences()
 
     @exclusive_frontend_call
-    def set_keep_every_save(self, keeps_every_save: bool) -> PreferencesPayload:
-        """Turn keeping a save on every save in the DAW on or off, for every project. Turned on,
-        only saves from now on count: not one made while it was off."""
-        self._session.set_keep_every_save(keeps_every_save)
-        if keeps_every_save and self._session.has_open_project:
+    def update_preferences(self, changes: PreferencesChanges) -> PreferencesPayload:
+        """Change some of the user's preferences (the Settings window), for every project. Keeping
+        every save turned on counts only saves from now on: not one made while it was off."""
+        login = changes.get("startsAtLogin")
+        if login is not None:
+            if self._login_start is None or not self._login_start.is_available:
+                raise DawlogueError(texts().app.login_start_unavailable)
+            self._login_start.set_enabled(login)
+        before = self._session.preferences()
+        after = replace(
+            before,
+            keeps_every_save=changes.get("keepsEverySave", before.keeps_every_save),
+            follows_daw=changes.get("followsDaw", before.follows_daw),
+            keeps_running_when_closed=changes.get(
+                "keepsRunningWhenClosed", before.keeps_running_when_closed
+            ),
+        )
+        self._session.set_preferences(after)
+        is_turned_on = after.keeps_every_save and not before.keeps_every_save
+        if is_turned_on and self._session.has_open_project:
             self._save_watcher.watch(self._session.repository)
-        return self._preferences()
-
-    @exclusive_frontend_call
-    def set_follow_daw(self, follows_daw: bool) -> PreferencesPayload:
-        """Turn following the project open in the DAW on or off, for every project."""
-        self._session.set_follow_daw(follows_daw)
-        return self._preferences()
-
-    @exclusive_frontend_call
-    def set_start_at_login(self, starts_at_login: bool) -> PreferencesPayload:
-        """Start DAWlogue, minimized, when the user logs in to the computer, or not."""
-        if self._login_start is None or not self._login_start.is_available:
-            raise DawlogueError(texts().app.login_start_unavailable)
-        self._login_start.set_enabled(starts_at_login)
         return self._preferences()
 
     @exclusive_frontend_call
@@ -91,7 +94,7 @@ class ProjectCalls(FrontendApiBase):
         """The project whose set the DAW just opened, when following is on and it is not the one
         open here. Called every few seconds by the desktop's background thread, not the window."""
         opened = self._daw_follower.find_opened_project()  # read even when off: no backlog later
-        if opened is None or not self._session.follows_daw():
+        if opened is None or not self._session.preferences().follows_daw:
             return None
         session = self._session
         if session.has_open_project and opened.is_in(session.repository.project_folder):
@@ -187,12 +190,18 @@ class ProjectCalls(FrontendApiBase):
         self._daw_programs.open_set(existing_set_path(self._session.repository, set_path))
 
     def _preferences(self) -> PreferencesPayload:
+        preferences = self._session.preferences()
         return {
-            "keepsEverySave": self._session.keeps_every_save(),
-            "followsDaw": self._session.follows_daw(),
+            "keepsEverySave": preferences.keeps_every_save,
+            "followsDaw": preferences.follows_daw,
             "startsAtLogin": (
                 self._login_start.is_enabled()
                 if self._login_start is not None and self._login_start.is_available
+                else None
+            ),
+            "keepsRunningWhenClosed": (
+                preferences.keeps_running_when_closed
+                if self._background_running is not None and self._background_running.is_available
                 else None
             ),
         }

@@ -1,5 +1,6 @@
 """Keep DAWlogue running in the tray (the macOS menu bar) when its window is closed, so saves in
-the DAW still count. Quitting is in the tray's menu. Without a tray (Linux), closing quits.
+the DAW still count. Quitting is in the tray's menu. The user can turn it off in Settings; without
+a tray (Linux), closing always quits.
 """
 
 import logging
@@ -29,10 +30,12 @@ class BackgroundRunning:
         self,
         has_shown_notice: Callable[[], bool],
         remember_notice_shown: Callable[[], None],
+        keeps_running_when_closed: Callable[[], bool] = lambda: True,
         tray_factory: Callable[[list[TrayItem]], Tray | None] | None = None,
     ) -> None:
         self._has_shown_notice = has_shown_notice
         self._remember_notice_shown = remember_notice_shown
+        self._keeps_running_when_closed = keeps_running_when_closed  # the user's preference
         self._tray_factory = tray_factory or _system_tray
         self._tray: Tray | None = None
         self._window: AppWindow | None = None
@@ -52,9 +55,17 @@ class BackgroundRunning:
     def attach_window(self, window: AppWindow) -> None:
         self._window = window
 
+    @property
+    def is_available(self) -> bool:
+        """Implements api.ports.BackgroundRunning: whether closing can leave DAWlogue running."""
+        return self._is_tray_showing()
+
     def stays_open_on_close(self) -> bool:
-        """pywebview's closing event: False cancels the close. With a tray, the window hides."""
+        """pywebview's closing event: False cancels the close. With a tray, and unless the user
+        chose otherwise in Settings, the window hides."""
         if self._is_quitting or self._window is None or not self._is_tray_showing():
+            return True
+        if not self._keeps_running_when_closed():
             return True
         self._window.hide()
         self._show_notice_once()

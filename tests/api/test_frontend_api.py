@@ -383,7 +383,7 @@ def test_restore_keeps_unsaved_work_as_a_save_first(
 def test_without_kept_saves_restore_saves_unsaved_work_as_a_version(
     open_api: FrontendApi, song_project: SongProject
 ) -> None:
-    open_api.set_keep_every_save(False)
+    open_api.update_preferences({"keepsEverySave": False})
     first = open_api.create_snapshot("v1.0", "")["snapshotId"]
     song_project.save_set(tempo=90, track_names=["Drums"])
     restored = open_api.restore_snapshot(first)
@@ -394,13 +394,19 @@ def test_without_kept_saves_restore_saves_unsaved_work_as_a_version(
 
 def test_keeping_every_save_is_on_until_turned_off(api: FrontendApi) -> None:
     assert api.get_preferences()["keepsEverySave"] is True
-    assert api.set_keep_every_save(False)["keepsEverySave"] is False
+    assert api.update_preferences({"keepsEverySave": False})["keepsEverySave"] is False
     assert api.get_preferences()["keepsEverySave"] is False
 
 
 def test_following_the_daw_is_on_until_turned_off(api: FrontendApi) -> None:
     assert api.get_preferences()["followsDaw"] is True
-    assert api.set_follow_daw(False)["followsDaw"] is False
+    assert api.update_preferences({"followsDaw": False})["followsDaw"] is False
+
+
+def test_changing_one_preference_keeps_the_others(api: FrontendApi) -> None:
+    api.update_preferences({"keepsEverySave": False})
+    preferences = api.update_preferences({"followsDaw": False})
+    assert (preferences["keepsEverySave"], preferences["followsDaw"]) == (False, False)
 
 
 class FakeLoginStart:
@@ -421,16 +427,37 @@ def test_starting_at_login_is_offered_where_the_system_allows_it(
     login_start = FakeLoginStart()
     api = FrontendApi(session, dialogs, daw_programs, FakePreviewServer(), login_start=login_start)
     assert api.get_preferences()["startsAtLogin"] is False
-    assert api.set_start_at_login(True)["startsAtLogin"] is True
+    assert api.update_preferences({"startsAtLogin": True})["startsAtLogin"] is True
     assert login_start.enabled
     login_start.is_available = False
     assert api.get_preferences()["startsAtLogin"] is None
     with pytest.raises(DawlogueError, match="not available on this system"):
-        api.set_start_at_login(True)
+        api.update_preferences({"startsAtLogin": True})
 
 
 def test_starting_at_login_is_not_offered_without_a_system_to_ask(api: FrontendApi) -> None:
     assert api.get_preferences()["startsAtLogin"] is None
+
+
+class FakeBackgroundRunning:
+    def __init__(self, is_available: bool) -> None:
+        self.is_available = is_available
+
+
+def test_keeping_running_when_closed_is_offered_only_with_a_tray(
+    dialogs: FakeDialogs, daw_programs: FakeDawPrograms, session: AppSession
+) -> None:
+    background = FakeBackgroundRunning(is_available=True)
+    api = FrontendApi(
+        session, dialogs, daw_programs, FakePreviewServer(), background_running=background
+    )
+    assert api.get_preferences()["keepsRunningWhenClosed"] is True
+    assert (
+        api.update_preferences({"keepsRunningWhenClosed": False})["keepsRunningWhenClosed"] is False
+    )
+    assert session.preferences().keeps_running_when_closed is False
+    background.is_available = False  # no tray: closing quits whatever the preference says
+    assert api.get_preferences()["keepsRunningWhenClosed"] is None
 
 
 def test_a_save_in_the_daw_is_kept_once_the_set_file_settled(
@@ -450,7 +477,7 @@ def test_a_save_in_the_daw_is_kept_once_the_set_file_settled(
 def test_no_save_is_kept_when_keeping_saves_is_off(
     open_api: FrontendApi, song_project: SongProject
 ) -> None:
-    open_api.set_keep_every_save(False)
+    open_api.update_preferences({"keepsEverySave": False})
     open_api.keep_new_save()
     song_project.save_set(tempo=96, track_names=["Drums"])
     assert [open_api.keep_new_save(), open_api.keep_new_save()] == [False, False]
@@ -460,9 +487,9 @@ def test_turning_keeping_saves_on_again_skips_a_save_made_while_it_was_off(
     open_api: FrontendApi, song_project: SongProject
 ) -> None:
     open_api.create_snapshot("v1.0", "")
-    open_api.set_keep_every_save(False)
+    open_api.update_preferences({"keepsEverySave": False})
     song_project.save_set(tempo=96, track_names=["Drums"])
-    open_api.set_keep_every_save(True)
+    open_api.update_preferences({"keepsEverySave": True})
     assert [open_api.keep_new_save(), open_api.keep_new_save()] == [False, False]
     song_project.save_set(tempo=97, track_names=["Drums"])
     assert [open_api.keep_new_save(), open_api.keep_new_save()] == [False, True]
@@ -895,7 +922,7 @@ def test_a_project_opened_in_live_is_reported_once_unless_it_is_open_here(
     assert open_api.find_project_opened_in_daw() is None  # once
     live_opens(song_project.folder)
     assert open_api.find_project_opened_in_daw() is None  # the project open here
-    open_api.set_follow_daw(False)
+    open_api.update_preferences({"followsDaw": False})
     live_opens(second_project)
     assert open_api.find_project_opened_in_daw() is None  # not following
 

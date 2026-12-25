@@ -10,7 +10,7 @@ export const HEADER_TEXTS_EN: HeaderTexts = {
   fileManagerFallbackName: "file manager",
   cleanUp: {
     label: "Clean up history…",
-    hint: "Delete versions you no longer need, to free disk space",
+    hint: "Free disk space: remove stored data no version needs any more",
   },
   unusedAudio: {
     label: "Unused audio…",
@@ -32,24 +32,7 @@ export const HEADER_TEXTS_EN: HeaderTexts = {
     label: "Delete project history…",
     hint: "Stop keeping versions of this project: its history goes to the Recycle Bin",
   },
-  keepEverySave: (isOn, dawShortName) => ({
-    label: "Keep every save",
-    hint: isOn
-      ? `On: each time you save in ${dawShortName}, that save is kept. Click to turn it off.`
-      : `Off: only versions you save are kept. Click to keep each save in ${dawShortName} again.`,
-  }),
-  followDaw: (isOn, dawShortName) => ({
-    label: `Follow the project open in ${dawShortName}`,
-    hint: isOn
-      ? `On: when you open another song in ${dawShortName}, DAWlogue switches to it. Click to turn it off.`
-      : `Off: DAWlogue stays on its project when you open another song in ${dawShortName}.`,
-  }),
-  startAtLogin: (isOn) => ({
-    label: "Start DAWlogue when you log in",
-    hint: isOn
-      ? "On: DAWlogue starts quietly when you log in to this computer. Click to turn it off."
-      : "Off: start DAWlogue yourself. Click to have it start quietly when you log in.",
-  }),
+  settings: { label: "Settings", hint: "Your preferences, the same for every project" },
   musicProgramFallbackName: "your music program",
   userGuide: { label: "How to use DAWlogue", hint: "The user guide, step by step" },
   licenseAndPrivacy: {

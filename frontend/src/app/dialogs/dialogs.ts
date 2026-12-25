@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, inject } from "@angular/core";
+import { ChangeDetectionStrategy, Component, computed, inject } from "@angular/core";
 
 import { CleanupDialog } from "./cleanup/cleanup-dialog";
 import { CleanupDialogService } from "./cleanup/cleanup-dialog.service";
@@ -22,6 +22,8 @@ import { RenameBranchDialog } from "./rename-branch/rename-branch-dialog";
 import { RenameBranchDialogService } from "./rename-branch/rename-branch-dialog.service";
 import { RestoreDialog } from "./restore/restore-dialog";
 import { RestoreDialogService } from "./restore/restore-dialog.service";
+import { SettingsDialog } from "./settings/settings-dialog";
+import { SettingsDialogService } from "./settings/settings-dialog.service";
 import { SnapshotDialog } from "./snapshot/snapshot-dialog";
 import { TidyUpDialog } from "./tidy-up/tidy-up-dialog";
 import { TidyUpDialogService } from "./tidy-up/tidy-up-dialog.service";
@@ -30,6 +32,8 @@ import { UnusedAudioDialog } from "./unused-audio/unused-audio-dialog";
 import { UnusedAudioDialogService } from "./unused-audio/unused-audio-dialog.service";
 import { UnsavedChangesDialog } from "./unsaved-changes/unsaved-changes-dialog";
 import { UnsavedChangesDialogService } from "./unsaved-changes/unsaved-changes-dialog.service";
+import { ProjectStore } from "../project/project.store";
+import { Texts } from "../shared/texts/texts";
 
 /**
  * Shows whichever dialog is open. Each dialog's service decides when it opens and what it shows;
@@ -49,6 +53,7 @@ import { UnsavedChangesDialogService } from "./unsaved-changes/unsaved-changes-d
     ProblemReportDialog,
     RenameBranchDialog,
     RestoreDialog,
+    SettingsDialog,
     SnapshotDialog,
     TidyUpDialog,
     UnsavedChangesDialog,
@@ -73,4 +78,10 @@ export class Dialogs {
   protected readonly deleteMode = inject(DeleteModeService);
   protected readonly tidyUpDialog = inject(TidyUpDialogService);
   protected readonly nameSaveDialog = inject(NameSaveDialogService);
+  protected readonly settingsDialog = inject(SettingsDialogService);
+  protected readonly store = inject(ProjectStore);
+  /** Settings name the open project's DAW; without a project, a general name. */
+  protected readonly dawShortName = computed(
+    () => this.store.project()?.daw.shortName ?? Texts.current.header.musicProgramFallbackName,
+  );
 }

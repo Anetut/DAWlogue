@@ -1,0 +1,154 @@
+// Rows like a mixer's channel switches: an icon, what it does, and a switch that lights up.
+
+.group {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-tiny);
+}
+
+.group-title {
+  margin: 0 0 var(--spacing-tiny);
+  color: var(--color-text-muted);
+  font-size: var(--font-size-small);
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.row {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-medium);
+  padding: var(--spacing-small) var(--spacing-medium) var(--spacing-small) var(--spacing-small);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-medium);
+  background: var(--color-surface-raised);
+  transition: border-color 0.15s ease;
+
+  &--on {
+    border-color: color-mix(in srgb, var(--color-accent) 35%, var(--color-border));
+  }
+}
+
+.row-icon {
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  width: 32px;
+  height: 32px;
+  border-radius: var(--radius-small);
+  background: var(--color-surface);
+  color: var(--color-text-muted);
+  font-size: 16px;
+  transition: color 0.15s ease;
+
+  .row--on & {
+    color: var(--color-accent);
+  }
+}
+
+.row-text {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.row-label {
+  font-weight: 600;
+}
+
+.row-description {
+  color: var(--color-text-muted);
+  font-size: var(--font-size-small);
+  line-height: 1.4;
+}
+
+// The switch: a track with a knob; on, it glows in the accent colour like a lit button.
+.switch {
+  position: relative;
+  flex-shrink: 0;
+  width: 40px;
+  height: 22px;
+  padding: 0;
+  border: 1px solid var(--color-border);
+  border-radius: 11px;
+  background: var(--color-surface);
+  cursor: pointer;
+  transition:
+    background 0.15s ease,
+    border-color 0.15s ease,
+    box-shadow 0.15s ease;
+
+  &:focus-visible {
+    outline: 2px solid var(--color-accent-secondary);
+    outline-offset: 2px;
+  }
+
+  &:disabled {
+    cursor: progress;
+  }
+
+  &--on {
+    border-color: var(--color-accent);
+    background: var(--color-accent);
+    box-shadow: 0 0 10px color-mix(in srgb, var(--color-accent) 45%, transparent);
+  }
+
+  &--busy {
+    opacity: 0.6;
+  }
+}
+
+.switch-knob {
+  position: absolute;
+  top: 2px;
+  left: 2px;
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background: var(--color-text-muted);
+  transition:
+    transform 0.15s ease,
+    background 0.15s ease;
+
+  .switch--on & {
+    transform: translateX(18px);
+    background: var(--color-on-accent);
+  }
+}
+
+.group-note {
+  margin: var(--spacing-tiny) 0 0;
+  padding: var(--spacing-small) var(--spacing-medium);
+  border-left: 2px solid var(--color-accent-secondary);
+  border-radius: var(--radius-small);
+  background: color-mix(in srgb, var(--color-accent-secondary) 8%, transparent);
+  color: var(--color-text-muted);
+  font-size: var(--font-size-small);
+  line-height: 1.4;
+}
+
+.footer {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--spacing-medium);
+  margin: var(--spacing-small) 0 0;
+  color: var(--color-text-muted);
+  font-size: var(--font-size-small);
+}
+
+.version {
+  flex-shrink: 0;
+  font-variant-numeric: tabular-nums;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .row,
+  .row-icon,
+  .switch,
+  .switch-knob {
+    transition: none;
+  }
+}

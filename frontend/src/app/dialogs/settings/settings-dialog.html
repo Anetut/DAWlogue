@@ -1,0 +1,47 @@
+<app-modal-dialog
+  [title]="texts.title"
+  [confirmLabel]="texts.done"
+  [cancelLabel]="null"
+  [errorMessage]="state().errorMessage"
+  (confirmed)="closed.emit()"
+  (cancelled)="closed.emit()"
+>
+  @for (group of groups(); track group.title) {
+    <section class="group" [attr.aria-label]="group.title">
+      <h3 class="group-title">{{ group.title }}</h3>
+      @for (row of group.rows; track row.key) {
+        @let isChanging = state().changing === row.key;
+        <div class="row" [class.row--on]="row.isOn">
+          <span class="row-icon"><app-icon [name]="row.icon" /></span>
+          <span class="row-text">
+            <span class="row-label" [id]="'setting-' + row.key">{{ row.label }}</span>
+            <span class="row-description">{{ row.description }}</span>
+          </span>
+          <button
+            type="button"
+            class="switch"
+            role="switch"
+            [class.switch--on]="row.isOn"
+            [class.switch--busy]="isChanging"
+            [attr.aria-checked]="row.isOn"
+            [attr.aria-labelledby]="'setting-' + row.key"
+            [attr.aria-busy]="isChanging"
+            [disabled]="state().changing !== null"
+            (click)="toggle(row)"
+          >
+            <span class="switch-knob"></span>
+          </button>
+        </div>
+      }
+      @if (group.note; as note) {
+        <p class="group-note" role="note">{{ note }}</p>
+      }
+    </section>
+  }
+  <p class="footer">
+    {{ texts.keptFor }}
+    @if (version(); as version) {
+      <span class="version">{{ version }}</span>
+    }
+  </p>
+</app-modal-dialog>

@@ -5,6 +5,7 @@ from pathlib import Path
 import pytest
 
 from dawlogue.constants import MAXIMUM_RECENT_PROJECTS
+from dawlogue.core.models.user_preferences import UserPreferences
 from dawlogue.storage.app_settings_file import AppSettingsFile
 from tests.builders.files import write_file
 
@@ -75,11 +76,26 @@ def test_changing_the_recent_list_keeps_the_other_settings(tmp_path: Path) -> No
     assert not settings.should_reopen_last_project()
 
 
-def test_every_save_is_kept_until_turned_off(tmp_path: Path) -> None:
+def test_preferences_are_kept_as_one_group_with_defaults(tmp_path: Path) -> None:
     settings = AppSettingsFile(tmp_path / "settings.json")
-    assert settings.keeps_every_save()
-    settings.remember_keep_every_save(False)
-    assert not AppSettingsFile(tmp_path / "settings.json").keeps_every_save()
+    assert settings.load_preferences() == UserPreferences(keeps_every_save=True, follows_daw=True)
+    settings.remember_preferences(UserPreferences(keeps_every_save=False))
+    stored = json.loads((tmp_path / "settings.json").read_text(encoding="utf-8"))
+    assert stored["preferences"] == {
+        "keeps_every_save": False,
+        "follows_daw": True,
+        "keeps_running_when_closed": True,
+    }
+    assert not AppSettingsFile(tmp_path / "settings.json").load_preferences().keeps_every_save
+
+
+def test_a_preference_that_is_not_a_yes_or_no_keeps_its_default(tmp_path: Path) -> None:
+    (tmp_path / "settings.json").write_text(
+        json.dumps({"preferences": {"keeps_every_save": "no", "follows_daw": False}}),
+        encoding="utf-8",
+    )
+    preferences = AppSettingsFile(tmp_path / "settings.json").load_preferences()
+    assert preferences == UserPreferences(follows_daw=False)
 
 
 def test_the_still_running_notice_is_remembered_once_shown(tmp_path: Path) -> None:
