@@ -118,10 +118,13 @@
     </div>
   </div>
 
-  @if (snapshot.kind === "save" && isHead() && !project().status.isModified) {
+  @if (snapshot.kind === "save") {
     <p class="name-save-hint">
       <app-icon name="zap" />
-      A moment worth keeping? “Save snapshot” turns this save into a version.
+      A moment worth keeping?
+      <button type="button" class="link-button name-save" (click)="nameSave.emit(snapshot.id)">
+        Name it as a version…
+      </button>
     </p>
   }
 

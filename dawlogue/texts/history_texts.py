@@ -46,6 +46,7 @@ class HistoryTexts:
     def update_blocked_by_later_saves(self, label: str) -> str:
         return f"Saves were kept after {label}, so it can't change: save a new version."
 
+    only_a_save_can_be_named = "Only a save can be named as a version: this is a version already."
     update_blocked_on_save = "The project is on a save, not a version: save it as a new version."
     update_blocked_on_starting_point = (
         "The starting point keeps the project as it was when DAWlogue first opened it: save a new "

@@ -14,6 +14,8 @@ export interface HistoryPythonApi {
   prepare_snapshot(): Promise<PendingSnapshotPayload>;
   create_snapshot(label: string, note: string): Promise<SnapshotCreatedPayload>;
   update_current_version(): Promise<SnapshotCreatedPayload>;
+  suggest_save_label(snapshot_id: string): Promise<string>;
+  name_save(snapshot_id: string, label: string, note: string): Promise<ProjectPayload>;
   undo_version_update(snapshot_id: string): Promise<ProjectPayload>;
   restore_snapshot(snapshot_id: string): Promise<RestoredPayload>;
   restore_snapshot_as_copy(snapshot_id: string): Promise<CopiedPayload | null>;

@@ -14,6 +14,7 @@ export const SNAPSHOT_DIALOG_TEXTS_EN: SnapshotDialogTexts = {
     `${size} of audio in the project folder is not used by any set. Review it from Project › ` +
     "Unused audio…",
   saved: (versionLabel) => `Saved ${versionLabel}`,
+  namedSave: (versionLabel) => `The save is now ${versionLabel}`,
   updated: (versionLabel) => `Updated ${versionLabel}`,
   pendingFiles: (count, dawShortName) =>
     TextUtils.plural(count, {

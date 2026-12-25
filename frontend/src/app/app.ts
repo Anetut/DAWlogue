@@ -4,6 +4,7 @@ import { ChangeDetectionStrategy, Component, DestroyRef, computed, inject } from
 import { DeleteModeBar } from "./delete-mode/delete-mode-bar/delete-mode-bar";
 import { DeleteModeService } from "./delete-mode/delete-mode.service";
 import { TidyUpDialogService } from "./dialogs/tidy-up/tidy-up-dialog.service";
+import { NameSaveDialogService } from "./dialogs/name-save/name-save-dialog.service";
 
 import { CleanupDialogService } from "./dialogs/cleanup/cleanup-dialog.service";
 import { CopyDialogService } from "./dialogs/copy/copy-dialog.service";
@@ -77,6 +78,7 @@ export class App {
   protected readonly problemReportDialog = inject(ProblemReportDialogService);
   protected readonly deleteMode = inject(DeleteModeService);
   protected readonly tidyUpDialog = inject(TidyUpDialogService);
+  protected readonly nameSaveDialog = inject(NameSaveDialogService);
   protected readonly documents = AppDocumentsUtils;
   private readonly document = inject(DOCUMENT);
   /** Something besides the snapshot the project is on, so "Select" has something to delete. */

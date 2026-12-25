@@ -4,11 +4,12 @@ import dataclasses
 import secrets
 from dataclasses import dataclass
 
+from dawlogue.core.history_graph import HistoryGraph
 from dawlogue.core.models.file_manifest import FileManifest
 from dawlogue.core.models.snapshot import Snapshot
 from dawlogue.core.models.snapshot_kind import SnapshotKind
 from dawlogue.core.version_label import suggest_next_version_label, validate_version_label
-from dawlogue.errors import FileInUseError
+from dawlogue.errors import FileInUseError, HistoryStoreError
 from dawlogue.services.change_description import (
     describe_changes_since_head,
     describe_snapshot_changes,
@@ -17,6 +18,7 @@ from dawlogue.services.external_samples import find_external_samples
 from dawlogue.services.project.project_repository import ProjectRepository
 from dawlogue.services.project.project_scanner import ScannedFile
 from dawlogue.services.project.working_project import WorkingProject
+from dawlogue.texts import texts
 
 _SNAPSHOT_ID_RANDOM_BYTES = 3
 
@@ -31,10 +33,13 @@ class SnapshotCreation:
 def suggest_next_label(repository: ProjectRepository) -> str:
     """After the version the project is on, or the version its saves came from. After the
     starting point comes the first numbered version, v1.0, not "Starting point.1"."""
-    graph = repository.history_graph()
-    version = graph.nearest_version(repository.state.head_snapshot_id)
-    after = version.label if version and version.kind is not SnapshotKind.STARTING_POINT else None
-    return suggest_next_version_label(after, graph.all_labels())
+    return _suggest_label_after(repository.history_graph(), repository.state.head_snapshot_id)
+
+
+def suggest_label_for_save(repository: ProjectRepository, snapshot_id: str) -> str:
+    """The name a save would get as a version: the one after the version it came from."""
+    save = repository.get_snapshot(snapshot_id)
+    return _suggest_label_after(repository.history_graph(), save.parent_id)
 
 
 def create_snapshot(
@@ -53,6 +58,17 @@ def create_snapshot(
     if head is not None and head.is_save and _is_unchanged_tip(repository, head):
         return _name_save(repository, head, clean_label, note)
     return _record_snapshot(repository, clean_label, note, kind)
+
+
+def name_save_as_version(
+    repository: ProjectRepository, snapshot_id: str, label: str, note: str
+) -> SnapshotCreation:
+    """Any save becomes a version, with the same files: nothing is stored again."""
+    save = repository.get_snapshot(snapshot_id)
+    if not save.is_save:
+        raise HistoryStoreError(texts().history.only_a_save_can_be_named)
+    clean_label = validate_version_label(label, repository.history_graph().all_labels())
+    return _name_save(repository, save, clean_label, note)
 
 
 def create_save(repository: ProjectRepository, note: str = "") -> SnapshotCreation:
@@ -110,6 +126,26 @@ def _record_snapshot(
     return SnapshotCreation(snapshot, find_external_samples(working.folder, working.set_summary))
 
 
+def _suggest_label_after(graph: HistoryGraph, snapshot_id: str | None) -> str:
+    version = graph.nearest_version(snapshot_id)
+    after = version.label if version and version.kind is not SnapshotKind.STARTING_POINT else None
+    return suggest_next_version_label(after, graph.all_labels())
+
+
+def _versions_compared_to(graph: HistoryGraph, version_id: str) -> list[Snapshot]:
+    """The versions saved after it (across saves) that describe their changes against it."""
+    reached = {version_id}
+    found: list[Snapshot] = []
+    for snapshot in reversed(graph.snapshots_newest_first):  # oldest first
+        if snapshot.parent_id not in reached:
+            continue
+        reached.add(snapshot.snapshot_id)
+        base = graph.compared_to(snapshot.kind, snapshot.parent_id)
+        if not snapshot.is_save and base is not None and base.snapshot_id == version_id:
+            found.append(snapshot)
+    return found
+
+
 def _is_unchanged_tip(repository: ProjectRepository, head: Snapshot) -> bool:
     """Nothing was saved from it, and the project folder still holds exactly its files."""
     if repository.history_graph().children_of(head.snapshot_id):
@@ -121,7 +157,8 @@ def _name_save(
     repository: ProjectRepository, save: Snapshot, label: str, note: str
 ) -> SnapshotCreation:
     """The save becomes a version: it gets the name and note, and now describes everything that
-    changed since the version before it."""
+    changed since the version before it. Versions after it described their changes since that
+    older version too; now they describe them since this one."""
     base = repository.history_graph().compared_to(SnapshotKind.VERSION, save.parent_id)
     named = dataclasses.replace(
         save,
@@ -131,6 +168,12 @@ def _name_save(
         change_summary=describe_snapshot_changes(repository, base, save),
     )
     repository.update_snapshot_metadata(named)
+    for later in _versions_compared_to(repository.history_graph(), named.snapshot_id):
+        repository.update_snapshot_metadata(
+            dataclasses.replace(
+                later, change_summary=describe_snapshot_changes(repository, named, later)
+            )
+        )
     return SnapshotCreation(
         named, find_external_samples(repository.project_folder, named.project_summary)
     )

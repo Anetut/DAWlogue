@@ -61,7 +61,12 @@ from dawlogue.services.restore_service import (
     restore_into_working_project,
 )
 from dawlogue.services.save_thinning import plan_thinning
-from dawlogue.services.snapshot_service import create_snapshot, suggest_next_label
+from dawlogue.services.snapshot_service import (
+    create_snapshot,
+    name_save_as_version,
+    suggest_label_for_save,
+    suggest_next_label,
+)
 from dawlogue.services.unsaved_changes import describe_unsaved_changes
 from dawlogue.services.unused_audio import find_unused_audio, move_unused_audio_to_trash
 from dawlogue.services.update_version_service import (
@@ -103,6 +108,17 @@ class HistoryCalls(FrontendApiBase):
     def create_snapshot(self, label: str, note: str) -> SnapshotCreatedPayload:
         creation = create_snapshot(self._session.repository, label, note)
         return serialize_snapshot_creation(creation, self._project_payload())
+
+    @exclusive_frontend_call
+    def suggest_save_label(self, snapshot_id: str) -> str:
+        """The name a save would get as a version: the one after the version it came from."""
+        return suggest_label_for_save(self._session.repository, snapshot_id)
+
+    @exclusive_frontend_call
+    def name_save(self, snapshot_id: str, label: str, note: str) -> ProjectPayload:
+        """Turn a save into a version with the same files."""
+        name_save_as_version(self._session.repository, snapshot_id, label, note)
+        return self._project_payload()
 
     @exclusive_frontend_call
     def update_current_version(self) -> SnapshotCreatedPayload:

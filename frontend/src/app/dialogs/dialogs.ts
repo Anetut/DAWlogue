@@ -14,6 +14,8 @@ import { ExternalSamplesDialog } from "./external-samples/external-samples-dialo
 import { ExternalSamplesDialogService } from "./external-samples/external-samples-dialog.service";
 import { DocumentDialog } from "./document/document-dialog";
 import { DocumentDialogService } from "./document/document-dialog.service";
+import { NameSaveDialog } from "./name-save/name-save-dialog";
+import { NameSaveDialogService } from "./name-save/name-save-dialog.service";
 import { ProblemReportDialog } from "./problem-report/problem-report-dialog";
 import { ProblemReportDialogService } from "./problem-report/problem-report-dialog.service";
 import { RenameBranchDialog } from "./rename-branch/rename-branch-dialog";
@@ -42,6 +44,7 @@ import { UnsavedChangesDialogService } from "./unsaved-changes/unsaved-changes-d
     DeleteSelectionDialog,
     DeleteVersionDialog,
     DocumentDialog,
+    NameSaveDialog,
     ExternalSamplesDialog,
     ProblemReportDialog,
     RenameBranchDialog,
@@ -69,4 +72,5 @@ export class Dialogs {
   protected readonly problemReportDialog = inject(ProblemReportDialogService);
   protected readonly deleteMode = inject(DeleteModeService);
   protected readonly tidyUpDialog = inject(TidyUpDialogService);
+  protected readonly nameSaveDialog = inject(NameSaveDialogService);
 }

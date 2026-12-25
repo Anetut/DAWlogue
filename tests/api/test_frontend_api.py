@@ -805,6 +805,24 @@ def test_recent_saves_are_not_offered_for_tidying_up(
     assert open_api.get_thinning_plan() == {"saveIds": [], "saveCount": 1, "freedBytes": 0}
 
 
+def test_a_kept_save_is_named_as_a_version(
+    open_api: FrontendApi, song_project: SongProject
+) -> None:
+    open_api.create_snapshot("v1.0", "")
+    song_project.save_set(tempo=124, track_names=["Drums"])
+    assert [open_api.keep_new_save(), open_api.keep_new_save()] == [False, True]
+    save = versions(open_api.get_project())[0]["id"]
+    assert open_api.suggest_save_label(save) == "v1.1"
+    project = open_api.name_save(save, "v1.1", "chorus idea")
+    named = versions(project)[0]
+    assert (named["id"], named["kind"], named["label"], named["note"]) == (
+        save,
+        "version",
+        "v1.1",
+        "chorus idea",
+    )
+
+
 def test_each_call_is_logged_and_failures_say_why(
     open_api: FrontendApi, caplog: pytest.LogCaptureFixture
 ) -> None:

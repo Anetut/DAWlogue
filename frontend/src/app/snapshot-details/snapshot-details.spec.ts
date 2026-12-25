@@ -33,6 +33,22 @@ describe("SnapshotDetails", () => {
     expect(tags).toEqual(["You are here", "branch from v1.0"]); // where you are, first
   });
 
+  it("offers to name a save as a version, and only a save", async () => {
+    const project = TestPayloads.projectWithSaves();
+    const fixture = TestBed.createComponent(SnapshotDetails);
+    const named = vi.fn();
+    fixture.componentInstance.nameSave.subscribe(named);
+    fixture.componentRef.setInput("project", project);
+    fixture.componentRef.setInput("snapshot", project.snapshots[2]); // save2, an older save
+    await fixture.whenStable();
+    const details = fixture.nativeElement as HTMLElement;
+    details.querySelector<HTMLElement>(".name-save")?.click();
+    expect(named).toHaveBeenCalledWith("save2");
+    fixture.componentRef.setInput("snapshot", project.snapshots[0]); // v1.1
+    await fixture.whenStable();
+    expect(details.querySelector(".name-save")).toBeNull();
+  });
+
   it("says when a version has no note", async () => {
     const details = await renderDetails("s2");
     expect(details.querySelector(".note")?.textContent).toBe("No note.");

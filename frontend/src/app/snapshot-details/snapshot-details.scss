@@ -113,12 +113,12 @@
   white-space: nowrap;
 }
 
-// On the latest save: a gentle nudge that the moment can become a version.
+// On a save: a gentle nudge, and the link, to make the moment a version.
 .name-save-hint {
   display: flex;
   align-items: center;
   gap: var(--spacing-small);
-  margin: 0;
+  margin: 0 0 var(--spacing-small);
   padding: var(--spacing-small) var(--spacing-medium);
   border-radius: var(--radius-medium);
   background: color-mix(in srgb, var(--color-accent) 10%, transparent);

@@ -8,6 +8,7 @@ export interface SnapshotDialogTexts {
   firstSnapshotTakesLong: string;
   unusedAudioHint(size: string): string;
   saved(versionLabel: string): string;
+  namedSave(versionLabel: string): string; // a save named as a version
   updated(versionLabel: string): string;
   pendingFiles(count: number, dawShortName: string): string;
   samplesNotSaved(count: number): string;

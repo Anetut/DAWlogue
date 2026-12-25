@@ -1,0 +1,34 @@
+<app-modal-dialog
+  title="Name this save"
+  confirmLabel="Name it"
+  busyLabel="Naming…"
+  [isBusy]="state().isSaving"
+  [errorMessage]="state().errorMessage"
+  (confirmed)="confirm()"
+  (cancelled)="cancelled.emit()"
+>
+  <p class="what">
+    {{ state().saveName }} becomes a version, with the same files: nothing is copied again, and the
+    versions after it now describe their changes since it.
+  </p>
+  <label class="field">
+    <span class="field__label">Version name</span>
+    <input
+      #labelInput
+      class="input"
+      type="text"
+      [value]="state().suggestedLabel"
+      [attr.maxlength]="maximumLabelLength"
+    />
+  </label>
+  <label class="field">
+    <span class="field__label">Note</span>
+    <textarea
+      #noteInput
+      class="input"
+      rows="3"
+      placeholder="What makes this moment worth keeping? (optional)"
+      [value]="state().note"
+    ></textarea>
+  </label>
+</app-modal-dialog>

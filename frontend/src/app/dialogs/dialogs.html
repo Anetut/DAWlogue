@@ -70,6 +70,14 @@
   />
 }
 
+@if (nameSaveDialog.state(); as nameSaveState) {
+  <app-name-save-dialog
+    [state]="nameSaveState"
+    (name)="nameSaveDialog.name($event.label, $event.note)"
+    (cancelled)="nameSaveDialog.cancel()"
+  />
+}
+
 @if (tidyUpDialog.state(); as tidyUpState) {
   <app-tidy-up-dialog
     [state]="tidyUpState"

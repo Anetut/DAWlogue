@@ -35,6 +35,16 @@ export class HistoryBackendService {
     return this.python.call((api) => api.update_current_version());
   }
 
+  /** The name a save would get as a version: the one after the version it came from. */
+  suggestSaveLabel(snapshotId: string): Promise<string> {
+    return this.python.call((api) => api.suggest_save_label(snapshotId));
+  }
+
+  /** Turn a save into a version with the same files; nothing is stored again. */
+  nameSave(snapshotId: string, label: string, note: string): Promise<ProjectPayload> {
+    return this.python.call((api) => api.name_save(snapshotId, label, note));
+  }
+
   /** Give the version back the files it had before its last update. */
   undoVersionUpdate(snapshotId: string): Promise<ProjectPayload> {
     return this.python.call((api) => api.undo_version_update(snapshotId));
