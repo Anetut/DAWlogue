@@ -11,7 +11,6 @@ export interface SettingsTexts {
   startAtLogin: { label: string; description: string };
   /** Under the group when DAWlogue starts at login but closing quits: both hold, it says how. */
   startsButQuitsOnClose: string;
-  /** Under the groups: where the settings are kept, and the app's version. */
+  /** Under the groups: where the settings are kept. */
   keptFor: string;
-  version(appName: string, version: string): string;
 }

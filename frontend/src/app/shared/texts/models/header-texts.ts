@@ -18,6 +18,7 @@ export interface HeaderTexts {
   licenseAndPrivacy: MenuItemTexts;
   logFolder: MenuItemTexts;
   reportProblem: MenuItemTexts;
+  appVersion(appName: string, version: string): string; // the last line of the Help menu
   // Where the project folder stands.
   noSnapshotsYet: string;
   // `name`: a version's name, or `latestSave` / `aSave` when the project is on a save.

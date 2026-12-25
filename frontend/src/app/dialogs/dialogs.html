@@ -131,7 +131,6 @@
   <app-settings-dialog
     [state]="settingsState"
     [preferences]="store.preferences()"
-    [appInfo]="store.appInfo()"
     [dawShortName]="dawShortName()"
     (changed)="settingsDialog.change($event.key, $event.isOn)"
     (closed)="settingsDialog.close()"

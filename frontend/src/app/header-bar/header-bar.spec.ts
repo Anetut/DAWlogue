@@ -385,6 +385,22 @@ describe("HeaderBar", () => {
     expect(help).toHaveBeenCalledOnce();
   });
 
+  it("ends the Help menu with the app's version, which can't be chosen", async () => {
+    const fixture = TestBed.createComponent(HeaderBar);
+    fixture.componentRef.setInput("appInfo", {
+      name: "DAWlogue",
+      version: "1.2.3",
+      fileManagerName: "Explorer",
+    });
+    await fixture.whenStable();
+    const header = fixture.nativeElement as HTMLElement;
+    header.querySelector<HTMLElement>(".help-menu .trigger")?.click();
+    await fixture.whenStable();
+    const last = [...header.querySelectorAll<HTMLElement>(".help-menu .menu-item")].at(-1);
+    expect(last?.textContent.trim()).toBe("DAWlogue 1.2.3");
+    expect(last?.hasAttribute("disabled")).toBe(true);
+  });
+
   it("opens the license and privacy notice from the Help menu", async () => {
     const fixture = TestBed.createComponent(HeaderBar);
     const opened = vi.fn();

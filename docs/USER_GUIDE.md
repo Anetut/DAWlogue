@@ -209,7 +209,7 @@ Live keeps new recordings and consolidated clips locked until the set is closed.
 
 ## If something goes wrong
 
-DAWlogue writes what it does to a log file. Choose **? › Open log folder** to find it.
+DAWlogue writes what it does to a log file. Choose **? › Open log folder** to find it. Which version of DAWlogue you have is the last line of the **?** menu.
 
 | System | Log folder |
 |---|---|

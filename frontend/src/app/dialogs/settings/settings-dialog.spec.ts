@@ -11,11 +11,6 @@ async function renderSettings(preferences: PreferencesPayload): Promise<{
   fixture.componentRef.setInput("state", { changing: null, errorMessage: null });
   fixture.componentRef.setInput("preferences", preferences);
   fixture.componentRef.setInput("dawShortName", "Ableton");
-  fixture.componentRef.setInput("appInfo", {
-    name: "DAWlogue",
-    version: "1.2.3",
-    fileManagerName: "Explorer",
-  });
   const changed = vi.fn();
   fixture.componentInstance.changed.subscribe(changed);
   await fixture.whenStable();
@@ -30,7 +25,7 @@ describe("SettingsDialog", () => {
     keepsRunningWhenClosed: true,
   };
 
-  it("shows each preference as a switch in its group, with the version below", async () => {
+  it("shows each preference as a switch in its group", async () => {
     const { page } = await renderSettings(preferences);
     const groups = [...page.querySelectorAll(".group-title")].map((title) => title.textContent);
     expect(groups).toEqual(["Saves", "In the background"]);
@@ -48,7 +43,7 @@ describe("SettingsDialog", () => {
       "Keep running when the window is closed",
       "Start when you log in",
     ]);
-    expect(page.querySelector(".version")?.textContent).toBe("DAWlogue 1.2.3");
+    expect(page.querySelector(".version")).toBeNull(); // the version is in the Help menu
   });
 
   it("asks to turn a preference the other way when its switch is clicked", async () => {

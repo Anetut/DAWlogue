@@ -133,7 +133,7 @@
   <app-menu-button
     class="help-menu"
     label="Help"
-    [items]="helpItems"
+    [items]="helpItems()"
     (selected)="onMenuItem($event)"
   >
     <app-icon name="help" />

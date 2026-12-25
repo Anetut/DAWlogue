@@ -33,5 +33,4 @@ export const SETTINGS_TEXTS_EN: SettingsTexts = {
     "DAWlogue starts when you log in, and quits when you close its window. Turn on " +
     "“Keep running when the window is closed” to have it keep your saves after that too.",
   keptFor: "These settings are yours on this computer, the same for every project.",
-  version: (appName, version) => `${appName} ${version}`,
 };

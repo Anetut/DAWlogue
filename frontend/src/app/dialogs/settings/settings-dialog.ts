@@ -1,6 +1,5 @@
 import { ChangeDetectionStrategy, Component, computed, input, output } from "@angular/core";
 
-import type { AppInfo } from "../../backend/app/models/app-info";
 import type { PreferencesPayload } from "../../backend/app/models/preferences-payload";
 import { Icon } from "../../shared/icon/icon";
 import { ModalDialog } from "../../shared/modal-dialog/modal-dialog";
@@ -10,7 +9,7 @@ import type { SettingGroup } from "./models/setting-group";
 import type { SettingRow } from "./models/setting-row";
 import type { SettingsDialogState } from "./models/settings-dialog-state";
 
-/** The Settings window: on/off switches in groups, then where they are kept and the version. */
+/** The Settings window: on/off switches in groups, then where they are kept. */
 @Component({
   selector: "app-settings-dialog",
   imports: [Icon, ModalDialog],
@@ -21,7 +20,6 @@ import type { SettingsDialogState } from "./models/settings-dialog-state";
 export class SettingsDialog {
   readonly state = input.required<SettingsDialogState>();
   readonly preferences = input.required<PreferencesPayload>();
-  readonly appInfo = input<AppInfo | null>(null);
   /** The open project's DAW, or a general name without a project. */
   readonly dawShortName = input.required<string>();
   readonly changed = output<{ key: PreferenceKey; isOn: boolean }>();
@@ -61,11 +59,6 @@ export class SettingsDialog {
       });
     }
     return groups;
-  });
-
-  protected readonly version = computed(() => {
-    const info = this.appInfo();
-    return info ? Texts.current.settings.version(info.name, info.version) : null;
   });
 
   /** Each only where the system offers it: no tray on Linux, no login start on some systems. */

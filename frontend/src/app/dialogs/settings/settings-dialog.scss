@@ -131,17 +131,9 @@
 }
 
 .footer {
-  display: flex;
-  justify-content: space-between;
-  gap: var(--spacing-medium);
   margin: var(--spacing-small) 0 0;
   color: var(--color-text-muted);
   font-size: var(--font-size-small);
-}
-
-.version {
-  flex-shrink: 0;
-  font-variant-numeric: tabular-nums;
 }
 
 @media (prefers-reduced-motion: reduce) {

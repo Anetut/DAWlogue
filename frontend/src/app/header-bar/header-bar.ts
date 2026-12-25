@@ -39,6 +39,7 @@ export class HeaderBar {
   private static readonly USER_GUIDE_ITEM_ID = "user-guide";
   private static readonly LICENSE_ITEM_ID = "license";
   private static readonly REPORT_PROBLEM_ITEM_ID = "report-problem";
+  private static readonly VERSION_ITEM_ID = "version";
 
   readonly appInfo = input<AppInfo | null>(null);
   readonly project = input<ProjectPayload | null>(null);
@@ -128,7 +129,18 @@ export class HeaderBar {
     },
   ];
 
-  protected readonly helpItems = HeaderBar.HELP_ITEMS;
+  /** The Help menu, with the app's version as its last line: where people look for it. */
+  protected readonly helpItems = computed((): MenuItem[] => {
+    const info = this.appInfo();
+    if (!info) return HeaderBar.HELP_ITEMS;
+    const version: MenuItem = {
+      id: HeaderBar.VERSION_ITEM_ID,
+      label: Texts.current.header.appVersion(info.name, info.version),
+      isDisabled: true,
+      hasDividerBefore: true,
+    };
+    return [...HeaderBar.HELP_ITEMS, version];
+  });
   /** The Project menu: what you do with the open project, ending with closing and deleting.
    * Preferences, the same for every project, are in Settings instead. */
   protected readonly projectItems = computed((): MenuItem[] => [
