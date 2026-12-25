@@ -11,6 +11,10 @@ Saves are deleted the same way. The plan lists what comes after the snapshot, wi
 kind; whoever shows it names the versions and counts the saves (they have no names). Deleting a
 version also updates the versions that described their changes against it across saves
 (HistoryGraph.compared_to).
+
+Several at once (delete mode): each is deleted keeping what came after it, newest first, so what
+came after a run of them follows on from whatever is left before it; the files go in one clean-up
+at the end. The version the project is on can't be among them.
 """
 
 import dataclasses
@@ -37,6 +41,12 @@ class DeletionPlan:
     all_later: tuple[Snapshot, ...]  # everything that came from it, newest first
     freed_bytes_with_later: int  # deleting it with everything that came from it
     later_include_current: bool  # the project is on one of them: they can't all go
+
+
+@dataclass(frozen=True, slots=True)
+class SelectionDeletionPlan:
+    freed_bytes: int  # files and previews no snapshot left over uses
+    includes_current: bool  # the version the project is on is among them: none can go
 
 
 @dataclass(frozen=True, slots=True)
@@ -89,6 +99,39 @@ def delete_version(
         deleted_count = 1
     freed_bytes = 0 if repository.unreadable_snapshot_records else clean_up(repository).freed_bytes
     return DeletionResult(plan.label, deleted_count, freed_bytes)
+
+
+def plan_deleting_selection(
+    repository: ProjectRepository, snapshot_ids: Collection[str]
+) -> SelectionDeletionPlan:
+    ids = _known_ids(repository, snapshot_ids)
+    return SelectionDeletionPlan(
+        freed_bytes=_bytes_only_used_by(repository, ids),
+        includes_current=repository.state.head_snapshot_id in ids,
+    )
+
+
+def delete_selection(
+    repository: ProjectRepository, snapshot_ids: Collection[str]
+) -> DeletionResult:
+    """Delete the snapshots, keeping everything saved after them that is not among them."""
+    ids = _known_ids(repository, snapshot_ids)
+    if repository.state.head_snapshot_id in ids:
+        raise HistoryStoreError(texts().history.current_version_among_them)
+    # Newest first: each one goes like a single delete, so if this stops halfway, the history is
+    # still whole, and what is left of the selection can be deleted again.
+    doomed = [s for s in repository.history_graph().snapshots_newest_first if s.snapshot_id in ids]
+    for snapshot in doomed:
+        _delete_keeping_later_versions(repository, snapshot.snapshot_id)
+    freed_bytes = 0 if repository.unreadable_snapshot_records else clean_up(repository).freed_bytes
+    return DeletionResult("", len(doomed), freed_bytes)
+
+
+def _known_ids(repository: ProjectRepository, snapshot_ids: Collection[str]) -> set[str]:
+    """The ids as a set; SnapshotNotFoundError for one the history doesn't have."""
+    for snapshot_id in snapshot_ids:
+        repository.get_snapshot(snapshot_id)
+    return set(snapshot_ids)
 
 
 def _delete_keeping_later_versions(repository: ProjectRepository, snapshot_id: str) -> None:

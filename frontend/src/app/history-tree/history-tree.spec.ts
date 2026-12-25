@@ -124,6 +124,35 @@ describe("HistoryTree", () => {
     expect(selected).not.toHaveBeenCalled();
   });
 
+  it("ticks versions and runs of saves in delete mode, never the project's snapshot", async () => {
+    const fixture = TestBed.createComponent(HistoryTree);
+    fixture.componentRef.setInput("project", TestPayloads.projectWithSaves());
+    fixture.componentRef.setInput("isDeleteMode", true);
+    fixture.componentRef.setInput("tickedIds", new Set(["save2"]));
+    const ticked = vi.fn();
+    const selected = vi.fn();
+    const toggledGroup = vi.fn();
+    fixture.componentInstance.toggleTicked.subscribe(ticked);
+    fixture.componentInstance.selectSnapshot.subscribe(selected);
+    fixture.componentInstance.toggleSaveGroup.subscribe(toggledGroup);
+    await fixture.whenStable();
+    const page = fixture.nativeElement as HTMLElement;
+    const ticks = [...page.querySelectorAll<HTMLInputElement>(".tick")];
+    expect(ticks.map((tick) => [tick.disabled, tick.checked, tick.indeterminate])).toEqual([
+      [true, false, false], // v1.1: the project is on it
+      [false, false, true], // the run of saves: one of three ticked
+      [false, false, false], // v1.0
+    ]);
+    page.querySelectorAll<HTMLElement>(".row")[2]?.click(); // clicking v1.0 ticks it
+    expect(ticked).toHaveBeenLastCalledWith(["v10"]);
+    ticks[1]?.click(); // the run's box ticks its saves...
+    expect(ticked).toHaveBeenLastCalledWith(["save3", "save2", "save1"]);
+    expect(toggledGroup).not.toHaveBeenCalled(); // ...without opening it
+    page.querySelector<HTMLElement>(".row--save-group")?.click(); // the row still opens it
+    expect(toggledGroup).toHaveBeenCalledWith("save1");
+    expect(selected).not.toHaveBeenCalled();
+  });
+
   it("plays a preview from its card without selecting the card", async () => {
     const fixture = TestBed.createComponent(HistoryTree);
     const project = TestPayloads.project({

@@ -17,6 +17,7 @@ import type { ProblemReportInfoPayload } from "./problem-report-info-payload";
 import type { ProjectPayload } from "./project-payload";
 import type { RecentProjectPayload } from "./recent-project-payload";
 import type { RestoredPayload } from "./restored-payload";
+import type { SelectionDeletionPlanPayload } from "./selection-deletion-plan-payload";
 import type { SnapshotCreatedPayload } from "./snapshot-created-payload";
 import type { UnsavedChangesPayload } from "./unsaved-changes-payload";
 import type { WorkingStatusPayload } from "./working-status-payload";
@@ -60,6 +61,8 @@ export interface PythonApi {
   remove_preview(snapshot_id: string): Promise<ProjectPayload>;
   get_deletion_plan(snapshot_id: string): Promise<DeletionPlanPayload>;
   delete_version(snapshot_id: string, with_later_versions: boolean): Promise<DeletedPayload>;
+  get_selection_deletion_plan(snapshot_ids: string[]): Promise<SelectionDeletionPlanPayload>;
+  delete_selection(snapshot_ids: string[]): Promise<DeletedPayload>;
   get_cleanup_plan(): Promise<CleanupPlanPayload>;
   clean_up_history(): Promise<CleanupResultPayload>;
   get_history_removal_plan(): Promise<HistoryRemovalPlanPayload>;

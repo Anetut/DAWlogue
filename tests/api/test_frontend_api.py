@@ -781,6 +781,21 @@ def test_deletes_a_version_with_the_versions_after_it(
     assert [snapshot["label"] for snapshot in versions(deleted["project"])] == ["v1.0"]
 
 
+def test_deletes_the_versions_and_saves_ticked_in_delete_mode(
+    open_api: FrontendApi, song_project: SongProject
+) -> None:
+    first = open_api.create_snapshot("v1.0", "")["snapshotId"]
+    song_project.save_set(tempo=124, track_names=["Drums"])
+    assert [open_api.keep_new_save(), open_api.keep_new_save()] == [False, True]
+    song_project.save_set(tempo=130, track_names=["Drums"])
+    open_api.create_snapshot("v1.1", "")
+    save = versions(open_api.get_project())[1]["id"]
+    assert open_api.get_selection_deletion_plan([first, save])["includesCurrent"] is False
+    deleted = open_api.delete_selection([first, save])
+    assert deleted["deletedCount"] == 2
+    assert [snapshot["label"] for snapshot in versions(deleted["project"])] == ["v1.1"]
+
+
 def test_each_call_is_logged_and_failures_say_why(
     open_api: FrontendApi, caplog: pytest.LogCaptureFixture
 ) -> None:

@@ -10,6 +10,7 @@ import type { UnusedAudioPayload } from "./models/unused-audio-payload";
 import type { CopiedPayload } from "./models/copied-payload";
 import type { DeletedPayload } from "./models/deleted-payload";
 import type { DeletionPlanPayload } from "./models/deletion-plan-payload";
+import type { SelectionDeletionPlanPayload } from "./models/selection-deletion-plan-payload";
 import type { EmailService } from "./models/email-service";
 import type { ExternalSamplePayload } from "./models/external-sample-payload";
 import type { LayoutPayload } from "./models/layout-payload";
@@ -179,6 +180,16 @@ export class BackendService {
   /** With `withLaterVersions`, everything saved from it is deleted too. */
   deleteVersion(snapshotId: string, withLaterVersions = false): Promise<DeletedPayload> {
     return this.call((api) => api.delete_version(snapshotId, withLaterVersions));
+  }
+
+  /** What deleting the snapshots ticked in delete mode would free; nothing changes yet. */
+  getSelectionDeletionPlan(snapshotIds: string[]): Promise<SelectionDeletionPlanPayload> {
+    return this.call((api) => api.get_selection_deletion_plan(snapshotIds));
+  }
+
+  /** Delete the ticked snapshots; what came after them stays. */
+  deleteSelection(snapshotIds: string[]): Promise<DeletedPayload> {
+    return this.call((api) => api.delete_selection(snapshotIds));
   }
 
   /** How much space "Clean up history" would free; nothing is removed yet. */

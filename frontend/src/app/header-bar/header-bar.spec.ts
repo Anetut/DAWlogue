@@ -303,17 +303,32 @@ describe("HeaderBar", () => {
     await fixture.whenStable();
     const items = [...header.querySelectorAll<HTMLElement>(".project-menu .menu-item")];
     const labels = items.map((item) => item.querySelector(".menu-item-label")?.textContent);
-    expect(labels.slice(0, 6)).toEqual([
+    expect(labels.slice(0, 7)).toEqual([
       "Show in file manager",
       "Keep every save",
       "Clean up history…",
       "Unused audio…",
+      "Delete saves…",
       "Close project",
       "Delete project history…",
     ]);
-    expect(items[5]?.classList).toContain("menu-item--dangerous");
-    items[5]?.click();
+    expect(items[6]?.classList).toContain("menu-item--dangerous");
+    items[6]?.click();
     expect(deleted).toHaveBeenCalledOnce();
+  });
+
+  it("opens delete mode with every save ticked from Project › Delete saves…", async () => {
+    const fixture = TestBed.createComponent(HeaderBar);
+    fixture.componentRef.setInput("project", TestPayloads.project());
+    const deleteSaves = vi.fn();
+    fixture.componentInstance.deleteSaves.subscribe(deleteSaves);
+    await fixture.whenStable();
+    const header = fixture.nativeElement as HTMLElement;
+    header.querySelector<HTMLElement>(".project-menu .trigger")?.click();
+    await fixture.whenStable();
+    const items = [...header.querySelectorAll<HTMLElement>(".project-menu .menu-item")];
+    items.find((item) => item.textContent.includes("Delete saves…"))?.click();
+    expect(deleteSaves).toHaveBeenCalledOnce();
   });
 
   it("offers no project folder to show when no project is open", async () => {

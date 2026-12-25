@@ -12,4 +12,11 @@ export interface CleanupDialogTexts {
   laterOnes(versionLabels: string[], saveCount: number): string;
   deleted(name: string, laterCount: number, freedSize: string | null): string;
   historyInRecycleBin(projectName: string): string;
+  // Delete mode: tick versions and saves in the tree, then delete them in one go.
+  ticked(versionCount: number, saveCount: number): string; // "3 versions and 14 saves"
+  nothingTicked: string;
+  freesAbout(size: string): string;
+  deleteTickedTitle(ticked: string): string; // the confirmation's title
+  deletedTicked(ticked: string, freedSize: string | null): string;
+  cannotTickCurrent: string; // on the tick box of the snapshot the project is on
 }

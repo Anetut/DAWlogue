@@ -15,6 +15,7 @@ from dawlogue.api.payloads import (
     ProjectPayload,
     RecentProjectPayload,
     RestoredPayload,
+    SelectionDeletionPlanPayload,
     SnapshotCreatedPayload,
     UnsavedChangesPayload,
     UnusedAudioPayload,
@@ -30,6 +31,7 @@ from dawlogue.api.serializers import (
     serialize_moved_audio,
     serialize_recent_projects,
     serialize_restore,
+    serialize_selection_deletion_plan,
     serialize_snapshot_creation,
     serialize_unsaved_changes,
     serialize_unused_audio,
@@ -37,7 +39,12 @@ from dawlogue.api.serializers import (
 from dawlogue.core.models.snapshot_kind import SnapshotKind
 from dawlogue.errors import DawlogueError
 from dawlogue.services.cleanup_service import clean_up, plan_cleanup
-from dawlogue.services.delete_service import delete_version, plan_deletion
+from dawlogue.services.delete_service import (
+    delete_selection,
+    delete_version,
+    plan_deleting_selection,
+    plan_deletion,
+)
 from dawlogue.services.external_samples import list_current_external_samples
 from dawlogue.services.history_removal import delete_project_history, plan_history_removal
 from dawlogue.services.main_branch_service import make_main_branch
@@ -170,6 +177,18 @@ class HistoryCalls(FrontendApiBase):
     def delete_version(self, snapshot_id: str, with_later_versions: bool = False) -> DeletedPayload:
         """With `with_later_versions`, everything saved from it goes too."""
         result = delete_version(self._session.repository, snapshot_id, with_later_versions)
+        return serialize_deletion(result, self._project_payload())
+
+    @exclusive_frontend_call
+    def get_selection_deletion_plan(self, snapshot_ids: list[str]) -> SelectionDeletionPlanPayload:
+        """What deleting the snapshots ticked in delete mode would free; nothing changes yet."""
+        plan = plan_deleting_selection(self._session.repository, snapshot_ids)
+        return serialize_selection_deletion_plan(plan)
+
+    @exclusive_frontend_call
+    def delete_selection(self, snapshot_ids: list[str]) -> DeletedPayload:
+        """Delete the ticked snapshots; what came after them stays."""
+        result = delete_selection(self._session.repository, snapshot_ids)
         return serialize_deletion(result, self._project_payload())
 
     @exclusive_frontend_call

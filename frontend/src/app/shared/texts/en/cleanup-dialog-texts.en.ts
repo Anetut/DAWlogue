@@ -1,5 +1,6 @@
 import type { CleanupDialogTexts } from "../models/cleanup-dialog-texts";
 import { TextUtils } from "../utils/text.utils";
+import { COMMON_TEXTS_EN } from "./common-texts.en";
 import { HISTORY_TEXTS_EN } from "./history-texts.en";
 
 export const CLEANUP_DIALOG_TEXTS_EN: CleanupDialogTexts = {
@@ -34,4 +35,15 @@ export const CLEANUP_DIALOG_TEXTS_EN: CleanupDialogTexts = {
   historyInRecycleBin: (projectName) =>
     `The history of ${projectName} is in the Recycle Bin. The project folder itself was not ` +
     "changed.",
+  ticked: (versionCount, saveCount) =>
+    [
+      ...(versionCount > 0 ? [COMMON_TEXTS_EN.versions(versionCount)] : []),
+      ...(saveCount > 0 ? [HISTORY_TEXTS_EN.saveCount(saveCount)] : []),
+    ].join(" and "),
+  nothingTicked: "Tick the versions and saves to delete",
+  freesAbout: (size) => `frees about ${size}`,
+  deleteTickedTitle: (ticked) => `Delete ${ticked}?`,
+  deletedTicked: (ticked, freedSize) =>
+    `Deleted ${ticked}` + (freedSize ? `, freed ${freedSize}` : ""),
+  cannotTickCurrent: "Your project is on this one, so it can't be deleted",
 };

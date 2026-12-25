@@ -4,8 +4,10 @@ import { CleanupDialog } from "./cleanup/cleanup-dialog";
 import { CleanupDialogService } from "./cleanup/cleanup-dialog.service";
 import { CopyDialog } from "./copy/copy-dialog";
 import { CopyDialogService } from "./copy/copy-dialog.service";
+import { DeleteModeService } from "../delete-mode/delete-mode.service";
 import { DeleteHistoryDialog } from "./delete-history/delete-history-dialog";
 import { DeleteHistoryDialogService } from "./delete-history/delete-history-dialog.service";
+import { DeleteSelectionDialog } from "./delete-selection/delete-selection-dialog";
 import { DeleteVersionDialog } from "./delete-version/delete-version-dialog";
 import { DeleteVersionDialogService } from "./delete-version/delete-version-dialog.service";
 import { ExternalSamplesDialog } from "./external-samples/external-samples-dialog";
@@ -35,6 +37,7 @@ import { UnsavedChangesDialogService } from "./unsaved-changes/unsaved-changes-d
     CleanupDialog,
     CopyDialog,
     DeleteHistoryDialog,
+    DeleteSelectionDialog,
     DeleteVersionDialog,
     DocumentDialog,
     ExternalSamplesDialog,
@@ -61,4 +64,5 @@ export class Dialogs {
   protected readonly unusedAudioDialog = inject(UnusedAudioDialogService);
   protected readonly deleteVersionDialog = inject(DeleteVersionDialogService);
   protected readonly problemReportDialog = inject(ProblemReportDialogService);
+  protected readonly deleteMode = inject(DeleteModeService);
 }

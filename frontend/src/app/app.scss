@@ -74,7 +74,34 @@
   }
 }
 
+// The tree with its toolbar above and, in delete mode, the delete bar below; only the tree scrolls.
+.history {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
+}
+
+.history-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  min-height: 36px;
+  padding: var(--spacing-tiny) var(--spacing-medium) 0;
+}
+
+.toolbar-hint {
+  color: var(--color-text-muted);
+  font-size: var(--font-size-small);
+}
+
+.toggle-all-saves {
+  margin-left: var(--spacing-medium);
+  font-size: var(--font-size-small);
+}
+
 .tree {
+  flex: 1;
   overflow: auto;
-  padding: var(--spacing-medium) 0;
+  padding: var(--spacing-small) 0 var(--spacing-medium);
 }

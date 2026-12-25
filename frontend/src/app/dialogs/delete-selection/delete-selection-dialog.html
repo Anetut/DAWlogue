@@ -1,0 +1,23 @@
+<app-modal-dialog
+  [title]="title()"
+  confirmLabel="Delete"
+  busyLabel="Deleting…"
+  [isDangerous]="true"
+  [isBusy]="state().isDeleting"
+  [errorMessage]="state().errorMessage"
+  (confirmed)="confirmed.emit()"
+  (cancelled)="cancelled.emit()"
+>
+  <p class="what-goes">
+    They are removed from the history, with their notes and audio previews. Your project folder is
+    not touched.
+  </p>
+  <p class="what-stays">
+    What came after them stays: it follows on from what is left before it, and what changed is
+    worked out again.
+  </p>
+  @if (freedSize(); as freedSize) {
+    <p class="freed">This frees about {{ freedSize }}.</p>
+  }
+  <p class="warning">This can't be undone.</p>
+</app-modal-dialog>

@@ -49,6 +49,11 @@ class DeletionPlanPayload(TypedDict):
     laterIncludeCurrent: bool  # the project is on one of them: they can't all go
 
 
+class SelectionDeletionPlanPayload(TypedDict):
+    freedBytes: int
+    includesCurrent: bool  # the version the project is on is among them: none can go
+
+
 class DeletedPayload(TypedDict):
     label: str
     deletedCount: int

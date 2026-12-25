@@ -1,3 +1,4 @@
+import { NgTemplateOutlet } from "@angular/common";
 import { ChangeDetectionStrategy, Component, computed, input, output, signal } from "@angular/core";
 
 import type { ProjectPayload } from "../backend/models/project-payload";
@@ -17,10 +18,13 @@ import { Texts } from "../shared/texts/texts";
  * into a slim row per save. A version with an audio preview has a ▶/❚❚ button on its card.
  * Pointing at a row or a dot highlights both and the band between them; clicking a dot selects
  * its row, a run's stack opens it, and the ring above an opened run folds it again.
+ * In delete mode each row has a tick box: clicking a version or save ticks it, a run of saves is
+ * ticked with its box (clicking the row still opens it). The snapshot the project is on can't be
+ * ticked.
  */
 @Component({
   selector: "app-history-tree",
-  imports: [Icon],
+  imports: [Icon, NgTemplateOutlet],
   templateUrl: "./history-tree.html",
   styleUrl: "./history-tree.scss",
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -33,11 +37,16 @@ export class HistoryTree {
   readonly playingSnapshotId = input<string | null>(null);
   readonly expandedSaveGroups = input<ReadonlySet<string>>(new Set());
   readonly keepsEverySave = input(true);
+  readonly isDeleteMode = input(false);
+  readonly tickedIds = input<ReadonlySet<string>>(new Set());
   readonly selectSnapshot = output<string>();
   readonly togglePreview = output<string>();
   readonly toggleSaveGroup = output<string>();
+  /** Tick these snapshots, or untick them when they all are. */
+  readonly toggleTicked = output<string[]>();
 
   protected readonly hitRadius = HistoryTreeLayout.HIT_RADIUS_PX;
+  protected readonly cannotTickCurrent = Texts.current.cleanupDialog.cannotTickCurrent;
   protected readonly rows = computed(() =>
     HistoryRowsUtils.build(this.project(), this.expandedSaveGroups(), this.selectedSnapshotId()),
   );
@@ -57,6 +66,13 @@ export class HistoryTree {
     return row !== undefined && this.isSelected(row);
   }
 
+  /** Ticked in delete mode: its dot fades, a preview of the history without it. */
+  protected isNodeTicked(node: GraphNode): boolean {
+    if (!this.isDeleteMode()) return false;
+    const row = this.rows().find((candidate) => candidate.key === node.key);
+    return row !== undefined && this.tickState(row) === "all";
+  }
+
   protected isJustKept(row: HistoryRow): boolean {
     return "card" in row && row.card.isJustKept;
   }
@@ -70,15 +86,39 @@ export class HistoryTree {
     return "group" in row ? row.group.isExpanded : null;
   }
 
-  /** A version or save is selected; a run of saves opens or closes. */
+  /** A version or save is selected (ticked in delete mode); a run of saves opens or closes. */
   protected activate(row: HistoryRow): void {
-    if ("card" in row) this.selectSnapshot.emit(row.card.snapshot.id);
-    else this.toggleSaveGroup.emit(row.group.id);
+    if (!("card" in row)) this.toggleSaveGroup.emit(row.group.id);
+    else if (this.isDeleteMode()) this.tick(row);
+    else this.selectSnapshot.emit(row.card.snapshot.id);
   }
 
   protected activateNode(node: GraphNode): void {
-    if (node.groupId) this.toggleSaveGroup.emit(node.groupId);
-    else this.selectSnapshot.emit(node.snapshotId);
+    const row = this.rows().find((candidate) => candidate.key === node.key);
+    if (row) this.activate(row);
+  }
+
+  /** What a row's tick box ticks: its snapshot, or a run's saves; never the project's snapshot. */
+  protected tickableIds(row: HistoryRow): string[] {
+    const ids = "card" in row ? [row.card.snapshot.id] : row.group.saves.map((save) => save.id);
+    const headId = this.project().status.headSnapshotId;
+    return ids.filter((id) => id !== headId);
+  }
+
+  protected tickState(row: HistoryRow): "all" | "some" | "none" {
+    const ids = this.tickableIds(row);
+    const tickedCount = ids.filter((id) => this.tickedIds().has(id)).length;
+    if (tickedCount === 0) return "none";
+    return tickedCount === ids.length ? "all" : "some";
+  }
+
+  protected tick(row: HistoryRow): void {
+    const ids = this.tickableIds(row);
+    if (ids.length > 0) this.toggleTicked.emit(ids);
+  }
+
+  protected nameOf(row: HistoryRow): string {
+    return "card" in row ? row.card.name : this.saveCount(row.group);
   }
 
   /** The starting point's diamond: a little taller than a dot, so it reads as a marker. */

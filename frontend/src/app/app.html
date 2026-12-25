@@ -14,6 +14,7 @@
   (viewExternalSamples)="externalSamplesDialog.open()"
   (cleanUpHistory)="cleanupDialog.open()"
   (reviewUnusedAudio)="unusedAudioDialog.open()"
+  (deleteSaves)="deleteMode.startWithAllSaves()"
   (deleteProjectHistory)="deleteHistoryDialog.open()"
   (closeProject)="actions.closeProject()"
   (showProjectFolder)="actions.showProjectFolder()"
@@ -27,17 +28,56 @@
   <app-loading-indicator [message]="loadingMessage" />
 } @else if (store.project(); as project) {
   <main class="workspace">
-    <app-history-tree
-      class="tree"
-      [project]="project"
-      [selectedSnapshotId]="store.selectedSnapshotId()"
-      [playingSnapshotId]="previewPlayback.playingSnapshotId()"
-      [expandedSaveGroups]="store.expandedSaveGroups()"
-      [keepsEverySave]="store.keepsEverySave()"
-      (selectSnapshot)="store.select($event)"
-      (togglePreview)="previewPlayback.toggle($event)"
-      (toggleSaveGroup)="store.toggleSaveGroup($event)"
-    />
+    <section class="history">
+      @if (canDeleteAny()) {
+        <div class="history-toolbar">
+          @if (deleteMode.isActive()) {
+            <span class="toolbar-hint">Click versions and saves to tick them · Esc to stop</span>
+            @if (deleteMode.tickableSaveIds().length > 0) {
+              <button
+                type="button"
+                class="link-button toggle-all-saves"
+                (click)="deleteMode.toggleAllSaves()"
+              >
+                {{ deleteMode.areAllSavesTicked() ? "Untick all saves" : "Tick all saves" }}
+              </button>
+            }
+          } @else {
+            <button
+              type="button"
+              class="button button--ghost select"
+              title="Tick versions and saves, then delete them in one go"
+              (click)="deleteMode.start()"
+            >
+              <app-icon name="check" />
+              Select
+            </button>
+          }
+        </div>
+      }
+      <app-history-tree
+        class="tree"
+        [project]="project"
+        [selectedSnapshotId]="store.selectedSnapshotId()"
+        [playingSnapshotId]="previewPlayback.playingSnapshotId()"
+        [expandedSaveGroups]="store.expandedSaveGroups()"
+        [keepsEverySave]="store.keepsEverySave()"
+        [isDeleteMode]="deleteMode.isActive()"
+        [tickedIds]="deleteMode.tickedIds()"
+        (selectSnapshot)="store.select($event)"
+        (togglePreview)="previewPlayback.toggle($event)"
+        (toggleSaveGroup)="store.toggleSaveGroup($event)"
+        (toggleTicked)="deleteMode.toggle($event)"
+      />
+      @if (deleteMode.isActive()) {
+        <app-delete-mode-bar
+          [ticked]="deleteMode.ticked()"
+          [freedBytes]="deleteMode.freedBytes()"
+          (deleteTicked)="deleteMode.askToConfirm()"
+          (cancelled)="deleteMode.stop()"
+        />
+      }
+    </section>
     @let isCollapsed = store.isDetailsPanelCollapsed();
     <aside class="details" [class.details--collapsed]="isCollapsed">
       <button

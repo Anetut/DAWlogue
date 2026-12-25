@@ -16,7 +16,7 @@
   </div>
 } @else {
   <!-- One box for both, so each dot sits exactly on its row. -->
-  <div class="canvas">
+  <div class="canvas" [class.canvas--delete-mode]="isDeleteMode()">
     <svg
       class="graph"
       [attr.width]="geometry().width"
@@ -42,6 +42,7 @@
         <g
           class="node-group {{ node.laneColorClass }}"
           [class.node-group--highlighted]="node.key === hoveredRowKey() || isNodeSelected(node)"
+          [class.node-group--ticked]="isNodeTicked(node)"
           (mouseenter)="hoveredRowKey.set(node.key)"
           (mouseleave)="hoveredRowKey.set(null)"
           (click)="activateNode(node)"
@@ -90,6 +91,7 @@
           [class.row--hovered]="row.key === hoveredRowKey()"
           [class.row--just-kept]="isJustKept(row)"
           [class.row--automatic]="isAutomatic(row)"
+          [class.row--ticked]="isDeleteMode() && tickState(row) === 'all'"
           [style.height.px]="row.height"
           tabindex="0"
           [attr.aria-expanded]="isExpandable(row)"
@@ -105,6 +107,7 @@
             @case ("save-group") {
               @let group = row.group;
               <div class="top">
+                <ng-container *ngTemplateOutlet="tickBox; context: { $implicit: row }" />
                 <span class="label save-count">
                   <!-- Re-created when the count changes, so a new save makes it pulse. -->
                   @for (count of [group.saves.length]; track count) {
@@ -127,6 +130,7 @@
             @case ("save-group-heading") {
               @let group = row.group;
               <div class="top" title="Show as one row">
+                <ng-container *ngTemplateOutlet="tickBox; context: { $implicit: row }" />
                 <span class="heading-text">{{ saveCount(group) }}</span>
                 @if (group.sinceLabel) {
                   <span class="since">since {{ group.sinceLabel }}</span>
@@ -137,6 +141,7 @@
             @default {
               @let card = row.card;
               <div class="top">
+                <ng-container *ngTemplateOutlet="tickBox; context: { $implicit: row }" />
                 @if (card.snapshot.kind === "save") {
                   <app-icon class="save-icon" name="save" />
                 }
@@ -205,3 +210,24 @@
     </ol>
   </div>
 }
+
+<!-- Delete mode's tick box at the start of a row. Its own click must not reach the row. -->
+<ng-template #tickBox let-row>
+  @if (isDeleteMode()) {
+    @let state = tickState(row);
+    @let isTickable = tickableIds(row).length > 0;
+    <input
+      type="checkbox"
+      class="tick"
+      [checked]="state === 'all'"
+      [indeterminate]="state === 'some'"
+      [disabled]="!isTickable"
+      [title]="isTickable ? '' : cannotTickCurrent"
+      [attr.aria-label]="'Delete ' + nameOf(row)"
+      (click)="$event.stopPropagation()"
+      (keydown.space)="$event.stopPropagation()"
+      (keydown.enter)="$event.stopPropagation()"
+      (change)="tick(row)"
+    />
+  }
+</ng-template>

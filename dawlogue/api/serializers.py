@@ -15,6 +15,7 @@ from dawlogue.api.payloads import (
     ProjectPayload,
     RecentProjectPayload,
     RestoredPayload,
+    SelectionDeletionPlanPayload,
     SnapshotCreatedPayload,
     SnapshotNamePayload,
     SnapshotPayload,
@@ -29,7 +30,11 @@ from dawlogue.core.models.graph_node import GraphNode
 from dawlogue.core.models.snapshot import Snapshot
 from dawlogue.services.app_session import RecentProject
 from dawlogue.services.cleanup_service import CleanupPlan, CleanupResult
-from dawlogue.services.delete_service import DeletionPlan, DeletionResult
+from dawlogue.services.delete_service import (
+    DeletionPlan,
+    DeletionResult,
+    SelectionDeletionPlan,
+)
 from dawlogue.services.external_samples import ExternalSample, find_external_samples
 from dawlogue.services.history_removal import HistoryRemovalPlan
 from dawlogue.services.project.project_repository import ProjectRepository
@@ -154,6 +159,12 @@ def serialize_deletion_plan(plan: DeletionPlan) -> DeletionPlanPayload:
         "freedBytesWithLater": plan.freed_bytes_with_later,
         "laterIncludeCurrent": plan.later_include_current,
     }
+
+
+def serialize_selection_deletion_plan(
+    plan: SelectionDeletionPlan,
+) -> SelectionDeletionPlanPayload:
+    return {"freedBytes": plan.freed_bytes, "includesCurrent": plan.includes_current}
 
 
 def serialize_deletion(result: DeletionResult, project: ProjectPayload) -> DeletedPayload:

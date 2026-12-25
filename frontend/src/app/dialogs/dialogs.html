@@ -70,6 +70,14 @@
   />
 }
 
+@if (deleteMode.confirmationState(); as deleteSelectionState) {
+  <app-delete-selection-dialog
+    [state]="deleteSelectionState"
+    (confirmed)="deleteMode.confirm()"
+    (cancelled)="deleteMode.cancelConfirmation()"
+  />
+}
+
 @if (deleteVersionDialog.state(); as deleteState) {
   <app-delete-version-dialog
     [state]="deleteState"

@@ -41,6 +41,11 @@
     fill: transparent;
   }
 
+  .node-group--ticked {
+    opacity: 0.3;
+    transition: opacity 0.15s ease-out;
+  }
+
   .node {
     transform-box: fill-box;
     transform-origin: center;
@@ -270,6 +275,33 @@
     &:hover .chevron,
     &:focus-visible .chevron {
       color: var(--color-text);
+    }
+  }
+
+  // Ticked in delete mode: a red wash and edge, so it is clear what goes.
+  &--ticked,
+  &--ticked.row--selected {
+    background-color: color-mix(in srgb, var(--color-danger) 12%, transparent);
+    background-image: none;
+    border-left-color: var(--color-danger);
+
+    .label,
+    .heading-text {
+      color: var(--color-text);
+    }
+  }
+
+  .tick {
+    flex-shrink: 0;
+    width: 15px;
+    height: 15px;
+    margin: 0;
+    accent-color: var(--color-danger);
+    cursor: pointer;
+
+    &:disabled {
+      cursor: not-allowed;
+      opacity: 0.35;
     }
   }
 

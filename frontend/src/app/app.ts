@@ -1,4 +1,8 @@
+import { DOCUMENT } from "@angular/common";
 import { ChangeDetectionStrategy, Component, DestroyRef, computed, inject } from "@angular/core";
+
+import { DeleteModeBar } from "./delete-mode/delete-mode-bar/delete-mode-bar";
+import { DeleteModeService } from "./delete-mode/delete-mode.service";
 
 import { CleanupDialogService } from "./dialogs/cleanup/cleanup-dialog.service";
 import { CopyDialogService } from "./dialogs/copy/copy-dialog.service";
@@ -35,6 +39,7 @@ import { WelcomeScreen } from "./welcome-screen/welcome-screen";
 @Component({
   selector: "app-root",
   imports: [
+    DeleteModeBar,
     Dialogs,
     HeaderBar,
     HistoryTree,
@@ -69,7 +74,14 @@ export class App {
   protected readonly previewPlayback = inject(PreviewPlaybackService);
   protected readonly documentDialog = inject(DocumentDialogService);
   protected readonly problemReportDialog = inject(ProblemReportDialogService);
+  protected readonly deleteMode = inject(DeleteModeService);
   protected readonly documents = AppDocumentsUtils;
+  private readonly document = inject(DOCUMENT);
+  /** Something besides the snapshot the project is on, so "Select" has something to delete. */
+  protected readonly canDeleteAny = computed(() => {
+    const project = this.store.project();
+    return project?.snapshots.some((s) => s.id !== project.status.headSnapshotId) ?? false;
+  });
   /** For the collapsed details strip: which version or save is selected. */
   protected readonly selectedName = computed(() => {
     const snapshot = this.store.selectedSnapshot();
@@ -81,8 +93,13 @@ export class App {
     inject(WorkingStatusWatcher).start(inject(DestroyRef));
   }
 
-  /** Ctrl+S (⌘S on a Mac) saves a snapshot, like saving the set in Ableton. */
+  /** Ctrl+S (⌘S on a Mac) saves a snapshot, like saving the set in Ableton. Escape leaves delete
+   * mode, unless a dialog is open: then Escape is the dialog's. */
   protected onKeydown(event: KeyboardEvent): void {
+    if (event.key === "Escape" && this.deleteMode.isActive()) {
+      if (!this.document.querySelector("dialog[open]")) this.deleteMode.stop();
+      return;
+    }
     if (!KeyboardUtils.hasCommandKey(event) || event.key.toLowerCase() !== "s") return;
     event.preventDefault();
     void this.snapshotDialog.open();

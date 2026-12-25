@@ -1,0 +1,20 @@
+<div class="what" role="status">
+  <span class="summary" [class.summary--empty]="ticked() === null">{{ summary() }}</span>
+  @if (freed(); as freed) {
+    <span class="freed">· {{ freed }}</span>
+  }
+</div>
+<div class="buttons">
+  <button type="button" class="button button--ghost cancel" (click)="cancelled.emit()">
+    Cancel
+  </button>
+  <button
+    type="button"
+    class="button button--danger delete"
+    [disabled]="ticked() === null"
+    (click)="deleteTicked.emit()"
+  >
+    <app-icon name="delete" />
+    Delete
+  </button>
+</div>

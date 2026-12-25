@@ -2,8 +2,13 @@ import pytest
 
 from dawlogue.core.models.snapshot import Snapshot
 from dawlogue.core.models.snapshot_kind import SnapshotKind
-from dawlogue.errors import HistoryStoreError
-from dawlogue.services.delete_service import delete_version, plan_deletion
+from dawlogue.errors import HistoryStoreError, SnapshotNotFoundError
+from dawlogue.services.delete_service import (
+    delete_selection,
+    delete_version,
+    plan_deleting_selection,
+    plan_deletion,
+)
 from dawlogue.services.project.project_repository import ProjectRepository
 from dawlogue.services.restore_service import restore_into_working_project
 from dawlogue.services.snapshot_service import create_save, create_snapshot
@@ -228,3 +233,44 @@ def test_deleting_a_save_keeps_the_version_after_it_true(
     v12 = repository.get_snapshot(versions_with_saves[4])
     assert v12.parent_id == versions_with_saves[2]
     assert "Tempo 124 → 130 BPM" in v12.change_summary.lines  # still since v1.1
+
+
+# Several at once (delete mode)
+
+
+def test_deleting_a_version_with_the_saves_after_it_keeps_the_next_version_true(
+    repository: ProjectRepository, versions_with_saves: list[str]
+) -> None:
+    v10, v11, first_save, second_save, v12 = versions_with_saves
+    result = delete_selection(repository, [first_save, v11, second_save])
+    assert result.deleted_count == 3
+    assert _labels(repository) == ["v1.2", "v1.0"]
+    v12_now = repository.get_snapshot(v12)
+    assert v12_now.parent_id == v10
+    assert "Tempo 120 → 130 BPM" in v12_now.change_summary.lines
+
+
+def test_the_selection_plan_says_what_is_freed(
+    repository: ProjectRepository, three_versions: list[str]
+) -> None:
+    plan = plan_deleting_selection(repository, [three_versions[1]])
+    assert plan.freed_bytes >= 1000  # the sample only v1.1 used
+    assert not plan.includes_current
+    assert delete_selection(repository, [three_versions[1]]).freed_bytes >= 1000
+
+
+def test_nothing_is_deleted_when_the_version_you_are_on_is_among_them(
+    repository: ProjectRepository, three_versions: list[str]
+) -> None:
+    assert plan_deleting_selection(repository, three_versions[1:]).includes_current
+    with pytest.raises(HistoryStoreError, match="One of them is the version your project is on"):
+        delete_selection(repository, three_versions[1:])
+    assert _labels(repository)[:3] == ["v1.2", "v1.1", "v1.0"]
+
+
+def test_an_unknown_snapshot_in_the_selection_deletes_nothing(
+    repository: ProjectRepository, three_versions: list[str]
+) -> None:
+    with pytest.raises(SnapshotNotFoundError):
+        delete_selection(repository, [three_versions[0], "no-such-snapshot"])
+    assert _labels(repository)[:3] == ["v1.2", "v1.1", "v1.0"]

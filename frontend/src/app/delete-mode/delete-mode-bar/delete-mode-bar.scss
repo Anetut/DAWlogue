@@ -1,0 +1,51 @@
+// Pinned under the tree while delete mode is on, like a transport bar under the arrangement.
+:host {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--spacing-medium);
+  padding: var(--spacing-small) var(--spacing-medium);
+  border-top: 1px solid color-mix(in srgb, var(--color-danger) 45%, var(--color-border));
+  background: color-mix(in srgb, var(--color-danger) 8%, var(--color-surface));
+  animation: rise 0.15s ease-out;
+}
+
+.what {
+  min-width: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.summary {
+  font-weight: 600;
+
+  &--empty {
+    color: var(--color-text-muted);
+    font-weight: 400;
+  }
+}
+
+.freed {
+  color: var(--color-text-muted);
+  margin-left: var(--spacing-tiny);
+}
+
+.buttons {
+  display: flex;
+  flex-shrink: 0;
+  gap: var(--spacing-small);
+}
+
+@keyframes rise {
+  from {
+    transform: translateY(100%);
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :host {
+    animation: none;
+  }
+}
