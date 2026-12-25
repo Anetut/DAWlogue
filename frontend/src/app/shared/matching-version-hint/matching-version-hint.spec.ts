@@ -1,6 +1,6 @@
 import { TestBed } from "@angular/core/testing";
 
-import type { MatchingVersionPayload } from "../../backend/models/matching-version-payload";
+import type { MatchingVersionPayload } from "../../backend/history/models/matching-version-payload";
 import { MatchingVersionHint } from "./matching-version-hint";
 
 async function renderHint(match: MatchingVersionPayload): Promise<string> {

@@ -1,7 +1,7 @@
 import { NgTemplateOutlet } from "@angular/common";
 import { ChangeDetectionStrategy, Component, computed, input, output, signal } from "@angular/core";
 
-import type { ProjectPayload } from "../backend/models/project-payload";
+import type { ProjectPayload } from "../backend/project/models/project-payload";
 import { Icon } from "../shared/icon/icon";
 import { KeyboardUtils } from "../shared/utils/keyboard.utils";
 import { HistoryTreeLayout } from "./history-tree-layout";

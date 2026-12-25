@@ -1,0 +1,26 @@
+import type { ExternalSamplePayload } from "./models/external-sample-payload";
+import type { ProjectPayload } from "./models/project-payload";
+import type { RecentProjectPayload } from "./models/recent-project-payload";
+import type { WorkingStatusPayload } from "./models/working-status-payload";
+
+/**
+ * The Python calls about the open project: opening and switching, its folder, its status and its
+ * DAW (dawlogue/api/project_calls.py), as pywebview exposes them.
+ */
+export interface ProjectPythonApi {
+  show_project_folder(): Promise<null>;
+  reopen_last_project(): Promise<ProjectPayload | null>;
+  get_new_project_size(folder: string): Promise<number | null>;
+  choose_project_folder(): Promise<string | null>;
+  open_project(folder: string): Promise<ProjectPayload>;
+  get_recent_projects(): Promise<RecentProjectPayload[]>;
+  open_recent_project(folder: string): Promise<ProjectPayload>;
+  remove_recent_project(folder: string): Promise<RecentProjectPayload[]>;
+  close_project(): Promise<RecentProjectPayload[]>;
+  get_project(): Promise<ProjectPayload>;
+  get_working_status(): Promise<WorkingStatusPayload>;
+  get_external_samples(): Promise<ExternalSamplePayload[]>;
+  is_daw_running(): Promise<boolean>;
+  open_working_set(): Promise<null>;
+  open_set_in_daw(set_path: string): Promise<null>;
+}

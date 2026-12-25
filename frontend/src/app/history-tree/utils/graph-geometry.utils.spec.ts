@@ -1,4 +1,4 @@
-import type { ProjectPayload } from "../../backend/models/project-payload";
+import type { ProjectPayload } from "../../backend/project/models/project-payload";
 import { TestPayloads } from "../../testing/test-payloads";
 import { HistoryTreeLayout } from "../history-tree-layout";
 import { GraphGeometryUtils } from "./graph-geometry.utils";

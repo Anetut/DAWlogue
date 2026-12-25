@@ -1,5 +1,5 @@
-import type { ProjectPayload } from "../../backend/models/project-payload";
-import type { SnapshotPayload } from "../../backend/models/snapshot-payload";
+import type { ProjectPayload } from "../../backend/project/models/project-payload";
+import type { SnapshotPayload } from "../../backend/history/models/snapshot-payload";
 import { ChangeSummaryUtils } from "../../shared/utils/change-summary.utils";
 import { FormatUtils } from "../../shared/utils/format.utils";
 import { SnapshotNameUtils } from "../../shared/utils/snapshot-name.utils";

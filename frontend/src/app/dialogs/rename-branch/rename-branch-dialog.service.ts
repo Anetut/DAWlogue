@@ -1,6 +1,6 @@
 import { Injectable, inject } from "@angular/core";
 
-import { BackendService } from "../../backend/backend.service";
+import { HistoryBackendService } from "../../backend/history/history-backend.service";
 import { ProjectStore } from "../../project/project.store";
 import { DialogState } from "../../shared/dialog-state/dialog-state";
 import { ToastService } from "../../shared/toasts/toast.service";
@@ -11,7 +11,7 @@ import { Texts } from "../../shared/texts/texts";
 /** The "Rename branch" flow: name it, save, and show the new name everywhere. */
 @Injectable({ providedIn: "root" })
 export class RenameBranchDialogService {
-  private readonly backend = inject(BackendService);
+  private readonly historyBackend = inject(HistoryBackendService);
   private readonly store = inject(ProjectStore);
   private readonly toasts = inject(ToastService);
   private readonly dialog = new DialogState<RenameBranchDialogState>();
@@ -35,7 +35,7 @@ export class RenameBranchDialogService {
     this.dialog.update({ isSaving: true, errorMessage: null });
     try {
       const project = await this.store.whileBusy(() =>
-        this.backend.renameBranch(state.branchId, name),
+        this.historyBackend.renameBranch(state.branchId, name),
       );
       this.store.setProject(project);
       this.dialog.close();

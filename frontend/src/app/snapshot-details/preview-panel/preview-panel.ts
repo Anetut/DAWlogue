@@ -9,7 +9,7 @@ import {
   output,
 } from "@angular/core";
 
-import type { SnapshotPayload } from "../../backend/models/snapshot-payload";
+import type { SnapshotPayload } from "../../backend/history/models/snapshot-payload";
 import { PreviewPlaybackService } from "../../preview-playback/preview-playback.service";
 import { Icon } from "../../shared/icon/icon";
 import { MenuButton } from "../../shared/menu-button/menu-button";

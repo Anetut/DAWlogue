@@ -1,6 +1,6 @@
-import type { ProjectPayload } from "../../backend/models/project-payload";
-import type { SnapshotPayload } from "../../backend/models/snapshot-payload";
-import type { WorkingStatusPayload } from "../../backend/models/working-status-payload";
+import type { ProjectPayload } from "../../backend/project/models/project-payload";
+import type { SnapshotPayload } from "../../backend/history/models/snapshot-payload";
+import type { WorkingStatusPayload } from "../../backend/project/models/working-status-payload";
 
 /** Lookups on a project payload, shared by the store and the components. */
 export class ProjectUtils {

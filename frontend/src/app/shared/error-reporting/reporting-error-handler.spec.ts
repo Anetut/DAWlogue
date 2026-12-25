@@ -1,6 +1,6 @@
 import { TestBed } from "@angular/core/testing";
 
-import { BackendService } from "../../backend/backend.service";
+import { TestBackends } from "../../testing/test-backends";
 import { ReportingErrorHandler } from "./reporting-error-handler";
 
 describe("ReportingErrorHandler", () => {
@@ -10,7 +10,7 @@ describe("ReportingErrorHandler", () => {
     vi.resetAllMocks();
     vi.spyOn(console, "error").mockImplementation(() => undefined);
     TestBed.configureTestingModule({
-      providers: [ReportingErrorHandler, { provide: BackendService, useValue: backend }],
+      providers: [ReportingErrorHandler, ...TestBackends.provide(backend)],
     });
   });
 

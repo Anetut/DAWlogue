@@ -1,4 +1,4 @@
-import type { SnapshotKind } from "../../../backend/models/snapshot-kind";
+import type { SnapshotKind } from "../../../backend/history/models/snapshot-kind";
 
 /** How the history names snapshots that have no label of their own, and runs of saves. */
 export interface HistoryTexts {

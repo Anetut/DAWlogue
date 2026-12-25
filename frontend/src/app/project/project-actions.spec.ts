@@ -1,6 +1,6 @@
 import { TestBed } from "@angular/core/testing";
 
-import { BackendService } from "../backend/backend.service";
+import { TestBackends } from "../testing/test-backends";
 import { ToastService } from "../shared/toasts/toast.service";
 import { TestPayloads } from "../testing/test-payloads";
 import { ProjectActions } from "./project-actions";
@@ -42,7 +42,7 @@ describe("ProjectActions", () => {
 
   beforeEach(() => {
     backend = createBackendMock();
-    TestBed.configureTestingModule({ providers: [{ provide: BackendService, useValue: backend }] });
+    TestBed.configureTestingModule({ providers: [...TestBackends.provide(backend)] });
     store = TestBed.inject(ProjectStore);
     actions = TestBed.inject(ProjectActions);
   });

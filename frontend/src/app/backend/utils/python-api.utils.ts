@@ -1,4 +1,4 @@
-import type { PythonApi } from "../models/python-api";
+import type { PythonApi } from "../python-api";
 
 declare global {
   interface Window {
@@ -6,7 +6,7 @@ declare global {
   }
 }
 
-/** Reaching the Python API that pywebview puts on `window`. Used only by BackendService. */
+/** Reaching the Python API that pywebview puts on `window`. Used only by PythonBridge. */
 export class PythonApiUtils {
   /** pywebview injects its API asynchronously after the page loads. */
   static waitForApi(): Promise<PythonApi> {

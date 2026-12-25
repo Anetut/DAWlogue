@@ -1,7 +1,7 @@
 import { ApplicationRef } from "@angular/core";
 import { TestBed } from "@angular/core/testing";
 
-import type { SnapshotPayload } from "../../backend/models/snapshot-payload";
+import type { SnapshotPayload } from "../../backend/history/models/snapshot-payload";
 import { PreviewPlaybackService } from "../../preview-playback/preview-playback.service";
 import { ProjectStore } from "../../project/project.store";
 import { TestPayloads } from "../../testing/test-payloads";

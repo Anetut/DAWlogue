@@ -1,4 +1,4 @@
-import type { DeletionPlanPayload } from "../../../backend/models/deletion-plan-payload";
+import type { DeletionPlanPayload } from "../../../backend/cleanup/models/deletion-plan-payload";
 
 /** What the open "Delete version" dialog shows. */
 export interface DeleteVersionDialogState {

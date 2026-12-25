@@ -1,6 +1,6 @@
 import { TestBed } from "@angular/core/testing";
 
-import type { CleanupPlanPayload } from "../../backend/models/cleanup-plan-payload";
+import type { CleanupPlanPayload } from "../../backend/cleanup/models/cleanup-plan-payload";
 import { CleanupDialog } from "./cleanup-dialog";
 
 async function renderDialog(plan: Partial<CleanupPlanPayload>) {

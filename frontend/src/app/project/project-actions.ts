@@ -1,8 +1,10 @@
 import { Injectable, inject } from "@angular/core";
 
 import { DawService } from "../daw/daw.service";
-import { BackendService } from "../backend/backend.service";
-import type { ProjectPayload } from "../backend/models/project-payload";
+import { AppBackendService } from "../backend/app/app-backend.service";
+import { ProjectBackendService } from "../backend/project/project-backend.service";
+import { HistoryBackendService } from "../backend/history/history-backend.service";
+import type { ProjectPayload } from "../backend/project/models/project-payload";
 import { ToastService } from "../shared/toasts/toast.service";
 import type { NoteEdit } from "../snapshot-details/models/note-edit";
 import { ErrorUtils } from "../shared/utils/error.utils";
@@ -15,7 +17,9 @@ import { ProjectUtils } from "./utils/project.utils";
 /** What the user can do: call Python, update the store, and report problems as toasts. */
 @Injectable({ providedIn: "root" })
 export class ProjectActions {
-  private readonly backend = inject(BackendService);
+  private readonly appBackend = inject(AppBackendService);
+  private readonly projectBackend = inject(ProjectBackendService);
+  private readonly historyBackend = inject(HistoryBackendService);
   private readonly daw = inject(DawService);
   private readonly store = inject(ProjectStore);
   private readonly toasts = inject(ToastService);
@@ -26,19 +30,19 @@ export class ProjectActions {
   async start(): Promise<void> {
     try {
       await this.run(async () => {
-        this.store.setAppInfo(await this.backend.getAppInfo());
+        this.store.setAppInfo(await this.appBackend.getAppInfo());
         this.store.setDetailsPanelCollapsed(
-          (await this.backend.getLayout()).isDetailsPanelCollapsed,
+          (await this.appBackend.getLayout()).isDetailsPanelCollapsed,
         );
-        this.store.setKeepsEverySave((await this.backend.getPreferences()).keepsEverySave);
-        const recentProjects = await this.backend.getRecentProjects();
+        this.store.setKeepsEverySave((await this.appBackend.getPreferences()).keepsEverySave);
+        const recentProjects = await this.projectBackend.getRecentProjects();
         this.store.setRecentProjects(recentProjects);
         const lastProject = recentProjects[0];
         if (!lastProject?.isAvailable) return; // nothing to reopen: the welcome screen
         const newSize = await this.announceOpening(lastProject.folder, lastProject.name);
-        const project = await this.backend.reopenLastProject(); // null when it was closed
+        const project = await this.projectBackend.reopenLastProject(); // null when it was closed
         if (project) this.showOpenedProject(project, newSize);
-        this.store.setRecentProjects(await this.backend.getRecentProjects());
+        this.store.setRecentProjects(await this.projectBackend.getRecentProjects());
       });
     } finally {
       this.store.setLoadingMessage(null);
@@ -50,11 +54,11 @@ export class ProjectActions {
   async openProject(): Promise<void> {
     try {
       await this.run(async () => {
-        const folder = await this.backend.chooseProjectFolder();
+        const folder = await this.projectBackend.chooseProjectFolder();
         if (!folder) return; // the folder choice was cancelled
         const newSize = await this.announceOpening(folder, FormatUtils.folderName(folder));
-        this.showOpenedProject(await this.backend.openProject(folder), newSize);
-        this.store.setRecentProjects(await this.backend.getRecentProjects());
+        this.showOpenedProject(await this.projectBackend.openProject(folder), newSize);
+        this.store.setRecentProjects(await this.projectBackend.getRecentProjects());
       });
     } finally {
       this.store.setLoadingMessage(null);
@@ -64,7 +68,7 @@ export class ProjectActions {
   /** Back to the welcome screen; the project folder and its history stay as they are. */
   async closeProject(): Promise<void> {
     await this.run(async () => {
-      const recentProjects = await this.backend.closeProject();
+      const recentProjects = await this.projectBackend.closeProject();
       this.store.clearProject();
       this.store.setRecentProjects(recentProjects);
     });
@@ -75,7 +79,7 @@ export class ProjectActions {
     const isCollapsed = !this.store.isDetailsPanelCollapsed();
     this.store.setDetailsPanelCollapsed(isCollapsed);
     try {
-      await this.backend.setDetailsPanelCollapsed(isCollapsed);
+      await this.appBackend.setDetailsPanelCollapsed(isCollapsed);
     } catch (error) {
       this.toasts.show(ErrorUtils.messageOf(error), "error");
     }
@@ -84,7 +88,7 @@ export class ProjectActions {
   /** Turn keeping a save on every save in the DAW on or off; the same for every project. */
   async toggleKeepEverySave(): Promise<void> {
     await this.run(async () => {
-      const preferences = await this.backend.setKeepEverySave(!this.store.keepsEverySave());
+      const preferences = await this.appBackend.setKeepEverySave(!this.store.keepsEverySave());
       this.store.setKeepsEverySave(preferences.keepsEverySave);
       const texts = Texts.current;
       const daw = this.store.project()?.daw.shortName ?? texts.header.musicProgramFallbackName;
@@ -108,7 +112,7 @@ export class ProjectActions {
     const wasOnHead =
       this.store.selectedSnapshotId() === this.store.project()?.status.headSnapshotId;
     try {
-      const project = await this.backend.getProject();
+      const project = await this.projectBackend.getProject();
       // Looking at where you were: follow along to the new save.
       this.store.setProject(
         project,
@@ -122,7 +126,7 @@ export class ProjectActions {
   /** Only the list changes: the project folder and its history stay where they are. */
   async removeRecentProject(folder: string): Promise<void> {
     await this.run(async () => {
-      this.store.setRecentProjects(await this.backend.removeRecentProject(folder));
+      this.store.setRecentProjects(await this.projectBackend.removeRecentProject(folder));
     });
   }
 
@@ -136,8 +140,8 @@ export class ProjectActions {
       await this.run(async () => {
         const projectName = name ?? Texts.current.project.projectFallbackName;
         const newSize = await this.announceOpening(folder, projectName);
-        this.showOpenedProject(await this.backend.openRecentProject(folder), newSize);
-        this.store.setRecentProjects(await this.backend.getRecentProjects());
+        this.showOpenedProject(await this.projectBackend.openRecentProject(folder), newSize);
+        this.store.setRecentProjects(await this.projectBackend.getRecentProjects());
       });
     } finally {
       this.store.setLoadingMessage(null);
@@ -146,12 +150,12 @@ export class ProjectActions {
 
   /** The project folder itself, to get at its sets, samples and recordings. */
   async showProjectFolder(): Promise<void> {
-    await this.run(() => this.backend.showProjectFolder());
+    await this.run(() => this.projectBackend.showProjectFolder());
   }
 
   /** The log files, to look at or send along when something went wrong. */
   async openLogFolder(): Promise<void> {
-    await this.run(() => this.backend.openLogFolder());
+    await this.run(() => this.appBackend.openLogFolder());
   }
 
   /** Open the project folder's own set (not a copy) in the project's DAW. */
@@ -170,7 +174,7 @@ export class ProjectActions {
     const snapshot = project?.snapshots.find((item) => item.id === snapshotId);
     const branchName = project?.branches.find((branch) => branch.id === snapshot?.branchId)?.name;
     await this.run(async () => {
-      this.store.setProject(await this.backend.makeMainBranch(snapshotId));
+      this.store.setProject(await this.historyBackend.makeMainBranch(snapshotId));
       const texts = Texts.current.project;
       this.toasts.show(texts.mainLineChanged(branchName ?? texts.branchFallbackName), "success");
     });
@@ -181,7 +185,7 @@ export class ProjectActions {
     const snapshot = ProjectUtils.findSnapshot(this.store.project(), snapshotId);
     const label = snapshot ? SnapshotNameUtils.nameOf(snapshot) : undefined;
     await this.run(async () => {
-      this.store.setProject(await this.backend.undoVersionUpdate(snapshotId));
+      this.store.setProject(await this.historyBackend.undoVersionUpdate(snapshotId));
       const texts = Texts.current.project;
       this.toasts.show(texts.updateUndone(label ?? texts.versionFallbackName), "success");
     });
@@ -189,14 +193,14 @@ export class ProjectActions {
 
   async saveNote(edit: NoteEdit): Promise<void> {
     await this.run(async () => {
-      this.store.setProject(await this.backend.updateNote(edit.snapshotId, edit.note));
+      this.store.setProject(await this.historyBackend.updateNote(edit.snapshotId, edit.note));
       this.toasts.show(Texts.current.project.noteSaved, "success");
     });
   }
 
   async choosePreview(snapshotId: string): Promise<void> {
     await this.run(async () => {
-      const project = await this.backend.choosePreview(snapshotId);
+      const project = await this.historyBackend.choosePreview(snapshotId);
       if (!project) return; // the file choice was cancelled
       this.store.setProject(project);
       const snapshot = this.store.selectedSnapshot();
@@ -208,7 +212,7 @@ export class ProjectActions {
 
   async downloadPreview(snapshotId: string): Promise<void> {
     await this.run(async () => {
-      const savedPath = await this.backend.downloadPreview(snapshotId);
+      const savedPath = await this.historyBackend.downloadPreview(snapshotId);
       if (savedPath)
         this.toasts.show(Texts.current.project.previewDownloaded(savedPath), "success");
     });
@@ -216,7 +220,7 @@ export class ProjectActions {
 
   async removePreview(snapshotId: string): Promise<void> {
     await this.run(async () => {
-      this.store.setProject(await this.backend.removePreview(snapshotId));
+      this.store.setProject(await this.historyBackend.removePreview(snapshotId));
       this.toasts.show(Texts.current.project.previewRemoved, "success");
     });
   }
@@ -227,14 +231,14 @@ export class ProjectActions {
     if (!project || this.store.isBusy() || this.isCheckingStatus) return;
     this.isCheckingStatus = true;
     try {
-      const status = await this.backend.getWorkingStatus();
+      const status = await this.projectBackend.getWorkingStatus();
       // An action or another project may have arrived meanwhile with a newer status.
       if (this.store.project()?.folder !== project.folder || this.store.isBusy()) return;
       if (this.hasUnshownSave) {
         this.hasUnshownSave = false;
-        this.store.setProject(await this.backend.getProject());
+        this.store.setProject(await this.projectBackend.getProject());
       } else if (status.completedVersions.length > 0) {
-        this.store.setProject(await this.backend.getProject()); // their pending files are in
+        this.store.setProject(await this.projectBackend.getProject()); // their pending files are in
         this.toasts.show(
           Texts.current.project.versionsComplete(
             ProjectActions.namesOf(this.store.project(), status.completedVersions),
@@ -266,7 +270,7 @@ export class ProjectActions {
   private async announceOpening(folder: string, name: string): Promise<number | null> {
     const texts = Texts.current.project;
     this.store.setLoadingMessage(texts.opening(name));
-    const newSize = await this.backend.getNewProjectSize(folder).catch(() => null);
+    const newSize = await this.projectBackend.getNewProjectSize(folder).catch(() => null);
     if (newSize !== null) {
       this.store.setLoadingMessage(texts.settingUpHistory(name, FormatUtils.formatBytes(newSize)));
     }

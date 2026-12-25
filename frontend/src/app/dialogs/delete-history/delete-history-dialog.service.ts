@@ -1,6 +1,6 @@
 import { Injectable, inject } from "@angular/core";
 
-import { BackendService } from "../../backend/backend.service";
+import { CleanupBackendService } from "../../backend/cleanup/cleanup-backend.service";
 import { ProjectStore } from "../../project/project.store";
 import { DialogState } from "../../shared/dialog-state/dialog-state";
 import { ToastService } from "../../shared/toasts/toast.service";
@@ -14,7 +14,7 @@ import { Texts } from "../../shared/texts/texts";
  */
 @Injectable({ providedIn: "root" })
 export class DeleteHistoryDialogService {
-  private readonly backend = inject(BackendService);
+  private readonly cleanupBackend = inject(CleanupBackendService);
   private readonly store = inject(ProjectStore);
   private readonly toasts = inject(ToastService);
   private readonly dialog = new DialogState<DeleteHistoryDialogState>();
@@ -24,7 +24,7 @@ export class DeleteHistoryDialogService {
   async open(): Promise<void> {
     if (!this.store.project() || this.dialog.isOpen) return;
     try {
-      const plan = await this.store.whileBusy(() => this.backend.getHistoryRemovalPlan());
+      const plan = await this.store.whileBusy(() => this.cleanupBackend.getHistoryRemovalPlan());
       this.dialog.open({ plan, typedName: "", isDeleting: false, errorMessage: null });
     } catch (error) {
       this.toasts.show(ErrorUtils.messageOf(error), "error");
@@ -40,7 +40,9 @@ export class DeleteHistoryDialogService {
     if (!state || state.isDeleting || !DeleteHistoryDialogService.isConfirmed(state)) return;
     this.dialog.update({ isDeleting: true, errorMessage: null });
     try {
-      const recentProjects = await this.store.whileBusy(() => this.backend.deleteProjectHistory());
+      const recentProjects = await this.store.whileBusy(() =>
+        this.cleanupBackend.deleteProjectHistory(),
+      );
       this.dialog.close();
       this.store.clearProject();
       this.store.setRecentProjects(recentProjects);

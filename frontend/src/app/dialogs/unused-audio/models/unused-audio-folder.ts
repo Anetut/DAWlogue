@@ -1,4 +1,4 @@
-import type { UnusedFilePayload } from "../../../backend/models/unused-file-payload";
+import type { UnusedFilePayload } from "../../../backend/cleanup/models/unused-file-payload";
 
 /** The unused files of one folder, chosen or left out together. */
 export interface UnusedAudioFolder {

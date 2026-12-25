@@ -1,6 +1,6 @@
 import { ChangeDetectionStrategy, Component, computed, input } from "@angular/core";
 
-import type { MatchingVersionPayload } from "../../backend/models/matching-version-payload";
+import type { MatchingVersionPayload } from "../../backend/history/models/matching-version-payload";
 import { SnapshotNameUtils } from "../utils/snapshot-name.utils";
 
 /** "Back to v1.0": the project folder matches an earlier version again, e.g. after undoing. */

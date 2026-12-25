@@ -1,6 +1,6 @@
 import { TestBed } from "@angular/core/testing";
 
-import type { DeletionPlanPayload } from "../../backend/models/deletion-plan-payload";
+import type { DeletionPlanPayload } from "../../backend/cleanup/models/deletion-plan-payload";
 import { DeleteVersionDialog } from "./delete-version-dialog";
 
 async function renderDialog(plan: Partial<DeletionPlanPayload>, withLaterVersions = false) {

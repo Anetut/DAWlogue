@@ -1,4 +1,4 @@
-import type { ProjectPayload } from "./project-payload";
+import type { ProjectPayload } from "../../project/models/project-payload";
 
 /** Answer to "save a snapshot". Mirrors SnapshotCreatedPayload in dawlogue/api/payloads.py. */
 export interface SnapshotCreatedPayload {

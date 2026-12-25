@@ -1,7 +1,7 @@
 import { Injectable, inject, signal } from "@angular/core";
 
-import { BackendService } from "../../backend/backend.service";
-import type { ProjectPayload } from "../../backend/models/project-payload";
+import { HistoryBackendService } from "../../backend/history/history-backend.service";
+import type { ProjectPayload } from "../../backend/project/models/project-payload";
 import { ProjectStore } from "../../project/project.store";
 import { ProjectUtils } from "../../project/utils/project.utils";
 import { DialogState } from "../../shared/dialog-state/dialog-state";
@@ -19,7 +19,7 @@ import { SnapshotNameUtils } from "../../shared/utils/snapshot-name.utils";
  */
 @Injectable({ providedIn: "root" })
 export class SnapshotDialogService {
-  private readonly backend = inject(BackendService);
+  private readonly historyBackend = inject(HistoryBackendService);
   private readonly store = inject(ProjectStore);
   private readonly toasts = inject(ToastService);
   private readonly dialog = new DialogState<SnapshotDialogState>();
@@ -35,7 +35,7 @@ export class SnapshotDialogService {
     if (!project || this.dialog.isOpen || this.preparingState()) return;
     this.preparingState.set(true);
     try {
-      const pending = await this.backend.prepareSnapshot();
+      const pending = await this.historyBackend.prepareSnapshot();
       const head = this.store.headSnapshot();
       const compared = ProjectUtils.nearestVersion(project, head?.id ?? null);
       this.dialog.open({
@@ -69,8 +69,8 @@ export class SnapshotDialogService {
     try {
       const created = await this.store.whileBusy(() =>
         state.isUpdate
-          ? this.backend.updateCurrentVersion()
-          : this.backend.createSnapshot(draft.label, draft.note),
+          ? this.historyBackend.updateCurrentVersion()
+          : this.historyBackend.createSnapshot(draft.label, draft.note),
       );
       this.store.setProject(created.project, created.snapshotId);
       this.dialog.close();

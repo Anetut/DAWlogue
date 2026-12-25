@@ -1,6 +1,6 @@
 import { ChangeDetectionStrategy, Component, computed, input, output } from "@angular/core";
 
-import type { EmailService } from "../../backend/models/email-service";
+import type { EmailService } from "../../backend/problem-report/models/email-service";
 import { ModalDialog } from "../../shared/modal-dialog/modal-dialog";
 import { FormatUtils } from "../../shared/utils/format.utils";
 import type { ProblemReportDialogState } from "./models/problem-report-dialog-state";

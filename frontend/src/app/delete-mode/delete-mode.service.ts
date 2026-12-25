@@ -1,6 +1,6 @@
 import { Injectable, computed, inject, signal } from "@angular/core";
 
-import { BackendService } from "../backend/backend.service";
+import { CleanupBackendService } from "../backend/cleanup/cleanup-backend.service";
 import { ProjectStore } from "../project/project.store";
 import { DialogState } from "../shared/dialog-state/dialog-state";
 import { Texts } from "../shared/texts/texts";
@@ -17,7 +17,7 @@ import type { DeleteSelectionDialogState } from "./models/delete-selection-dialo
  */
 @Injectable({ providedIn: "root" })
 export class DeleteModeService {
-  private readonly backend = inject(BackendService);
+  private readonly cleanupBackend = inject(CleanupBackendService);
   private readonly store = inject(ProjectStore);
   private readonly toasts = inject(ToastService);
   private readonly confirmation = new DialogState<DeleteSelectionDialogState>();
@@ -117,7 +117,7 @@ export class DeleteModeService {
     this.confirmation.update({ isDeleting: true, errorMessage: null });
     try {
       const ids = [...this.tickedIds()];
-      const deleted = await this.store.whileBusy(() => this.backend.deleteSelection(ids));
+      const deleted = await this.store.whileBusy(() => this.cleanupBackend.deleteSelection(ids));
       this.store.setProject(deleted.project);
       this.confirmation.close();
       this.stop();
@@ -141,7 +141,7 @@ export class DeleteModeService {
     }
     this.freedBytesState.set(null);
     try {
-      const plan = await this.backend.getSelectionDeletionPlan(ids);
+      const plan = await this.cleanupBackend.getSelectionDeletionPlan(ids);
       if (request === this.planRequest) this.freedBytesState.set(plan.freedBytes);
     } catch {
       // Not shown: deleting says what went wrong, if anything still does.

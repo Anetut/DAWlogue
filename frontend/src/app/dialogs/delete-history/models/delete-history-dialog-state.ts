@@ -1,4 +1,4 @@
-import type { HistoryRemovalPlanPayload } from "../../../backend/models/history-removal-plan-payload";
+import type { HistoryRemovalPlanPayload } from "../../../backend/cleanup/models/history-removal-plan-payload";
 
 /** What the open "Delete project history" dialog shows. */
 export interface DeleteHistoryDialogState {

@@ -1,10 +1,10 @@
-import type { BranchPayload } from "../backend/models/branch-payload";
-import type { ChangeGroupKind } from "../backend/models/change-group-kind";
-import type { ChangeGroupPayload } from "../backend/models/change-group-payload";
-import type { ProjectPayload } from "../backend/models/project-payload";
-import type { RecentProjectPayload } from "../backend/models/recent-project-payload";
-import type { SnapshotPayload } from "../backend/models/snapshot-payload";
-import type { WorkingStatusPayload } from "../backend/models/working-status-payload";
+import type { BranchPayload } from "../backend/history/models/branch-payload";
+import type { ChangeGroupKind } from "../backend/history/models/change-group-kind";
+import type { ChangeGroupPayload } from "../backend/history/models/change-group-payload";
+import type { ProjectPayload } from "../backend/project/models/project-payload";
+import type { RecentProjectPayload } from "../backend/project/models/recent-project-payload";
+import type { SnapshotPayload } from "../backend/history/models/snapshot-payload";
+import type { WorkingStatusPayload } from "../backend/project/models/working-status-payload";
 
 /**
  * The payloads Python would send, for tests. Sensible defaults; override only what a test needs:

@@ -1,6 +1,6 @@
 import { TestBed } from "@angular/core/testing";
 
-import { BackendService } from "../backend/backend.service";
+import { TestBackends } from "../testing/test-backends";
 import { ProjectStore } from "../project/project.store";
 import { ToastService } from "../shared/toasts/toast.service";
 import { TestPayloads } from "../testing/test-payloads";
@@ -20,7 +20,7 @@ describe("DeleteModeService", () => {
   beforeEach(() => {
     vi.resetAllMocks();
     backend.getSelectionDeletionPlan.mockResolvedValue({ freedBytes: 0, includesCurrent: false });
-    TestBed.configureTestingModule({ providers: [{ provide: BackendService, useValue: backend }] });
+    TestBed.configureTestingModule({ providers: [...TestBackends.provide(backend)] });
     store = TestBed.inject(ProjectStore);
     store.setProject(TestPayloads.projectWithSaves()); // v1.1 (head) · 3 saves · v1.0
     deleteMode = TestBed.inject(DeleteModeService);

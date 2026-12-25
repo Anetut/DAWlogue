@@ -1,4 +1,4 @@
-import type { EmailService } from "../../../backend/models/email-service";
+import type { EmailService } from "../../../backend/problem-report/models/email-service";
 
 /** Texts of reporting a problem by email. */
 export interface ProblemReportTexts {

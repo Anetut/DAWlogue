@@ -1,5 +1,5 @@
-import type { BranchPayload } from "../../backend/models/branch-payload";
-import type { SnapshotPayload } from "../../backend/models/snapshot-payload";
+import type { BranchPayload } from "../../backend/history/models/branch-payload";
+import type { SnapshotPayload } from "../../backend/history/models/snapshot-payload";
 
 /** What one card of the tree shows for a version or a save. */
 export interface SnapshotCard {

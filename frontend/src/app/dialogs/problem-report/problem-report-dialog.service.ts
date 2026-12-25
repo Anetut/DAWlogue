@@ -1,7 +1,7 @@
 import { Injectable, inject } from "@angular/core";
 
-import { BackendService } from "../../backend/backend.service";
-import type { EmailService } from "../../backend/models/email-service";
+import { ProblemReportBackendService } from "../../backend/problem-report/problem-report-backend.service";
+import type { EmailService } from "../../backend/problem-report/models/email-service";
 import { DialogState } from "../../shared/dialog-state/dialog-state";
 import { ToastService } from "../../shared/toasts/toast.service";
 import { ErrorUtils } from "../../shared/utils/error.utils";
@@ -17,7 +17,7 @@ import { Texts } from "../../shared/texts/texts";
 export class ProblemReportDialogService {
   private static readonly SERVICE_NAMES = Texts.current.problemReport.emailServiceNames;
 
-  private readonly backend = inject(BackendService);
+  private readonly problemReportBackend = inject(ProblemReportBackendService);
   private readonly toasts = inject(ToastService);
   private readonly dialog = new DialogState<ProblemReportDialogState>();
 
@@ -36,7 +36,7 @@ export class ProblemReportDialogService {
       preparedReport: null,
     });
     try {
-      const info = await this.backend.getProblemReportInfo();
+      const info = await this.problemReportBackend.getProblemReportInfo();
       this.dialog.update({ emailAddress: info.emailAddress, setup: info.setup });
     } catch (error) {
       this.dialog.update({ errorMessage: ErrorUtils.messageOf(error) });
@@ -49,7 +49,7 @@ export class ProblemReportDialogService {
 
   async addScreenshots(): Promise<void> {
     await this.whileWorking(async () => {
-      const chosen = await this.backend.chooseReportScreenshots();
+      const chosen = await this.problemReportBackend.chooseReportScreenshots();
       const current = this.state()?.screenshotPaths ?? [];
       const added = chosen.filter((path) => !current.includes(path));
       this.dialog.update({ screenshotPaths: [...current, ...added] });
@@ -66,7 +66,7 @@ export class ProblemReportDialogService {
     const state = this.state();
     if (!state) return;
     await this.whileWorking(async () => {
-      const preparedReport = await this.backend.prepareProblemReport(
+      const preparedReport = await this.problemReportBackend.prepareProblemReport(
         state.description,
         state.screenshotPaths,
       );
@@ -90,7 +90,7 @@ export class ProblemReportDialogService {
     if (!state) return;
     const name = ProblemReportDialogService.SERVICE_NAMES[service];
     await this.whileWorking(async () => {
-      const isOpened = await this.backend.writeProblemEmail(
+      const isOpened = await this.problemReportBackend.writeProblemEmail(
         service,
         state.description,
         state.preparedReport?.fileName ?? null,

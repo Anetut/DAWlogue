@@ -1,6 +1,6 @@
 import { TestBed } from "@angular/core/testing";
 
-import type { ExternalSamplePayload } from "../../backend/models/external-sample-payload";
+import type { ExternalSamplePayload } from "../../backend/project/models/external-sample-payload";
 import { ExternalSamplesDialog } from "./external-samples-dialog";
 
 async function renderDialog(samples: ExternalSamplePayload[]): Promise<HTMLElement> {

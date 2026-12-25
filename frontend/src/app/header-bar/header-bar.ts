@@ -1,8 +1,8 @@
 import { ChangeDetectionStrategy, Component, computed, input, output } from "@angular/core";
 
-import type { AppInfo } from "../backend/models/app-info";
-import type { ProjectPayload } from "../backend/models/project-payload";
-import type { RecentProjectPayload } from "../backend/models/recent-project-payload";
+import type { AppInfo } from "../backend/app/models/app-info";
+import type { ProjectPayload } from "../backend/project/models/project-payload";
+import type { RecentProjectPayload } from "../backend/project/models/recent-project-payload";
 import { ProjectUtils } from "../project/utils/project.utils";
 import { Icon } from "../shared/icon/icon";
 import { MenuButton } from "../shared/menu-button/menu-button";

@@ -1,4 +1,4 @@
-import type { ProjectPayload } from "./project-payload";
+import type { ProjectPayload } from "../../project/models/project-payload";
 
 /** Answer to "delete a version". Mirrors DeletedPayload in dawlogue/api/payloads.py. */
 export interface DeletedPayload {

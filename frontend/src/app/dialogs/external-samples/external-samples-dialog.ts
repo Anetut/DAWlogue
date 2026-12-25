@@ -1,6 +1,6 @@
 import { ChangeDetectionStrategy, Component, computed, input, output } from "@angular/core";
 
-import type { ExternalSamplePayload } from "../../backend/models/external-sample-payload";
+import type { ExternalSamplePayload } from "../../backend/project/models/external-sample-payload";
 import { ModalDialog } from "../../shared/modal-dialog/modal-dialog";
 import { Texts } from "../../shared/texts/texts";
 

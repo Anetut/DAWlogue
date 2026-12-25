@@ -1,9 +1,9 @@
 import { Injectable, computed, signal } from "@angular/core";
 
-import type { AppInfo } from "../backend/models/app-info";
-import type { ProjectPayload } from "../backend/models/project-payload";
-import type { RecentProjectPayload } from "../backend/models/recent-project-payload";
-import type { WorkingStatusPayload } from "../backend/models/working-status-payload";
+import type { AppInfo } from "../backend/app/models/app-info";
+import type { ProjectPayload } from "../backend/project/models/project-payload";
+import type { RecentProjectPayload } from "../backend/project/models/recent-project-payload";
+import type { WorkingStatusPayload } from "../backend/project/models/working-status-payload";
 import { ProjectUtils } from "./utils/project.utils";
 
 /** The single source of UI state. Components read its signals; ProjectActions updates it. */

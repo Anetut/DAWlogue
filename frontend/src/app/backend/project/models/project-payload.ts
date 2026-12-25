@@ -1,6 +1,6 @@
-import type { BranchPayload } from "./branch-payload";
+import type { BranchPayload } from "../../history/models/branch-payload";
 import type { DawPayload } from "./daw-payload";
-import type { SnapshotPayload } from "./snapshot-payload";
+import type { SnapshotPayload } from "../../history/models/snapshot-payload";
 import type { WorkingStatusPayload } from "./working-status-payload";
 
 /** An open project and its whole history. Mirrors ProjectPayload in dawlogue/api/payloads.py. */

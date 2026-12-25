@@ -1,4 +1,4 @@
-import type { RecentProjectPayload } from "../../backend/models/recent-project-payload";
+import type { RecentProjectPayload } from "../../backend/project/models/recent-project-payload";
 import type { MenuItem } from "../../shared/menu-button/models/menu-item";
 import { Texts } from "../../shared/texts/texts";
 

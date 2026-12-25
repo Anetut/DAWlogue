@@ -1,5 +1,5 @@
-import type { ProjectPayload } from "../../backend/models/project-payload";
-import type { SnapshotKind } from "../../backend/models/snapshot-kind";
+import type { ProjectPayload } from "../../backend/project/models/project-payload";
+import type { SnapshotKind } from "../../backend/history/models/snapshot-kind";
 import type { GraphGeometry } from "../models/graph-geometry";
 import type { GraphLine } from "../models/graph-line";
 import type { GraphNode } from "../models/graph-node";

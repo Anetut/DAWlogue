@@ -1,4 +1,4 @@
-import type { SnapshotPayload } from "../../backend/models/snapshot-payload";
+import type { SnapshotPayload } from "../../backend/history/models/snapshot-payload";
 
 /** Saves kept one after another on one line, shown as one row until opened. */
 export interface SaveGroup {

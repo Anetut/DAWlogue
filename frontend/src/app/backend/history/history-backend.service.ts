@@ -1,0 +1,81 @@
+import { Injectable, inject } from "@angular/core";
+
+import { PythonBridge } from "../python-bridge";
+import type { CopiedPayload } from "./models/copied-payload";
+import type { PendingSnapshotPayload } from "./models/pending-snapshot-payload";
+import type { ProjectPayload } from "../project/models/project-payload";
+import type { RestoredPayload } from "./models/restored-payload";
+import type { SnapshotCreatedPayload } from "./models/snapshot-created-payload";
+import type { UnsavedChangesPayload } from "./models/unsaved-changes-payload";
+
+/**
+ * Python calls about the history: saving and updating versions, restoring, notes, branches,
+ * previews.
+ */
+@Injectable({ providedIn: "root" })
+export class HistoryBackendService {
+  private readonly python = inject(PythonBridge);
+
+  /** What changed in the project folder since the current snapshot, in words. */
+  getUnsavedChanges(): Promise<UnsavedChangesPayload> {
+    return this.python.call((api) => api.get_unsaved_changes());
+  }
+
+  /** The suggested version name and what changed since the current snapshot, before saving. */
+  prepareSnapshot(): Promise<PendingSnapshotPayload> {
+    return this.python.call((api) => api.prepare_snapshot());
+  }
+
+  createSnapshot(label: string, note: string): Promise<SnapshotCreatedPayload> {
+    return this.python.call((api) => api.create_snapshot(label, note));
+  }
+
+  /** Put the project folder's changes into the version it is on, instead of a new version. */
+  updateCurrentVersion(): Promise<SnapshotCreatedPayload> {
+    return this.python.call((api) => api.update_current_version());
+  }
+
+  /** Give the version back the files it had before its last update. */
+  undoVersionUpdate(snapshotId: string): Promise<ProjectPayload> {
+    return this.python.call((api) => api.undo_version_update(snapshotId));
+  }
+
+  /** Make the project folder identical to the version; unsnapshotted changes are saved first. */
+  restoreSnapshot(snapshotId: string): Promise<RestoredPayload> {
+    return this.python.call((api) => api.restore_snapshot(snapshotId));
+  }
+
+  /** Ask for a folder, then write the version into a new folder there; null when cancelled. */
+  restoreSnapshotAsCopy(snapshotId: string): Promise<CopiedPayload | null> {
+    return this.python.call((api) => api.restore_snapshot_as_copy(snapshotId));
+  }
+
+  updateNote(snapshotId: string, note: string): Promise<ProjectPayload> {
+    return this.python.call((api) => api.update_note(snapshotId, note));
+  }
+
+  /** An empty name brings back the automatic one ("branch from v1.0"). */
+  renameBranch(branchId: string, name: string): Promise<ProjectPayload> {
+    return this.python.call((api) => api.rename_branch(branchId, name));
+  }
+
+  /** The version's branch becomes the main one: the leftmost line, from the first version on. */
+  makeMainBranch(snapshotId: string): Promise<ProjectPayload> {
+    return this.python.call((api) => api.make_main_branch(snapshotId));
+  }
+
+  /** Ask for an audio file and attach it to the version; null when the choice is cancelled. */
+  choosePreview(snapshotId: string): Promise<ProjectPayload | null> {
+    return this.python.call((api) => api.choose_preview(snapshotId));
+  }
+
+  /** Ask where to download the version's audio to; the saved path, or null when cancelled. */
+  downloadPreview(snapshotId: string): Promise<string | null> {
+    return this.python.call((api) => api.download_preview(snapshotId));
+  }
+
+  /** Unlink the audio preview from the version; the version itself is not changed. */
+  removePreview(snapshotId: string): Promise<ProjectPayload> {
+    return this.python.call((api) => api.remove_preview(snapshotId));
+  }
+}

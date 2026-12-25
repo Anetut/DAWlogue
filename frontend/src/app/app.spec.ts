@@ -1,31 +1,28 @@
 import { TestBed } from "@angular/core/testing";
 
 import { App } from "./app";
-import { BackendService } from "./backend/backend.service";
-import type { ProjectPayload } from "./backend/models/project-payload";
+import { TestBackends } from "./testing/test-backends";
+import type { ProjectPayload } from "./backend/project/models/project-payload";
 import { TestPayloads } from "./testing/test-payloads";
 
 function provideBackend(project: ProjectPayload | null) {
-  return {
-    provide: BackendService,
-    useValue: {
-      getAppInfo: () => Promise.resolve({ name: "DAWlogue", version: "1.0.0" }),
-      getLayout: () => Promise.resolve({ isDetailsPanelCollapsed: false }),
-      getPreferences: () => Promise.resolve({ keepsEverySave: true }),
-      getNewProjectSize: () => Promise.resolve(null),
-      setDetailsPanelCollapsed: () => Promise.resolve(),
-      reopenLastProject: () => Promise.resolve(project),
-      getRecentProjects: () =>
-        Promise.resolve(project ? [TestPayloads.recentProject({ isOpen: true })] : []),
-      getWorkingStatus: () => Promise.resolve(project?.status),
-      prepareSnapshot: () =>
-        Promise.resolve({ suggestedLabel: "v1.1", isModified: false, changeSummary: [] }),
-    },
-  };
+  return TestBackends.provide({
+    getAppInfo: () => Promise.resolve({ name: "DAWlogue", version: "1.0.0" }),
+    getLayout: () => Promise.resolve({ isDetailsPanelCollapsed: false }),
+    getPreferences: () => Promise.resolve({ keepsEverySave: true }),
+    getNewProjectSize: () => Promise.resolve(null),
+    setDetailsPanelCollapsed: () => Promise.resolve(),
+    reopenLastProject: () => Promise.resolve(project),
+    getRecentProjects: () =>
+      Promise.resolve(project ? [TestPayloads.recentProject({ isOpen: true })] : []),
+    getWorkingStatus: () => Promise.resolve(project?.status),
+    prepareSnapshot: () =>
+      Promise.resolve({ suggestedLabel: "v1.1", isModified: false, changeSummary: [] }),
+  });
 }
 
 async function renderApp(project: ProjectPayload | null) {
-  TestBed.configureTestingModule({ providers: [provideBackend(project)] });
+  TestBed.configureTestingModule({ providers: provideBackend(project) });
   const fixture = TestBed.createComponent(App);
   await fixture.whenStable();
   return { fixture, page: fixture.nativeElement as HTMLElement };
@@ -72,21 +69,16 @@ describe("App", () => {
   it("shows which project is opening instead of an empty screen", async () => {
     let finishOpening: (project: ProjectPayload) => void = () => undefined;
     TestBed.configureTestingModule({
-      providers: [
-        {
-          provide: BackendService,
-          useValue: {
-            getAppInfo: () => Promise.resolve({ name: "DAWlogue", version: "1.0.0" }),
-            getLayout: () => Promise.resolve({ isDetailsPanelCollapsed: false }),
-            getPreferences: () => Promise.resolve({ keepsEverySave: true }),
-            getNewProjectSize: () => Promise.resolve(null),
-            getRecentProjects: () => Promise.resolve([TestPayloads.recentProject()]),
-            reopenLastProject: () =>
-              new Promise<ProjectPayload>((resolve) => (finishOpening = resolve)),
-            getWorkingStatus: () => Promise.resolve(TestPayloads.status()),
-          },
-        },
-      ],
+      providers: TestBackends.provide({
+        getAppInfo: () => Promise.resolve({ name: "DAWlogue", version: "1.0.0" }),
+        getLayout: () => Promise.resolve({ isDetailsPanelCollapsed: false }),
+        getPreferences: () => Promise.resolve({ keepsEverySave: true }),
+        getNewProjectSize: () => Promise.resolve(null),
+        getRecentProjects: () => Promise.resolve([TestPayloads.recentProject()]),
+        reopenLastProject: () =>
+          new Promise<ProjectPayload>((resolve) => (finishOpening = resolve)),
+        getWorkingStatus: () => Promise.resolve(TestPayloads.status()),
+      }),
     });
     const fixture = TestBed.createComponent(App);
     const page = fixture.nativeElement as HTMLElement;

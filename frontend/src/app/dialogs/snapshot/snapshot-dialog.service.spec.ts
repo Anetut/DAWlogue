@@ -1,6 +1,6 @@
 import { TestBed } from "@angular/core/testing";
 
-import { BackendService } from "../../backend/backend.service";
+import { TestBackends } from "../../testing/test-backends";
 import { ProjectStore } from "../../project/project.store";
 import { ToastService } from "../../shared/toasts/toast.service";
 import { TestPayloads } from "../../testing/test-payloads";
@@ -17,7 +17,7 @@ describe("SnapshotDialogService", () => {
 
   beforeEach(() => {
     vi.resetAllMocks();
-    TestBed.configureTestingModule({ providers: [{ provide: BackendService, useValue: backend }] });
+    TestBed.configureTestingModule({ providers: [...TestBackends.provide(backend)] });
     store = TestBed.inject(ProjectStore);
     dialog = TestBed.inject(SnapshotDialogService);
     store.setProject(TestPayloads.project());
@@ -57,7 +57,7 @@ describe("SnapshotDialogService", () => {
 
   it("does not open without a project", async () => {
     TestBed.resetTestingModule();
-    TestBed.configureTestingModule({ providers: [{ provide: BackendService, useValue: backend }] });
+    TestBed.configureTestingModule({ providers: [...TestBackends.provide(backend)] });
     await TestBed.inject(SnapshotDialogService).open();
     expect(backend.prepareSnapshot).not.toHaveBeenCalled();
   });

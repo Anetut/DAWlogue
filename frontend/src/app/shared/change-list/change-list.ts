@@ -1,6 +1,6 @@
 import { ChangeDetectionStrategy, Component, input } from "@angular/core";
 
-import type { ChangeGroupPayload } from "../../backend/models/change-group-payload";
+import type { ChangeGroupPayload } from "../../backend/history/models/change-group-payload";
 import { ChangeGroups } from "../change-groups/change-groups";
 
 /** A boxed, scrollable change summary, in its groups, under a heading. */

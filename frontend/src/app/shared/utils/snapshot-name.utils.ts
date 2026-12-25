@@ -1,5 +1,5 @@
-import type { SnapshotKind } from "../../backend/models/snapshot-kind";
-import type { SnapshotPayload } from "../../backend/models/snapshot-payload";
+import type { SnapshotKind } from "../../backend/history/models/snapshot-kind";
+import type { SnapshotPayload } from "../../backend/history/models/snapshot-payload";
 import { Texts } from "../texts/texts";
 import { FormatUtils } from "./format.utils";
 

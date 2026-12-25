@@ -1,4 +1,4 @@
-import type { ProjectPayload } from "./project-payload";
+import type { ProjectPayload } from "../../project/models/project-payload";
 
 /** Result of moving unused audio to the Recycle Bin. Mirrors MovedAudioPayload in payloads.py. */
 export interface MovedAudioPayload {

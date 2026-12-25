@@ -1,4 +1,4 @@
-import type { ChangeGroupPayload } from "../../backend/models/change-group-payload";
+import type { ChangeGroupPayload } from "../../backend/history/models/change-group-payload";
 import { TestPayloads } from "../../testing/test-payloads";
 import { SnapshotCardUtils } from "./snapshot-card.utils";
 

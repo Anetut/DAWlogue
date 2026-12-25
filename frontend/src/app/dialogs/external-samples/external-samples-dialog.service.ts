@@ -1,7 +1,7 @@
 import { Injectable, inject } from "@angular/core";
 
-import { BackendService } from "../../backend/backend.service";
-import type { ExternalSamplePayload } from "../../backend/models/external-sample-payload";
+import { ProjectBackendService } from "../../backend/project/project-backend.service";
+import type { ExternalSamplePayload } from "../../backend/project/models/external-sample-payload";
 import { DialogState } from "../../shared/dialog-state/dialog-state";
 import { ToastService } from "../../shared/toasts/toast.service";
 import { ErrorUtils } from "../../shared/utils/error.utils";
@@ -10,7 +10,7 @@ import { Texts } from "../../shared/texts/texts";
 /** Opens the list of samples outside the project, fetched fresh from the set on disk. */
 @Injectable({ providedIn: "root" })
 export class ExternalSamplesDialogService {
-  private readonly backend = inject(BackendService);
+  private readonly projectBackend = inject(ProjectBackendService);
   private readonly toasts = inject(ToastService);
   private readonly dialog = new DialogState<ExternalSamplePayload[]>();
 
@@ -20,7 +20,7 @@ export class ExternalSamplesDialogService {
   async open(): Promise<void> {
     if (this.dialog.isOpen) return;
     try {
-      const samples = await this.backend.getExternalSamples();
+      const samples = await this.projectBackend.getExternalSamples();
       if (samples.length === 0) {
         this.toasts.show(Texts.current.projectFilesDialog.allSamplesInside, "success");
         return;

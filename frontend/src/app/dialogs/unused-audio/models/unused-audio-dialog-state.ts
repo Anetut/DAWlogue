@@ -1,4 +1,4 @@
-import type { UnusedAudioPayload } from "../../../backend/models/unused-audio-payload";
+import type { UnusedAudioPayload } from "../../../backend/cleanup/models/unused-audio-payload";
 
 /** What the open "Unused audio" dialog shows. */
 export interface UnusedAudioDialogState {

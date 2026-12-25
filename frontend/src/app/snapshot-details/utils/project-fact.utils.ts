@@ -1,4 +1,4 @@
-import type { SnapshotPayload } from "../../backend/models/snapshot-payload";
+import type { SnapshotPayload } from "../../backend/history/models/snapshot-payload";
 import { FormatUtils } from "../../shared/utils/format.utils";
 import type { ProjectFact } from "../models/project-fact";
 import { Texts } from "../../shared/texts/texts";

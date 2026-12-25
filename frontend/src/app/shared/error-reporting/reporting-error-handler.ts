@@ -1,6 +1,6 @@
 import { ErrorHandler, Injectable, inject } from "@angular/core";
 
-import { BackendService } from "../../backend/backend.service";
+import { AppBackendService } from "../../backend/app/app-backend.service";
 
 /**
  * Angular's handler for errors nothing else caught (including the browser's global errors and
@@ -9,13 +9,13 @@ import { BackendService } from "../../backend/backend.service";
  */
 @Injectable()
 export class ReportingErrorHandler implements ErrorHandler {
-  private readonly backend = inject(BackendService);
+  private readonly appBackend = inject(AppBackendService);
 
   handleError(error: unknown): void {
     console.error(error);
     const message = error instanceof Error ? `${error.name}: ${error.message}` : String(error);
     const details = error instanceof Error ? (error.stack ?? "") : "";
     // Logging must never cause another error: if Python can't be reached, the console has it.
-    this.backend.logFrontendError(message, details).catch(() => undefined);
+    this.appBackend.logFrontendError(message, details).catch(() => undefined);
   }
 }

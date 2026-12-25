@@ -1,6 +1,6 @@
 import { TestBed } from "@angular/core/testing";
 
-import type { ProjectPayload } from "../backend/models/project-payload";
+import type { ProjectPayload } from "../backend/project/models/project-payload";
 import { TestPayloads } from "../testing/test-payloads";
 import { HistoryTree } from "./history-tree";
 

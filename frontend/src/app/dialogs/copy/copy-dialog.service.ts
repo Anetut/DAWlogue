@@ -1,7 +1,7 @@
 import { Injectable, inject } from "@angular/core";
 
 import { DawService } from "../../daw/daw.service";
-import { BackendService } from "../../backend/backend.service";
+import { HistoryBackendService } from "../../backend/history/history-backend.service";
 import { ProjectStore } from "../../project/project.store";
 import { DialogState } from "../../shared/dialog-state/dialog-state";
 import { ToastService } from "../../shared/toasts/toast.service";
@@ -18,7 +18,7 @@ import { Texts } from "../../shared/texts/texts";
  */
 @Injectable({ providedIn: "root" })
 export class CopyDialogService {
-  private readonly backend = inject(BackendService);
+  private readonly historyBackend = inject(HistoryBackendService);
   private readonly daw = inject(DawService);
   private readonly store = inject(ProjectStore);
   private readonly toasts = inject(ToastService);
@@ -30,7 +30,7 @@ export class CopyDialogService {
     if (this.store.isBusy() || this.dialog.isOpen) return;
     try {
       const copied = await this.store.whileBusy(() =>
-        this.backend.restoreSnapshotAsCopy(snapshotId),
+        this.historyBackend.restoreSnapshotAsCopy(snapshotId),
       );
       const project = this.store.project();
       if (!copied || !project) return; // the folder choice was cancelled

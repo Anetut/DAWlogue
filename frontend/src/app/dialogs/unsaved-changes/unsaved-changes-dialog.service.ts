@@ -1,6 +1,6 @@
 import { Injectable, inject } from "@angular/core";
 
-import { BackendService } from "../../backend/backend.service";
+import { HistoryBackendService } from "../../backend/history/history-backend.service";
 import { ProjectActions } from "../../project/project-actions";
 import { ProjectStore } from "../../project/project.store";
 import { DialogState } from "../../shared/dialog-state/dialog-state";
@@ -14,7 +14,7 @@ import { SnapshotNameUtils } from "../../shared/utils/snapshot-name.utils";
 /** The "View changes" flow: ask Python what changed on disk and show it; nothing is saved. */
 @Injectable({ providedIn: "root" })
 export class UnsavedChangesDialogService {
-  private readonly backend = inject(BackendService);
+  private readonly historyBackend = inject(HistoryBackendService);
   private readonly store = inject(ProjectStore);
   private readonly actions = inject(ProjectActions);
   private readonly toasts = inject(ToastService);
@@ -26,7 +26,7 @@ export class UnsavedChangesDialogService {
   async open(): Promise<void> {
     if (!this.store.project() || this.dialog.isOpen) return;
     try {
-      const unsaved = await this.backend.getUnsavedChanges();
+      const unsaved = await this.historyBackend.getUnsavedChanges();
       const head = this.store.headSnapshot();
       const headLabel = head
         ? head.kind === "save"

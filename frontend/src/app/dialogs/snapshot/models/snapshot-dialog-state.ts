@@ -1,6 +1,6 @@
-import type { ChangeGroupPayload } from "../../../backend/models/change-group-payload";
-import type { MatchingVersionPayload } from "../../../backend/models/matching-version-payload";
-import type { SnapshotNamePayload } from "../../../backend/models/snapshot-name-payload";
+import type { ChangeGroupPayload } from "../../../backend/history/models/change-group-payload";
+import type { MatchingVersionPayload } from "../../../backend/history/models/matching-version-payload";
+import type { SnapshotNamePayload } from "../../../backend/history/models/snapshot-name-payload";
 
 /** What the open "Save snapshot" dialog shows. */
 export interface SnapshotDialogState {

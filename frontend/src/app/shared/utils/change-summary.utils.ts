@@ -1,4 +1,4 @@
-import type { ChangeGroupPayload } from "../../backend/models/change-group-payload";
+import type { ChangeGroupPayload } from "../../backend/history/models/change-group-payload";
 import { Texts } from "../texts/texts";
 
 /** Short forms of a change summary, for places with room for a line or two. */

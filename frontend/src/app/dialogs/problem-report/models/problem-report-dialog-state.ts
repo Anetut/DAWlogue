@@ -1,4 +1,4 @@
-import type { PreparedReportPayload } from "../../../backend/models/prepared-report-payload";
+import type { PreparedReportPayload } from "../../../backend/problem-report/models/prepared-report-payload";
 
 /** What the open "Report a problem" dialog shows. */
 export interface ProblemReportDialogState {

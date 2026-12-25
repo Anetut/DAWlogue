@@ -1,7 +1,7 @@
 import { Injectable, inject } from "@angular/core";
 
 import { DawService } from "../../daw/daw.service";
-import { BackendService } from "../../backend/backend.service";
+import { HistoryBackendService } from "../../backend/history/history-backend.service";
 import { ProjectStore } from "../../project/project.store";
 import { ProjectUtils } from "../../project/utils/project.utils";
 import { DialogState } from "../../shared/dialog-state/dialog-state";
@@ -18,7 +18,7 @@ import { Texts } from "../../shared/texts/texts";
  */
 @Injectable({ providedIn: "root" })
 export class RestoreDialogService {
-  private readonly backend = inject(BackendService);
+  private readonly historyBackend = inject(HistoryBackendService);
   private readonly daw = inject(DawService);
   private readonly store = inject(ProjectStore);
   private readonly toasts = inject(ToastService);
@@ -45,7 +45,7 @@ export class RestoreDialogService {
 
   async confirm(): Promise<void> {
     await this.runStep(async (state) => {
-      const restored = await this.backend.restoreSnapshot(state.snapshotId);
+      const restored = await this.historyBackend.restoreSnapshot(state.snapshotId);
       this.store.setProject(restored.project, state.snapshotId);
       const safety = restored.safetySnapshot;
       const safetyText =

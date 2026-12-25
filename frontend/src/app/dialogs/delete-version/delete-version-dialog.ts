@@ -1,6 +1,6 @@
 import { ChangeDetectionStrategy, Component, computed, input, output } from "@angular/core";
 
-import type { SnapshotNamePayload } from "../../backend/models/snapshot-name-payload";
+import type { SnapshotNamePayload } from "../../backend/history/models/snapshot-name-payload";
 import { ModalDialog } from "../../shared/modal-dialog/modal-dialog";
 import { SnapshotNameUtils } from "../../shared/utils/snapshot-name.utils";
 import { FormatUtils } from "../../shared/utils/format.utils";

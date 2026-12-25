@@ -1,0 +1,26 @@
+import type { CopiedPayload } from "./models/copied-payload";
+import type { PendingSnapshotPayload } from "./models/pending-snapshot-payload";
+import type { ProjectPayload } from "../project/models/project-payload";
+import type { RestoredPayload } from "./models/restored-payload";
+import type { SnapshotCreatedPayload } from "./models/snapshot-created-payload";
+import type { UnsavedChangesPayload } from "./models/unsaved-changes-payload";
+
+/**
+ * The Python calls about the history: saving and updating versions, restoring, notes, branches,
+ * previews (dawlogue/api/history_calls.py), as pywebview exposes them.
+ */
+export interface HistoryPythonApi {
+  get_unsaved_changes(): Promise<UnsavedChangesPayload>;
+  prepare_snapshot(): Promise<PendingSnapshotPayload>;
+  create_snapshot(label: string, note: string): Promise<SnapshotCreatedPayload>;
+  update_current_version(): Promise<SnapshotCreatedPayload>;
+  undo_version_update(snapshot_id: string): Promise<ProjectPayload>;
+  restore_snapshot(snapshot_id: string): Promise<RestoredPayload>;
+  restore_snapshot_as_copy(snapshot_id: string): Promise<CopiedPayload | null>;
+  update_note(snapshot_id: string, note: string): Promise<ProjectPayload>;
+  rename_branch(branch_id: string, name: string): Promise<ProjectPayload>;
+  make_main_branch(snapshot_id: string): Promise<ProjectPayload>;
+  choose_preview(snapshot_id: string): Promise<ProjectPayload | null>;
+  download_preview(snapshot_id: string): Promise<string | null>;
+  remove_preview(snapshot_id: string): Promise<ProjectPayload>;
+}

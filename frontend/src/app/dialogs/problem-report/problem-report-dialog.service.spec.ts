@@ -1,7 +1,7 @@
 import { TestBed } from "@angular/core/testing";
 
-import { BackendService } from "../../backend/backend.service";
-import type { PreparedReportPayload } from "../../backend/models/prepared-report-payload";
+import { TestBackends } from "../../testing/test-backends";
+import type { PreparedReportPayload } from "../../backend/problem-report/models/prepared-report-payload";
 import { ToastService } from "../../shared/toasts/toast.service";
 import { ProblemReportDialogService } from "./problem-report-dialog.service";
 
@@ -25,7 +25,7 @@ describe("ProblemReportDialogService", () => {
       emailAddress: "reports@example.com",
       setup: "DAWlogue 0.31.0",
     });
-    TestBed.configureTestingModule({ providers: [{ provide: BackendService, useValue: backend }] });
+    TestBed.configureTestingModule({ providers: [...TestBackends.provide(backend)] });
     dialog = TestBed.inject(ProblemReportDialogService);
     await dialog.open();
   });

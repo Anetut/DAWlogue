@@ -1,5 +1,5 @@
-import type { ProjectPayload } from "../../backend/models/project-payload";
-import type { SnapshotPayload } from "../../backend/models/snapshot-payload";
+import type { ProjectPayload } from "../../backend/project/models/project-payload";
+import type { SnapshotPayload } from "../../backend/history/models/snapshot-payload";
 import { HistoryTreeLayout } from "../history-tree-layout";
 import type { HistoryRow } from "../models/history-row";
 import type { SaveGroup } from "../models/save-group";

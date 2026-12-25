@@ -1,6 +1,6 @@
 import { TestBed } from "@angular/core/testing";
 
-import { BackendService } from "../backend/backend.service";
+import { TestBackends } from "../testing/test-backends";
 import { DawService } from "./daw.service";
 
 describe("DawService", () => {
@@ -8,7 +8,7 @@ describe("DawService", () => {
 
   beforeEach(() => {
     vi.resetAllMocks();
-    TestBed.configureTestingModule({ providers: [{ provide: BackendService, useValue: backend }] });
+    TestBed.configureTestingModule({ providers: [...TestBackends.provide(backend)] });
   });
 
   it("says whether the DAW is running", async () => {

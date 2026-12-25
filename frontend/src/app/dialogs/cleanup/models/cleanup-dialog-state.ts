@@ -1,4 +1,4 @@
-import type { CleanupPlanPayload } from "../../../backend/models/cleanup-plan-payload";
+import type { CleanupPlanPayload } from "../../../backend/cleanup/models/cleanup-plan-payload";
 
 /** What the open "Clean up history" dialog shows. */
 export interface CleanupDialogState {

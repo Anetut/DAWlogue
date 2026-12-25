@@ -1,6 +1,6 @@
 import { ChangeDetectionStrategy, Component, computed, input, output } from "@angular/core";
 
-import type { RecentProjectPayload } from "../backend/models/recent-project-payload";
+import type { RecentProjectPayload } from "../backend/project/models/recent-project-payload";
 import { Icon } from "../shared/icon/icon";
 import { KeyboardUtils } from "../shared/utils/keyboard.utils";
 

@@ -1,6 +1,6 @@
 import { TestBed } from "@angular/core/testing";
 
-import type { RecentProjectPayload } from "../backend/models/recent-project-payload";
+import type { RecentProjectPayload } from "../backend/project/models/recent-project-payload";
 import { TestPayloads } from "../testing/test-payloads";
 import { WelcomeScreen } from "./welcome-screen";
 

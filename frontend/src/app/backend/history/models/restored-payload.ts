@@ -1,4 +1,4 @@
-import type { ProjectPayload } from "./project-payload";
+import type { ProjectPayload } from "../../project/models/project-payload";
 import type { SnapshotNamePayload } from "./snapshot-name-payload";
 
 /** Answer to "restore a version". Mirrors RestoredPayload in dawlogue/api/payloads.py. */

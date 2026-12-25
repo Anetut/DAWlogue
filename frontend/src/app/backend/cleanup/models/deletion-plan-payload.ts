@@ -1,5 +1,5 @@
-import type { SnapshotKind } from "./snapshot-kind";
-import type { SnapshotNamePayload } from "./snapshot-name-payload";
+import type { SnapshotKind } from "../../history/models/snapshot-kind";
+import type { SnapshotNamePayload } from "../../history/models/snapshot-name-payload";
 
 /** What deleting a version would do. Mirrors DeletionPlanPayload in dawlogue/api/payloads.py. */
 export interface DeletionPlanPayload {
