@@ -21,6 +21,14 @@ class LayoutPayload(TypedDict):
 
 class PreferencesPayload(TypedDict):
     keepsEverySave: bool  # a save is kept each time the set is saved in the DAW
+    followsDaw: bool  # the window follows the project open in the DAW
+
+
+class OpenedProjectPayload(TypedDict):
+    folder: str  # the project folder of the set the DAW just opened
+    name: str
+    hasHistory: bool  # DAWlogue keeps versions of it already
+    dawShortName: str  # the program that opened it: "Ableton"
 
 
 class RecentProjectPayload(TypedDict):

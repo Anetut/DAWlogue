@@ -6,6 +6,9 @@ export interface ProjectTexts {
   historyStarted(size: string, dawShortName: string, keepsEverySave: boolean): string;
   keepingEverySave(dawShortName: string): string;
   notKeepingSaves(dawShortName: string): string;
+  followingDaw(dawShortName: string): string;
+  notFollowingDaw(dawShortName: string): string;
+  followedDaw(dawShortName: string, projectName: string): string; // switched by itself
   // The project switcher.
   notFound(folder: string): string;
   removeFromList(projectName: string): string;

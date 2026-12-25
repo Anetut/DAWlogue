@@ -40,4 +40,9 @@ export class AppBackendService {
   setKeepEverySave(keepsEverySave: boolean): Promise<PreferencesPayload> {
     return this.python.call((api) => api.set_keep_every_save(keepsEverySave));
   }
+
+  /** Switch to the project opened in the DAW (see DawFollowService), or stay put. */
+  setFollowDaw(followsDaw: boolean): Promise<PreferencesPayload> {
+    return this.python.call((api) => api.set_follow_daw(followsDaw));
+  }
 }

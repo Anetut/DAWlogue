@@ -6,7 +6,11 @@ import webview
 from dawlogue.api.frontend_api import FrontendApi
 from dawlogue.constants import APP_NAME
 from dawlogue.desktop.app_logging import configure_logging, default_log_folder, log_startup
-from dawlogue.desktop.background_save_checks import SAVE_KEPT_EVENT_SCRIPT, BackgroundSaveChecks
+from dawlogue.desktop.background_save_checks import (
+    SAVE_KEPT_EVENT_SCRIPT,
+    BackgroundSaveChecks,
+    project_opened_event_script,
+)
 from dawlogue.desktop.daw_programs import SystemDawPrograms
 from dawlogue.desktop.downloads_folder import problem_report_folder
 from dawlogue.desktop.frontend_location import resolve_frontend_url
@@ -56,7 +60,10 @@ def run_app(use_dev_server: bool = False) -> None:
         raise RuntimeError("pywebview could not create the application window.")
     dialogs.attach_window(window)
     save_checks = BackgroundSaveChecks(
-        api.keep_new_save, lambda: window.evaluate_js(SAVE_KEPT_EVENT_SCRIPT)
+        api.keep_new_save,
+        lambda: window.evaluate_js(SAVE_KEPT_EVENT_SCRIPT),
+        find_opened_project=api.find_project_opened_in_daw,
+        on_project_opened=lambda opened: window.evaluate_js(project_opened_event_script(opened)),
     )
     previews.start()
     save_checks.start()

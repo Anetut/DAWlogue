@@ -6,7 +6,7 @@ program among the running ones. The rest of the app (history, snapshots, change 
 with any DAW that implements it; the implementations live in dawlogue/daws/, one per DAW.
 """
 
-from collections.abc import Hashable
+from collections.abc import Hashable, Mapping
 from pathlib import Path
 from typing import Protocol
 
@@ -55,4 +55,16 @@ class DawFormat(Hashable, Protocol):
     def is_running_in(self, process_list: str, platform: str) -> bool:
         """Whether the program appears in a process list, as the desktop layer lists processes
         on `platform` (sys.platform): see desktop/daw_programs.py for the format per system."""
+        ...
+
+    def opened_set_logs(
+        self, platform: str, home: Path, environment: Mapping[str, str]
+    ) -> list[Path]:
+        """Log files where the program notes each set it opens, the most recently written
+        first; empty when it keeps none DAWlogue can read (then it can't follow the program)."""
+        ...
+
+    def sets_opened_in_log(self, log_text: str) -> list[str]:
+        """The user's sets the program opened, in order, as noted in (a part of) such a log;
+        sets it opens for itself (templates, demo songs) are left out."""
         ...

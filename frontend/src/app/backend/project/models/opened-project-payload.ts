@@ -1,0 +1,10 @@
+/**
+ * A project whose set the DAW just opened: what Python's background thread sends with the
+ * `dawlogue-project-opened-in-daw` event. Mirrors OpenedProjectPayload in payloads.py.
+ */
+export interface OpenedProjectPayload {
+  folder: string;
+  name: string;
+  hasHistory: boolean; // DAWlogue keeps versions of it already
+  dawShortName: string; // the program that opened it: "Ableton"
+}

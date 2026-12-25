@@ -14,6 +14,12 @@ export const PROJECT_TEXTS_EN: ProjectTexts = {
   notKeepingSaves: (dawShortName) =>
     `Saves in ${dawShortName} are no longer kept by themselves. Save versions with “Save ` +
     "snapshot”.",
+  followingDaw: (dawShortName) =>
+    `When you open another song in ${dawShortName}, DAWlogue switches to it.`,
+  notFollowingDaw: (dawShortName) =>
+    `DAWlogue stays on its project when you open another song in ${dawShortName}.`,
+  followedDaw: (dawShortName, projectName) =>
+    `${dawShortName} opened ${projectName}: DAWlogue is on it now.`,
   notFound: (folder) => `Not found: ${folder}`,
   removeFromList: (projectName) => `Remove ${projectName} from this list`,
   openProjectFolder: "Open project folder…",

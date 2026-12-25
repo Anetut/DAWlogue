@@ -100,6 +100,13 @@ class AppSession:
     def set_keep_every_save(self, keeps_every_save: bool) -> None:
         self._settings_file.remember_keep_every_save(keeps_every_save)
 
+    def follows_daw(self) -> bool:
+        """Whether the window follows the project open in the DAW (see daw_follow.py)."""
+        return self._settings_file.follows_daw()
+
+    def set_follow_daw(self, follows_daw: bool) -> None:
+        self._settings_file.remember_follow_daw(follows_daw)
+
     def _release_lock(self) -> None:
         if self._lock:
             self._lock.release()

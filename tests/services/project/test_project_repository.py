@@ -1,4 +1,5 @@
 import json
+from collections.abc import Mapping
 from pathlib import Path
 
 import pytest
@@ -28,6 +29,14 @@ class OtherDaw:
 
     def is_running_in(self, process_list: str, platform: str) -> bool:
         return False
+
+    def opened_set_logs(
+        self, platform: str, home: Path, environment: Mapping[str, str]
+    ) -> list[Path]:
+        return []
+
+    def sets_opened_in_log(self, log_text: str) -> list[str]:
+        return []
 
 
 @pytest.fixture

@@ -4,6 +4,7 @@
   [recentProjects]="store.recentProjects()"
   [isPreparingSnapshot]="snapshotDialog.isPreparing()"
   [activity]="queue.activity()"
+  [followsDaw]="store.followsDaw()"
   [keepsEverySave]="store.keepsEverySave()"
   (openProject)="actions.openProject()"
   (openRecentProject)="actions.openRecentProject($event)"
@@ -11,6 +12,7 @@
   (createSnapshot)="snapshotDialog.open()"
   (openInDaw)="actions.openInDaw()"
   (toggleKeepEverySave)="actions.toggleKeepEverySave()"
+  (toggleFollowDaw)="actions.toggleFollowDaw()"
   (viewChanges)="unsavedChangesDialog.open()"
   (viewExternalSamples)="externalSamplesDialog.open()"
   (cleanUpHistory)="cleanupDialog.open()"
@@ -25,6 +27,14 @@
   (openUserGuide)="documentDialog.open(documents.userGuide())"
   (openLicenseAndPrivacy)="documentDialog.open(documents.licenseAndPrivacy())"
 />
+
+@if (dawFollow.offer(); as opened) {
+  <app-daw-follow-bar
+    [opened]="opened"
+    (accepted)="dawFollow.acceptOffer()"
+    (dismissed)="dawFollow.dismissOffer()"
+  />
+}
 
 @if (store.loadingMessage(); as loadingMessage) {
   <app-loading-indicator [message]="loadingMessage" />

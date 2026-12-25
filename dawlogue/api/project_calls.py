@@ -10,6 +10,7 @@ from dawlogue.api.frontend_call import exclusive_frontend_call
 from dawlogue.api.payloads import (
     AppInfo,
     LayoutPayload,
+    OpenedProjectPayload,
     PreferencesPayload,
     ProjectPayload,
     RecentProjectPayload,
@@ -60,7 +61,7 @@ class ProjectCalls(FrontendApiBase):
 
     @exclusive_frontend_call
     def get_preferences(self) -> PreferencesPayload:
-        return {"keepsEverySave": self._session.keeps_every_save()}
+        return self._preferences()
 
     @exclusive_frontend_call
     def set_keep_every_save(self, keeps_every_save: bool) -> PreferencesPayload:
@@ -69,7 +70,30 @@ class ProjectCalls(FrontendApiBase):
         self._session.set_keep_every_save(keeps_every_save)
         if keeps_every_save and self._session.has_open_project:
             self._save_watcher.watch(self._session.repository)
-        return {"keepsEverySave": self._session.keeps_every_save()}
+        return self._preferences()
+
+    @exclusive_frontend_call
+    def set_follow_daw(self, follows_daw: bool) -> PreferencesPayload:
+        """Turn following the project open in the DAW on or off, for every project."""
+        self._session.set_follow_daw(follows_daw)
+        return self._preferences()
+
+    @exclusive_frontend_call
+    def find_project_opened_in_daw(self) -> OpenedProjectPayload | None:
+        """The project whose set the DAW just opened, when following is on and it is not the one
+        open here. Called every few seconds by the desktop's background thread, not the window."""
+        opened = self._daw_follower.find_opened_project()  # read even when off: no backlog later
+        if opened is None or not self._session.follows_daw():
+            return None
+        session = self._session
+        if session.has_open_project and opened.is_in(session.repository.project_folder):
+            return None
+        return {
+            "folder": str(opened.folder),
+            "name": opened.folder.name,
+            "hasHistory": opened.has_history,
+            "dawShortName": opened.daw.short_name,
+        }
 
     @exclusive_frontend_call
     def reopen_last_project(self) -> ProjectPayload | None:
@@ -153,6 +177,12 @@ class ProjectCalls(FrontendApiBase):
     def open_set_in_daw(self, set_path: str) -> None:
         """Open a set the app wrote itself, such as a copy, in the project's DAW."""
         self._daw_programs.open_set(existing_set_path(self._session.repository, set_path))
+
+    def _preferences(self) -> PreferencesPayload:
+        return {
+            "keepsEverySave": self._session.keeps_every_save(),
+            "followsDaw": self._session.follows_daw(),
+        }
 
     def _start_watching(self, repository: ProjectRepository) -> None:
         """A project just opened: its history starts if it has none, and from now on each save in

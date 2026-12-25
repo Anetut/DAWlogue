@@ -1,11 +1,13 @@
 """Ableton Live: its set files (.als), the folders and caches it writes, and its program."""
 
 import csv
+from collections.abc import Mapping
 from pathlib import Path
 
 from dawlogue.core.models.project_summary import ProjectSummary
 from dawlogue.daws.ableton.als.als_reader import read_als_file
 from dawlogue.daws.ableton.als.summary_extractor import extract_project_summary
+from dawlogue.daws.ableton.live_log import live_log_paths, sets_opened_in_log
 
 # On Windows (and under Wine on Linux) Live's program is named after its edition: "Ableton Live
 # 12 Suite.exe", "Ableton Live 10 Standard.exe". Other Ableton programs ("Ableton Index.exe") do
@@ -42,6 +44,14 @@ class AbletonLive:
                 for line in process_list.splitlines()
             )
         return any(_is_live_under_wine(line) for line in process_list.splitlines())
+
+    def opened_set_logs(
+        self, platform: str, home: Path, environment: Mapping[str, str]
+    ) -> list[Path]:
+        return live_log_paths(platform, home, environment)
+
+    def sets_opened_in_log(self, log_text: str) -> list[str]:
+        return sets_opened_in_log(log_text)
 
 
 def _is_live_program_name(name: str) -> bool:

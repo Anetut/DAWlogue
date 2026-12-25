@@ -14,4 +14,5 @@ export interface AppPythonApi {
   set_details_panel_collapsed(is_collapsed: boolean): Promise<null>;
   get_preferences(): Promise<PreferencesPayload>;
   set_keep_every_save(keeps_every_save: boolean): Promise<PreferencesPayload>;
+  set_follow_daw(follows_daw: boolean): Promise<PreferencesPayload>;
 }

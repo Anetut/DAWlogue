@@ -12,6 +12,7 @@ from dawlogue.api.frontend_api import FrontendApi
 from dawlogue.api.payloads import ProjectPayload
 from dawlogue.constants import PROBLEM_REPORT_EMAIL
 from dawlogue.core.daw import DawFormat
+from dawlogue.daws.ableton.ableton_live import AbletonLive
 from dawlogue.errors import (
     DawlogueError,
     HistoryFromNewerAppError,
@@ -21,6 +22,7 @@ from dawlogue.errors import (
     SnapshotNotFoundError,
 )
 from dawlogue.services.app_session import AppSession
+from dawlogue.services.daw_follow import DawFollower
 from dawlogue.storage.app_settings_file import AppSettingsFile
 from tests.builders.als_files import make_als_xml, make_sample_clip_xml, make_track_xml, write_als
 from tests.builders.held_files import HeldFiles
@@ -137,8 +139,21 @@ def session(settings_file: AppSettingsFile) -> AppSession:
 
 
 @pytest.fixture
-def api(dialogs: FakeDialogs, daw_programs: FakeDawPrograms, session: AppSession) -> FrontendApi:
-    return FrontendApi(session, dialogs, daw_programs, FakePreviewServer())
+def live_app_data(tmp_path: Path) -> Path:
+    """Where the tests' Live writes its Log.txt (never the real one on this computer)."""
+    return tmp_path / "AppData"
+
+
+@pytest.fixture
+def api(
+    dialogs: FakeDialogs,
+    daw_programs: FakeDawPrograms,
+    session: AppSession,
+    tmp_path: Path,
+    live_app_data: Path,
+) -> FrontendApi:
+    follower = DawFollower((AbletonLive(),), "win32", tmp_path, {"APPDATA": str(live_app_data)})
+    return FrontendApi(session, dialogs, daw_programs, FakePreviewServer(), daw_follower=follower)
 
 
 def versions(project: ProjectPayload) -> list[Any]:
@@ -378,9 +393,14 @@ def test_without_kept_saves_restore_saves_unsaved_work_as_a_version(
 
 
 def test_keeping_every_save_is_on_until_turned_off(api: FrontendApi) -> None:
-    assert api.get_preferences() == {"keepsEverySave": True}
-    assert api.set_keep_every_save(False) == {"keepsEverySave": False}
-    assert api.get_preferences() == {"keepsEverySave": False}
+    assert api.get_preferences()["keepsEverySave"] is True
+    assert api.set_keep_every_save(False)["keepsEverySave"] is False
+    assert api.get_preferences()["keepsEverySave"] is False
+
+
+def test_following_the_daw_is_on_until_turned_off(api: FrontendApi) -> None:
+    assert api.get_preferences() == {"keepsEverySave": True, "followsDaw": True}
+    assert api.set_follow_daw(False) == {"keepsEverySave": True, "followsDaw": False}
 
 
 def test_a_save_in_the_daw_is_kept_once_the_set_file_settled(
@@ -821,6 +841,33 @@ def test_a_kept_save_is_named_as_a_version(
         "v1.1",
         "chorus idea",
     )
+
+
+def test_a_project_opened_in_live_is_reported_once_unless_it_is_open_here(
+    open_api: FrontendApi, song_project: SongProject, second_project: Path, live_app_data: Path
+) -> None:
+    log = live_app_data / "Ableton" / "Live 12.4.17" / "Preferences" / "Log.txt"
+    log.parent.mkdir(parents=True)
+    log.write_text("info: Started Live\n", encoding="utf-8")
+
+    def live_opens(folder: Path) -> None:
+        with log.open("a", encoding="utf-8") as file:
+            file.write(f'info: Loading document "{folder / "Song.als"}"\n')
+
+    assert open_api.find_project_opened_in_daw() is None  # first look: only later ones count
+    live_opens(second_project)
+    assert open_api.find_project_opened_in_daw() == {
+        "folder": str(second_project),
+        "name": "Beat Project",
+        "hasHistory": True,
+        "dawShortName": "Ableton",
+    }
+    assert open_api.find_project_opened_in_daw() is None  # once
+    live_opens(song_project.folder)
+    assert open_api.find_project_opened_in_daw() is None  # the project open here
+    open_api.set_follow_daw(False)
+    live_opens(second_project)
+    assert open_api.find_project_opened_in_daw() is None  # not following
 
 
 def test_each_call_is_logged_and_failures_say_why(

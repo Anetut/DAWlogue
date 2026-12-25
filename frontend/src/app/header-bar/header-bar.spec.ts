@@ -309,9 +309,10 @@ describe("HeaderBar", () => {
     await fixture.whenStable();
     const items = [...header.querySelectorAll<HTMLElement>(".project-menu .menu-item")];
     const labels = items.map((item) => item.querySelector(".menu-item-label")?.textContent);
-    expect(labels.slice(0, 8)).toEqual([
+    expect(labels.slice(0, 9)).toEqual([
       "Show in file manager",
       "Keep every save",
+      "Follow the project open in Ableton",
       "Clean up history…",
       "Unused audio…",
       "Tidy up saves…",
@@ -319,8 +320,8 @@ describe("HeaderBar", () => {
       "Close project",
       "Delete project history…",
     ]);
-    expect(items[7]?.classList).toContain("menu-item--dangerous");
-    items[7]?.click();
+    expect(items[8]?.classList).toContain("menu-item--dangerous");
+    items[8]?.click();
     expect(deleted).toHaveBeenCalledOnce();
   });
 

@@ -38,6 +38,12 @@ export const HEADER_TEXTS_EN: HeaderTexts = {
       ? `On: each time you save in ${dawShortName}, that save is kept. Click to turn it off.`
       : `Off: only versions you save are kept. Click to keep each save in ${dawShortName} again.`,
   }),
+  followDaw: (isOn, dawShortName) => ({
+    label: `Follow the project open in ${dawShortName}`,
+    hint: isOn
+      ? `On: when you open another song in ${dawShortName}, DAWlogue switches to it. Click to turn it off.`
+      : `Off: DAWlogue stays on its project when you open another song in ${dawShortName}.`,
+  }),
   musicProgramFallbackName: "your music program",
   userGuide: { label: "How to use DAWlogue", hint: "The user guide, step by step" },
   licenseAndPrivacy: {

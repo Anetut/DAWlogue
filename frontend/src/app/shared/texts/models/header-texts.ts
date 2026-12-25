@@ -12,6 +12,7 @@ export interface HeaderTexts {
   closeProject: MenuItemTexts;
   deleteHistory: MenuItemTexts;
   keepEverySave(isOn: boolean, dawShortName: string): MenuItemTexts;
+  followDaw(isOn: boolean, dawShortName: string): MenuItemTexts;
   musicProgramFallbackName: string; // when no project is open
   // The Help menu.
   userGuide: MenuItemTexts;

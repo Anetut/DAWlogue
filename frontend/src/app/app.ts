@@ -4,6 +4,9 @@ import { ChangeDetectionStrategy, Component, DestroyRef, computed, inject } from
 import { DeleteModeBar } from "./delete-mode/delete-mode-bar/delete-mode-bar";
 import { DeleteModeService } from "./delete-mode/delete-mode.service";
 import { TaskQueue } from "./shared/task-queue/task-queue";
+import { DawFollowBar } from "./daw-follow/daw-follow-bar/daw-follow-bar";
+import { DawFollowService } from "./daw-follow/daw-follow.service";
+import type { OpenedProjectPayload } from "./backend/project/models/opened-project-payload";
 import { TidyUpDialogService } from "./dialogs/tidy-up/tidy-up-dialog.service";
 import { NameSaveDialogService } from "./dialogs/name-save/name-save-dialog.service";
 
@@ -42,6 +45,7 @@ import { WelcomeScreen } from "./welcome-screen/welcome-screen";
 @Component({
   selector: "app-root",
   imports: [
+    DawFollowBar,
     DeleteModeBar,
     Dialogs,
     HeaderBar,
@@ -60,6 +64,8 @@ import { WelcomeScreen } from "./welcome-screen/welcome-screen";
     "(document:keydown)": "onKeydown($event)",
     // Python's background thread kept a save: the set was saved in the DAW.
     "(window:dawlogue-save-kept)": "actions.showKeptSave()",
+    // The DAW opened a set from another project folder (Python reads the DAW's log).
+    "(window:dawlogue-project-opened-in-daw)": "onProjectOpenedInDaw($event)",
   },
 })
 export class App {
@@ -80,6 +86,7 @@ export class App {
   protected readonly problemReportDialog = inject(ProblemReportDialogService);
   protected readonly deleteMode = inject(DeleteModeService);
   protected readonly queue = inject(TaskQueue);
+  protected readonly dawFollow = inject(DawFollowService);
   protected readonly tidyUpDialog = inject(TidyUpDialogService);
   protected readonly nameSaveDialog = inject(NameSaveDialogService);
   protected readonly documents = AppDocumentsUtils;
@@ -98,6 +105,13 @@ export class App {
   constructor() {
     void this.actions.start();
     inject(WorkingStatusWatcher).start(inject(DestroyRef));
+  }
+
+  /** Switch right away when that interrupts nothing; else the bar under the header offers it. */
+  protected onProjectOpenedInDaw(event: Event): void {
+    const opened = (event as CustomEvent<OpenedProjectPayload>).detail;
+    const isDialogOpen = this.document.querySelector("dialog[open]") !== null;
+    this.dawFollow.projectOpened(opened, !isDialogOpen && !this.deleteMode.isActive());
   }
 
   /** Ctrl+S (⌘S on a Mac) saves a snapshot, like saving the set in Ableton. Escape leaves delete

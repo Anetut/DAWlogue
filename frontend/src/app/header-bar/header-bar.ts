@@ -33,6 +33,7 @@ export class HeaderBar {
   private static readonly TIDY_UP_SAVES_ITEM_ID = "tidy-up-saves";
   private static readonly DELETE_SAVES_ITEM_ID = "delete-saves";
   private static readonly KEEP_EVERY_SAVE_ITEM_ID = "keep-every-save";
+  private static readonly FOLLOW_DAW_ITEM_ID = "follow-daw";
   private static readonly NAMED_FILES_IN_USE = 3;
   private static readonly CLOSE_PROJECT_ITEM_ID = "close-project";
   private static readonly DELETE_HISTORY_ITEM_ID = "delete-history";
@@ -47,6 +48,7 @@ export class HeaderBar {
   /** "Save snapshot" was clicked and the changes are being worked out before its dialog opens. */
   readonly isPreparingSnapshot = input(false);
   readonly keepsEverySave = input(true);
+  readonly followsDaw = input(true);
   /** What the app is doing, while it takes a moment (TaskQueue); null otherwise. */
   readonly activity = input<string | null>(null);
   readonly openProject = output();
@@ -55,6 +57,7 @@ export class HeaderBar {
   readonly createSnapshot = output();
   readonly openInDaw = output(); // the set in the project folder, in the project's DAW
   readonly toggleKeepEverySave = output();
+  readonly toggleFollowDaw = output();
   readonly viewChanges = output();
   readonly viewExternalSamples = output();
   readonly showProjectFolder = output();
@@ -134,6 +137,7 @@ export class HeaderBar {
   protected readonly projectItems = computed((): MenuItem[] => [
     this.showFolderItem(),
     this.keepEverySaveItem(),
+    this.followDawItem(),
     ...HeaderBar.PROJECT_ITEMS,
   ]);
 
@@ -214,6 +218,18 @@ export class HeaderBar {
   });
 
   /** Checked while every save in the DAW is kept; the same for every project. */
+  /** Checked while the window switches to the project opened in the DAW. */
+  private followDawItem(): MenuItem {
+    const header = Texts.current.header;
+    const daw = this.project()?.daw.shortName ?? header.musicProgramFallbackName;
+    return {
+      id: HeaderBar.FOLLOW_DAW_ITEM_ID,
+      ...header.followDaw(this.followsDaw(), daw),
+      icon: "replace",
+      isCurrent: this.followsDaw(),
+    };
+  }
+
   private keepEverySaveItem(): MenuItem {
     const header = Texts.current.header;
     const daw = this.project()?.daw.shortName ?? header.musicProgramFallbackName;
@@ -254,6 +270,7 @@ export class HeaderBar {
     else if (itemId === HeaderBar.TIDY_UP_SAVES_ITEM_ID) this.tidyUpSaves.emit();
     else if (itemId === HeaderBar.DELETE_SAVES_ITEM_ID) this.deleteSaves.emit();
     else if (itemId === HeaderBar.KEEP_EVERY_SAVE_ITEM_ID) this.toggleKeepEverySave.emit();
+    else if (itemId === HeaderBar.FOLLOW_DAW_ITEM_ID) this.toggleFollowDaw.emit();
     else if (itemId === HeaderBar.CLOSE_PROJECT_ITEM_ID) this.closeProject.emit();
     else if (itemId === HeaderBar.DELETE_HISTORY_ITEM_ID) this.deleteProjectHistory.emit();
     else if (itemId === HeaderBar.LOG_FOLDER_ITEM_ID) this.openLogFolder.emit();

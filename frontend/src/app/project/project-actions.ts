@@ -34,7 +34,9 @@ export class ProjectActions {
         this.store.setDetailsPanelCollapsed(
           (await this.appBackend.getLayout()).isDetailsPanelCollapsed,
         );
-        this.store.setKeepsEverySave((await this.appBackend.getPreferences()).keepsEverySave);
+        const preferences = await this.appBackend.getPreferences();
+        this.store.setKeepsEverySave(preferences.keepsEverySave);
+        this.store.setFollowsDaw(preferences.followsDaw);
         const recentProjects = await this.projectBackend.getRecentProjects();
         this.store.setRecentProjects(recentProjects);
         const lastProject = recentProjects[0];
@@ -101,6 +103,22 @@ export class ProjectActions {
     });
   }
 
+  /** Switch to the project opened in the DAW, or stay put; the same for every project. */
+  async toggleFollowDaw(): Promise<void> {
+    await this.run(Texts.current.activity.changingSetting, async () => {
+      const preferences = await this.appBackend.setFollowDaw(!this.store.followsDaw());
+      this.store.setFollowsDaw(preferences.followsDaw);
+      const texts = Texts.current;
+      const daw = this.store.project()?.daw.shortName ?? texts.header.musicProgramFallbackName;
+      this.toasts.show(
+        preferences.followsDaw
+          ? texts.project.followingDaw(daw)
+          : texts.project.notFollowingDaw(daw),
+        "info",
+      );
+    });
+  }
+
   /** Python kept a save (the set was saved in the DAW): show it, once nothing else is running.
    * Should this fail, the next status check sees the new head and shows it. */
   showKeptSave(): Promise<void> {
@@ -124,9 +142,10 @@ export class ProjectActions {
     });
   }
 
-  /** Switch to a project from the recent list. */
-  async openRecentProject(folder: string): Promise<void> {
-    const name = this.store.recentProjects().find((project) => project.folder === folder)?.name;
+  /** Switch to a project from the recent list, or one the DAW opened (`knownName`). */
+  async openRecentProject(folder: string, knownName?: string): Promise<void> {
+    const name =
+      knownName ?? this.store.recentProjects().find((project) => project.folder === folder)?.name;
     this.store.setLoadingMessage(
       Texts.current.project.opening(name ?? Texts.current.project.projectFallbackName),
     );

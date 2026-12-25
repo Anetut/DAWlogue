@@ -2,7 +2,10 @@ import logging
 
 import pytest
 
-from dawlogue.desktop.background_save_checks import BackgroundSaveChecks
+from dawlogue.desktop.background_save_checks import (
+    BackgroundSaveChecks,
+    project_opened_event_script,
+)
 from dawlogue.errors import DawlogueError
 
 
@@ -57,3 +60,24 @@ def test_stopping_ends_the_thread() -> None:
     background.start()
     background.stop()
     assert not background._thread.is_alive()
+
+
+def test_a_project_opened_in_the_daw_is_passed_on_to_the_window() -> None:
+    told: list[object] = []
+    opened = {"folder": "D:/Music/Beat Project", "name": "Beat Project", "hasHistory": True}
+    background = BackgroundSaveChecks(
+        lambda: False,
+        lambda: None,
+        find_opened_project=lambda: opened,
+        on_project_opened=told.append,
+    )
+    background.check_once()
+    assert told == [opened]
+
+
+def test_the_event_script_carries_the_project_as_json() -> None:
+    script = project_opened_event_script({"name": 'Beat "Project"'})
+    assert script == (
+        "window.dispatchEvent(new CustomEvent('dawlogue-project-opened-in-daw', "
+        '{detail: {"name": "Beat \\"Project\\""}}))'
+    )
