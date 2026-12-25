@@ -8,6 +8,7 @@ export interface HistoryTexts {
   kindNoun: Record<SnapshotKind, string>; // "Restore this save…", "Delete this version…"
   saveCount(count: number): string; // "3 saves"
   timeRange(from: string, to: string): string; // "10:02 – 14:32"
+  automaticTag: string; // on a version kept by itself before a restore
   /** A save made from Live's Backup folder on the first open. */
   liveBackupTag: string;
   liveBackupHint(fileName: string, dawShortName: string): string;

@@ -8,6 +8,7 @@ export const HISTORY_TEXTS_EN: HistoryTexts = {
   kindNoun: { version: "version", automatic: "version", save: "save", starting_point: "version" },
   saveCount: (count) => TextUtils.plural(count, { one: "# save", other: "# saves" }),
   timeRange: (from, to) => `${from} – ${to}`,
+  automaticTag: "automatic",
   liveBackupTag: "Live backup",
   liveBackupHint: (fileName, dawShortName) =>
     `Made from ${dawShortName}'s Backup folder (${fileName}) when DAWlogue first opened the ` +

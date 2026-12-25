@@ -24,8 +24,9 @@ The history is a tree, newest at the top. The line on the left connects each ver
 |---|---|---|
 | **Starting point** (diamond) | Your project exactly as it was when DAWlogue first opened it | By itself, once |
 | **Save** (small dot, a time like 8:20 PM) | One save in Live | By itself, each time you save in Live |
+| **Saves in a row** (a stack of saves, "3 saves since v1.0") | Several saves one after another, folded into one row so the versions stand out; click to open | By itself |
 | **Version** (big dot, a name like v1.0) | A moment you named, with a note if you like | **Save snapshot**, or **Name it as a version…** on a save |
-| **Automatic version** | Work not kept yet, saved just before you went back to an older version | By itself, only when **Keep every save** is off |
+| **Automatic version** (tagged ⚡ automatic) | Work not kept yet, saved just before you went back to an older version | By itself, only when **Keep every save** is off |
 
 **You are here** marks the version or save your project folder matches right now. The header next to the project name says whether anything changed since: **On v1.1 · nothing changed on disk**, or **Modified on disk since v1.1** with a button to see what. DAWlogue checks when you come back to its window and every 15 seconds.
 

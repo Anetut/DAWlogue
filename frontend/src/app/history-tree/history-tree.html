@@ -108,6 +108,7 @@
               @let group = row.group;
               <div class="top">
                 <ng-container *ngTemplateOutlet="tickBox; context: { $implicit: row }" />
+                <app-icon class="saves-icon" name="saves" />
                 <span class="label save-count">
                   <!-- Re-created when the count changes, so a new save makes it pulse. -->
                   @for (count of [group.saves.length]; track count) {
@@ -134,6 +135,7 @@
               @let group = row.group;
               <div class="top" title="Show as one row">
                 <ng-container *ngTemplateOutlet="tickBox; context: { $implicit: row }" />
+                <app-icon class="saves-icon" name="saves" />
                 <span class="heading-text">{{ saveCount(group) }}</span>
                 @if (group.sinceLabel) {
                   <span class="since">since {{ group.sinceLabel }}</span>
@@ -161,7 +163,9 @@
                   <span class="tag tag--modified">modified</span>
                 }
                 @if (card.snapshot.kind === "automatic") {
-                  <span class="tag tag--muted">auto</span>
+                  <span class="tag tag--muted automatic"
+                    ><app-icon name="zap" />{{ historyTexts.automaticTag }}</span
+                  >
                 }
                 @if (card.snapshot.importedFrom) {
                   <span class="tag tag--muted live-backup" [title]="card.snapshot.importedFrom">{{

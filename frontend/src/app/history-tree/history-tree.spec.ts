@@ -254,5 +254,15 @@ describe("HistoryTree, Live's backups", () => {
     expect(page.querySelector(".row--save-group .live-backup")?.textContent.trim()).toBe(
       "Live backup",
     );
+    // A stack of saves, so the folded run doesn't look like a version.
+    expect(page.querySelector(".row--save-group .saves-icon")?.getAttribute("data-icon")).toBe(
+      "saves",
+    );
+  });
+
+  it("tags a version kept before a restore as automatic", async () => {
+    const automatic = TestPayloads.snapshot({ id: "a1", label: "v1.2", kind: "automatic" });
+    const { page } = await renderTree(TestPayloads.project({ snapshots: [automatic] }));
+    expect(page.querySelector(".tag.automatic")?.textContent.trim()).toBe("automatic");
   });
 });

@@ -30,6 +30,7 @@ export type IconName =
   | "replace"
   | "report-problem"
   | "save"
+  | "saves"
   | "settings"
   | "user-guide"
   | "warning"
