@@ -56,10 +56,18 @@ describe("GraphGeometryUtils", () => {
     expect(lines).toHaveLength(2); // v1.1 to the stack, the stack to v1.0
   });
 
-  it("gives every save of an opened run a small dot of its own", () => {
+  it("gives every save of an opened run a small dot of its own, and a fold ring above", () => {
     const { nodes, lines } = geometryOf(TestPayloads.projectWithSaves(), new Set(["save1"]));
-    expect(nodes.map((node) => node.radius)).toEqual([8, 4, 4, 4, 6]);
-    expect(lines).toHaveLength(4);
+    expect(nodes.map((node) => node.shape)).toEqual([
+      "dot",
+      "fold",
+      "small-dot",
+      "small-dot",
+      "small-dot",
+      "dot",
+    ]);
+    expect(nodes[1]?.groupId).toBe("save1");
+    expect(lines).toHaveLength(4); // the ring sits on the line, it joins none
   });
 
   it("marks the starting point and connects it to what came after it", () => {

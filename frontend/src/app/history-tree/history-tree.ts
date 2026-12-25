@@ -16,7 +16,7 @@ import { Texts } from "../shared/texts/texts";
  * per version on the right. Saves kept one after another show as one row ("12 saves") that opens
  * into a slim row per save. A version with an audio preview has a ▶/❚❚ button on its card.
  * Pointing at a row or a dot highlights both and the band between them; clicking a dot selects
- * its row, or opens and closes a run of saves.
+ * its row, a run's stack opens it, and the ring above an opened run folds it again.
  */
 @Component({
   selector: "app-history-tree",
@@ -86,6 +86,12 @@ export class HistoryTree {
     const reach = node.radius + HistoryTree.DIAMOND_EXTRA_REACH_PX;
     const { x, y } = node;
     return `${x},${y - reach} ${x + reach},${y} ${x},${y + reach} ${x - reach},${y}`;
+  }
+
+  /** The fold ring's chevron, pointing up: the saves fold up into one row. */
+  protected foldChevron(node: GraphNode): string {
+    const { x, y } = node;
+    return `M ${x - 3} ${y + 1.5} L ${x} ${y - 1.5} L ${x + 3} ${y + 1.5}`;
   }
 
   protected saveCount(group: SaveGroup): string {

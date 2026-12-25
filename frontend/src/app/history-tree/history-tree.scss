@@ -106,6 +106,28 @@
     transform: translateY(-2px);
   }
 
+  // Above an opened run of saves: click to fold them back into one row.
+  .fold {
+    fill: var(--color-background);
+    stroke: var(--lane-color);
+    stroke-width: 1.5;
+    transform-box: fill-box;
+    transform-origin: center;
+    transition: transform 0.1s ease-out;
+  }
+
+  .fold-chevron {
+    fill: none;
+    stroke: var(--lane-color);
+    stroke-width: 1.5;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+
+  .node-group--highlighted .fold {
+    transform: scale(1.25);
+  }
+
   .head-ring {
     fill: none;
     stroke: var(--color-accent);
@@ -237,21 +259,17 @@
       letter-spacing: 0.02em;
     }
 
-    .collapse-hint {
-      margin-left: auto;
-      opacity: 0;
-      transition: opacity 0.15s ease-out;
-    }
-
-    &:hover .collapse-hint,
-    &:focus-visible .collapse-hint {
-      opacity: 1;
-    }
-
     .chevron {
       width: 14px;
       height: 14px;
+      margin-left: auto;
       transform: rotate(180deg);
+      transition: color 0.15s ease-out;
+    }
+
+    &:hover .chevron,
+    &:focus-visible .chevron {
+      color: var(--color-text);
     }
   }
 

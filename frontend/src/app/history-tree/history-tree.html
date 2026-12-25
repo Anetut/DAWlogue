@@ -59,6 +59,10 @@
             <circle class="stack stack--back" [attr.cx]="node.x" [attr.cy]="node.y + 4" r="5" />
             <circle class="stack stack--middle" [attr.cx]="node.x" [attr.cy]="node.y" r="5" />
             <circle class="stack stack--front" [attr.cx]="node.x" [attr.cy]="node.y - 4" r="5" />
+          } @else if (node.shape === "fold") {
+            <!-- Above an opened run of saves: a ring with a chevron, click to fold them away. -->
+            <circle class="fold" [attr.cx]="node.x" [attr.cy]="node.y" [attr.r]="node.radius" />
+            <path class="fold-chevron" [attr.d]="foldChevron(node)" />
           } @else if (node.shape === "diamond") {
             <!-- Where the history begins: a diamond, like a marker at bar 1. -->
             <polygon class="node node--start" [attr.points]="diamondPoints(node)" />
@@ -122,12 +126,11 @@
             }
             @case ("save-group-heading") {
               @let group = row.group;
-              <div class="top">
+              <div class="top" title="Show as one row">
                 <span class="heading-text">{{ saveCount(group) }}</span>
                 @if (group.sinceLabel) {
                   <span class="since">since {{ group.sinceLabel }}</span>
                 }
-                <span class="collapse-hint">Show as one row</span>
                 <app-icon class="chevron chevron--open" name="chevron-down" />
               </div>
             }

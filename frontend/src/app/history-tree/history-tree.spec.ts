@@ -109,6 +109,21 @@ describe("HistoryTree", () => {
     );
   });
 
+  it("folds an opened run of saves from the ring in the graph, as the stack opened it", async () => {
+    const fixture = TestBed.createComponent(HistoryTree);
+    fixture.componentRef.setInput("project", TestPayloads.projectWithSaves());
+    fixture.componentRef.setInput("expandedSaveGroups", new Set(["save1"]));
+    const toggled = vi.fn();
+    const selected = vi.fn();
+    fixture.componentInstance.toggleSaveGroup.subscribe(toggled);
+    fixture.componentInstance.selectSnapshot.subscribe(selected);
+    await fixture.whenStable();
+    const page = fixture.nativeElement as HTMLElement;
+    page.querySelector("circle.fold")?.closest("g")?.dispatchEvent(new MouseEvent("click"));
+    expect(toggled).toHaveBeenCalledWith("save1");
+    expect(selected).not.toHaveBeenCalled();
+  });
+
   it("plays a preview from its card without selecting the card", async () => {
     const fixture = TestBed.createComponent(HistoryTree);
     const project = TestPayloads.project({

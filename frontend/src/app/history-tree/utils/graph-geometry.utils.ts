@@ -24,6 +24,7 @@ export class GraphGeometryUtils {
   private static readonly SAVE_NODE_RADIUS_PX = 4;
   private static readonly HEAD_SAVE_NODE_RADIUS_PX = 5;
   private static readonly STACK_RADIUS_PX = 8;
+  private static readonly FOLD_RADIUS_PX = 7;
   private static readonly HEAD_RING_GAP_PX = 4;
   private static readonly SHAPE_BY_KIND: Record<SnapshotKind, GraphNodeShape> = {
     version: "dot",
@@ -42,7 +43,9 @@ export class GraphGeometryUtils {
       const node = GraphGeometryUtils.toNode(row, headId, laneWidth);
       if (!node) continue;
       nodes.push(node);
-      const drawnHere = "group" in row ? row.group.saves : [row.card.snapshot];
+      // A closed run's saves are all drawn at its stack; an opened run's at their own rows.
+      const drawnHere =
+        "card" in row ? [row.card.snapshot] : row.group.isExpanded ? [] : row.group.saves;
       for (const snapshot of drawnHere) centerOf.set(snapshot.id, [node.x, node.y]);
     }
     const lastRow = rows.at(-1);
@@ -97,7 +100,8 @@ export class GraphGeometryUtils {
     );
   }
 
-  /** None for the heading above an opened run of saves: its saves have their own dots. */
+  /** The heading above an opened run of saves gets a fold ring: clicking it closes the run, as
+   * clicking the stack opened it. Its saves have their own dots. */
   private static toNode(
     row: HistoryRow,
     headId: string | null,
@@ -109,7 +113,18 @@ export class GraphGeometryUtils {
     const laneColorClass = row.laneColorClass;
     if ("group" in row) {
       const newest = row.group.saves[0];
-      if (row.group.isExpanded || !newest) return null;
+      if (!newest) return null;
+      if (row.group.isExpanded) {
+        return {
+          ...base,
+          snapshotId: newest.id,
+          groupId: row.group.id,
+          shape: "fold",
+          radius: GraphGeometryUtils.FOLD_RADIUS_PX,
+          headRingRadius: null,
+          laneColorClass,
+        };
+      }
       return {
         ...base,
         snapshotId: newest.id,
