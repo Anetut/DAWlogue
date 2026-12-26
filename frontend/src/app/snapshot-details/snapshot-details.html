@@ -2,7 +2,10 @@
   <!-- Stays at the top while the rest scrolls: which version this is, and what to do with it. -->
   <div class="sticky-top">
     <header class="heading">
-      <h2 class="label">{{ name() }}</h2>
+      <div class="title-row">
+        <h2 class="label">{{ name() }}</h2>
+        <ng-container [ngTemplateOutlet]="collapseButton" />
+      </div>
       <div class="meta">
         @if (snapshot.kind !== "save") {
           <!-- A save's name already is when it was kept. -->
@@ -195,5 +198,22 @@
     }
   </section>
 } @else {
-  <p class="muted">Select a version to see its details.</p>
+  <div class="title-row empty">
+    <p class="muted">Select a version to see its details.</p>
+    <ng-container [ngTemplateOutlet]="collapseButton" />
+  </div>
 }
+
+<!-- In the heading's flow, not floating over the panel, so a scrollbar never runs under it. -->
+<ng-template #collapseButton>
+  <button
+    type="button"
+    class="round-icon-button collapse-button"
+    aria-expanded="true"
+    aria-label="Hide the details panel"
+    title="Hide details"
+    (click)="collapse.emit()"
+  >
+    <app-icon name="chevron-right" />
+  </button>
+</ng-template>

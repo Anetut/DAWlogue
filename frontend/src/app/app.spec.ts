@@ -45,11 +45,11 @@ describe("App", () => {
 
   it("collapses the details panel to a strip with the selected version, and opens it again", async () => {
     const { fixture, page } = await renderApp(TestPayloads.project());
-    page.querySelector<HTMLElement>(".details-toggle")?.click();
+    page.querySelector<HTMLElement>("app-snapshot-details .collapse-button")?.click();
     await fixture.whenStable();
     expect(page.querySelector("app-snapshot-details")).toBeNull();
     expect(page.querySelector(".details-strip")?.textContent.trim()).toBe("v1.0");
-    page.querySelector<HTMLElement>(".details-strip")?.click();
+    page.querySelector<HTMLElement>(".details-toggle")?.click();
     await fixture.whenStable();
     expect(page.querySelector("app-snapshot-details")).not.toBeNull();
   });

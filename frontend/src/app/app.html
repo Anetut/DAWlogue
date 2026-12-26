@@ -89,17 +89,17 @@
     </section>
     @let isCollapsed = store.isDetailsPanelCollapsed();
     <aside class="details" [class.details--collapsed]="isCollapsed">
-      <button
-        type="button"
-        class="details-toggle"
-        [attr.aria-expanded]="!isCollapsed"
-        [attr.aria-label]="isCollapsed ? 'Show the details panel' : 'Hide the details panel'"
-        [title]="isCollapsed ? 'Show details' : 'Hide details'"
-        (click)="actions.toggleDetailsPanel()"
-      >
-        <app-icon [name]="isCollapsed ? 'chevron-left' : 'chevron-right'" />
-      </button>
       @if (isCollapsed) {
+        <button
+          type="button"
+          class="round-icon-button details-toggle"
+          aria-expanded="false"
+          aria-label="Show the details panel"
+          title="Show details"
+          (click)="actions.toggleDetailsPanel()"
+        >
+          <app-icon name="chevron-left" />
+        </button>
         <!-- The whole strip opens the panel again; it shows which version is selected. -->
         <button
           type="button"
@@ -125,6 +125,7 @@
           (removePreview)="actions.removePreview($event)"
           (deleteVersion)="deleteVersionDialog.open($event)"
           (nameSave)="nameSaveDialog.open($event)"
+          (collapse)="actions.toggleDetailsPanel()"
         />
       }
     </aside>

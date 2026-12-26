@@ -25,8 +25,12 @@
   margin-bottom: var(--spacing-medium);
 
   .label {
+    flex: 1;
+    min-width: 0;
     margin: 0 0 var(--spacing-tiny);
     font-size: 1.4rem;
+    overflow-wrap: anywhere;
+    text-wrap: balance; // a long save name breaks in halves, not with one word alone below
     user-select: text;
   }
 
@@ -38,6 +42,28 @@
     color: var(--color-text-muted);
     font-size: var(--font-size-small);
   }
+}
+
+// The name (or the empty-state hint) with the button that folds the panel at its end.
+.title-row {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--spacing-small);
+
+  &.empty {
+    padding-top: var(--spacing-medium);
+    align-items: center;
+
+    .muted {
+      flex: 1;
+      margin: 0;
+    }
+  }
+}
+
+.collapse-button {
+  flex-shrink: 0;
+  margin-top: 6px; // centred on the name's first line
 }
 
 .note {

@@ -13,7 +13,6 @@
 
 // The details panel, or a thin strip with the selected version's name when collapsed.
 .details {
-  position: relative;
   display: flex;
   // Narrower in a small window, so the tree keeps room for its cards; a little wider on a big one.
   width: clamp(280px, 30vw, 400px);
@@ -24,41 +23,24 @@
   }
 
   &--collapsed {
+    flex-direction: column;
+    align-items: center;
     width: 36px;
     background: var(--color-surface);
     border-left: 1px solid var(--color-border);
   }
 }
 
-// In the panel's top-right corner, clear of the tree's scrollbar and of the version name.
+// On the collapsed strip, where the folding button sits in the open panel's heading.
 .details-toggle {
-  position: absolute;
-  top: var(--spacing-small);
-  right: 6px;
-  z-index: 1;
-  display: grid;
-  place-items: center;
-  width: 24px;
-  height: 24px;
-  padding: 0;
-  border: 1px solid var(--color-border);
-  border-radius: 50%;
-  background: var(--color-surface-raised);
-  color: var(--color-text-muted);
-  font: inherit;
-  line-height: 1;
-  cursor: pointer;
-
-  &:hover,
-  &:focus-visible {
-    color: var(--color-text);
-    border-color: var(--color-text-muted);
-  }
+  flex-shrink: 0;
+  margin-top: var(--spacing-medium);
 }
 
 .details-strip {
   flex: 1;
-  padding: 56px 0 var(--spacing-medium);
+  align-self: stretch;
+  padding: var(--spacing-small) 0 var(--spacing-medium);
   border: none;
   background: transparent;
   color: var(--color-text-muted);

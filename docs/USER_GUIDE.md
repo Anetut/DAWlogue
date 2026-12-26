@@ -30,7 +30,7 @@ The history is a tree, newest at the top. The line on the left connects each ver
 
 **You are here** marks the version or save your project folder matches right now. The header next to the project name says whether anything changed since: **On v1.1 · nothing changed on disk**, or **Modified on disk since v1.1** with a button to see what. DAWlogue checks when you come back to its window and every 15 seconds.
 
-Click any row to see its details on the right: everything that changed, in words. The song first (tempo, time signature, locators), then tracks added or removed, then each changed track under its name, then samples and files. The first version has nothing before it, so it describes the whole project instead. The small arrow at the edge of the details panel folds it away to give the tree more room.
+Click any row to see its details on the right: everything that changed, in words. The song first (tempo, time signature, locators), then tracks added or removed, then each changed track under its name, then samples and files. The first version has nothing before it, so it describes the whole project instead. The small round arrow beside the version's name folds the panel away to give the tree more room; the arrow at the top of the thin strip brings it back.
 
 Which changes DAWlogue can put into words is listed in [What the change summary understands](ABLETON_FEATURES.md). Every version still keeps your whole project, whether a change is described or not.
 

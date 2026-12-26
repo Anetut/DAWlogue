@@ -1,3 +1,4 @@
+import { NgTemplateOutlet } from "@angular/common";
 import { ChangeDetectionStrategy, Component, computed, input, output, signal } from "@angular/core";
 
 import type { ProjectPayload } from "../backend/project/models/project-payload";
@@ -16,7 +17,7 @@ import { Texts } from "../shared/texts/texts";
 /** Side panel describing the selected snapshot: what changed and what the project looked like. */
 @Component({
   selector: "app-snapshot-details",
-  imports: [ChangeGroups, Icon, NoteEditor, PreviewPanel],
+  imports: [ChangeGroups, Icon, NgTemplateOutlet, NoteEditor, PreviewPanel],
   templateUrl: "./snapshot-details.html",
   styleUrl: "./snapshot-details.scss",
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -35,6 +36,7 @@ export class SnapshotDetails {
   readonly removePreview = output<string>();
   readonly deleteVersion = output<string>();
   readonly nameSave = output<string>(); // a save, to name as a version
+  readonly collapse = output(); // fold the panel to a strip
 
   protected readonly historyTexts = Texts.current.history;
 

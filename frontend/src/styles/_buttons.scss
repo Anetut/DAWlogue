@@ -78,6 +78,28 @@
   }
 }
 
+// A small round button holding only an icon (folding and opening the details panel).
+.round-icon-button {
+  display: grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  padding: 0;
+  border: 1px solid var(--color-border);
+  border-radius: 50%;
+  background: var(--color-surface-raised);
+  color: var(--color-text-muted);
+  font: inherit;
+  line-height: 1;
+  cursor: pointer;
+
+  &:hover,
+  &:focus-visible {
+    color: var(--color-text);
+    border-color: var(--color-text-muted);
+  }
+}
+
 .link-button {
   border: none;
   padding: 0;
