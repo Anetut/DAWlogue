@@ -1,0 +1,24 @@
+<app-modal-dialog
+  [title]="title()"
+  confirmLabel="Close"
+  [cancelLabel]="null"
+  (confirmed)="closed.emit()"
+  (cancelled)="closed.emit()"
+>
+  @if (files().length > 0) {
+    <p>{{ texts.filesInUseIntro(dawShortName()) }}</p>
+    <ul class="files">
+      @for (file of files(); track file) {
+        <li>
+          <app-icon class="file-icon" name="file-audio" />
+          <span class="file-path">{{ file }}</span>
+          <button type="button" class="link-button show-file" (click)="showFile.emit(file)">
+            {{ showLabel() }}
+          </button>
+        </li>
+      }
+    </ul>
+  } @else {
+    <p class="all-free" role="status">{{ texts.noFilesInUse }}</p>
+  }
+</app-modal-dialog>

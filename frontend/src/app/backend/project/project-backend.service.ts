@@ -19,6 +19,11 @@ export class ProjectBackendService {
     await this.python.call((api) => api.show_project_folder());
   }
 
+  /** A file of the project folder, selected in Explorer, Finder or the Linux file manager. */
+  async showProjectFile(relativePath: string): Promise<void> {
+    await this.python.call((api) => api.show_project_file(relativePath));
+  }
+
   reopenLastProject(): Promise<ProjectPayload | null> {
     return this.python.call((api) => api.reopen_last_project());
   }

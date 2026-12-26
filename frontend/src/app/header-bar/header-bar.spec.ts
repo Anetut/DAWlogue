@@ -80,7 +80,13 @@ describe("HeaderBar", () => {
     const viewed = vi.fn();
     fixture.componentInstance.viewChanges.subscribe(viewed);
     await fixture.whenStable();
-    (fixture.nativeElement as HTMLElement).querySelector<HTMLElement>(".view-changes")?.click();
+    const button = (fixture.nativeElement as HTMLElement).querySelector<HTMLElement>(
+      ".view-changes",
+    );
+    expect(button?.querySelector(".wide-only")?.textContent).toBe("View changes");
+    expect(button?.querySelector(".narrow-only")?.textContent).toBe("Changes");
+    expect(button?.getAttribute("aria-label")).toBe("View changes");
+    button?.click();
     expect(viewed).toHaveBeenCalledOnce();
   });
 
@@ -112,8 +118,20 @@ describe("HeaderBar", () => {
     const note = header.querySelector(".files-in-use");
     expect(note?.querySelector(".wide-only")?.textContent).toBe("1 file in use");
     expect(note?.querySelector(".narrow-only")?.textContent).toBe("1 in use");
-    expect(note?.getAttribute("title")).toContain("Ableton has Samples/Recorded/take.wav open");
-    expect(note?.getAttribute("title")).toContain("You can still save snapshots");
+    expect(note?.getAttribute("title")).toBe(
+      "1 file in use · Ableton has Samples/Recorded/take.wav open. Click to see them.",
+    );
+  });
+
+  it("lists the files in use when the note is clicked", async () => {
+    const fixture = TestBed.createComponent(HeaderBar);
+    const status = TestPayloads.status({ filesInUse: ["Samples/Recorded/take.wav"] });
+    fixture.componentRef.setInput("project", TestPayloads.project({ status }));
+    const viewed = vi.fn();
+    fixture.componentInstance.viewFilesInUse.subscribe(viewed);
+    await fixture.whenStable();
+    (fixture.nativeElement as HTMLElement).querySelector<HTMLElement>(".files-in-use")?.click();
+    expect(viewed).toHaveBeenCalledOnce();
   });
 
   it("shows no files-in-use note when the DAW holds nothing open", async () => {

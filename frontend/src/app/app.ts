@@ -18,6 +18,7 @@ import { UnusedAudioDialogService } from "./dialogs/unused-audio/unused-audio-di
 import { DeleteVersionDialogService } from "./dialogs/delete-version/delete-version-dialog.service";
 import { Dialogs } from "./dialogs/dialogs";
 import { ExternalSamplesDialogService } from "./dialogs/external-samples/external-samples-dialog.service";
+import { FilesInUseDialogService } from "./dialogs/files-in-use/files-in-use-dialog.service";
 import { DocumentDialogService } from "./dialogs/document/document-dialog.service";
 import { AppDocumentsUtils } from "./dialogs/document/utils/app-documents.utils";
 import { ProblemReportDialogService } from "./dialogs/problem-report/problem-report-dialog.service";
@@ -76,6 +77,7 @@ export class App {
   protected readonly restoreDialog = inject(RestoreDialogService);
   protected readonly copyDialog = inject(CopyDialogService);
   protected readonly externalSamplesDialog = inject(ExternalSamplesDialogService);
+  protected readonly filesInUseDialog = inject(FilesInUseDialogService);
   protected readonly unsavedChangesDialog = inject(UnsavedChangesDialogService);
   protected readonly renameBranchDialog = inject(RenameBranchDialogService);
   protected readonly cleanupDialog = inject(CleanupDialogService);

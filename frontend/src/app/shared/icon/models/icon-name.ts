@@ -14,6 +14,7 @@ export type IconName =
   | "download"
   | "external-link"
   | "file-audio"
+  | "file-diff"
   | "folder-open"
   | "git-branch"
   | "help"

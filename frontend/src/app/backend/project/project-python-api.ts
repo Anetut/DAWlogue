@@ -10,6 +10,7 @@ import type { WorkingStatusPayload } from "./models/working-status-payload";
  */
 export interface ProjectPythonApi {
   show_project_folder(): Promise<null>;
+  show_project_file(relative_path: string): Promise<null>;
   reopen_last_project(): Promise<ProjectPayload | null>;
   get_new_project(folder: string): Promise<NewProjectPayload | null>;
   choose_project_folder(): Promise<string | null>;

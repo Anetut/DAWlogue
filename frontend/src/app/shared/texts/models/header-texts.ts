@@ -35,6 +35,9 @@ export interface HeaderTexts {
   filesInUse(count: number): string;
   filesInUseShort(count: number): string; // in a narrow window: "2 in use"
   filesInUseDetails(dawShortName: string, fileNames: string, hasMore: boolean): string;
+  viewChanges: string;
+  viewChangesShort: string; // in a narrow window
+  viewChangesHint: string; // its tooltip
   samplesOutside(count: number): string;
   samplesOutsideShort(count: number): string; // in a narrow window: "39 outside"
 }

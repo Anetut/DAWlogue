@@ -38,25 +38,34 @@
       <span class="truncated">{{ badge.text }}</span>
     </span>
     @if (badge.isModified) {
+      <!-- Words while there is room: an icon alone didn't say what it does. -->
       <button
         type="button"
         class="button button--ghost view-changes"
-        title="View changes"
+        [title]="headerTexts.viewChangesHint"
+        [attr.aria-label]="headerTexts.viewChanges"
         (click)="viewChanges.emit()"
       >
-        <app-icon name="list" />
-        <span class="wide-only">View changes</span>
+        <app-icon name="file-diff" />
+        <span class="wide-only">{{ headerTexts.viewChanges }}</span>
+        <span class="narrow-only">{{ headerTexts.viewChangesShort }}</span>
       </button>
     }
   }
 
   @if (filesInUse(); as inUse) {
-    <span class="files-in-use" [title]="inUse.text + ' · ' + inUse.details">
+    <!-- A short note on hover; a click lists every file, each to show in the file manager. -->
+    <button
+      type="button"
+      class="files-in-use"
+      [title]="inUse.text + ' · ' + inUse.details"
+      (click)="viewFilesInUse.emit()"
+    >
       <app-icon class="tight-only" name="file-audio" />
       <span class="wide-only">{{ inUse.text }}</span>
       <span class="narrow-only">{{ inUse.shortText }}</span>
       <span class="tight-only">{{ inUse.count }}</span>
-    </span>
+    </button>
   }
 
   @if (externalSamples(); as samples) {

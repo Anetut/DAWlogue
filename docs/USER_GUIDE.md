@@ -222,7 +222,7 @@ It sits next to **Save snapshot**. In a narrow window it shrinks to **⋮** (poi
 
 ## Files Live keeps open
 
-Live keeps new recordings and consolidated clips locked until the set is closed. The header then says **2 files in use** (point at it to see which). You can still save versions: such files are marked **pending** and added by themselves as soon as Live lets go of them, when you close or switch the set, or the next time you open the project.
+Live keeps new recordings and consolidated clips locked until the set is closed. The header then says **2 files in use**: point at it to see which, or click it for the list, each file with **Show in Explorer** (Finder on a Mac). You can still save versions: such files are marked **pending** and added by themselves as soon as Live lets go of them, when you close or switch the set, or the next time you open the project.
 
 ## If something goes wrong
 

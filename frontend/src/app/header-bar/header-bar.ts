@@ -55,6 +55,7 @@ export class HeaderBar {
   readonly openInDaw = output(); // the set in the project folder, in the project's DAW
   readonly openSettings = output();
   readonly viewChanges = output();
+  readonly viewFilesInUse = output();
   readonly viewExternalSamples = output();
   readonly showProjectFolder = output();
   readonly cleanUpHistory = output();
@@ -148,6 +149,7 @@ export class HeaderBar {
     ...HeaderBar.PROJECT_ITEMS,
   ]);
   protected readonly settingsTexts = Texts.current.header.settings;
+  protected readonly headerTexts = Texts.current.header;
 
   protected readonly switcherItems = computed(() =>
     ProjectSwitcherUtils.menuItems(this.recentProjects()),

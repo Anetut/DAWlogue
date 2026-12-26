@@ -127,6 +127,16 @@
   />
 }
 
+@if (filesInUseDialog.isOpen()) {
+  <app-files-in-use-dialog
+    [files]="store.project()?.status?.filesInUse ?? []"
+    [dawShortName]="dawShortName()"
+    [fileManagerName]="store.appInfo()?.fileManagerName ?? fileManagerFallbackName"
+    (showFile)="filesInUseDialog.showFile($event)"
+    (closed)="filesInUseDialog.close()"
+  />
+}
+
 @if (settingsDialog.state(); as settingsState) {
   <app-settings-dialog
     [state]="settingsState"

@@ -2,6 +2,13 @@ import type { ProjectFilesDialogTexts } from "../models/project-files-dialog-tex
 import { COMMON_TEXTS_EN } from "./common-texts.en";
 
 export const PROJECT_FILES_DIALOG_TEXTS_EN: ProjectFilesDialogTexts = {
+  filesInUseTitle: (count) => `${COMMON_TEXTS_EN.files(count)} in use`,
+  filesInUseIntro: (dawShortName) =>
+    `${dawShortName} holds these files open, often right after recording or consolidating. ` +
+    "Versions you save now include them as soon as they can be read, usually when you close " +
+    `the set in ${dawShortName}.`,
+  noFilesInUse: "Every file can be read now: versions you saved meanwhile have them.",
+  showIn: (fileManagerName) => `Show in ${fileManagerName}`,
   moveFiles: (count, size) => `Move ${COMMON_TEXTS_EN.files(count)} (${size})`,
   moved: (count, size) =>
     `Moved ${COMMON_TEXTS_EN.files(count)} (${size}) to the Recycle Bin. Save a snapshot to keep ` +

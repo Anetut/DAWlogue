@@ -18,6 +18,16 @@ def working_set_path(repository: ProjectRepository) -> Path:
     return set_path
 
 
+def existing_project_file(repository: ProjectRepository, relative_path: str) -> Path:
+    """A file of the project folder, named from the frontend by its path inside the folder (as
+    the working status lists files in use); never one outside it."""
+    folder = repository.project_folder.resolve()
+    path = (folder / relative_path).resolve()
+    if not path.is_relative_to(folder) or not path.is_file():
+        raise DawlogueError(texts().project.not_a_project_file(Path(relative_path).name))
+    return path
+
+
 def existing_set_path(repository: ProjectRepository, set_path: str) -> Path:
     """A set path from the frontend (such as a copy the app wrote), only if it is a real set of
     the project's DAW."""

@@ -8,6 +8,9 @@ class ProjectTexts:
     def set_missing(self, set_path: str) -> str:
         return f"'{set_path}' is missing from the project folder."
 
+    def not_a_project_file(self, file_name: str) -> str:
+        return f"'{file_name}' is not in the project folder any more."
+
     def not_an_existing_set(self, file_name: str, set_file_extension: str) -> str:
         return f"'{file_name}' is not an existing set ({set_file_extension})."
 

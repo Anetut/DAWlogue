@@ -34,7 +34,7 @@ class DesktopShell:
     def show_file(self, path: Path) -> None:
         if sys.platform == "win32":
             # Explorer reports exit code 1 even when it worked, so its result is not checked.
-            subprocess.Popen(["explorer", f"/select,{path}"])
+            subprocess.Popen(explorer_select_command(path))
         elif sys.platform == "darwin":
             try:
                 subprocess.run(["open", "-R", str(path)], capture_output=True, check=True)
@@ -49,3 +49,10 @@ class DesktopShell:
         # them. True only means the system took the link: on Windows a mailto link can start an
         # email program that never shows a window, which is why the browser is offered first.
         return webbrowser.open(link)
+
+
+def explorer_select_command(path: Path) -> str:
+    """Explorer's command line that opens the file's folder with the file selected. One string,
+    with only the path quoted: given a list, Python quotes the whole `/select,...` argument once
+    the path has a space ("take 1.wav"), and Explorer then opens Documents instead."""
+    return f'explorer /select,"{path}"'

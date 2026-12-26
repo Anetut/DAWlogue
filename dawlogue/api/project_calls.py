@@ -26,7 +26,11 @@ from dawlogue.core.models.user_preferences import (
     UNSAVED_CHANGES_MINUTES_MOST,
 )
 from dawlogue.errors import DawlogueError
-from dawlogue.services.daw_sets import existing_set_path, working_set_path
+from dawlogue.services.daw_sets import (
+    existing_project_file,
+    existing_set_path,
+    working_set_path,
+)
 from dawlogue.services.project.project_repository import ProjectRepository
 from dawlogue.services.starting_point import describe_new_project, start_history
 from dawlogue.services.working_status import get_working_status
@@ -199,6 +203,14 @@ class ProjectCalls(FrontendApiBase):
         if self._shell is None:
             raise DawlogueError(texts().app.showing_folders_unavailable)
         self._shell.open_folder(self._session.repository.project_folder)
+
+    @exclusive_frontend_call
+    def show_project_file(self, relative_path: str) -> None:
+        """Show a file of the project folder selected in Explorer, Finder or the file manager,
+        such as one the DAW holds open."""
+        if self._shell is None:
+            raise DawlogueError(texts().app.showing_folders_unavailable)
+        self._shell.show_file(existing_project_file(self._session.repository, relative_path))
 
     @exclusive_frontend_call
     def open_set_in_daw(self, set_path: str) -> None:

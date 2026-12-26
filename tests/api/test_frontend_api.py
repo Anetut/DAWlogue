@@ -1136,6 +1136,35 @@ def test_shows_the_project_folder(
     assert shell.opened_folders == [song_project.folder]
 
 
+def test_shows_a_file_of_the_project_selected_in_explorer(
+    reporting_api: FrontendApi, shell: FakeShell, song_project: SongProject
+) -> None:
+    reporting_api.open_project(str(song_project.folder))
+    reporting_api.show_project_file("Samples/kick.wav")
+    assert shell.shown_files == [(song_project.folder / "Samples" / "kick.wav").resolve()]
+
+
+@pytest.mark.parametrize(
+    "relative_path",
+    [
+        pytest.param("Samples/gone.wav", id="no such file"),
+        pytest.param("../outside.wav", id="outside the project folder"),
+        pytest.param("Samples", id="a folder"),
+    ],
+)
+def test_only_existing_files_of_the_project_are_shown(
+    reporting_api: FrontendApi,
+    shell: FakeShell,
+    song_project: SongProject,
+    relative_path: str,
+) -> None:
+    (song_project.folder.parent / "outside.wav").write_bytes(b"x")
+    reporting_api.open_project(str(song_project.folder))
+    with pytest.raises(DawlogueError, match="not in the project folder"):
+        reporting_api.show_project_file(relative_path)
+    assert shell.shown_files == []
+
+
 def test_showing_the_project_folder_needs_an_open_project(reporting_api: FrontendApi) -> None:
     with pytest.raises(ProjectNotOpenError):
         reporting_api.show_project_folder()

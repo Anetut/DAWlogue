@@ -76,7 +76,7 @@ Expect: each save appears in the tree within seconds, with what changed; the run
 1. In Live, add a track and a device, draw a few notes, and save.
 2. Switch back to the app; press Ctrl+S in the app, add a note, save.
 
-Expect: the header says "Modified on disk since …" within a few seconds; **View changes** and the dialog list the changes in words; the suggested name follows the last one; the new row shows the same lines.
+Expect: the header says "Modified on disk since …" within a few seconds; **View changes** (the button beside it, "Changes" in a narrower window) and the dialog list the changes in words; the suggested name follows the last one; the new row shows the same lines.
 
 ### 4. Changes the app should ignore (R4)
 
@@ -180,7 +180,7 @@ Expect: (1) a notification from the tray after 5 minutes, naming the set and say
 
 - Live open with unsaved changes when you restore: the dialog warns and lists the steps.
 - Restore or save a version while Live is saving, or quit mid-snapshot: no version is lost or damaged.
-- A new recording still open in Live: the header says "1 file in use"; a version saves it as pending and adds it once Live lets go.
+- A new recording still open in Live: the header says "1 file in use"; clicking it lists the file with **Show in Explorer**, which opens Explorer with it selected; a version saves it as pending and adds it once Live lets go, and the open list then says every file can be read.
 - A project with several `.als` files, or from Live 10.
 - Rename or move the project folder, then open it again.
 - A very large project: the first open copies everything and can be slow; later versions are fast.

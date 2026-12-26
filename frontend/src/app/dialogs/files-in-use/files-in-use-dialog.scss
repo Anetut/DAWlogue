@@ -1,0 +1,52 @@
+p {
+  margin: 0;
+}
+
+// One row per file: the path, and on the right where to find it.
+.files {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  max-height: 240px;
+  overflow-y: auto;
+  margin: 0;
+  padding: var(--spacing-tiny);
+  list-style: none;
+  background: var(--color-background);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-small);
+  font-size: var(--font-size-small);
+
+  li {
+    display: flex;
+    align-items: center;
+    gap: var(--spacing-small);
+    padding: 4px var(--spacing-small);
+    border-radius: var(--radius-small);
+
+    &:hover {
+      background: var(--color-surface-hover);
+    }
+  }
+}
+
+.file-icon {
+  flex-shrink: 0;
+  color: var(--color-warning);
+}
+
+.file-path {
+  flex: 1;
+  min-width: 0;
+  overflow-wrap: anywhere;
+  user-select: text;
+}
+
+.show-file {
+  flex-shrink: 0;
+  white-space: nowrap;
+}
+
+.all-free {
+  color: var(--color-success);
+}
