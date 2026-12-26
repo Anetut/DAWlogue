@@ -23,3 +23,23 @@ class AppTexts:
         "It keeps a save each time you save your set. Open it, or quit it, from this icon. "
         "To have closing quit instead, turn it off in Settings."
     )
+
+    def unsaved_changes_title(self, daw_name: str) -> str:
+        return f"Unsaved changes in {daw_name}"
+
+    def unsaved_changes_message(
+        self, set_name: str | None, minutes: int, save_shortcut: str, keeps_every_save: bool
+    ) -> str:
+        """`set_name` None: a set never saved. `keeps_every_save`: its saves are in a history."""
+        duration = f"{minutes} minute" if minutes == 1 else f"{minutes} minutes"
+        if set_name is None:
+            return (
+                f"Your new set has had changes for {duration} but was never saved. "
+                f"Save it with {save_shortcut} to keep it."
+            )
+        advice = (
+            f"Save with {save_shortcut}: DAWlogue keeps every save, so you can always go back."
+            if keeps_every_save
+            else f"Save with {save_shortcut} to keep them."
+        )
+        return f"“{set_name}” has had unsaved changes for {duration}. {advice}"

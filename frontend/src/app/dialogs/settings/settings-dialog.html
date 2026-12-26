@@ -14,7 +14,12 @@
         <div class="row" [class.row--on]="row.isOn">
           <span class="row-icon"><app-icon [name]="row.icon" /></span>
           <span class="row-text">
-            <span class="row-label" [id]="'setting-' + row.key">{{ row.label }}</span>
+            <span class="row-label" [id]="'setting-' + row.key"
+              >{{ row.label }}
+              @if (row.tag; as tag) {
+                <span class="row-tag">{{ tag }}</span>
+              }
+            </span>
             <span class="row-description">{{ row.description }}</span>
           </span>
           <button
@@ -31,6 +36,50 @@
           >
             <span class="switch-knob"></span>
           </button>
+        </div>
+      }
+      @for (slider of group.sliders; track slider.key) {
+        <div class="row row--fader">
+          <span class="row-icon"><app-icon [name]="slider.icon" /></span>
+          <span class="row-text">
+            <span class="row-label" [id]="'setting-' + slider.key">{{ slider.label }}</span>
+            <span class="row-description">{{ slider.description }}</span>
+            <!-- A fader, as on a mixer: the field follows while dragging; letting go keeps it. -->
+            <span class="fader-line">
+              <input
+                type="range"
+                class="fader"
+                step="1"
+                [min]="slider.least"
+                [max]="slider.most"
+                [value]="slider.value"
+                [style.--fill]="
+                  ((slider.value - slider.least) / (slider.most - slider.least)) * 100 + '%'
+                "
+                [attr.aria-labelledby]="'setting-' + slider.key"
+                [attr.aria-valuetext]="slider.valueLabel"
+                (input)="show(slider, $event)"
+                (change)="keep(slider, $event)"
+              />
+              <!-- Or type the minutes: kept on Enter or when leaving the field. -->
+              <label class="minutes-field">
+                <input
+                  type="number"
+                  inputmode="numeric"
+                  step="1"
+                  [min]="slider.least"
+                  [max]="slider.most"
+                  [value]="slider.value"
+                  [attr.aria-label]="texts.unsavedChangesAfter.fieldLabel"
+                  (input)="show(slider, $event)"
+                  (change)="keep(slider, $event)"
+                />
+                <span class="minutes-unit" aria-hidden="true">{{
+                  texts.unsavedChangesAfter.unit
+                }}</span>
+              </label>
+            </span>
+          </span>
         </div>
       }
       @if (group.note; as note) {

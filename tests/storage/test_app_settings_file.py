@@ -85,6 +85,9 @@ def test_preferences_are_kept_as_one_group_with_defaults(tmp_path: Path) -> None
         "keeps_every_save": False,
         "follows_daw": True,
         "keeps_running_when_closed": True,
+        "reminds_of_unsaved_changes": True,
+        "saves_unsaved_changes": False,
+        "unsaved_changes_minutes": 15,
     }
     assert not AppSettingsFile(tmp_path / "settings.json").load_preferences().keeps_every_save
 
@@ -103,3 +106,35 @@ def test_the_still_running_notice_is_remembered_once_shown(tmp_path: Path) -> No
     assert not settings.has_shown_background_notice()
     settings.remember_background_notice_shown()
     assert AppSettingsFile(tmp_path / "settings.json").has_shown_background_notice()
+
+
+def test_what_to_do_about_unsaved_changes_is_kept(tmp_path: Path) -> None:
+    settings = AppSettingsFile(tmp_path / "settings.json")
+    chosen = UserPreferences(
+        reminds_of_unsaved_changes=False, saves_unsaved_changes=True, unsaved_changes_minutes=30
+    )
+    settings.remember_preferences(chosen)
+    assert AppSettingsFile(tmp_path / "settings.json").load_preferences() == chosen
+
+
+@pytest.mark.parametrize(
+    ("stored", "expected"),
+    [
+        pytest.param({"saves_unsaved_changes": "yes"}, UserPreferences(), id="saving as text"),
+        pytest.param({"unsaved_changes_minutes": 0}, UserPreferences(), id="no minutes"),
+        pytest.param({"unsaved_changes_minutes": 61}, UserPreferences(), id="over an hour"),
+        pytest.param({"unsaved_changes_minutes": 7.5}, UserPreferences(), id="part of a minute"),
+        pytest.param({"unsaved_changes_minutes": True}, UserPreferences(), id="minutes as yes"),
+        pytest.param({"unsaved_changes_minutes": "15"}, UserPreferences(), id="minutes as text"),
+        pytest.param(
+            {"reminds_of_unsaved_changes": False, "unsaved_changes_minutes": 7},
+            UserPreferences(reminds_of_unsaved_changes=False, unsaved_changes_minutes=7),
+            id="both readable",
+        ),
+    ],
+)
+def test_unsaved_changes_preferences_that_do_not_fit_keep_their_default(
+    tmp_path: Path, stored: dict[str, object], expected: UserPreferences
+) -> None:
+    (tmp_path / "settings.json").write_text(json.dumps({"preferences": stored}), encoding="utf-8")
+    assert AppSettingsFile(tmp_path / "settings.json").load_preferences() == expected

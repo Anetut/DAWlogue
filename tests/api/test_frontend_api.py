@@ -9,9 +9,10 @@ import pytest
 
 from dawlogue import __version__
 from dawlogue.api.frontend_api import FrontendApi
-from dawlogue.api.payloads import ProjectPayload
+from dawlogue.api.payloads import PreferencesChanges, ProjectPayload
 from dawlogue.constants import PROBLEM_REPORT_EMAIL
 from dawlogue.core.daw import DawFormat
+from dawlogue.core.models.user_preferences import UserPreferences
 from dawlogue.daws.ableton.ableton_live import AbletonLive
 from dawlogue.errors import (
     DawlogueError,
@@ -458,6 +459,66 @@ def test_keeping_running_when_closed_is_offered_only_with_a_tray(
     assert session.preferences().keeps_running_when_closed is False
     background.is_available = False  # no tray: closing quits whatever the preference says
     assert api.get_preferences()["keepsRunningWhenClosed"] is None
+
+
+class FakeUnsavedSetWatching:
+    def __init__(self, is_available: bool) -> None:
+        self.is_available = is_available
+
+
+def test_what_to_do_about_unsaved_changes_in_the_daw_can_be_chosen(
+    dialogs: FakeDialogs, daw_programs: FakeDawPrograms, session: AppSession
+) -> None:
+    api = FrontendApi(
+        session,
+        dialogs,
+        daw_programs,
+        FakePreviewServer(),
+        unsaved_set_watching=FakeUnsavedSetWatching(is_available=True),
+    )
+    preferences = api.get_preferences()
+    assert (preferences["remindsOfUnsavedChanges"], preferences["savesUnsavedChanges"]) == (
+        True,
+        False,
+    )
+    assert preferences["unsavedChangesMinutes"] == 15
+    assert (
+        preferences["unsavedChangesMinutesLeast"],
+        preferences["unsavedChangesMinutesMost"],
+    ) == (
+        1,
+        60,
+    )
+    changed = api.update_preferences(
+        {"remindsOfUnsavedChanges": False, "savesUnsavedChanges": True, "unsavedChangesMinutes": 7}
+    )
+    assert (changed["remindsOfUnsavedChanges"], changed["savesUnsavedChanges"]) == (False, True)
+    assert changed["unsavedChangesMinutes"] == 7
+    assert session.preferences().saves_unsaved_changes
+
+
+@pytest.mark.parametrize(
+    "changes",
+    [
+        pytest.param({"unsavedChangesMinutes": 0}, id="no minutes"),
+        pytest.param({"unsavedChangesMinutes": 61}, id="over an hour"),
+        pytest.param({"unsavedChangesMinutes": 7.5}, id="part of a minute"),
+    ],
+)
+def test_unsaved_changes_choices_the_window_does_not_offer_are_refused(
+    api: FrontendApi, session: AppSession, changes: PreferencesChanges
+) -> None:
+    with pytest.raises(DawlogueError, match="minutes"):  # a bug, logged with its traceback
+        api.update_preferences(changes)
+    assert session.preferences() == UserPreferences()
+
+
+def test_unsaved_changes_are_not_offered_where_the_daw_window_cannot_be_seen(
+    api: FrontendApi,
+) -> None:
+    preferences = api.get_preferences()
+    assert preferences["remindsOfUnsavedChanges"] is None
+    assert preferences["savesUnsavedChanges"] is None
 
 
 def test_a_save_in_the_daw_is_kept_once_the_set_file_settled(

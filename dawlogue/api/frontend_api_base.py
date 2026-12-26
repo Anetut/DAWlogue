@@ -12,6 +12,7 @@ from dawlogue.api.ports import (
     NativeDialogs,
     PreviewServer,
     SystemShell,
+    UnsavedSetWatching,
 )
 from dawlogue.api.serializers import serialize_project
 from dawlogue.services.app_session import AppSession
@@ -36,6 +37,7 @@ class FrontendApiBase:
         daw_follower: DawFollower | None = None,
         login_start: LoginStart | None = None,
         background_running: BackgroundRunning | None = None,
+        unsaved_set_watching: UnsavedSetWatching | None = None,
     ) -> None:
         self._session = session
         self._dialogs = dialogs
@@ -49,6 +51,7 @@ class FrontendApiBase:
         self._daw_follower = daw_follower or DawFollower.for_supported_daws()
         self._login_start = login_start  # None: starting at login is not offered
         self._background_running = background_running  # None: closing quits, not offered
+        self._unsaved_set_watching = unsaved_set_watching  # None: not offered
 
     def _project_payload(self) -> ProjectPayload:
         repository = self._session.repository

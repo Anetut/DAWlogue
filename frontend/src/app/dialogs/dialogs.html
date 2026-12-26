@@ -132,7 +132,7 @@
     [state]="settingsState"
     [preferences]="store.preferences()"
     [dawShortName]="dawShortName()"
-    (changed)="settingsDialog.change($event.key, $event.isOn)"
+    (changed)="settingsDialog.change($event)"
     (closed)="settingsDialog.close()"
   />
 }

@@ -47,6 +47,7 @@ What the app must do. Each flow below says which ones it checks.
 | R16 | Preferences are in Settings, reachable with or without a project, and kept per user. |
 | R17 | Everything stays on the computer; problems are written to the log. |
 | R18 | Works the same on Windows, macOS and Linux; on a Mac the shortcuts and their text use ⌘. |
+| R19 | Unsaved changes in Live are reminded of after the chosen time; a save for the user goes only to Live in front, after a pause, for a saved set of the open project. |
 
 ## Flows
 
@@ -162,6 +163,18 @@ Expect: the first close shows a notice once ("DAWlogue is still running"); the s
 3. Open a dialog in DAWlogue, then open another song in Live.
 
 Expect: (1) DAWlogue switches by itself; (2) and (3) a bar under the header offers **Switch to it** or **Start its history**, and **×** stays.
+
+### 14. Unsaved changes in Live (R19, Windows)
+
+1. In Settings, with **Remind me** on, set **After** to 5 min: drag the fader (the field follows), then type 75 and press Enter, then type 5. Reopen Settings. In Live, change something and don't save; work in another program.
+2. Save in Live. Change something again, then turn on **Save for me when I pause** and stay in Live, without touching keyboard or mouse after 5 minutes.
+3. Change something again; after 5 minutes keep playing with the mouse in Live for a minute.
+4. Change something in a new, never-saved set (**File › New Live Set**), and in a set of a project DAWlogue doesn't have open.
+5. With **Save for me when I pause**, start recording in Live past the 5 minutes.
+6. Turn **Remind me** off, keep **Save for me when I pause** on, change something and switch to another program for 10 minutes; then come back to Live and pause.
+7. Turn both off.
+
+Expect: (1) a notification from the tray after 5 minutes, naming the set and saying DAWlogue keeps every save; again 5 minutes later while still unsaved. (2) Saving stops the reminders; with **Save for me**, the `*` in Live's title goes away by itself a few seconds after you pause, and the save appears in the history. (3) no save while you work; after a minute without a pause, a reminder. (4) only reminders, never a save. (5) Live says it can't save while recording; the recording goes on. (6) no notification at all; the save happens a few seconds after you pause in Live. (7) nothing at all, and **After** is hidden. Typing 75 shows 60; the value stays after reopening.
 
 ## Edge cases worth trying
 

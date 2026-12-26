@@ -94,3 +94,12 @@ class LoginStart(Protocol):
 
     def set_enabled(self, enabled: bool) -> None:
         """DawlogueError when the system refused the change."""
+
+
+class UnsavedSetWatching(Protocol):
+    """Reminding the user of unsaved changes in the DAW, or saving them for the user."""
+
+    @property
+    def is_available(self) -> bool:
+        """False where DAWlogue can't see the DAW's window: the option is then not offered."""
+        ...

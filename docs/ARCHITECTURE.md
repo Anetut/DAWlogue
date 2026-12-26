@@ -105,6 +105,7 @@ Some things happen without a click. They run on Python threads of their own:
 flowchart TB
     subgraph threads["Python threads"]
         checks["Background checks<br/>every 4 s"]
+        unsaved["Unsaved changes in the DAW<br/>every 5 s"]
         tray["Tray icon<br/>own message loop"]
         instance["Single instance<br/>listens on 127.0.0.1"]
         previews["Preview server<br/>127.0.0.1"]
@@ -115,6 +116,9 @@ flowchart TB
     checks -- "keep_new_save()" --> api
     checks -- "find_project_opened_in_daw()" --> api
     checks -- "event: a save was kept,<br/>a project opened in Live" --> page
+    unsaved -- "UnsavedSetCheck<br/>(reads only, no lock)" --> session["AppSession"]
+    unsaved -- "reminder" --> tray
+    unsaved -- "Ctrl+S" --> daw["The DAW's window"]
     tray -- "Open / Quit" --> window["The window"]
     instance -- "a second start: show" --> window
     previews -- "audio" --> page
@@ -122,6 +126,7 @@ flowchart TB
 
 - **Keeping saves** (`desktop/background_save_checks.py` → `services/auto_save.py`). Between saves, a check looks only at the set files; it looks at every file when a set changed, when the page asks (you came back to the window), and every 5 minutes. A save is kept once the set file looked the same at two checks in a row (Live has finished writing), it can be read, and more than Live's bookkeeping changed. Because every call goes through the API's lock, a check never runs at the same time as something you clicked.
 - **Following Live** (`services/daw_follow.py`). Live writes `Loading document "…"` to its own `Log.txt` when it opens a set. The check reads only what Live added since the last look (`daws/ableton/live_log.py`), and the page switches, or offers the project in a bar (`frontend/src/app/daw-follow/`).
+- **Unsaved changes in the DAW** (`desktop/unsaved_set_reminders.py` → `services/unsaved_set_check.py` → `core/unsaved_set_rules.py`). The DAW keeps unsaved changes only in memory, so DAWlogue can't copy them; it reads the DAW's window title instead (`DawFormat.read_window_title`; for Live, `Song* - Ableton Live 12 Suite`, `daws/ableton/live_window_title.py`). `desktop/desktop_windows.py` asks Windows for the visible windows' titles, the active one and the time since the last keyboard or mouse input. After the user's interval the rules decide, from two independent preferences (remind, save): a reminder from the tray, again after each interval, or, when saving is on, Ctrl+S through `SendInput`, but only to the DAW's main window while it is the active one, after a few seconds without input, for a set that has a file and belongs to the open project. Whether that still holds is checked again just before the keypress. When it doesn't hold, a reminder if reminders are on; otherwise the save waits quietly for its moment. The check only reads the session (preferences, the project folder), so it takes no lock and never waits for a click's work. macOS needs a one-time Accessibility permission for titles and keys; until that is built, the option is offered on Windows only (`api/ports.py UnsavedSetWatching`).
 - **The tray** (`desktop/tray/`, `desktop/background_running.py`). Closing the window hides it while there is a tray, unless the user turned **Keep running when the window is closed** off in Settings; then closing quits. The tray uses each system's own calls, with no extra library: `Shell_NotifyIcon` through `ctypes` on Windows, an `NSStatusItem` through PyObjC on macOS, none on Linux, where desktops don't share one tray (the old XEmbed tray is gone from GTK 4, and plain GNOME shows no StatusNotifierItem without an extension). It imports nothing else of DAWlogue (a test checks it), so it can become a package of its own.
 - **One DAWlogue at a time** (`desktop/single_instance.py`). The first start holds a lock on a file in the app data folder and listens on a local port written next to it. A later start asks it to show its window and ends; a start at login just ends.
 
@@ -140,10 +145,10 @@ flowchart LR
 
 | Preference | Kept in | Read |
 |---|---|---|
-| Keep every save, follow the DAW, keep running when the window is closed | `settings.json`, in its `preferences` group (`core/models/user_preferences.py`) | From the file each time; the last one when the window closes. It is offered only with a tray (`api/ports.py BackgroundRunning`) |
+| Keep every save, follow the DAW, keep running when the window is closed, reminding of and saving unsaved changes in the DAW, and after how long | `settings.json`, in its `preferences` group (`core/models/user_preferences.py`); a value that doesn't fit keeps its default | From the file each time; the last one when the window closes. Keep running is offered only with a tray (`api/ports.py BackgroundRunning`), unsaved changes only where the DAW's window can be seen (`UnsavedSetWatching`) |
 | Start when you log in | The system's own startup list: the user's Run key on Windows, a LaunchAgent on macOS, an autostart entry on Linux | From the system each time, so turning it off in the system's settings shows in the app too |
 
-A new preference is one field in `UserPreferences`, one in `PreferencesPayload` and `PreferencesChanges`, and one row in the Settings window.
+A new preference is one field in `UserPreferences` (and its reading rule in `storage/app_settings_file.py`), one in `PreferencesPayload` and `PreferencesChanges`, and one row in the Settings window: a switch, or a choice of a few options side by side.
 
 ## Supporting several DAWs
 

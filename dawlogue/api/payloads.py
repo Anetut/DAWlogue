@@ -33,6 +33,12 @@ class PreferencesPayload(TypedDict):
     followsDaw: bool  # the window follows the project open in the DAW
     startsAtLogin: bool | None  # DAWlogue starts when the user logs in; None: not offered here
     keepsRunningWhenClosed: bool | None  # closing leaves it in the tray; None: no tray here
+    # When the DAW's set has had unsaved changes for a while; None: not offered on this system.
+    remindsOfUnsavedChanges: bool | None  # a notification, again after each such time
+    savesUnsavedChanges: bool | None  # save for the user when they pause (experimental)
+    unsavedChangesMinutes: int  # after how long, from unsavedChangesMinutesLeast to ...Most
+    unsavedChangesMinutesLeast: int
+    unsavedChangesMinutesMost: int
 
 
 class PreferencesChanges(TypedDict, total=False):
@@ -42,6 +48,9 @@ class PreferencesChanges(TypedDict, total=False):
     followsDaw: bool
     startsAtLogin: bool
     keepsRunningWhenClosed: bool
+    remindsOfUnsavedChanges: bool
+    savesUnsavedChanges: bool
+    unsavedChangesMinutes: int
 
 
 class OpenedProjectPayload(TypedDict):

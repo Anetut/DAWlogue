@@ -4,4 +4,7 @@ export interface PreferencesChanges {
   followsDaw?: boolean;
   startsAtLogin?: boolean;
   keepsRunningWhenClosed?: boolean;
+  remindsOfUnsavedChanges?: boolean;
+  savesUnsavedChanges?: boolean;
+  unsavedChangesMinutes?: number;
 }

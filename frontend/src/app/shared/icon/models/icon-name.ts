@@ -1,5 +1,6 @@
 /** An icon in public/icons/, by file name without ".svg". */
 export type IconName =
+  | "bell"
   | "check"
   | "chevron-down"
   | "chevron-left"

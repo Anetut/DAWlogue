@@ -8,7 +8,11 @@ from typing import Any
 
 from dawlogue.app_data_folder import app_data_folder
 from dawlogue.constants import APP_SETTINGS_FILE_NAME, MAXIMUM_RECENT_PROJECTS
-from dawlogue.core.models.user_preferences import UserPreferences
+from dawlogue.core.models.user_preferences import (
+    UNSAVED_CHANGES_MINUTES_LEAST,
+    UNSAVED_CHANGES_MINUTES_MOST,
+    UserPreferences,
+)
 from dawlogue.errors import HistoryStoreError
 from dawlogue.storage.files.json_files import read_json_file, write_json_atomically
 
@@ -78,10 +82,20 @@ class AppSettingsFile:
             return UserPreferences()
         defaults = UserPreferences()
         return UserPreferences(
-            **{
-                field.name: _bool_or(stored.get(field.name), getattr(defaults, field.name))
-                for field in fields(UserPreferences)
-            }
+            keeps_every_save=_bool_or(stored.get("keeps_every_save"), defaults.keeps_every_save),
+            follows_daw=_bool_or(stored.get("follows_daw"), defaults.follows_daw),
+            keeps_running_when_closed=_bool_or(
+                stored.get("keeps_running_when_closed"), defaults.keeps_running_when_closed
+            ),
+            reminds_of_unsaved_changes=_bool_or(
+                stored.get("reminds_of_unsaved_changes"), defaults.reminds_of_unsaved_changes
+            ),
+            saves_unsaved_changes=_bool_or(
+                stored.get("saves_unsaved_changes"), defaults.saves_unsaved_changes
+            ),
+            unsaved_changes_minutes=_minutes_or(
+                stored.get("unsaved_changes_minutes"), defaults.unsaved_changes_minutes
+            ),
         )
 
     def remember_preferences(self, preferences: UserPreferences) -> None:
@@ -120,6 +134,14 @@ def _is_same_folder(first: Path, second: Path) -> bool:
 
 def _bool_or(value: object, default: bool) -> bool:
     return value if isinstance(value, bool) else default
+
+
+def _minutes_or(value: object, default: int) -> int:
+    """Only whole minutes the Settings window offers (True would pass as 1 in Python: not that)."""
+    if not isinstance(value, int) or isinstance(value, bool):
+        return default
+    is_offered = UNSAVED_CHANGES_MINUTES_LEAST <= value <= UNSAVED_CHANGES_MINUTES_MOST
+    return value if is_offered else default
 
 
 def _as_strings(folders: list[Path]) -> list[str]:

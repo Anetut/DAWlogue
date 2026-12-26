@@ -20,6 +20,11 @@ export class ProjectStore {
     followsDaw: true,
     startsAtLogin: null,
     keepsRunningWhenClosed: null,
+    remindsOfUnsavedChanges: null,
+    savesUnsavedChanges: null,
+    unsavedChangesMinutes: 15,
+    unsavedChangesMinutesLeast: 1,
+    unsavedChangesMinutesMost: 60,
   });
   // Runs of saves the tree shows one by one, by the id of the oldest save in the run.
   private readonly expandedSaveGroupsState = signal<ReadonlySet<string>>(new Set());

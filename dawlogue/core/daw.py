@@ -11,6 +11,7 @@ from pathlib import Path
 from typing import Protocol
 
 from dawlogue.core.models.backup_set import BackupSet
+from dawlogue.core.models.daw_window import DawWindow
 from dawlogue.core.models.project_summary import ProjectSummary
 
 
@@ -73,4 +74,9 @@ class DawFormat(Hashable, Protocol):
     def sets_opened_in_log(self, log_text: str) -> list[str]:
         """The user's sets the program opened, in order, as noted in (a part of) such a log;
         sets it opens for itself (templates, demo songs) are left out."""
+        ...
+
+    def read_window_title(self, title: str) -> DawWindow | None:
+        """What the program's main window title says about the open set: its name, and whether
+        it has unsaved changes. None for any other window (its dialogs, other programs)."""
         ...

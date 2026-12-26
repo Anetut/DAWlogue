@@ -21,6 +21,10 @@ from dawlogue.api.payloads import (
 )
 from dawlogue.api.serializers import serialize_recent_projects, serialize_working_status
 from dawlogue.constants import APP_NAME
+from dawlogue.core.models.user_preferences import (
+    UNSAVED_CHANGES_MINUTES_LEAST,
+    UNSAVED_CHANGES_MINUTES_MOST,
+)
 from dawlogue.errors import DawlogueError
 from dawlogue.services.daw_sets import existing_set_path, working_set_path
 from dawlogue.services.project.project_repository import ProjectRepository
@@ -82,6 +86,13 @@ class ProjectCalls(FrontendApiBase):
             follows_daw=changes.get("followsDaw", before.follows_daw),
             keeps_running_when_closed=changes.get(
                 "keepsRunningWhenClosed", before.keeps_running_when_closed
+            ),
+            reminds_of_unsaved_changes=changes.get(
+                "remindsOfUnsavedChanges", before.reminds_of_unsaved_changes
+            ),
+            saves_unsaved_changes=changes.get("savesUnsavedChanges", before.saves_unsaved_changes),
+            unsaved_changes_minutes=_offered_minutes(
+                changes.get("unsavedChangesMinutes", before.unsaved_changes_minutes)
             ),
         )
         self._session.set_preferences(after)
@@ -194,6 +205,10 @@ class ProjectCalls(FrontendApiBase):
         """Open a set the app wrote itself, such as a copy, in the project's DAW."""
         self._daw_programs.open_set(existing_set_path(self._session.repository, set_path))
 
+    def _watches_unsaved_sets(self) -> bool:
+        watching = self._unsaved_set_watching
+        return watching is not None and watching.is_available
+
     def _preferences(self) -> PreferencesPayload:
         preferences = self._session.preferences()
         return {
@@ -209,6 +224,15 @@ class ProjectCalls(FrontendApiBase):
                 if self._background_running is not None and self._background_running.is_available
                 else None
             ),
+            "remindsOfUnsavedChanges": (
+                preferences.reminds_of_unsaved_changes if self._watches_unsaved_sets() else None
+            ),
+            "savesUnsavedChanges": (
+                preferences.saves_unsaved_changes if self._watches_unsaved_sets() else None
+            ),
+            "unsavedChangesMinutes": preferences.unsaved_changes_minutes,
+            "unsavedChangesMinutesLeast": UNSAVED_CHANGES_MINUTES_LEAST,
+            "unsavedChangesMinutesMost": UNSAVED_CHANGES_MINUTES_MOST,
         }
 
     def _start_watching(self, repository: ProjectRepository) -> None:
@@ -216,3 +240,13 @@ class ProjectCalls(FrontendApiBase):
         the DAW counts (auto_save.py)."""
         start_history(repository)
         self._save_watcher.watch(repository)
+
+
+def _offered_minutes(minutes: object) -> int:
+    """The window's slider offers only whole minutes in range; anything else (JavaScript could
+    send 7.5) is a bug in the window."""
+    if not isinstance(minutes, int) or isinstance(minutes, bool):
+        raise ValueError(f"Not an offered number of minutes: {minutes!r}")
+    if not UNSAVED_CHANGES_MINUTES_LEAST <= minutes <= UNSAVED_CHANGES_MINUTES_MOST:
+        raise ValueError(f"Not an offered number of minutes: {minutes!r}")
+    return minutes

@@ -2,6 +2,7 @@ import { TestBed } from "@angular/core/testing";
 
 import { ProjectStore } from "../../project/project.store";
 import { TestBackends } from "../../testing/test-backends";
+import { TestPayloads } from "../../testing/test-payloads";
 import { SettingsDialogService } from "./settings-dialog.service";
 
 describe("SettingsDialogService", () => {
@@ -17,14 +18,11 @@ describe("SettingsDialogService", () => {
   });
 
   it("changes one preference at once and shows what Python kept", async () => {
-    backend.updatePreferences.mockResolvedValue({
-      keepsEverySave: false,
-      followsDaw: true,
-      startsAtLogin: null,
-      keepsRunningWhenClosed: null,
-    });
+    backend.updatePreferences.mockResolvedValue(
+      TestPayloads.preferences({ keepsEverySave: false }),
+    );
     dialog.open();
-    await dialog.change("keepsEverySave", false);
+    await dialog.change({ keepsEverySave: false });
     expect(backend.updatePreferences).toHaveBeenCalledWith({ keepsEverySave: false });
     expect(store.keepsEverySave()).toBe(false);
     expect(dialog.state()).toEqual({ changing: null, errorMessage: null });
@@ -33,9 +31,37 @@ describe("SettingsDialogService", () => {
   it("says in the window when a change fails, and keeps what was there", async () => {
     backend.updatePreferences.mockRejectedValue(new Error("Could not change it"));
     dialog.open();
-    await dialog.change("startsAtLogin", true);
+    await dialog.change({ startsAtLogin: true });
     expect(dialog.state()?.errorMessage).toBe("Could not change it");
     expect(store.preferences().startsAtLogin).toBeNull();
+  });
+
+  it("changes a choice the same way", async () => {
+    backend.updatePreferences.mockResolvedValue(
+      TestPayloads.preferences({ unsavedChangesMinutes: 30 }),
+    );
+    dialog.open();
+    await dialog.change({ unsavedChangesMinutes: 30 });
+    expect(backend.updatePreferences).toHaveBeenCalledWith({ unsavedChangesMinutes: 30 });
+    expect(store.preferences().unsavedChangesMinutes).toBe(30);
+  });
+
+  it("sends a change asked for meanwhile right after, only the newest", async () => {
+    let finishFirst: (value: unknown) => void = () => undefined;
+    backend.updatePreferences
+      .mockReturnValueOnce(new Promise((resolve) => (finishFirst = resolve)))
+      .mockResolvedValue(TestPayloads.preferences({ unsavedChangesMinutes: 9 }));
+    dialog.open();
+    const first = dialog.change({ unsavedChangesMinutes: 7 });
+    await dialog.change({ unsavedChangesMinutes: 8 });
+    await dialog.change({ unsavedChangesMinutes: 9 });
+    finishFirst(TestPayloads.preferences({ unsavedChangesMinutes: 7 }));
+    await first;
+    expect(backend.updatePreferences.mock.calls).toEqual([
+      [{ unsavedChangesMinutes: 7 }],
+      [{ unsavedChangesMinutes: 9 }],
+    ]);
+    expect(store.preferences().unsavedChangesMinutes).toBe(9);
   });
 
   it("closes with Done", () => {

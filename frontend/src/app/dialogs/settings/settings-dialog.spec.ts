@@ -1,6 +1,8 @@
+import { ApplicationRef } from "@angular/core";
 import { TestBed } from "@angular/core/testing";
 
 import type { PreferencesPayload } from "../../backend/app/models/preferences-payload";
+import { TestPayloads } from "../../testing/test-payloads";
 import { SettingsDialog } from "./settings-dialog";
 
 async function renderSettings(preferences: PreferencesPayload): Promise<{
@@ -18,28 +20,30 @@ async function renderSettings(preferences: PreferencesPayload): Promise<{
 }
 
 describe("SettingsDialog", () => {
-  const preferences = {
-    keepsEverySave: true,
-    followsDaw: false,
-    startsAtLogin: false,
-    keepsRunningWhenClosed: true,
-  };
+  const preferences = TestPayloads.preferences({ followsDaw: false });
 
   it("shows each preference as a switch in its group", async () => {
     const { page } = await renderSettings(preferences);
     const groups = [...page.querySelectorAll(".group-title")].map((title) => title.textContent);
-    expect(groups).toEqual(["Saves", "In the background"]);
+    expect(groups).toEqual(["Saves", "Unsaved changes in Ableton", "In the background"]);
     const switches = [...page.querySelectorAll<HTMLElement>(".switch")];
     expect(switches.map((button) => button.getAttribute("aria-checked"))).toEqual([
       "true",
       "false",
       "true",
       "false",
+      "true",
+      "false",
     ]);
-    const labels = [...page.querySelectorAll(".row-label")].map((label) => label.textContent);
+    const labels = [...page.querySelectorAll(".row-label")].map((label) =>
+      label.textContent.trim(),
+    );
     expect(labels).toEqual([
       "Keep every save",
       "Follow the project open in Ableton",
+      "Remind me",
+      "Save for me when I pause Experimental",
+      "After",
       "Keep running when the window is closed",
       "Start when you log in",
     ]);
@@ -49,19 +53,89 @@ describe("SettingsDialog", () => {
   it("asks to turn a preference the other way when its switch is clicked", async () => {
     const { page, changed } = await renderSettings(preferences);
     page.querySelectorAll<HTMLElement>(".switch")[1]?.click();
-    expect(changed).toHaveBeenCalledWith({ key: "followsDaw", isOn: true });
+    expect(changed).toHaveBeenCalledWith({ followsDaw: true });
+  });
+
+  it("offers reminders and saving as two switches, saving marked experimental", async () => {
+    const { page, changed } = await renderSettings(preferences);
+    const rows = [...page.querySelectorAll<HTMLElement>(".row")];
+    const saveRow = rows.find((row) => row.textContent.includes("Save for me when I pause"));
+    expect(saveRow?.querySelector(".row-tag")?.textContent.trim()).toBe("Experimental");
+    saveRow?.querySelector<HTMLElement>(".switch")?.click();
+    expect(changed).toHaveBeenCalledWith({ savesUnsavedChanges: true });
+  });
+
+  it("says reminders come only when it can't save, once saving is on too", async () => {
+    const remindOnly = await renderSettings(preferences);
+    expect(remindOnly.page.textContent).toContain("keeps unsaved changes only in memory");
+    const both = await renderSettings({ ...preferences, savesUnsavedChanges: true });
+    expect(both.page.textContent).toContain("Only when DAWlogue can't save for you");
+  });
+
+  it("shows the minutes on the fader and in the field", async () => {
+    const { page } = await renderSettings(preferences);
+    const fader = page.querySelector<HTMLInputElement>(".fader");
+    const field = page.querySelector<HTMLInputElement>(".minutes-field input");
+    expect([fader?.min, fader?.max, fader?.value]).toEqual(["1", "60", "15"]);
+    expect(field?.value).toBe("15");
+  });
+
+  it("follows the fader in the field while it moves, and keeps the minutes once let go", async () => {
+    const { page, changed } = await renderSettings(preferences);
+    const fader = page.querySelector<HTMLInputElement>(".fader");
+    if (!fader) throw new Error("no fader");
+    fader.value = "7";
+    fader.dispatchEvent(new Event("input"));
+    await TestBed.inject(ApplicationRef).whenStable();
+    expect(page.querySelector<HTMLInputElement>(".minutes-field input")?.value).toBe("7");
+    expect(changed).not.toHaveBeenCalled();
+    fader.dispatchEvent(new Event("change"));
+    expect(changed).toHaveBeenCalledWith({ unsavedChangesMinutes: 7 });
+  });
+
+  it.each([
+    ["a number in range", "42", 42, "42"],
+    ["more than an hour", "75", 60, "60"],
+    ["less than a minute", "0", 1, "1"],
+    ["part of a minute", "7.4", 7, "7"],
+  ])("keeps typed minutes: %s", async (_case, typed, kept, shown) => {
+    const { page, changed } = await renderSettings(preferences);
+    const field = page.querySelector<HTMLInputElement>(".minutes-field input");
+    if (!field) throw new Error("no field");
+    field.value = typed;
+    field.dispatchEvent(new Event("change")); // Enter, or leaving the field
+    expect(changed).toHaveBeenCalledWith({ unsavedChangesMinutes: kept });
+    expect(field.value).toBe(shown);
+  });
+
+  it("puts an emptied field back to the kept minutes, asking nothing", async () => {
+    const { page, changed } = await renderSettings(preferences);
+    const field = page.querySelector<HTMLInputElement>(".minutes-field input");
+    if (!field) throw new Error("no field");
+    field.value = "";
+    field.dispatchEvent(new Event("change"));
+    expect(changed).not.toHaveBeenCalled();
+    expect(field.value).toBe("15");
+  });
+
+  it("asks no 'after how long' when neither reminders nor saving are on", async () => {
+    const { page } = await renderSettings({ ...preferences, remindsOfUnsavedChanges: false });
+    expect(page.querySelector(".fader")).toBeNull();
   });
 
   it("leaves out what the system doesn't offer, and the group when nothing is left", async () => {
     const withoutLogin = await renderSettings({ ...preferences, startsAtLogin: null });
-    expect(withoutLogin.page.querySelectorAll(".switch")).toHaveLength(3);
+    expect(withoutLogin.page.querySelectorAll(".switch")).toHaveLength(5);
     const linux = await renderSettings({
       ...preferences,
       startsAtLogin: null,
       keepsRunningWhenClosed: null,
+      remindsOfUnsavedChanges: null,
+      savesUnsavedChanges: null,
     });
     expect(linux.page.querySelectorAll(".switch")).toHaveLength(2);
     expect(linux.page.textContent).not.toContain("In the background");
+    expect(linux.page.textContent).not.toContain("Unsaved changes");
   });
 
   it("says closing still quits when DAWlogue starts at login but doesn't keep running", async () => {

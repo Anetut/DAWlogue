@@ -116,3 +116,18 @@ def test_closing_quits_when_the_user_turned_keeping_running_off() -> None:
     assert background.is_available
     assert background.stays_open_on_close() is True
     assert window.calls == []
+
+
+def test_notifications_for_others_come_from_the_tray_icon_while_it_shows() -> None:
+    tray = FakeTray()
+    background = BackgroundRunning(lambda: False, lambda: None, tray_factory=lambda _: tray)
+    assert not background.notify("Unsaved changes", "Save with Ctrl+S.")  # not started yet
+    background.start_tray()
+    assert background.notify("Unsaved changes", "Save with Ctrl+S.")
+    assert tray.notices == [("Unsaved changes", "Save with Ctrl+S.")]
+
+
+def test_without_a_tray_there_are_no_notifications() -> None:
+    background = BackgroundRunning(lambda: False, lambda: None, tray_factory=lambda _: None)
+    background.start_tray()
+    assert not background.notify("Unsaved changes", "Save with Ctrl+S.")

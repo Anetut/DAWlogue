@@ -17,6 +17,7 @@ from dawlogue.desktop.background_save_checks import (
     project_opened_event_script,
 )
 from dawlogue.desktop.daw_programs import SystemDawPrograms
+from dawlogue.desktop.desktop_windows import create_desktop_windows
 from dawlogue.desktop.downloads_folder import problem_report_folder
 from dawlogue.desktop.frontend_location import resolve_frontend_url
 from dawlogue.desktop.log_folder import FileManagerLogFolder
@@ -25,9 +26,11 @@ from dawlogue.desktop.native_dialogs import PywebviewDialogs
 from dawlogue.desktop.preview_media_server import PreviewMediaServer
 from dawlogue.desktop.single_instance import SingleInstance
 from dawlogue.desktop.system_shell import DesktopShell
+from dawlogue.desktop.unsaved_set_reminders import UnsavedSetReminders
 from dawlogue.desktop.window_icon import use_own_taskbar_entry, window_icon_path
 from dawlogue.services.app_session import AppSession
 from dawlogue.services.preview_service import get_preview_file
+from dawlogue.services.unsaved_set_check import UnsavedSetCheck
 
 INITIAL_WINDOW_WIDTH = 1200
 INITIAL_WINDOW_HEIGHT = 760
@@ -77,6 +80,7 @@ def _run_window(
     previews = PreviewMediaServer(
         lambda snapshot_id: get_preview_file(session.repository, snapshot_id)
     )
+    unsaved_set_reminders = _create_unsaved_set_reminders(session, background)
     api = FrontendApi(
         session,
         dialogs,
@@ -87,6 +91,7 @@ def _run_window(
         problem_report_folder(),
         login_start=SystemLoginStart(),
         background_running=background,
+        unsaved_set_watching=unsaved_set_reminders,
     )
     window = webview.create_window(
         APP_NAME,
@@ -113,9 +118,23 @@ def _run_window(
     )
     previews.start()
     save_checks.start()
+    if unsaved_set_reminders is not None:
+        unsaved_set_reminders.start()
     try:
         webview.start(debug=use_dev_server, icon=str(window_icon_path()))
     finally:
+        if unsaved_set_reminders is not None:
+            unsaved_set_reminders.stop()
         save_checks.stop()
         previews.stop()
         session.shut_down()
+
+
+def _create_unsaved_set_reminders(
+    session: AppSession, background: BackgroundRunning
+) -> UnsavedSetReminders | None:
+    """None where DAWlogue can't see the DAW's window (desktop_windows.py)."""
+    desktop = create_desktop_windows()
+    if desktop is None:
+        return None
+    return UnsavedSetReminders(UnsavedSetCheck(session), desktop, background.notify)

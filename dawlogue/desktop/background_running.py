@@ -77,6 +77,12 @@ class BackgroundRunning:
             self._window.show()
             self._window.restore()  # it may have been minimized, as at a start at login
 
+    def notify(self, title: str, message: str) -> bool:
+        """A notification from the tray icon; False without a tray, or where it has none."""
+        if self._tray is None or not self._is_tray_showing():
+            return False
+        return self._tray.notify(title, message)
+
     def quit(self) -> None:
         self._is_quitting = True
         if self._window is not None:

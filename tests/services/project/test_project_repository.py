@@ -6,6 +6,7 @@ import pytest
 
 from dawlogue.constants import HISTORY_STORE_FOLDER_NAME
 from dawlogue.core.models.backup_set import BackupSet
+from dawlogue.core.models.daw_window import DawWindow
 from dawlogue.core.models.project_summary import ProjectSummary
 from dawlogue.daws import registry
 from dawlogue.errors import HistoryStoreError, NotADawProjectError
@@ -41,6 +42,9 @@ class OtherDaw:
 
     def sets_opened_in_log(self, log_text: str) -> list[str]:
         return []
+
+    def read_window_title(self, title: str) -> DawWindow | None:
+        return None
 
 
 @pytest.fixture

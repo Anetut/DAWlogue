@@ -5,4 +5,10 @@ export interface PreferencesPayload {
   followsDaw: boolean; // the window follows the project open in the DAW
   startsAtLogin: boolean | null; // DAWlogue starts when the user logs in; null: not offered here
   keepsRunningWhenClosed: boolean | null; // closing leaves it in the tray; null: no tray here
+  /** When the DAW's set has had unsaved changes for a while; null: not offered on this system. */
+  remindsOfUnsavedChanges: boolean | null; // a notification, again after each such time
+  savesUnsavedChanges: boolean | null; // save for the user when they pause (experimental)
+  unsavedChangesMinutes: number; // after how long, from unsavedChangesMinutesLeast to ...Most
+  unsavedChangesMinutesLeast: number;
+  unsavedChangesMinutesMost: number;
 }

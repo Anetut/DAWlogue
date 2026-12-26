@@ -4,6 +4,7 @@ export const SETTINGS_TEXTS_EN: SettingsTexts = {
   title: "Settings",
   done: "Done",
   savesGroup: "Saves",
+  unsavedChangesGroup: (dawShortName) => `Unsaved changes in ${dawShortName}`,
   backgroundGroup: "In the background",
   keepEverySave: {
     label: "Keep every save",
@@ -28,6 +29,29 @@ export const SETTINGS_TEXTS_EN: SettingsTexts = {
     description:
       "DAWlogue starts quietly each time you log in to this computer, so every save is kept " +
       "from the moment you sit down.",
+  },
+  remindUnsaved: {
+    label: "Remind me",
+    description: (dawShortName, savesToo) =>
+      savesToo
+        ? "Only when DAWlogue can't save for you: you're in another program, the set was never " +
+          "saved, or it isn't in the project open here. Again each time the time below passes."
+        : `${dawShortName} keeps unsaved changes only in memory, so a crash loses them. A ` +
+          "notification from DAWlogue's icon in the tray, again each time the time below passes.",
+  },
+  saveUnsaved: {
+    label: "Save for me when I pause",
+    description: (dawShortName) =>
+      `DAWlogue presses Ctrl+S for you while you're in ${dawShortName} and pause for a few ` +
+      "seconds, for a set of the project open here. Every save is kept, so you can always go back.",
+  },
+  experimental: "Experimental",
+  unsavedChangesAfter: {
+    label: "After",
+    description: "How long changes stay unsaved before DAWlogue reminds you or saves.",
+    minutes: (count) => `${count} min`,
+    unit: "min",
+    fieldLabel: "Minutes",
   },
   startsButQuitsOnClose:
     "DAWlogue starts when you log in, and quits when you close its window. Turn on " +

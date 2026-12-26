@@ -68,6 +68,18 @@ Select a save to see what changed in it. You can restore it or open it as a copy
 
 Don't want saves kept? Turn off **Keep every save** in [Settings](#settings). Then only the versions you save are kept.
 
+### Changes you haven't saved yet
+
+Live keeps unsaved changes only in memory, and it has no autosave: if it crashes, they're gone. DAWlogue can't copy them either, because they aren't on disk yet. So it watches Live's window title, which gets a `*` while the set has unsaved changes. After 15 minutes it reminds you, with a notification from its icon in the tray, and again every 15 minutes while the changes stay unsaved, so a reminder you missed while away comes back.
+
+Prefer not to think about it? In [Settings](#settings), turn on **Save for me when I pause** (experimental). DAWlogue then presses Ctrl+S for you, but only when all of this holds:
+
+- Live is the window you're working in, not behind another window, and no Live dialog is open. DAWlogue never brings Live to the front.
+- You've paused: no keyboard or mouse for a few seconds, so the keypress never mixes with your typing or a drag.
+- The set has been saved before (not "Untitled") and belongs to the project open in DAWlogue, so the save is kept in its history like any other: an unwanted save is just one more you can go back from.
+
+When it can't save, you get the reminder instead, if **Remind me** is on too. Turn **Remind me** off and DAWlogue stays quiet: it just saves the next time it can, for example when you come back to Live and pause. While you record, Live says it can't save just then and the recording goes on; DAWlogue tries again later. **After** sets how long to wait, from 1 to 60 minutes: drag its fader or type the minutes. Turn both off and DAWlogue doesn't watch Live at all. For now this works on Windows; on a Mac these settings aren't shown yet.
+
 ## 3. Save a version
 
 1. Save your set in Live.
@@ -156,16 +168,20 @@ The version your project is on can't be deleted, and your project folder is neve
 
 Click the faders button at the top right, next to **?**. It's always there, also before you open a project.
 
-![The Settings window: keep every save, follow the project open in Ableton, keep running when the window is closed, start when you log in](images/settings.png)
+![The Settings window: keep every save, follow the project open in Ableton, what to do about unsaved changes in Ableton, keep running when the window is closed, start when you log in](images/settings.png)
 
 | Setting | On | Off |
 |---|---|---|
 | **Keep every save** | Each save in Live is kept | Only the versions you save are kept |
 | **Follow the project open in Ableton** | Open another song in Live and DAWlogue switches to it, or offers to | DAWlogue stays on its project |
+| **Remind me** (unsaved changes) | A notification from the tray once changes stay unsaved for the time below, and again each time it passes. With saving on too: only when DAWlogue can't save for you | No reminders |
+| **Save for me when I pause** (experimental) | DAWlogue presses Ctrl+S for you once that time has passed (see [Changes you haven't saved yet](#changes-you-havent-saved-yet)) | You save yourself |
 | **Keep running when the window is closed** | Closing the window leaves DAWlogue in the tray, still keeping your saves | Closing quits; saves in Live aren't kept until you open DAWlogue again |
 | **Start when you log in** | DAWlogue starts quietly each time you log in to the computer | You start DAWlogue yourself |
 
-A switch changes at once; there is nothing to save. Your settings are yours on this computer and the same for every project. **Start when you log in** uses the system's own list of startup apps, so you can also turn it off there (on Windows: Task Manager › Startup apps). On Linux, which has no tray yet, **Keep running when the window is closed** isn't offered.
+**After** (shown while **Remind me** or **Save for me when I pause** is on): 1 to 60 minutes of unsaved changes. Drag the fader, or type the minutes and press Enter.
+
+A switch or the fader changes at once; there is nothing to save. Your settings are yours on this computer and the same for every project. **Start when you log in** uses the system's own list of startup apps, so you can also turn it off there (on Windows: Task Manager › Startup apps). On Linux, which has no tray yet, **Keep running when the window is closed** isn't offered.
 
 ## Running in the background
 

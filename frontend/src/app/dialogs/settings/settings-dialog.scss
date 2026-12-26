@@ -119,6 +119,143 @@
   }
 }
 
+// A row with a fader: it sits under the description, across the row.
+.row--fader {
+  align-items: flex-start;
+
+  .row-icon {
+    color: var(--color-accent);
+  }
+}
+
+// A small tag beside a label, for a setting still being tried out.
+.row-tag {
+  margin-left: 6px;
+  padding: 0 6px;
+  border: 1px solid color-mix(in srgb, var(--color-accent) 55%, var(--color-border));
+  border-radius: 999px;
+  color: var(--color-accent);
+  font-size: 0.62rem;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  line-height: 1.6;
+  text-transform: uppercase;
+  vertical-align: 2px;
+}
+
+// The fader: a thin track lit up to the knob, like a mixer's send, with the value beside it.
+.fader-line {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-medium);
+  margin-top: var(--spacing-medium);
+}
+
+.fader {
+  --fill: 0%;
+
+  flex: 1;
+  min-width: 0;
+  height: 18px;
+  margin: 0;
+  background: transparent;
+  cursor: pointer;
+  appearance: none;
+
+  &::-webkit-slider-runnable-track {
+    height: 4px;
+    border-radius: 2px;
+    background: linear-gradient(
+      to right,
+      var(--color-accent) var(--fill),
+      var(--color-border) var(--fill)
+    );
+  }
+
+  &::-webkit-slider-thumb {
+    width: 16px;
+    height: 16px;
+    margin-top: -6px;
+    border: 2px solid var(--color-accent);
+    border-radius: 50%;
+    background: var(--color-surface-raised);
+    box-shadow: 0 0 8px color-mix(in srgb, var(--color-accent) 45%, transparent);
+    appearance: none;
+  }
+
+  &::-moz-range-track {
+    height: 4px;
+    border-radius: 2px;
+    background: var(--color-border);
+  }
+
+  &::-moz-range-progress {
+    height: 4px;
+    border-radius: 2px;
+    background: var(--color-accent);
+  }
+
+  &::-moz-range-thumb {
+    width: 12px;
+    height: 12px;
+    border: 2px solid var(--color-accent);
+    border-radius: 50%;
+    background: var(--color-surface-raised);
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--color-accent-secondary);
+    outline-offset: 4px;
+    border-radius: 2px;
+  }
+}
+
+// The minutes to type, beside the fader, lit like its fill.
+.minutes-field {
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  gap: 4px;
+  padding: 2px 8px 2px 2px;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-small);
+  background: var(--color-surface);
+  cursor: text;
+
+  &:focus-within {
+    border-color: var(--color-accent);
+  }
+
+  input {
+    width: 3ch;
+    padding: 2px 0 2px 6px;
+    border: none;
+    background: transparent;
+    color: var(--color-accent);
+    font: inherit;
+    font-size: var(--font-size-small);
+    font-variant-numeric: tabular-nums;
+    font-weight: 700;
+    text-align: right;
+    appearance: textfield; // no spin buttons: the fader is the way to nudge it
+
+    &::-webkit-inner-spin-button,
+    &::-webkit-outer-spin-button {
+      margin: 0;
+      appearance: none;
+    }
+
+    &:focus {
+      outline: none;
+    }
+  }
+}
+
+.minutes-unit {
+  color: var(--color-text-muted);
+  font-size: var(--font-size-small);
+}
+
 .group-note {
   margin: var(--spacing-tiny) 0 0;
   padding: var(--spacing-small) var(--spacing-medium);

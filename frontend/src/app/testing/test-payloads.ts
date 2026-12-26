@@ -1,6 +1,7 @@
 import type { BranchPayload } from "../backend/history/models/branch-payload";
 import type { ChangeGroupKind } from "../backend/history/models/change-group-kind";
 import type { ChangeGroupPayload } from "../backend/history/models/change-group-payload";
+import type { PreferencesPayload } from "../backend/app/models/preferences-payload";
 import type { ProjectPayload } from "../backend/project/models/project-payload";
 import type { RecentProjectPayload } from "../backend/project/models/recent-project-payload";
 import type { SnapshotPayload } from "../backend/history/models/snapshot-payload";
@@ -78,6 +79,22 @@ export class TestPayloads {
 
   static changeGroup(kind: ChangeGroupKind, title: string, lines: string[]): ChangeGroupPayload {
     return { kind, title, lines };
+  }
+
+  /** As on Windows with a tray: everything offered. */
+  static preferences(overrides: Partial<PreferencesPayload> = {}): PreferencesPayload {
+    return {
+      keepsEverySave: true,
+      followsDaw: true,
+      startsAtLogin: false,
+      keepsRunningWhenClosed: true,
+      remindsOfUnsavedChanges: true,
+      savesUnsavedChanges: false,
+      unsavedChangesMinutes: 15,
+      unsavedChangesMinutesLeast: 1,
+      unsavedChangesMinutesMost: 60,
+      ...overrides,
+    };
   }
 
   static recentProject(overrides: Partial<RecentProjectPayload> = {}): RecentProjectPayload {

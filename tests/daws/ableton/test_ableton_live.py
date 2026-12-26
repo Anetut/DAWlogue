@@ -3,6 +3,7 @@ from pathlib import Path
 import pytest
 
 from dawlogue.core.daw import DawFormat
+from dawlogue.core.models.daw_window import DawWindow
 from dawlogue.daws.ableton.ableton_live import AbletonLive
 from tests.builders.als_files import make_als_xml, write_als
 
@@ -63,3 +64,9 @@ def test_reads_the_summary_of_a_set_on_disk(tmp_path: Path) -> None:
 def test_is_a_daw_format() -> None:
     daw: DawFormat = AbletonLive()  # mypy checks AbletonLive against the protocol here
     assert (daw.daw_id, daw.set_file_extension) == ("ableton-live", ".als")
+
+
+def test_live_reads_its_main_window_title() -> None:
+    assert AbletonLive().read_window_title("Song* - Ableton Live 12 Suite") == DawWindow(
+        "Song", True
+    )

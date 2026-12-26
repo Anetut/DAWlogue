@@ -5,11 +5,13 @@ from collections.abc import Mapping
 from pathlib import Path
 
 from dawlogue.core.models.backup_set import BackupSet
+from dawlogue.core.models.daw_window import DawWindow
 from dawlogue.core.models.project_summary import ProjectSummary
 from dawlogue.daws.ableton.als.als_reader import read_als_file
 from dawlogue.daws.ableton.als.summary_extractor import extract_project_summary
 from dawlogue.daws.ableton.live_backups import BACKUP_FOLDER_NAME, find_backup_sets
 from dawlogue.daws.ableton.live_log import live_log_paths, sets_opened_in_log
+from dawlogue.daws.ableton.live_window_title import read_live_window_title
 
 # On Windows (and under Wine on Linux) Live's program is named after its edition: "Ableton Live
 # 12 Suite.exe", "Ableton Live 10 Standard.exe". Other Ableton programs ("Ableton Index.exe") do
@@ -58,6 +60,9 @@ class AbletonLive:
 
     def sets_opened_in_log(self, log_text: str) -> list[str]:
         return sets_opened_in_log(log_text)
+
+    def read_window_title(self, title: str) -> DawWindow | None:
+        return read_live_window_title(title)
 
 
 def _is_live_program_name(name: str) -> bool:
