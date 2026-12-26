@@ -60,6 +60,8 @@ export const HEADER_TEXTS_EN: HeaderTexts = {
     `The set was saved again in ${dawShortName}, but nothing the app tracks changed since ` +
     `${name}. It also stores things like the selection and playhead position. ${diskNote}`,
   modifiedSince: (name) => `Modified on disk since ${name}`,
+  modifiedShort: (name) => `Modified · ${name}`,
+  onShort: (name) => `On ${name}`,
   modifiedDetails: (changedFiles, name, diskNote) =>
     `${changedFiles} changed since ${name}. ${diskNote}`,
   onlyWhatIsSavedCounts: (dawShortName, saveShortcut) =>

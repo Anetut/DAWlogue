@@ -1,7 +1,7 @@
 <div class="title">
   <span class="app-name">
     <img class="app-icon" src="icon.svg" alt="" width="20" height="20" />
-    <span class="roomy-only">{{ appInfo()?.name }}</span>
+    <span class="until-2">{{ appInfo()?.name }}</span>
   </span>
   @if (project(); as project) {
     <app-menu-button
@@ -19,6 +19,10 @@
   }
 </div>
 
+@if (project()) {
+  <span class="divider" aria-hidden="true"></span>
+}
+
 <!-- What the project folder is up to. It gives way first in a narrow window: the long labels
      step down to short ones, then the text ends in "…" (the full text stays in the tooltip). -->
 <div class="status">
@@ -35,7 +39,8 @@
       [class.status-badge--clean]="!badge.isModified"
       [title]="badge.text + ' · ' + badge.details"
     >
-      <span class="truncated">{{ badge.text }}</span>
+      <span class="truncated until-4">{{ badge.text }}</span>
+      <span class="truncated from-4">{{ badge.shortText }}</span>
     </span>
     @if (badge.isModified) {
       <!-- Words while there is room: an icon alone didn't say what it does. -->
@@ -47,8 +52,8 @@
         (click)="viewChanges.emit()"
       >
         <app-icon name="file-diff" />
-        <span class="wide-only">{{ headerTexts.viewChanges }}</span>
-        <span class="narrow-only">{{ headerTexts.viewChangesShort }}</span>
+        <span class="until-1">{{ headerTexts.viewChanges }}</span>
+        <span class="from-1 until-6">{{ headerTexts.viewChangesShort }}</span>
       </button>
     }
   }
@@ -61,10 +66,10 @@
       [title]="inUse.text + ' · ' + inUse.details"
       (click)="viewFilesInUse.emit()"
     >
-      <app-icon class="tight-only" name="file-audio" />
-      <span class="wide-only">{{ inUse.text }}</span>
-      <span class="narrow-only">{{ inUse.shortText }}</span>
-      <span class="tight-only">{{ inUse.count }}</span>
+      <app-icon class="from-6" name="file-audio" />
+      <span class="until-1">{{ inUse.text }}</span>
+      <span class="from-1 until-6">{{ inUse.shortText }}</span>
+      <span class="from-6">{{ inUse.count }}</span>
     </button>
   }
 
@@ -78,14 +83,15 @@
       (click)="viewExternalSamples.emit()"
     >
       <app-icon name="warning" />
-      <span class="wide-only">{{ samples.text }}</span>
-      <span class="narrow-only">{{ samples.shortText }}</span>
-      <span class="tight-only">{{ samples.count }}</span>
+      <span class="until-1">{{ samples.text }}</span>
+      <span class="from-1 until-6">{{ samples.shortText }}</span>
+      <span class="from-6">{{ samples.count }}</span>
     </button>
   }
 </div>
 
 <div class="actions">
+  <span class="divider" aria-hidden="true"></span>
   @if (project(); as project) {
     <button
       type="button"
@@ -94,22 +100,27 @@
       (click)="openInDaw.emit()"
     >
       <app-icon name="external-link" />
-      <span class="roomy-only">Open in {{ project.daw.shortName }}</span>
+      <span class="until-3">Open in {{ project.daw.shortName }}</span>
     </button>
+    <!-- The one primary action keeps words longest: "Save snapshot", then "Save", then only
+         its icon, still filled orange so it stays the one to look for. -->
     <button
       type="button"
       class="button button--primary save-snapshot"
       [title]="'Save snapshot (' + saveShortcut + ')'"
+      [attr.aria-label]="isPreparingSnapshot() ? 'Checking changes…' : 'Save snapshot'"
       [disabled]="isPreparingSnapshot()"
       [attr.aria-busy]="isPreparingSnapshot()"
       (click)="createSnapshot.emit()"
     >
       @if (isPreparingSnapshot()) {
         <span class="button__spinner" aria-hidden="true"></span>
-        Checking changes…
+        <span class="until-5">Checking changes…</span>
+        <span class="from-5 until-7">Checking…</span>
       } @else {
         <app-icon name="save" />
-        Save snapshot
+        <span class="until-5">Save snapshot</span>
+        <span class="from-5 until-7">Save</span>
       }
     </button>
     <app-menu-button
@@ -120,9 +131,9 @@
     >
       <!-- The word while there is room; in a tight header the usual "more" icon, its name kept
            in the tooltip and for screen readers (label above). -->
-      <span class="menu-label not-tight">Project</span>
-      <app-icon class="chevron not-tight" name="chevron-down" />
-      <app-icon class="menu-icon tight-only" name="more" />
+      <span class="menu-label until-7">Project</span>
+      <app-icon class="chevron until-7" name="chevron-down" />
+      <app-icon class="menu-icon from-7" name="more" />
     </app-menu-button>
   } @else {
     <button type="button" class="button button--ghost open-project" (click)="openProject.emit()">
@@ -130,6 +141,7 @@
       Open project…
     </button>
   }
+  <span class="divider" aria-hidden="true"></span>
   <button
     type="button"
     class="settings"

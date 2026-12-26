@@ -20,7 +20,8 @@ describe("HeaderBar", () => {
   it("says when the project matches its version", async () => {
     const header = await renderHeader(TestPayloads.project());
     const badge = header.querySelector(".status-badge");
-    expect(badge?.textContent.trim()).toBe("On v1.0 · nothing changed on disk");
+    expect(badge?.querySelector(".until-4")?.textContent).toBe("On v1.0 · nothing changed on disk");
+    expect(badge?.querySelector(".from-4")?.textContent).toBe("On v1.0");
     expect(badge?.getAttribute("title")).toContain(
       "not saved in Ableton (Ctrl+S) are not detected",
     );
@@ -31,7 +32,8 @@ describe("HeaderBar", () => {
     const badge = (await renderHeader(TestPayloads.project({ status }))).querySelector(
       ".status-badge",
     );
-    expect(badge?.textContent.trim()).toBe("Modified on disk since v1.0");
+    expect(badge?.querySelector(".until-4")?.textContent).toBe("Modified on disk since v1.0");
+    expect(badge?.querySelector(".from-4")?.textContent).toBe("Modified · v1.0");
     // The status itself first: in a narrow window the badge may end in "…".
     expect(badge?.getAttribute("title")).toMatch(
       /^Modified on disk since v1\.0 · 2 files changed since v1\.0\. Only what is saved/,
@@ -49,9 +51,9 @@ describe("HeaderBar", () => {
       ".external-samples",
     );
     // One label per window width: CSS shows the one that fits.
-    expect(chip?.querySelector(".wide-only")?.textContent).toBe("3 samples outside the project");
-    expect(chip?.querySelector(".narrow-only")?.textContent).toBe("3 outside");
-    expect(chip?.querySelector(".tight-only")?.textContent).toBe("3");
+    expect(chip?.querySelector(".until-1")?.textContent).toBe("3 samples outside the project");
+    expect(chip?.querySelector(".from-1")?.textContent).toBe("3 outside");
+    expect(chip?.querySelector("span.from-6")?.textContent).toBe("3");
     expect(chip?.getAttribute("title")).toMatch(/^3 samples outside the project: snapshots/);
     expect(chip?.querySelector("app-icon")?.getAttribute("data-icon")).toBe("warning");
     chip?.click();
@@ -67,7 +69,9 @@ describe("HeaderBar", () => {
     const status = TestPayloads.status({ isModified: true, hasTrackedChanges: false });
     const header = await renderHeader(TestPayloads.project({ status }));
     const badge = header.querySelector(".status-badge");
-    expect(badge?.textContent.trim()).toBe("On v1.0 · saved again, nothing tracked changed");
+    expect(badge?.querySelector(".until-4")?.textContent).toBe(
+      "On v1.0 · saved again, nothing tracked changed",
+    );
     expect(badge?.classList).toContain("status-badge--clean");
     expect(header.querySelector(".view-changes")).toBeNull();
   });
@@ -83,8 +87,8 @@ describe("HeaderBar", () => {
     const button = (fixture.nativeElement as HTMLElement).querySelector<HTMLElement>(
       ".view-changes",
     );
-    expect(button?.querySelector(".wide-only")?.textContent).toBe("View changes");
-    expect(button?.querySelector(".narrow-only")?.textContent).toBe("Changes");
+    expect(button?.querySelector(".until-1")?.textContent).toBe("View changes");
+    expect(button?.querySelector(".from-1")?.textContent).toBe("Changes");
     expect(button?.getAttribute("aria-label")).toBe("View changes");
     button?.click();
     expect(viewed).toHaveBeenCalledOnce();
@@ -96,7 +100,7 @@ describe("HeaderBar", () => {
       status: TestPayloads.status({ headSnapshotId: null }),
     });
     const header = await renderHeader(project);
-    expect(header.querySelector(".status-badge")?.textContent.trim()).toBe("No snapshots yet");
+    expect(header.querySelector(".status-badge .until-4")?.textContent).toBe("No snapshots yet");
   });
 
   it("shows only the app name and the open button without a project", async () => {
@@ -112,12 +116,12 @@ describe("HeaderBar", () => {
         status: TestPayloads.status({ filesInUse: ["Samples/Recorded/take.wav"] }),
       }),
     );
-    expect(header.querySelector(".status-badge")?.textContent.trim()).toBe(
+    expect(header.querySelector(".status-badge .until-4")?.textContent).toBe(
       "On v1.0 · nothing changed on disk",
     );
     const note = header.querySelector(".files-in-use");
-    expect(note?.querySelector(".wide-only")?.textContent).toBe("1 file in use");
-    expect(note?.querySelector(".narrow-only")?.textContent).toBe("1 in use");
+    expect(note?.querySelector(".until-1")?.textContent).toBe("1 file in use");
+    expect(note?.querySelector(".from-1")?.textContent).toBe("1 in use");
     expect(note?.getAttribute("title")).toBe(
       "1 file in use · Ableton has Samples/Recorded/take.wav open. Click to see them.",
     );
@@ -166,7 +170,14 @@ describe("HeaderBar", () => {
     const created = vi.fn();
     fixture.componentInstance.createSnapshot.subscribe(created);
     await fixture.whenStable();
-    (fixture.nativeElement as HTMLElement).querySelector<HTMLElement>(".save-snapshot")?.click();
+    const button = (fixture.nativeElement as HTMLElement).querySelector<HTMLElement>(
+      ".save-snapshot",
+    );
+    // The words step down with the header's width (CSS); the name stays for screen readers.
+    expect(button?.querySelector(".until-5")?.textContent).toBe("Save snapshot");
+    expect(button?.querySelector(".from-5")?.textContent).toBe("Save");
+    expect(button?.getAttribute("aria-label")).toBe("Save snapshot");
+    button?.click();
     expect(created).toHaveBeenCalledOnce();
   });
 
@@ -180,7 +191,8 @@ describe("HeaderBar", () => {
     );
     expect(button?.disabled).toBe(true);
     expect(button?.querySelector(".button__spinner")).not.toBeNull();
-    expect(button?.textContent.trim()).toBe("Checking changes…");
+    expect(button?.querySelector(".until-5")?.textContent).toBe("Checking changes…");
+    expect(button?.querySelector(".from-5")?.textContent).toBe("Checking…");
   });
 
   it("asks to open a project when none is open", async () => {
@@ -347,8 +359,8 @@ describe("HeaderBar", () => {
     await fixture.whenStable();
     const menu = (fixture.nativeElement as HTMLElement).querySelector(".project-menu");
     expect(menu?.querySelector(".trigger")?.getAttribute("aria-label")).toBe("Project actions");
-    expect(menu?.querySelector(".menu-label.not-tight")?.textContent).toBe("Project");
-    expect(menu?.querySelector("app-icon.menu-icon.tight-only")?.getAttribute("data-icon")).toBe(
+    expect(menu?.querySelector(".menu-label.until-7")?.textContent).toBe("Project");
+    expect(menu?.querySelector("app-icon.menu-icon.from-7")?.getAttribute("data-icon")).toBe(
       "more",
     );
   });

@@ -30,6 +30,8 @@ export interface HeaderTexts {
   savedAgain(name: string): string;
   savedAgainDetails(dawShortName: string, name: string, diskNote: string): string;
   modifiedSince(name: string): string;
+  modifiedShort(name: string): string; // the status in a small window
+  onShort(name: string): string;
   modifiedDetails(changedFiles: string, name: string, diskNote: string): string;
   onlyWhatIsSavedCounts(dawShortName: string, saveShortcut: string): string;
   filesInUse(count: number): string;

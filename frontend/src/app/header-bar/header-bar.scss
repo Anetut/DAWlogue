@@ -1,11 +1,11 @@
 // Three zones: the title, the status (gives way first in a narrow window) and the buttons (never
-// squeezed). The header is a size container, so the labels step down by its own width.
+// squeezed). The labels step down when something would be cut off: HeaderFitUtils measures the
+// header and puts its step on it (step-1 ... step-7).
 :host {
   position: relative;
   display: flex;
   align-items: center;
   gap: var(--spacing-medium);
-  container: header / inline-size;
   padding: var(--spacing-small) var(--spacing-medium);
   background: var(--color-surface);
   border-bottom: 1px solid var(--color-border);
@@ -27,6 +27,23 @@
     opacity: 0.7;
     pointer-events: none;
   }
+}
+
+// A button showing only its icon: one size for all of them, so a narrow header looks designed.
+@mixin icon-button-size {
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  padding: 0;
+}
+
+// A thin line between the header's groups (project, status, actions, app), as a DAW's control
+// bar separates its sections; spacing does the rest.
+.divider {
+  flex-shrink: 0;
+  width: 1px;
+  height: 20px;
+  background: var(--color-border);
 }
 
 .title {
@@ -107,38 +124,50 @@
   gap: var(--spacing-small);
 }
 
-// Labels that step down as the header narrows, so the status itself shortens last: long notes
-// to short ones, then words to icons, then the notes to an icon and their number.
-.narrow-only,
-.tight-only {
-  display: none;
-}
+// Labels that step down when something would be cut off (HeaderFitUtils puts step-1 ... step-7
+// on the header, adding up), one small thing per step so nothing jumps: 1 short notes, 2 no app
+// name, 3 Open in Ableton as an icon, 4 the short status, 5 "Save", 6 the status notes as icons,
+// 7 the actions as icons.
+// `until-N`: shown before step N; `from-N`: shown from step N on.
+$header-steps: 7;
 
-@container header (max-width: 1250px) {
-  .wide-only {
-    display: none;
-  }
-
-  .narrow-only {
-    display: inline;
-  }
-}
-
-@container header (max-width: 1000px) {
-  .roomy-only {
+@for $step from 1 through $header-steps {
+  .from-#{$step} {
     display: none;
   }
 }
 
-@container header (max-width: 880px) {
-  .narrow-only,
-  .not-tight {
-    display: none;
-  }
+@for $step from 1 through $header-steps {
+  :host(.step-#{$step}) {
+    .from-#{$step} {
+      display: inline-flex;
 
-  .tight-only {
-    display: inline-block;
+      &.truncated {
+        display: block; // "…" needs a block, not a flex box
+      }
+    }
+
+    .until-#{$step} {
+      display: none;
+    }
   }
+}
+
+// Open in Ableton has only its icon from step 3: square, like the other icon buttons.
+:host(.step-3) .open-in-daw {
+  @include icon-button-size;
+}
+
+// Step 6: the status notes as icons ("View changes" a square like the other icon buttons).
+:host(.step-6) .view-changes {
+  @include icon-button-size;
+
+  margin-left: 0;
+}
+
+// Step 7: nothing has words any more: every button the same square, the primary still filled.
+:host(.step-7) .save-snapshot {
+  @include icon-button-size;
 }
 
 // Settings, beside Help and looking like it: always there, with or without a project.

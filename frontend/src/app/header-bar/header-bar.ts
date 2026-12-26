@@ -1,4 +1,15 @@
-import { ChangeDetectionStrategy, Component, computed, input, output } from "@angular/core";
+import {
+  ChangeDetectionStrategy,
+  Component,
+  DestroyRef,
+  ElementRef,
+  afterNextRender,
+  afterRenderEffect,
+  computed,
+  inject,
+  input,
+  output,
+} from "@angular/core";
 
 import type { AppInfo } from "../backend/app/models/app-info";
 import type { ProjectPayload } from "../backend/project/models/project-payload";
@@ -10,6 +21,7 @@ import type { MenuItem } from "../shared/menu-button/models/menu-item";
 import { KeyboardUtils } from "../shared/utils/keyboard.utils";
 import { SnapshotNameUtils } from "../shared/utils/snapshot-name.utils";
 import type { WorkingStatusBadge } from "./models/working-status-badge";
+import { HeaderFitUtils } from "./utils/header-fit.utils";
 import { ProjectSwitcherUtils } from "./utils/project-switcher.utils";
 import { Texts } from "../shared/texts/texts";
 import { FormatUtils } from "../shared/utils/format.utils";
@@ -58,6 +70,28 @@ export class HeaderBar {
   readonly viewFilesInUse = output();
   readonly viewExternalSamples = output();
   readonly showProjectFolder = output();
+
+  private readonly host = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
+  private readonly destroyRef = inject(DestroyRef);
+
+  constructor() {
+    // Step labels down to icons exactly when something would be cut off: on every resize, and
+    // whenever what the header shows changes (a longer status, a note appearing).
+    afterRenderEffect(() => {
+      this.statusBadge();
+      this.filesInUse();
+      this.externalSamples();
+      this.activityText();
+      this.isPreparingSnapshot();
+      HeaderFitUtils.fit(this.host);
+    });
+    afterNextRender(() => {
+      if (typeof ResizeObserver === "undefined") return; // tests (jsdom) have no layout
+      const observer = new ResizeObserver(() => HeaderFitUtils.fit(this.host));
+      observer.observe(this.host);
+      this.destroyRef.onDestroy(() => observer.disconnect());
+    });
+  }
   readonly cleanUpHistory = output();
   readonly reviewUnusedAudio = output();
   readonly tidyUpSaves = output();
@@ -195,7 +229,10 @@ export class HeaderBar {
     const head = ProjectUtils.findSnapshot(project, headSnapshotId);
     const note = HeaderBar.diskOnlyNote(project.daw.shortName);
     const header = Texts.current.header;
-    if (!head) return { text: header.noSnapshotsYet, isModified: true, details: note };
+    if (!head) {
+      const text = header.noSnapshotsYet;
+      return { text, shortText: text, isModified: true, details: note };
+    }
     const isSave = head.kind === "save";
     const daw = project.daw.shortName;
     const name = isSave
@@ -207,14 +244,21 @@ export class HeaderBar {
       return isSave
         ? {
             text: header.onSave(name, FormatUtils.formatRelativeTime(head.createdAt)),
+            shortText: header.onShort(name),
             isModified,
             details: header.keptWhenSaved(SnapshotNameUtils.nameOf(head), daw, note),
           }
-        : { text: header.nothingChangedSince(name), isModified, details: note };
+        : {
+            text: header.nothingChangedSince(name),
+            shortText: header.onShort(name),
+            isModified,
+            details: note,
+          };
     }
     if (!hasTrackedChanges) {
       return {
         text: header.savedAgain(name),
+        shortText: header.onShort(name),
         isModified: false,
         details: header.savedAgainDetails(daw, name, note),
       };
@@ -222,6 +266,7 @@ export class HeaderBar {
     const changedFiles = Texts.current.common.files(changedFileCount);
     return {
       text: header.modifiedSince(name),
+      shortText: header.modifiedShort(name),
       isModified,
       details: header.modifiedDetails(changedFiles, name, note),
     };
