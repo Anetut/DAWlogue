@@ -36,11 +36,15 @@ Which changes DAWlogue can put into words is listed in [What the change summary 
 
 ## 1. Open a project
 
+The first time you start DAWlogue, it shows how it works in three steps:
+
+![The first start: a song's history drawn as a timeline, and three steps: open your project folder, save in Live as usual, name a moment and go back any time](images/first-start.png)
+
 1. Click **Open project…** and pick the folder that holds your `.als` set.
 2. The first time, DAWlogue copies the whole project into its history once (it shows how much while it does). That copy is the **Starting point**, so you can always get back to the song as it was.
 3. Next time you start DAWlogue, it opens the same project again.
 
-![The start screen, with the button to open a project folder and the recent projects](images/welcome.png)
+![The start screen once you have projects: the same picture and steps, with your recent projects and the button to open a folder beside them](images/welcome.png)
 
 To switch projects, click the project name at the top left. It lists the open project first, then the last 10 you opened, and **Open project folder…** for a new one. The **×** next to a project only takes it off the list: the folder and its history stay as they are.
 

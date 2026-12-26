@@ -39,6 +39,31 @@ describe("WelcomeScreen", () => {
     expect(opened).toHaveBeenCalledWith("C:/Music/Song Project");
   });
 
+  it("explains DAWlogue in three steps under a picture", async () => {
+    const { page } = await renderWelcome();
+    expect(page.querySelector("h1")?.textContent).toBe("Every version of your song, kept");
+    expect(page.querySelector("svg.picture")?.getAttribute("aria-hidden")).toBe("true");
+    const steps = [...page.querySelectorAll(".step")];
+    expect(steps.map((step) => step.querySelector(".step__title")?.textContent)).toEqual([
+      "Open your project folder",
+      "Save in Live as usual",
+      "Name a moment, go back any time",
+    ]);
+    expect(steps[1]?.querySelector(".step__description")?.textContent).toMatch(
+      /press (Ctrl\+S|⌘S)/,
+    );
+  });
+
+  it("puts the recent projects beside the explanation, which stays", async () => {
+    const { page } = await renderWelcome([TestPayloads.recentProject()]);
+    expect(page.querySelector(".welcome")?.classList).toContain("welcome--with-recents");
+    expect(page.querySelectorAll(".about .step")).toHaveLength(3);
+    expect(page.querySelector(".about .picture")).not.toBeNull();
+    expect(page.querySelector(".start .recent-title")?.textContent).toBe("Recent projects");
+    expect(page.querySelectorAll(".open-folder")).toHaveLength(1); // in the panel, once
+    expect(page.querySelector(".start .open-folder")).not.toBeNull();
+  });
+
   it("removes a project from the list, even one that cannot be found", async () => {
     const { welcome, page } = await renderWelcome([
       TestPayloads.recentProject({ name: "Old", folder: "D:/Old", isAvailable: false }),

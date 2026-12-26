@@ -2,9 +2,15 @@ import { ChangeDetectionStrategy, Component, computed, input, output } from "@an
 
 import type { RecentProjectPayload } from "../backend/project/models/recent-project-payload";
 import { Icon } from "../shared/icon/icon";
+import type { IconName } from "../shared/icon/models/icon-name";
+import { Texts } from "../shared/texts/texts";
 import { KeyboardUtils } from "../shared/utils/keyboard.utils";
+import type { WelcomeStep } from "./models/welcome-step";
 
-/** Shown when no project is open: open a folder, or one of the recent projects. */
+/**
+ * Shown when no project is open: what DAWlogue is for, in three steps under a picture of a song's
+ * history, and how to open a project. With recent projects, they sit beside it, to get back in.
+ */
 @Component({
   selector: "app-welcome-screen",
   imports: [Icon],
@@ -13,11 +19,23 @@ import { KeyboardUtils } from "../shared/utils/keyboard.utils";
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class WelcomeScreen {
-  protected readonly saveShortcut = KeyboardUtils.saveShortcut();
   readonly recentProjects = input<RecentProjectPayload[]>([]);
   readonly openProject = output();
   readonly openRecentProject = output<string>(); // the project folder
   readonly removeRecentProject = output<string>(); // the project folder
 
+  protected readonly texts = Texts.current.welcome;
   protected readonly hasRecentProjects = computed(() => this.recentProjects().length > 0);
+
+  // The steps' icons, in the order of Texts.current.welcome.steps.
+  private static readonly STEP_ICONS: readonly IconName[] = ["folder-open", "save", "git-branch"];
+
+  protected readonly steps: readonly WelcomeStep[] = Texts.current.welcome.steps.map(
+    (step, index) => ({
+      number: index + 1,
+      icon: WelcomeScreen.STEP_ICONS[index] ?? "help",
+      title: step.title,
+      description: step.description(KeyboardUtils.saveShortcut()),
+    }),
+  );
 }

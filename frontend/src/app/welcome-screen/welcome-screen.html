@@ -1,47 +1,96 @@
-<section class="welcome">
-  <img class="app-icon" src="icon.svg" alt="" width="88" height="88" />
-  <h1>Version control for your Ableton projects</h1>
-  <p>
-    Pick an Ableton project folder (the one containing your .als set). Save snapshots as you work,
-    browse every version as a tree, and roll back any time. Everything stays on this computer.
-  </p>
-  <p>
-    The app works with what Ableton has saved to disk: save your set ({{ saveShortcut }}) before
-    taking a snapshot or restoring. Changes you have not saved in Ableton are not detected.
-  </p>
-  <button type="button" class="button button--primary open-folder" (click)="openProject.emit()">
-    <app-icon name="folder-open" />
-    Open project folder…
-  </button>
+<section class="welcome" [class.welcome--with-recents]="hasRecentProjects()">
+  <!-- What DAWlogue is for: always there, also for someone who has used it for a while. -->
+  <div class="about">
+    <h1>{{ texts.title }}</h1>
+    <p class="intro">{{ texts.intro }}</p>
 
-  @if (hasRecentProjects()) {
-    <h2 class="recent-title">Recent projects</h2>
-    <ul class="recent-list">
-      @for (project of recentProjects(); track project.folder) {
-        <li class="recent-row">
-          <button
-            type="button"
-            class="recent-project"
-            [disabled]="!project.isAvailable"
-            [title]="project.folder"
-            (click)="openRecentProject.emit(project.folder)"
-          >
-            <span class="recent-name">{{ project.name }}</span>
-            <span class="recent-folder">
-              {{ project.isAvailable ? project.folder : "Not found: " + project.folder }}
-            </span>
-          </button>
-          <button
-            type="button"
-            class="remove"
-            [attr.aria-label]="'Remove ' + project.name + ' from this list'"
-            [title]="'Remove ' + project.name + ' from this list'"
-            (click)="removeRecentProject.emit(project.folder)"
-          >
-            <app-icon name="close" />
-          </button>
+    <!-- A song's history, drawn like a DAW timeline: saves kept along the way, two named
+         versions, and an idea tried on a branch. Decoration only: the steps say it in words. -->
+    <svg class="picture" viewBox="0 0 520 132" aria-hidden="true" focusable="false">
+      <g class="picture__bars">
+        @for (x of [40, 120, 200, 280, 360, 440]; track x) {
+          <line [attr.x1]="x" y1="8" [attr.x2]="x" y2="124" />
+        }
+      </g>
+      <path class="picture__main" d="M40 52 H480" />
+      <path class="picture__branch" d="M250 52 C 290 52, 290 98, 330 98 H430" />
+      <rect
+        class="picture__start"
+        x="33"
+        y="45"
+        width="14"
+        height="14"
+        rx="2"
+        transform="rotate(45 40 52)"
+      />
+      <circle class="picture__save" cx="100" cy="52" r="4" />
+      <circle class="picture__save" cx="140" cy="52" r="4" />
+      <circle class="picture__save" cx="180" cy="52" r="4" />
+      <circle class="picture__version" cx="250" cy="52" r="8" />
+      <circle class="picture__save" cx="310" cy="52" r="4" />
+      <circle class="picture__version picture__version--here" cx="400" cy="52" r="8" />
+      <circle class="picture__ring" cx="400" cy="52" r="14" />
+      <circle class="picture__save picture__save--branch" cx="370" cy="98" r="4" />
+      <circle class="picture__version picture__version--branch" cx="430" cy="98" r="8" />
+      <text class="picture__label" x="250" y="28">v1.0</text>
+      <text class="picture__label picture__label--here" x="400" y="24">v1.1</text>
+      <text class="picture__label picture__label--branch" x="430" y="124">v1.0.1</text>
+    </svg>
+
+    <ol class="steps">
+      @for (step of steps; track step.number) {
+        <li class="step">
+          <span class="step__number" aria-hidden="true">{{ step.number }}</span>
+          <app-icon class="step__icon" [name]="step.icon" />
+          <h2 class="step__title">{{ step.title }}</h2>
+          <p class="step__description">{{ step.description }}</p>
         </li>
       }
-    </ul>
+    </ol>
+
+    @if (!hasRecentProjects()) {
+      <button type="button" class="button button--primary open-folder" (click)="openProject.emit()">
+        <app-icon name="folder-open" />
+        {{ texts.openFolder }}
+      </button>
+    }
+  </div>
+
+  <!-- Someone who has used DAWlogue gets straight back to work, beside the explanation. -->
+  @if (hasRecentProjects()) {
+    <aside class="start" [attr.aria-label]="texts.recentTitle">
+      <h2 class="recent-title">{{ texts.recentTitle }}</h2>
+      <ul class="recent-list">
+        @for (project of recentProjects(); track project.folder) {
+          <li class="recent-row">
+            <button
+              type="button"
+              class="recent-project"
+              [disabled]="!project.isAvailable"
+              [title]="project.folder"
+              (click)="openRecentProject.emit(project.folder)"
+            >
+              <span class="recent-name">{{ project.name }}</span>
+              <span class="recent-folder">
+                {{ project.isAvailable ? project.folder : "Not found: " + project.folder }}
+              </span>
+            </button>
+            <button
+              type="button"
+              class="remove"
+              [attr.aria-label]="'Remove ' + project.name + ' from this list'"
+              [title]="'Remove ' + project.name + ' from this list'"
+              (click)="removeRecentProject.emit(project.folder)"
+            >
+              <app-icon name="close" />
+            </button>
+          </li>
+        }
+      </ul>
+      <button type="button" class="button button--primary open-folder" (click)="openProject.emit()">
+        <app-icon name="folder-open" />
+        {{ texts.openFolder }}
+      </button>
+    </aside>
   }
 </section>

@@ -19,34 +19,256 @@
 }
 
 .welcome {
-  display: flex;
-  flex-direction: column;
-  max-width: 520px;
+  display: grid;
+  gap: var(--spacing-large) calc(var(--spacing-large) * 2);
+  width: 100%;
+  max-width: 780px;
   max-height: 100%;
   text-align: center;
 
-  // Only the list of recent projects gives way when the window is short.
-  > :not(.recent-list) {
-    flex-shrink: 0;
+  h1 {
+    margin-top: 0;
+    font-size: 1.7rem;
   }
 
   .open-folder {
-    align-self: center;
+    justify-self: center;
   }
 
-  .app-icon {
-    display: block;
+  .intro {
+    max-width: 560px;
     margin: 0 auto var(--spacing-large);
-  }
-
-  h1 {
-    font-size: 1.5rem;
-  }
-
-  p {
     color: var(--color-text-muted);
     line-height: 1.5;
-    margin-bottom: var(--spacing-large);
+    text-wrap: balance;
+  }
+
+  // With recent projects: the explanation on the left, the way back in on the right.
+  &--with-recents {
+    grid-template-columns: minmax(0, 1.5fr) minmax(280px, 1fr);
+    align-items: start;
+    max-width: 1080px;
+    text-align: left;
+
+    .intro {
+      margin-left: 0;
+    }
+
+    .picture {
+      margin-left: 0;
+    }
+
+    .picture {
+      margin-bottom: var(--spacing-medium);
+    }
+
+    // Three compact rows instead of three cards: the number, then the title over its text.
+    .steps {
+      grid-template-columns: minmax(0, 1fr);
+      gap: var(--spacing-small);
+      margin-bottom: 0;
+    }
+
+    .step {
+      display: grid;
+      grid-template-columns: auto minmax(0, 1fr);
+      column-gap: var(--spacing-medium);
+      row-gap: 2px;
+      padding: var(--spacing-small) var(--spacing-medium);
+    }
+
+    .step__number {
+      position: static;
+      grid-row: span 2;
+      align-self: center;
+      width: 28px;
+      height: 28px;
+    }
+
+    .step__icon {
+      display: none;
+    }
+  }
+}
+
+.about {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+// The recent projects, and opening another, in a panel like the history's cards.
+.start {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-small);
+  max-height: 100%;
+  min-height: 0;
+  padding: var(--spacing-medium);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-medium);
+  background: var(--color-surface);
+
+  .recent-title {
+    margin-top: 0;
+  }
+
+  // As tall as its projects; a long list scrolls inside the panel.
+  .recent-list {
+    flex: 0 1 auto;
+    min-height: 0;
+  }
+
+  .open-folder {
+    align-self: stretch;
+    justify-content: center;
+    margin-top: var(--spacing-small);
+  }
+}
+
+// A narrow window: one column, the recent projects first (what someone coming back wants).
+@media (max-width: 900px) {
+  .welcome--with-recents {
+    grid-template-columns: minmax(0, 1fr);
+
+    .start {
+      order: -1;
+    }
+  }
+}
+
+// A song's history as a DAW timeline: bar lines, the main line in the logo's orange, a branch in
+// its blue.
+.picture {
+  width: 100%;
+  max-width: 520px;
+  margin: 0 auto var(--spacing-large);
+
+  &__bars line {
+    stroke: var(--color-border);
+    stroke-dasharray: 2 4;
+  }
+
+  &__main,
+  &__branch {
+    fill: none;
+    stroke-width: 3;
+    stroke-linecap: round;
+  }
+
+  &__main {
+    stroke: var(--color-accent);
+  }
+
+  &__branch {
+    stroke: var(--color-accent-secondary);
+  }
+
+  &__start {
+    fill: var(--color-background);
+    stroke: var(--color-accent);
+    stroke-width: 2.5;
+  }
+
+  &__save {
+    fill: var(--color-accent);
+
+    &--branch {
+      fill: var(--color-accent-secondary);
+    }
+  }
+
+  &__version {
+    fill: var(--color-accent);
+    stroke: var(--color-background);
+    stroke-width: 3;
+
+    &--branch {
+      fill: var(--color-accent-secondary);
+    }
+  }
+
+  &__ring {
+    fill: none;
+    stroke: var(--color-accent);
+    stroke-dasharray: 3 3;
+    stroke-width: 1.5;
+  }
+
+  &__label {
+    fill: var(--color-text-muted);
+    font-size: 13px;
+    font-weight: 600;
+    text-anchor: middle;
+
+    &--here {
+      fill: var(--color-accent);
+    }
+
+    &--branch {
+      fill: var(--color-accent-secondary);
+    }
+  }
+}
+
+// Three cards, numbered like a step sequencer's steps.
+.steps {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--spacing-medium);
+  margin: 0 0 var(--spacing-large);
+  padding: 0;
+  list-style: none;
+  text-align: left;
+}
+
+.step {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-small);
+  padding: var(--spacing-medium);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-medium);
+  background: var(--color-surface-raised);
+
+  &__number {
+    position: absolute;
+    top: var(--spacing-medium);
+    right: var(--spacing-medium);
+    display: grid;
+    place-items: center;
+    width: 22px;
+    height: 22px;
+    border-radius: 50%;
+    background: color-mix(in srgb, var(--color-accent) 18%, transparent);
+    color: var(--color-accent);
+    font-size: var(--font-size-small);
+    font-weight: 700;
+  }
+
+  &__icon {
+    color: var(--color-accent);
+    font-size: 1.3rem;
+  }
+
+  &__title {
+    margin: 0;
+    font-size: 1rem;
+  }
+
+  &__description {
+    margin: 0;
+    color: var(--color-text-muted);
+    font-size: var(--font-size-small);
+    line-height: 1.5;
+  }
+}
+
+// A narrow window: the steps one under the other.
+@media (max-width: 760px) {
+  .steps {
+    grid-template-columns: minmax(0, 1fr);
   }
 }
 
@@ -126,21 +348,4 @@
   white-space: nowrap;
   color: var(--color-text-muted);
   font-size: var(--font-size-small);
-}
-
-// A short window: a smaller logo and less space, so the recent projects still show.
-@media (max-height: 640px) {
-  :host {
-    padding: var(--spacing-medium);
-  }
-
-  .welcome .app-icon {
-    width: 56px;
-    height: 56px;
-    margin-bottom: var(--spacing-medium);
-  }
-
-  .welcome p {
-    margin-bottom: var(--spacing-medium);
-  }
 }

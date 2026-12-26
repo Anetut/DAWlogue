@@ -10,6 +10,7 @@ import type { ProjectTexts } from "./project-texts";
 import type { RestoreDialogTexts } from "./restore-dialog-texts";
 import type { SettingsTexts } from "./settings-texts";
 import type { SnapshotDialogTexts } from "./snapshot-dialog-texts";
+import type { WelcomeTexts } from "./welcome-texts";
 
 /** Every text the window builds in code, by area. A translation fills each one. */
 export interface AppTexts {
@@ -25,4 +26,5 @@ export interface AppTexts {
   problemReport: ProblemReportTexts;
   settings: SettingsTexts;
   activity: ActivityTexts;
+  welcome: WelcomeTexts;
 }
