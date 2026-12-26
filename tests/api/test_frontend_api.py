@@ -1,6 +1,7 @@
 import json
 import logging
 import shutil
+import threading
 from pathlib import Path
 from typing import Any
 from urllib.parse import unquote
@@ -24,6 +25,8 @@ from dawlogue.errors import (
 )
 from dawlogue.services.app_session import AppSession
 from dawlogue.services.daw_follow import DawFollower
+from dawlogue.services.project.project_repository import ProjectRepository
+from dawlogue.services.set_read_ahead import SetReadAhead
 from dawlogue.storage.app_settings_file import AppSettingsFile
 from tests.builders.als_files import make_als_xml, make_sample_clip_xml, make_track_xml, write_als
 from tests.builders.held_files import HeldFiles
@@ -1282,3 +1285,45 @@ def test_a_save_right_after_opening_counts_although_no_check_ran_yet(
 ) -> None:
     song_project.save_set(tempo=96, track_names=["Drums"])  # seconds after opening
     assert [open_api.keep_new_save(), open_api.keep_new_save()] == [False, True]
+
+
+class SlowSetReadAhead(SetReadAhead):
+    """Reads ahead until the test lets it finish, like a big set taking seconds."""
+
+    def __init__(self) -> None:
+        super().__init__()
+        self.started = threading.Event()
+        self.may_finish = threading.Event()
+
+    def read_ahead(self, repository: ProjectRepository) -> None:
+        self.started.set()
+        self.may_finish.wait(timeout=10)
+        super().read_ahead(repository)
+
+
+def test_other_calls_do_not_wait_while_a_call_reads_the_set_ahead(
+    dialogs: FakeDialogs,
+    daw_programs: FakeDawPrograms,
+    session: AppSession,
+    song_project: SongProject,
+) -> None:
+    read_ahead = SlowSetReadAhead()
+    api = FrontendApi(
+        session, dialogs, daw_programs, FakePreviewServer(), set_read_ahead=read_ahead
+    )
+    api.open_project(str(song_project.folder))
+    status_check = threading.Thread(target=api.get_working_status)
+    status_check.start()
+    assert read_ahead.started.wait(timeout=10)
+    try:
+        finished = threading.Event()
+
+        def other_call() -> None:
+            api.get_layout()
+            finished.set()
+
+        threading.Thread(target=other_call).start()
+        assert finished.wait(timeout=5)  # done while the status check is still reading
+    finally:
+        read_ahead.may_finish.set()
+        status_check.join(timeout=10)

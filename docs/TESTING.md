@@ -184,6 +184,7 @@ Expect: (1) a notification from the tray after 5 minutes, naming the set and say
 - A project with several `.als` files, or from Live 10.
 - Rename or move the project folder, then open it again.
 - A very large project: the first open copies everything and can be slow; later versions are fast.
+- A big set (Live's demo "Patience"): right after saving in Live, click around the tree and open a version's details; nothing waits for the set to be read.
 
 ## Testing on Linux in a VM
 

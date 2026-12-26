@@ -2,7 +2,9 @@
 
 pywebview calls the API from worker threads, so every call runs under one lock: two operations
 never touch the history at once. An unexpected exception becomes a DawlogueError, whose message
-rejects the JavaScript promise; the traceback goes to the log.
+rejects the JavaScript promise; the traceback goes to the log. Calls that need the set as it is
+on disk read it first, before the lock (services/set_read_ahead.py): a big set takes seconds to
+read, and the window's other calls shouldn't wait for that.
 """
 
 import functools
@@ -21,6 +23,17 @@ _logger = logging.getLogger("dawlogue.api.frontend_api")
 _QUIET_METHODS = frozenset(
     {"get_working_status", "is_daw_running", "keep_new_save", "find_project_opened_in_daw"}
 )
+# Need the musical facts of the set on disk: read ahead, outside the lock.
+_READS_SET_FIRST = frozenset(
+    {
+        "get_working_status",
+        "keep_new_save",
+        "get_unsaved_changes",
+        "prepare_snapshot",
+        "create_snapshot",
+        "update_current_version",
+    }
+)
 _MAXIMUM_LOGGED_ARGUMENT_LENGTH = 200
 
 
@@ -32,6 +45,8 @@ def exclusive_frontend_call[Api: FrontendApiBase, **Parameters, Result](
     @functools.wraps(method)
     def wrapper(self: Api, /, *args: Parameters.args, **kwargs: Parameters.kwargs) -> Result:
         call = _describe_call(method.__name__, args, kwargs)
+        if method.__name__ in _READS_SET_FIRST:
+            self._read_sets_ahead()
         with self._lock:
             started = time.perf_counter()
             try:

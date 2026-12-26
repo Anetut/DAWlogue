@@ -1,5 +1,6 @@
 """What every part of the frontend API shares: the session, the desktop's tools and the lock."""
 
+import logging
 import threading
 from pathlib import Path
 
@@ -18,7 +19,10 @@ from dawlogue.api.serializers import serialize_project
 from dawlogue.services.app_session import AppSession
 from dawlogue.services.auto_save import SaveWatcher
 from dawlogue.services.daw_follow import DawFollower
+from dawlogue.services.set_read_ahead import SetReadAhead
 from dawlogue.services.working_status import get_working_status
+
+_logger = logging.getLogger(__name__)
 
 
 class FrontendApiBase:
@@ -38,6 +42,7 @@ class FrontendApiBase:
         login_start: LoginStart | None = None,
         background_running: BackgroundRunning | None = None,
         unsaved_set_watching: UnsavedSetWatching | None = None,
+        set_read_ahead: SetReadAhead | None = None,
     ) -> None:
         self._session = session
         self._dialogs = dialogs
@@ -52,6 +57,17 @@ class FrontendApiBase:
         self._login_start = login_start  # None: starting at login is not offered
         self._background_running = background_running  # None: closing quits, not offered
         self._unsaved_set_watching = unsaved_set_watching  # None: not offered
+        self._set_read_ahead = set_read_ahead or SetReadAhead()
+
+    def _read_sets_ahead(self) -> None:
+        """Before the lock (frontend_call.py): read the set a call is about to need, so the
+        window's other calls don't wait meanwhile. Only reads; on any trouble the call itself
+        reads the set, as before."""
+        try:
+            if self._session.has_open_project:
+                self._set_read_ahead.read_ahead(self._session.repository)
+        except Exception:  # never in the way of the call itself
+            _logger.warning("Reading the set ahead failed", exc_info=True)
 
     def _project_payload(self) -> ProjectPayload:
         repository = self._session.repository
