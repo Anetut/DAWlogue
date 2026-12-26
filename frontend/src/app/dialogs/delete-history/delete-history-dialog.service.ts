@@ -10,7 +10,7 @@ import type { DeleteHistoryDialogState } from "./models/delete-history-dialog-st
 import { Texts } from "../../shared/texts/texts";
 
 /**
- * The "Delete project history" flow: show what goes, let the user type the project name, then
+ * The "Delete project history" flow: show what goes, let the user type a short word, then
  * move the history to the Recycle Bin and go back to the start screen.
  */
 @Injectable({ providedIn: "root" })
@@ -29,14 +29,20 @@ export class DeleteHistoryDialogService {
       const plan = await this.queue.run(Texts.current.activity.workingOutSpace, () =>
         this.cleanupBackend.getHistoryRemovalPlan(),
       );
-      this.dialog.open({ plan, typedName: "", isDeleting: false, errorMessage: null });
+      this.dialog.open({
+        plan,
+        confirmWord: Texts.current.cleanupDialog.historyConfirmWord,
+        typedWord: "",
+        isDeleting: false,
+        errorMessage: null,
+      });
     } catch (error) {
       this.toasts.show(ErrorUtils.messageOf(error), "error");
     }
   }
 
-  typeName(typedName: string): void {
-    this.dialog.update({ typedName });
+  typeWord(typedWord: string): void {
+    this.dialog.update({ typedWord });
   }
 
   async confirm(): Promise<void> {
@@ -64,8 +70,9 @@ export class DeleteHistoryDialogService {
     if (!this.state()?.isDeleting) this.dialog.close();
   }
 
-  /** The project name typed exactly, apart from spaces around it. */
+  /** The word typed, in any case and with spaces around it: one short word asks for attention
+   * without being a chore (a long project name was). */
   static isConfirmed(state: DeleteHistoryDialogState): boolean {
-    return state.typedName.trim() === state.plan.projectName;
+    return state.typedWord.trim().toLowerCase() === state.confirmWord.toLowerCase();
   }
 }

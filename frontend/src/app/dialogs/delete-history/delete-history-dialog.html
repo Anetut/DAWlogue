@@ -20,14 +20,14 @@
   </p>
   <label class="field">
     <span class="field__label"
-      >Type <strong>{{ plan().projectName }}</strong> to confirm</span
+      >Type <strong class="confirm-word">{{ state().confirmWord }}</strong> to confirm</span
     >
     <input
-      class="input confirm-name"
+      class="input confirm-input"
       type="text"
       autocomplete="off"
       spellcheck="false"
-      [value]="state().typedName"
+      [value]="state().typedWord"
       (input)="onInput($event)"
     />
   </label>

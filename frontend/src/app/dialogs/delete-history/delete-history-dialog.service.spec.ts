@@ -30,19 +30,24 @@ describe("DeleteHistoryDialogService", () => {
     });
   });
 
-  it("deletes nothing until the project name is typed", async () => {
+  it("asks for the word delete", async () => {
     await dialog.open();
-    dialog.typeName("Song");
+    expect(dialog.state()?.confirmWord).toBe("delete");
+  });
+
+  it("deletes nothing until the word is typed", async () => {
+    await dialog.open();
+    dialog.typeWord("Song Project");
     await dialog.confirm();
     expect(backend.deleteProjectHistory).not.toHaveBeenCalled();
-    expect(dialog.state()?.typedName).toBe("Song");
+    expect(dialog.state()?.typedWord).toBe("Song Project");
   });
 
   it("deletes the history, closes the project and says the folder stayed", async () => {
     const otherProject = TestPayloads.recentProject({ name: "Beat", folder: "C:/Beat" });
     backend.deleteProjectHistory.mockResolvedValue([otherProject]);
     await dialog.open();
-    dialog.typeName(" Song Project ");
+    dialog.typeWord(" Delete ");
     await dialog.confirm();
     expect(dialog.state()).toBeNull();
     expect(store.project()).toBeNull();
@@ -56,7 +61,7 @@ describe("DeleteHistoryDialogService", () => {
   it("keeps the dialog and the project open when deleting fails", async () => {
     backend.deleteProjectHistory.mockRejectedValue(new Error("Nothing was deleted: in use."));
     await dialog.open();
-    dialog.typeName("Song Project");
+    dialog.typeWord("delete");
     await dialog.confirm();
     expect(dialog.state()?.errorMessage).toBe("Nothing was deleted: in use.");
     expect(dialog.state()?.isDeleting).toBe(false);

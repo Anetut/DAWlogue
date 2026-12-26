@@ -12,6 +12,8 @@ export interface CleanupDialogTexts {
   laterOnes(versionLabels: string[], saveCount: number): string;
   deleted(name: string, laterCount: number, freedSize: string | null): string;
   historyInRecycleBin(projectName: string): string;
+  /** Typed to confirm deleting a project's history. */
+  historyConfirmWord: string;
   // Delete mode: tick versions and saves in the tree, then delete them in one go.
   ticked(versionCount: number, saveCount: number): string; // "3 versions and 14 saves"
   nothingTicked: string;

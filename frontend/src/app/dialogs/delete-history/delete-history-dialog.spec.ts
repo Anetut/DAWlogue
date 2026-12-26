@@ -7,7 +7,8 @@ async function renderDialog(state: Partial<DeleteHistoryDialogState> = {}) {
   const fixture = TestBed.createComponent(DeleteHistoryDialog);
   fixture.componentRef.setInput("state", {
     plan: { projectName: "Song Project", versionCount: 3, storedBytes: 15 * 1024 * 1024 },
-    typedName: "",
+    confirmWord: "delete",
+    typedWord: "",
     isDeleting: false,
     errorMessage: null,
     ...state,
@@ -26,24 +27,29 @@ describe("DeleteHistoryDialog", () => {
     expect(text).toContain("The project folder itself is not changed");
   });
 
-  it("keeps the delete button off until the project name is typed", async () => {
-    const { page } = await renderDialog({ typedName: "Song" });
+  it("asks for a short word, not the long project name", async () => {
+    const { page } = await renderDialog();
+    expect(page.querySelector(".confirm-word")?.textContent).toBe("delete");
+  });
+
+  it("keeps the delete button off until the word is typed", async () => {
+    const { page } = await renderDialog({ typedWord: "delet" });
     expect(page.querySelector<HTMLButtonElement>("button[type=submit]")?.disabled).toBe(true);
   });
 
-  it("allows deleting once the name matches", async () => {
-    const { page } = await renderDialog({ typedName: "Song Project" });
+  it("allows deleting once the word matches, in any case", async () => {
+    const { page } = await renderDialog({ typedWord: " Delete " });
     expect(page.querySelector<HTMLButtonElement>("button[type=submit]")?.disabled).toBe(false);
   });
 
   it("reports what is typed", async () => {
     const { dialog, page } = await renderDialog();
     const typed = vi.fn();
-    dialog.typedName.subscribe(typed);
-    const input = page.querySelector<HTMLInputElement>(".confirm-name");
+    dialog.typedWord.subscribe(typed);
+    const input = page.querySelector<HTMLInputElement>(".confirm-input");
     if (!input) throw new Error("confirmation field missing");
-    input.value = "Song";
+    input.value = "del";
     input.dispatchEvent(new Event("input"));
-    expect(typed).toHaveBeenCalledWith("Song");
+    expect(typed).toHaveBeenCalledWith("del");
   });
 });

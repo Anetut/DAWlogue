@@ -6,7 +6,7 @@ import { DeleteHistoryDialogService } from "./delete-history-dialog.service";
 import type { DeleteHistoryDialogState } from "./models/delete-history-dialog-state";
 import { Texts } from "../../shared/texts/texts";
 
-/** "Delete project history": what goes, what stays, and the project name typed to confirm. */
+/** "Delete project history": what goes, what stays, and a short word typed to confirm. */
 @Component({
   selector: "app-delete-history-dialog",
   imports: [ModalDialog],
@@ -16,7 +16,7 @@ import { Texts } from "../../shared/texts/texts";
 })
 export class DeleteHistoryDialog {
   readonly state = input.required<DeleteHistoryDialogState>();
-  readonly typedName = output<string>();
+  readonly typedWord = output<string>();
   readonly confirmed = output();
   readonly cancelled = output();
 
@@ -30,6 +30,6 @@ export class DeleteHistoryDialog {
   );
 
   protected onInput(event: Event): void {
-    this.typedName.emit((event.target as HTMLInputElement).value);
+    this.typedWord.emit((event.target as HTMLInputElement).value);
   }
 }

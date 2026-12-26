@@ -64,7 +64,7 @@
 @if (deleteHistoryDialog.state(); as deleteHistoryState) {
   <app-delete-history-dialog
     [state]="deleteHistoryState"
-    (typedName)="deleteHistoryDialog.typeName($event)"
+    (typedWord)="deleteHistoryDialog.typeWord($event)"
     (confirmed)="deleteHistoryDialog.confirm()"
     (cancelled)="deleteHistoryDialog.cancel()"
   />

@@ -132,8 +132,9 @@ Expect: changes show at once and survive a restart; the empty name brings back t
 4. **Project › Delete saves…**: untick one, delete the rest.
 5. **Project › Tidy up saves…**: read the numbers, then **Review them first**.
 6. **Project › Clean up history…** and **Project › Unused audio…**.
+7. On a test copy: **Project › Delete project history…**. Type a wrong word, then *Delete* with a capital.
 
-Expect: each dialog shows the space it frees; kept versions reattach and their change lines are worked out again; the current version can't be deleted; tidy up never offers versions, saves with a note or preview, or the save you are on; the project folder is never touched.
+Expect: each dialog shows the space it frees; kept versions reattach and their change lines are worked out again; the current version can't be deleted; tidy up never offers versions, saves with a note or preview, or the save you are on; the project folder is never touched. Deleting the history asks for the word *delete*, in any case; the history goes to the Recycle Bin and the project closes.
 
 ### 11. Settings (R16)
 

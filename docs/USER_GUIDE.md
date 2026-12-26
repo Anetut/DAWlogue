@@ -162,7 +162,7 @@ If your set uses samples from somewhere else (a sample library, Downloads, anoth
 
 Always kept: your versions, saves with a note or an audio preview, the save you are on, and the last save of each branch. **Review them first** shows the saves it would delete in Select mode, so you can untick any. Nothing is ever thinned by itself.
 
-The version your project is on can't be deleted, and your project folder is never touched. When you no longer want versions of a song at all, **Project › Delete project history…** moves its whole history to the Recycle Bin (the Trash on a Mac); you confirm by typing the project name.
+The version your project is on can't be deleted, and your project folder is never touched. When you no longer want versions of a song at all, **Project › Delete project history…** moves its whole history to the Recycle Bin (the Trash on a Mac); you confirm by typing *delete*.
 
 ## Settings
 

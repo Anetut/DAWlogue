@@ -32,6 +32,7 @@ export const CLEANUP_DIALOG_TEXTS_EN: CleanupDialogTexts = {
       ? TextUtils.plural(laterCount, { one: " and # later one", other: " and # later ones" })
       : "") +
     (freedSize ? `, freed ${freedSize}` : ""),
+  historyConfirmWord: "delete",
   historyInRecycleBin: (projectName) =>
     `The history of ${projectName} is in the Recycle Bin. The project folder itself was not ` +
     "changed.",
