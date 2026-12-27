@@ -45,7 +45,8 @@ class FakeDialogs:
         self.next_images: list[Path] = []
         self.suggested_file_names: list[str] = []
 
-    def choose_folder(self) -> Path | None:
+    def choose_folder(self, start_in: Path | None = None) -> Path | None:
+        self.folder_started_in = start_in
         return self.next_folder
 
     def choose_audio_file(self) -> Path | None:
@@ -1404,7 +1405,12 @@ def test_a_mix_exported_from_the_saved_set_is_attached_to_the_head(
     write_file(song_project.folder / "Song.wav", b"RIFF mix")
     assert open_api.keep_new_export(live) is None  # still being written, maybe
     notice = open_api.keep_new_export(live)
-    assert notice == {"kind": "attached", "snapshotId": head_id, "relativePath": "Song.wav"}
+    assert notice == {
+        "kind": "attached",
+        "snapshotId": head_id,
+        "exportPath": str(song_project.folder / "Song.wav"),
+        "exportFolderTip": "Exports",  # exported elsewhere in the project: once
+    }
     head = next(s for s in open_api.get_project()["snapshots"] if s["id"] == head_id)
     assert head["previewFileName"] == "Song.wav"
 
@@ -1417,7 +1423,8 @@ def test_an_export_the_user_was_asked_about_is_attached_when_they_say(
     notice = open_api.keep_new_export(None)
     assert notice is not None
     assert notice["kind"] == "askUnknown"
-    project = open_api.attach_export(notice["snapshotId"], notice["relativePath"])
+    assert notice["exportFolderTip"] is None  # in the export folder: nothing to say
+    project = open_api.attach_export(notice["snapshotId"], notice["exportPath"])
     head = next(s for s in project["snapshots"] if s["id"] == notice["snapshotId"])
     assert head["previewFileName"] == "Song.wav"
 
@@ -1429,7 +1436,7 @@ def test_only_a_file_in_the_project_folder_can_be_attached_as_an_export(
     assert head_id is not None
     write_file(tmp_path / "elsewhere.wav", b"RIFF")
     with pytest.raises(DawlogueError):
-        open_api.attach_export(head_id, "../elsewhere.wav")
+        open_api.attach_export(head_id, str(tmp_path / "elsewhere.wav"))
 
 
 def test_without_an_open_project_there_are_no_exports(api: FrontendApi) -> None:
@@ -1458,7 +1465,7 @@ def test_exports_made_while_attaching_was_off_are_not_brought_up_later(
     open_api.keep_new_export(None)
     notice = open_api.keep_new_export(None)
     assert notice is not None
-    assert notice["relativePath"] == "Song 2.wav"
+    assert notice["exportPath"] == str(song_project.folder / "Song 2.wav")
 
 
 def test_discarding_changes_puts_the_folder_back_and_no_save_is_kept_for_it(
@@ -1468,13 +1475,134 @@ def test_discarding_changes_puts_the_folder_back_and_no_save_is_kept_for_it(
     reporting_api.create_snapshot("v1.0", "")
     assert reporting_api.keep_new_save() is False
     song_project.save_set(tempo=96, track_names=["Drums"])
-    write_file(song_project.folder / "Exports" / "Song.wav", b"RIFF mix")
+    write_file(song_project.folder / "Exports" / "Song.wav", b"RIFF mix")  # left out: stays
+    write_file(song_project.folder / "Loops" / "pad.wav", b"RIFF pad")
     plan = reporting_api.get_discard_plan()
-    assert plan == {"putBack": ["Song.als"], "broughtBack": [], "newFiles": ["Exports/Song.wav"]}
-    discarded = reporting_api.discard_changes(["Exports/Song.wav"])
+    assert plan == {"putBack": ["Song.als"], "broughtBack": [], "newFiles": ["Loops/pad.wav"]}
+    discarded = reporting_api.discard_changes(["Loops/pad.wav"])
     assert (discarded["putBackCount"], discarded["removedCount"]) == (1, 1)
     assert discarded["notMoved"] == []
     assert discarded["project"]["status"]["isModified"] is False
-    assert len(shell.trashed) == 2  # the changed set and the export, both in the Recycle Bin
+    assert len(shell.trashed) == 2  # the changed set and the loop, both in the Recycle Bin
+    assert (song_project.folder / "Exports" / "Song.wav").is_file()
     assert reporting_api.keep_new_save() is False  # the set put back is no new save
     assert reporting_api.keep_new_save() is False
+
+
+def test_the_export_folder_is_left_out_of_the_history(
+    open_api: FrontendApi, song_project: SongProject
+) -> None:
+    write_file(song_project.folder / "Exports" / "Song.wav", b"RIFF mix")
+    assert open_api.get_working_status()["isModified"] is False
+    write_file(song_project.folder / "Loops" / "pad.wav", b"RIFF pad")
+    assert open_api.get_working_status()["isModified"] is True  # any other folder counts
+
+
+def test_a_project_can_have_its_own_export_folder_any_depth_inside_it(
+    open_api: FrontendApi, dialogs: FakeDialogs, song_project: SongProject
+) -> None:
+    final = song_project.folder / "Mixes" / "Final"
+    final.mkdir(parents=True)
+    dialogs.next_folder = final
+    folder = open_api.choose_export_folder(False)
+    assert dialogs.folder_started_in == song_project.folder  # the picker opens in the project
+    assert folder == {
+        "folder": str(Path("Mixes/Final")),
+        "isInProject": True,
+        "isProjectsOwn": True,
+        "defaultFolder": "Exports",
+        "defaultIsInProject": True,
+    }
+    write_file(final / "Song.wav", b"RIFF mix")
+    write_file(song_project.folder / "Mixes" / "notes.txt", b"not in the export folder")
+    assert open_api.get_working_status()["changedFileCount"] == 1  # only notes.txt
+    assert open_api.use_default_export_folder()["isProjectsOwn"] is False
+
+
+def test_the_choice_is_kept_with_the_project_and_the_default_stays(
+    open_api: FrontendApi, dialogs: FakeDialogs, song_project: SongProject
+) -> None:
+    dialogs.next_folder = song_project.folder / "Bounces"
+    dialogs.next_folder.mkdir()
+    open_api.choose_export_folder(False)
+    assert open_api.get_preferences()["defaultExportFolder"] == "Exports"
+    reopened = song_project.open_repository()
+    assert reopened.state.export_folder == "Bounces"
+
+
+def test_a_folder_chosen_for_other_projects_too_becomes_the_default(
+    open_api: FrontendApi, dialogs: FakeDialogs, tmp_path: Path, song_project: SongProject
+) -> None:
+    bounces = tmp_path / "Bounces"
+    bounces.mkdir()
+    dialogs.next_folder = bounces
+    folder = open_api.choose_export_folder(True)
+    assert folder is not None
+    assert (folder["folder"], folder["isInProject"], folder["isProjectsOwn"]) == (
+        str(bounces.resolve()),
+        False,
+        False,  # follows the default, which is now this folder
+    )
+    assert open_api.get_preferences()["defaultExportFolder"] == str(bounces.resolve())
+    write_file(song_project.folder / "Exports" / "x.wav", b"RIFF")
+    assert open_api.get_working_status()["isModified"] is True  # part of the song again
+
+
+@pytest.mark.parametrize(
+    "chosen",
+    [
+        pytest.param(".", id="the project folder"),
+        pytest.param("..", id="a folder the project is in"),
+        pytest.param("Samples", id="the DAW's own audio"),
+        pytest.param("backup", id="the DAW's backups, any case"),
+    ],
+)
+def test_a_folder_that_can_not_hold_the_mixes_is_refused(
+    open_api: FrontendApi, dialogs: FakeDialogs, song_project: SongProject, chosen: str
+) -> None:
+    dialogs.next_folder = song_project.folder / chosen
+    with pytest.raises(DawlogueError, match="can't be the export folder"):
+        open_api.choose_export_folder(False)
+    assert open_api.get_export_folder()["folder"] == "Exports"
+
+
+def test_a_cancelled_folder_choice_changes_nothing(
+    open_api: FrontendApi, dialogs: FakeDialogs
+) -> None:
+    dialogs.next_folder = None
+    assert open_api.choose_export_folder(False) is None
+    assert open_api.get_export_folder()["isProjectsOwn"] is False
+
+
+def test_a_version_kept_before_never_puts_an_old_mix_over_one_in_the_export_folder(
+    open_api: FrontendApi, dialogs: FakeDialogs, song_project: SongProject
+) -> None:
+    mixes = song_project.folder / "Mixes"
+    mixes.mkdir()
+    dialogs.next_folder = mixes
+    open_api.choose_export_folder(False)
+    write_file(song_project.folder / "Exports" / "Song.wav", b"RIFF old mix")
+    old = open_api.create_snapshot("v1.0", "")["snapshotId"]  # Exports was still part of it
+    open_api.use_default_export_folder()
+    assert open_api.get_working_status()["isModified"] is False
+    write_file(song_project.folder / "Exports" / "Song.wav", b"RIFF new mix")
+    open_api.restore_snapshot(old)
+    assert (song_project.folder / "Exports" / "Song.wav").read_bytes() == b"RIFF new mix"
+
+
+def test_a_mix_in_a_shared_export_folder_is_noticed_and_can_be_attached(
+    open_api: FrontendApi, dialogs: FakeDialogs, tmp_path: Path
+) -> None:
+    bounces = tmp_path / "Bounces"
+    bounces.mkdir()
+    dialogs.next_folder = bounces
+    open_api.choose_export_folder(False)
+    write_file(bounces / "Song.wav", b"RIFF mix")
+    open_api.keep_new_export(None)
+    notice = open_api.keep_new_export(None)
+    assert notice is not None
+    assert Path(notice["exportPath"]) == (bounces / "Song.wav").resolve()
+    assert notice["exportFolderTip"] is None
+    project = open_api.attach_export(notice["snapshotId"], notice["exportPath"])
+    head = next(s for s in project["snapshots"] if s["id"] == notice["snapshotId"])
+    assert head["previewFileName"] == "Song.wav"

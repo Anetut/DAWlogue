@@ -7,5 +7,8 @@ import type { ExportNoticeKind } from "./export-notice-kind";
 export interface ExportNoticePayload {
   kind: ExportNoticeKind;
   snapshotId: string; // the version it was attached to, or would be
-  relativePath: string; // the exported file, inside the project folder
+  exportPath: string; // the exported file: in the project folder or the export folder
+  /** Exported elsewhere in the project folder, the first time: the export folder's name (or the
+   * shared folder's path), to say where mixes stay out of the history. Else null. */
+  exportFolderTip: string | null;
 }

@@ -150,7 +150,7 @@ def _is_unchanged_tip(repository: ProjectRepository, head: Snapshot) -> bool:
     """Nothing was saved from it, and the project folder still holds exactly its files."""
     if repository.history_graph().children_of(head.snapshot_id):
         return False
-    return repository.working_manifest().compare_to(head.manifest).is_empty
+    return repository.working_manifest().compare_to(repository.tracked(head.manifest)).is_empty
 
 
 def _name_save(

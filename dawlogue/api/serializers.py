@@ -1,6 +1,6 @@
 """Convert core models and service results into the frontend payloads."""
 
-from pathlib import Path
+from pathlib import Path, PurePath
 
 from dawlogue.api.payloads import (
     ChangeGroupPayload,
@@ -26,6 +26,7 @@ from dawlogue.api.payloads import (
     WorkingStatusPayload,
 )
 from dawlogue.api.ports import PreviewServer
+from dawlogue.core.export_folder_rules import is_inside_project
 from dawlogue.core.history_graph import HistoryGraph
 from dawlogue.core.models.change_summary import ChangeSummary
 from dawlogue.core.models.graph_node import GraphNode
@@ -295,3 +296,9 @@ def _serialize_snapshot(
         "totalSizeBytes": snapshot.manifest.total_size_bytes,
         "importedFrom": snapshot.imported_from,
     }
+
+
+def shown_export_folder(kept: str) -> str:
+    r"""An export folder as the window shows it: "Exports", "Mixes\Final" (this system's
+    separators) or a full path outside the project."""
+    return str(PurePath(kept)) if is_inside_project(kept) else kept

@@ -12,6 +12,8 @@ import { DeleteHistoryDialogService } from "./delete-history/delete-history-dial
 import { DeleteSelectionDialog } from "./delete-selection/delete-selection-dialog";
 import { DeleteVersionDialog } from "./delete-version/delete-version-dialog";
 import { DeleteVersionDialogService } from "./delete-version/delete-version-dialog.service";
+import { ExportFolderDialog } from "./export-folder/export-folder-dialog";
+import { ExportFolderDialogService } from "./export-folder/export-folder-dialog.service";
 import { ExternalSamplesDialog } from "./external-samples/external-samples-dialog";
 import { ExternalSamplesDialogService } from "./external-samples/external-samples-dialog.service";
 import { DocumentDialog } from "./document/document-dialog";
@@ -55,6 +57,7 @@ import { Texts } from "../shared/texts/texts";
     DeleteVersionDialog,
     DiscardChangesDialog,
     DocumentDialog,
+    ExportFolderDialog,
     FilesInUseDialog,
     FindProjectsDialog,
     NameSaveDialog,
@@ -76,6 +79,7 @@ export class Dialogs {
   protected readonly documentDialog = inject(DocumentDialogService);
   protected readonly unsavedChangesDialog = inject(UnsavedChangesDialogService);
   protected readonly discardChangesDialog = inject(DiscardChangesDialogService);
+  protected readonly exportFolderDialog = inject(ExportFolderDialogService);
   protected readonly restoreDialog = inject(RestoreDialogService);
   protected readonly copyDialog = inject(CopyDialogService);
   protected readonly externalSamplesDialog = inject(ExternalSamplesDialogService);

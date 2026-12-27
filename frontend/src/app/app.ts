@@ -6,6 +6,7 @@ import { DeleteModeService } from "./delete-mode/delete-mode.service";
 import { TaskQueue } from "./shared/task-queue/task-queue";
 import { DawFollowBar } from "./daw-follow/daw-follow-bar/daw-follow-bar";
 import { DawFollowService } from "./daw-follow/daw-follow.service";
+import { ExportFolderDialogService } from "./dialogs/export-folder/export-folder-dialog.service";
 import { ExportNoticeService } from "./exports/export-notice.service";
 import type { OpenedProjectPayload } from "./backend/project/models/opened-project-payload";
 import { TidyUpDialogService } from "./dialogs/tidy-up/tidy-up-dialog.service";
@@ -96,6 +97,7 @@ export class App {
   protected readonly queue = inject(TaskQueue);
   protected readonly dawFollow = inject(DawFollowService);
   protected readonly exportNotices = inject(ExportNoticeService);
+  protected readonly exportFolderDialog = inject(ExportFolderDialogService);
   protected readonly tidyUpDialog = inject(TidyUpDialogService);
   protected readonly nameSaveDialog = inject(NameSaveDialogService);
   protected readonly settingsDialog = inject(SettingsDialogService);

@@ -24,6 +24,20 @@ def test_state_survives_save_and_load(tmp_path: Path) -> None:
     assert state_file.load() == state
 
 
+def test_a_project_s_own_export_folder_is_kept_and_one_that_does_not_fit_is_dropped(
+    tmp_path: Path,
+) -> None:
+    state_file = RepositoryStateFile(tmp_path / "state.json")
+    state_file.save(RepositoryState().with_export_folder("Mixes/Final"))
+    assert state_file.load().export_folder == "Mixes/Final"
+    write_file(
+        tmp_path / "state.json",
+        '{"schema_version": 1, "head_snapshot_id": null, "branch_names": {}, '
+        '"mix_export_folder": "../outside"}',
+    )
+    assert state_file.load().export_folder is None
+
+
 def test_damaged_state_file_raises(tmp_path: Path) -> None:
     write_file(tmp_path / "state.json", '{"schema_version": 1}')
     with pytest.raises(HistoryStoreError):

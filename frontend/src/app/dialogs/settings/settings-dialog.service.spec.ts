@@ -3,10 +3,15 @@ import { TestBed } from "@angular/core/testing";
 import { ProjectStore } from "../../project/project.store";
 import { TestBackends } from "../../testing/test-backends";
 import { TestPayloads } from "../../testing/test-payloads";
+import { ExportFolderDialogService } from "../export-folder/export-folder-dialog.service";
 import { SettingsDialogService } from "./settings-dialog.service";
 
 describe("SettingsDialogService", () => {
-  const backend = { updatePreferences: vi.fn() };
+  const backend = {
+    updatePreferences: vi.fn(),
+    getExportFolder: vi.fn(),
+    getPreferences: vi.fn(),
+  };
   let store: ProjectStore;
   let dialog: SettingsDialogService;
 
@@ -25,7 +30,26 @@ describe("SettingsDialogService", () => {
     await dialog.change({ keepsEverySave: false });
     expect(backend.updatePreferences).toHaveBeenCalledWith({ keepsEverySave: false });
     expect(store.keepsEverySave()).toBe(false);
-    expect(dialog.state()).toEqual({ changing: null, errorMessage: null });
+    expect(dialog.state()).toEqual({ changing: null, errorMessage: null, exportFolder: null });
+  });
+
+  it("shows the open project's export folder, and swaps Settings for its panel", async () => {
+    const folder = {
+      folder: "Exports",
+      isInProject: true,
+      isProjectsOwn: false,
+      defaultFolder: "Exports",
+      defaultIsInProject: true,
+    };
+    backend.getExportFolder.mockResolvedValue(folder);
+    store.setProject(TestPayloads.project());
+    dialog.open();
+    await vi.waitFor(() => {
+      expect(dialog.state()?.exportFolder).toEqual(folder);
+    });
+    await dialog.openExportFolder();
+    expect(dialog.state()).toBeNull();
+    expect(TestBed.inject(ExportFolderDialogService).state()?.folder).toEqual(folder);
   });
 
   it("says in the window when a change fails, and keeps what was there", async () => {

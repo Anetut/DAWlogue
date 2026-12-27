@@ -3,6 +3,7 @@
 from pathlib import Path
 
 from dawlogue.constants import HISTORY_SCHEMA_VERSION
+from dawlogue.core.export_folder_rules import is_well_formed
 from dawlogue.core.models.repository_state import RepositoryState
 from dawlogue.errors import HistoryStoreError
 from dawlogue.storage.files.json_files import read_json_file, write_json_atomically
@@ -11,10 +12,12 @@ from dawlogue.texts import texts
 
 
 class RepositoryStateFile:
-    """`state.json`: where the working project is (head), branch names and the DAW.
+    """`state.json`: where the working project is (head), branch names, the DAW and where its
+    mixes are exported.
 
-    "daw_id" and "continues_at" came later than the other keys, so they are optional when reading:
-    older histories load.
+    "daw_id", "continues_at" and "mix_export_folder" came later than the other keys, so they are
+    optional when reading: older histories load. An export folder that doesn't fit is left out.
+    (Early histories had an "export_folder" key that meant something else: never read.)
     """
 
     def __init__(self, path: Path) -> None:
@@ -33,6 +36,7 @@ class RepositoryStateFile:
                 daw_id=data.get("daw_id"),
                 branch_names=data["branch_names"],
                 continues_at=data.get("continues_at", {}),
+                export_folder=_export_folder(data.get("mix_export_folder")),
             )
         except (KeyError, TypeError) as error:
             raise HistoryStoreError(texts().history_format.state_file_damaged(error)) from error
@@ -46,5 +50,10 @@ class RepositoryStateFile:
                 "daw_id": state.daw_id,
                 "branch_names": dict(state.branch_names),
                 "continues_at": dict(state.continues_at),
+                "mix_export_folder": state.export_folder,
             },
         )
+
+
+def _export_folder(value: object) -> str | None:
+    return value if isinstance(value, str) and is_well_formed(value) else None

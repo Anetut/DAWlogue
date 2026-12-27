@@ -17,8 +17,11 @@ class PywebviewDialogs:
     def attach_window(self, window: webview.Window) -> None:
         self._window = window
 
-    def choose_folder(self) -> Path | None:
-        selection = self._window_for_dialogs().create_file_dialog(webview.FileDialog.FOLDER)
+    def choose_folder(self, start_in: Path | None = None) -> Path | None:
+        """`start_in`: the folder the picker opens in, when given."""
+        selection = self._window_for_dialogs().create_file_dialog(
+            webview.FileDialog.FOLDER, directory=str(start_in) if start_in else ""
+        )
         return Path(selection[0]) if selection else None
 
     def choose_audio_file(self) -> Path | None:

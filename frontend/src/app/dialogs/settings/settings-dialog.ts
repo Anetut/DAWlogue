@@ -13,6 +13,7 @@ import { Icon } from "../../shared/icon/icon";
 import { ModalDialog } from "../../shared/modal-dialog/modal-dialog";
 import { Texts } from "../../shared/texts/texts";
 import type { SettingGroup } from "./models/setting-group";
+import type { SettingLink } from "./models/setting-link";
 import type { SettingRow } from "./models/setting-row";
 import type { SettingSlider } from "./models/setting-slider";
 import type { SettingsDialogState } from "./models/settings-dialog-state";
@@ -32,6 +33,8 @@ export class SettingsDialog {
   readonly dawShortName = input.required<string>();
   /** One preference to change, as the backend takes it. */
   readonly changed = output<PreferencesChanges>();
+  /** The export folder row's button: its panel. */
+  readonly exportFolderAsked = output();
   readonly closed = output();
 
   protected readonly texts = Texts.current.settings;
@@ -71,8 +74,14 @@ export class SettingsDialog {
       isOn: preferences.attachesExports,
     };
     const groups: SettingGroup[] = [
-      { title: texts.savesGroup, rows: saves, sliders: [], note: null },
-      { title: texts.exportsGroup, rows: [exports], sliders: [], note: null },
+      { title: texts.savesGroup, rows: saves, sliders: [], note: null, link: null },
+      {
+        title: texts.exportsGroup,
+        rows: [exports],
+        sliders: [],
+        note: null,
+        link: this.exportFolderLink(preferences),
+      },
     ];
     const unsaved = this.unsavedChangesGroup(preferences);
     if (unsaved) groups.push(unsaved);
@@ -85,6 +94,7 @@ export class SettingsDialog {
         rows: background,
         sliders: [],
         note: quitsOnClose ? texts.startsButQuitsOnClose : null,
+        link: null,
       });
     }
     return groups;
@@ -120,6 +130,30 @@ export class SettingsDialog {
       ],
       sliders: reminds || saves ? [this.minutesSlider(preferences)] : [],
       note: null,
+      link: null,
+    };
+  }
+
+  /** Where mixes go: the open project's folder (changed in its own panel, per project), else
+   * the default. */
+  private exportFolderLink(preferences: PreferencesPayload): SettingLink {
+    const texts = Texts.current.settings.exportFolder;
+    const folder = this.state().exportFolder;
+    const byDefault = texts.everyProject(
+      preferences.defaultExportFolder,
+      preferences.defaultExportFolderIsInProject,
+    );
+    if (folder === null) {
+      return { icon: "folder-open", label: texts.label, description: byDefault, actionLabel: null };
+    }
+    const where = folder.isInProject
+      ? texts.inThisProject(folder.folder)
+      : texts.outsideThisProject(folder.folder);
+    return {
+      icon: "folder-open",
+      label: texts.label,
+      description: folder.isProjectsOwn ? `${where} ${texts.defaultIs(byDefault)}` : where,
+      actionLabel: texts.change,
     };
   }
 

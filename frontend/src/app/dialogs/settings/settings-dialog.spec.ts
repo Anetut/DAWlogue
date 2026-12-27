@@ -2,21 +2,30 @@ import { ApplicationRef } from "@angular/core";
 import { TestBed } from "@angular/core/testing";
 
 import type { PreferencesPayload } from "../../backend/app/models/preferences-payload";
+import type { ExportFolderPayload } from "../../backend/history/models/export-folder-payload";
 import { TestPayloads } from "../../testing/test-payloads";
 import { SettingsDialog } from "./settings-dialog";
 
-async function renderSettings(preferences: PreferencesPayload): Promise<{
+async function renderSettings(
+  preferences: PreferencesPayload,
+  exportFolder: ExportFolderPayload | null = null,
+): Promise<{
   page: HTMLElement;
   changed: ReturnType<typeof vi.fn>;
+  dialog: SettingsDialog;
 }> {
   const fixture = TestBed.createComponent(SettingsDialog);
-  fixture.componentRef.setInput("state", { changing: null, errorMessage: null });
+  fixture.componentRef.setInput("state", { changing: null, errorMessage: null, exportFolder });
   fixture.componentRef.setInput("preferences", preferences);
   fixture.componentRef.setInput("dawShortName", "Ableton");
   const changed = vi.fn();
   fixture.componentInstance.changed.subscribe(changed);
   await fixture.whenStable();
-  return { page: fixture.nativeElement as HTMLElement, changed };
+  return {
+    page: fixture.nativeElement as HTMLElement,
+    changed,
+    dialog: fixture.componentInstance,
+  };
 }
 
 describe("SettingsDialog", () => {
@@ -43,6 +52,7 @@ describe("SettingsDialog", () => {
       "Keep every save",
       "Follow the project open in Ableton",
       "Attach mixes you export to their version",
+      "Export folder",
       "Remind me",
       "Save for me when I pause Experimental",
       "After",
@@ -140,16 +150,47 @@ describe("SettingsDialog", () => {
     expect(linux.page.textContent).not.toContain("Unsaved changes");
   });
 
+  function folderRow(page: HTMLElement): { description: string; button: string | null } {
+    const row = page.querySelector(".row--link");
+    return {
+      description: row?.querySelector(".row-description")?.textContent.trim() ?? "",
+      button: row?.querySelector("button")?.textContent.trim() ?? null,
+    };
+  }
+
+  it("shows where mixes go without a project, with nowhere to change it from here", async () => {
+    const { page } = await renderSettings(preferences);
+    expect(folderRow(page)).toEqual({ description: "Exports, in each project", button: null });
+  });
+
+  it("shows the open project's export folder, and the default when it has its own", async () => {
+    const own: ExportFolderPayload = {
+      folder: "D:/Bounces",
+      isInProject: false,
+      isProjectsOwn: true,
+      defaultFolder: "Exports",
+      defaultIsInProject: true,
+    };
+    const { page, dialog } = await renderSettings(preferences, own);
+    expect(folderRow(page)).toEqual({
+      description: "D:/Bounces, for this project. Other projects: Exports, in each project.",
+      button: "Change…",
+    });
+    const asked = vi.fn();
+    dialog.exportFolderAsked.subscribe(asked);
+    page.querySelector<HTMLButtonElement>(".row--link button")?.click();
+    expect(asked).toHaveBeenCalledOnce();
+  });
+
   it("says closing still quits when DAWlogue starts at login but doesn't keep running", async () => {
     const { page } = await renderSettings({
       ...preferences,
       startsAtLogin: true,
       keepsRunningWhenClosed: false,
     });
-    expect(page.querySelector(".group-note")?.textContent).toContain(
-      "quits when you close its window",
-    );
+    const notes = [...page.querySelectorAll(".group-note")].map((note) => note.textContent);
+    expect(notes.at(-1)).toContain("quits when you close its window");
     const both = await renderSettings({ ...preferences, startsAtLogin: true });
-    expect(both.page.querySelector(".group-note")).toBeNull();
+    expect(both.page.textContent).not.toContain("quits when you close its window");
   });
 });

@@ -96,13 +96,13 @@ Expect: Live opens the old set; what wasn't in the history yet is kept as a save
 
 ### 5a. Discard changes
 
-1. Save a version. In Live, change the tempo and save; delete a sample from the project folder; export a mix into `Exports/`.
-2. **View changes** › **Discard changes…**. Tick nothing, confirm.
-3. Repeat step 1, then discard again with the export ticked.
+1. Save a version. In Live, change the tempo and save; delete a sample from the project folder; put an audio file into a new `Loops/` folder; export a mix into `Exports/`.
+2. **View changes** › **Discard changes…**: the export is not in the list. Tick nothing, confirm.
+3. Repeat step 1, then discard again with the loop ticked.
 4. With Live open on the set: discard, then **Reopen in Ableton**.
 5. Record a clip in Live (Live holds the new file), tick it, discard.
 
-Expect: 2. the set and the sample are back, the export stays, nothing new in the tree, the old set is in the Recycle Bin; 3. the export is in the Recycle Bin too; 4. Live asks to save: **Don't Save** opens the set as the version; 5. "Nothing was changed", naming the recording.
+Expect: 2. the set and the sample are back, the loop and the export stay, nothing new in the tree, the old set is in the Recycle Bin; 3. the loop is in the Recycle Bin too, the export still stays; 4. Live asks to save: **Don't Save** opens the set as the version; 5. "Nothing was changed", naming the recording.
 
 ### 6. Open an old version as a copy (R9)
 
@@ -136,8 +136,10 @@ Expect: the preview still plays after the export is deleted; only one plays at a
 5. Export with **Export individual tracks** on (stems).
 6. Record a clip in Live (it lands in `Samples/Recorded`).
 7. On a question, click **Settings** and turn off **Attach mixes you export to their version**. Export again, then turn it back on.
+8. Export into `Exports/`, then into the project folder itself.
+9. **Project › Export folder…**: choose `Mixes/Final` inside the project; then a folder outside the project, export there; tick **Use the same for my other projects** and choose a folder; open Settings and click **Change…** by **Export folder**; open another project; **Use the default**; choose `Samples`; cancel the picker.
 
-Expect: 1. within a few seconds "Song.wav attached to …" and the version plays it; 2. the preview goes away, the new export attaches again; 3. a question that says the changes are not saved, which stays until answered, and **Attach** attaches; 4. a question to replace it, **Keep old mix** leaves the old one; 5. only the full mix is attached or asked about; 6. nothing is asked; 7. Settings opens and the question stays (to answer after closing Settings); while off nothing happens, and turning it back on doesn't bring up the export made meanwhile.
+Expect: 1. within a few seconds "Song.wav attached to …" and the version plays it; 2. the preview goes away, the new export attaches again; 3. a question that says the changes are not saved, which stays until answered, and **Attach** attaches; 4. a question to replace it, **Keep old mix** leaves the old one; 5. only the full mix is attached or asked about; 6. nothing is asked; 7. Settings opens and the question stays (to answer after closing Settings); while off nothing happens, and turning it back on doesn't bring up the export made meanwhile; 8. into `Exports/`: the header stays "nothing changed"; into the project folder: attached, the header says modified, and the message adds the tip once; 9. with `Mixes/Final`, `Exports/` counts as changed and `Mixes/Final` doesn't; the outside folder's mix is attached; the ticked choice is the other project's folder too; Settings shows the folder and **Change…** swaps Settings for the panel; `Samples` is refused with a reason; cancelling keeps the choice as it was.
 
 ### 9. Notes and branch names (R12)
 

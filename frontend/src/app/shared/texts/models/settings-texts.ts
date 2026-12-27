@@ -9,6 +9,16 @@ export interface SettingsTexts {
   keepEverySave: { label: string; description(dawShortName: string): string };
   followDaw: { label(dawShortName: string): string; description(dawShortName: string): string };
   attachExports: { label: string; description(dawShortName: string): string };
+  exportFolder: {
+    label: string;
+    /** Where mixes go in projects without a folder of their own. */
+    everyProject(folder: string, isInProject: boolean): string;
+    inThisProject(folder: string): string;
+    outsideThisProject(folder: string): string;
+    /** After the open project's own folder. */
+    defaultIs(everyProject: string): string;
+    change: string;
+  };
   keepRunning: { label: string; description(dawShortName: string): string };
   startAtLogin: { label: string; description: string };
   remindUnsaved: {

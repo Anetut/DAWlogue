@@ -12,12 +12,19 @@ the one object pywebview exposes.
 from dawlogue.api.discard_calls import DiscardCalls
 from dawlogue.api.export_calls import ExportCalls
 from dawlogue.api.history_calls import HistoryCalls
+from dawlogue.api.preference_calls import PreferenceCalls
 from dawlogue.api.problem_report_calls import ProblemReportCalls
 from dawlogue.api.project_calls import ProjectCalls
 from dawlogue.api.project_search_calls import ProjectSearchCalls
 
 
 class FrontendApi(
-    ProjectCalls, HistoryCalls, ProblemReportCalls, ProjectSearchCalls, ExportCalls, DiscardCalls
+    ProjectCalls,
+    PreferenceCalls,
+    HistoryCalls,
+    ProblemReportCalls,
+    ProjectSearchCalls,
+    ExportCalls,
+    DiscardCalls,
 ):
     """Facade exposing the application's use cases to the web frontend."""

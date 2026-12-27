@@ -40,6 +40,7 @@ import { FormatUtils } from "../shared/utils/format.utils";
 export class HeaderBar {
   protected readonly saveShortcut = KeyboardUtils.saveShortcut();
   private static readonly SHOW_FOLDER_ITEM_ID = "show-folder";
+  private static readonly EXPORT_FOLDER_ITEM_ID = "export-folder";
   private static readonly CLEAN_UP_ITEM_ID = "clean-up";
   private static readonly UNUSED_AUDIO_ITEM_ID = "unused-audio";
   private static readonly TIDY_UP_SAVES_ITEM_ID = "tidy-up-saves";
@@ -71,6 +72,7 @@ export class HeaderBar {
   readonly findProjects = output();
   readonly viewExternalSamples = output();
   readonly showProjectFolder = output();
+  readonly chooseExportFolder = output();
 
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
   private readonly destroyRef = inject(DestroyRef);
@@ -106,6 +108,11 @@ export class HeaderBar {
 
   /** Only while a project is open. */
   private static readonly PROJECT_ITEMS: MenuItem[] = [
+    {
+      id: HeaderBar.EXPORT_FOLDER_ITEM_ID,
+      ...Texts.current.header.exportFolder,
+      icon: "file-audio",
+    },
     {
       id: HeaderBar.CLEAN_UP_ITEM_ID,
       ...Texts.current.header.cleanUp,
@@ -297,6 +304,7 @@ export class HeaderBar {
   /** Both menus' items: their ids never clash. */
   protected onMenuItem(itemId: string): void {
     if (itemId === HeaderBar.SHOW_FOLDER_ITEM_ID) this.showProjectFolder.emit();
+    else if (itemId === HeaderBar.EXPORT_FOLDER_ITEM_ID) this.chooseExportFolder.emit();
     else if (itemId === HeaderBar.CLEAN_UP_ITEM_ID) this.cleanUpHistory.emit();
     else if (itemId === HeaderBar.UNUSED_AUDIO_ITEM_ID) this.reviewUnusedAudio.emit();
     else if (itemId === HeaderBar.TIDY_UP_SAVES_ITEM_ID) this.tidyUpSaves.emit();

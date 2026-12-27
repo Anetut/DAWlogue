@@ -31,7 +31,7 @@ export class ExportNoticeService {
   /** The window event; shown once nothing else runs. */
   exportFound(event: Event): void {
     const notice = (event as CustomEvent<ExportNoticePayload>).detail;
-    void this.queue.whenIdle(`export-found:${notice.relativePath}`, () => this.show(notice));
+    void this.queue.whenIdle(`export-found:${notice.exportPath}`, () => this.show(notice));
   }
 
   private async show(notice: ExportNoticePayload): Promise<void> {
@@ -41,36 +41,39 @@ export class ExportNoticeService {
     const project = this.store.project();
     const snapshot = ProjectUtils.findSnapshot(project, notice.snapshotId);
     if (!project || !snapshot) return;
-    const fileName = FormatUtils.folderName(notice.relativePath);
+    const fileName = FormatUtils.folderName(notice.exportPath);
     const versionName = SnapshotNameUtils.nameOf(snapshot);
     const texts = Texts.current.exports;
     const attach = (label: string): ToastAction => ({
       label,
-      run: () => void this.actions.attachExport(notice.snapshotId, notice.relativePath),
+      run: () => void this.actions.attachExport(notice.snapshotId, notice.exportPath),
     });
     const leave = (label: string): ToastAction => ({ label, run: () => undefined });
+    // Once: exported outside the export folder, where the mix became part of the history.
+    const tip = notice.exportFolderTip ? ` ${texts.folderTip(notice.exportFolderTip)}` : "";
     switch (notice.kind) {
       case "attached":
-        this.toasts.show(texts.attached(fileName, versionName), "success", {
+        // A sentence of its own after "… attached to v1.2".
+        this.toasts.show(texts.attached(fileName, versionName) + (tip && `.${tip}`), "success", {
           actions: [
             { label: texts.undo, run: () => void this.actions.removePreview(notice.snapshotId) },
           ],
         });
         break;
       case "askUnsaved":
-        this.ask(texts.askUnsaved(fileName, project.daw.shortName, versionName), [
+        this.ask(texts.askUnsaved(fileName, project.daw.shortName, versionName) + tip, [
           attach(texts.attach),
           leave(texts.ignore),
         ]);
         break;
       case "askUnknown":
-        this.ask(texts.askUnknown(fileName, versionName), [
+        this.ask(texts.askUnknown(fileName, versionName) + tip, [
           attach(texts.attach),
           leave(texts.ignore),
         ]);
         break;
       case "askReplace":
-        this.ask(texts.askReplace(fileName, versionName), [
+        this.ask(texts.askReplace(fileName, versionName) + tip, [
           attach(texts.replace),
           leave(texts.keep),
         ]);

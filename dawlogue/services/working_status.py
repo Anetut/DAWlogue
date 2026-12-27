@@ -49,7 +49,7 @@ def get_working_status(repository: ProjectRepository) -> WorkingStatus:
             files_in_use=files_in_use,
             completed_versions=completed_versions,
         )
-    file_changes = working.manifest.compare_to(head.manifest)
+    file_changes = working.manifest.compare_to(repository.tracked(head.manifest))
     only_saved_again = is_only_saved_again(
         head.project_summary, working.set_summary, file_changes, working.main_set_path
     )

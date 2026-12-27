@@ -2,6 +2,7 @@
 to the version the project is on by itself, or a question for the user."""
 
 from dataclasses import dataclass
+from pathlib import Path
 
 from dawlogue.core.export_rules import decide_export
 from dawlogue.core.models.desktop_windows import DesktopWindows
@@ -17,7 +18,8 @@ from dawlogue.services.project.project_repository import ProjectRepository
 class ExportOutcome:
     decision: ExportDecision  # never IGNORE
     snapshot_id: str  # the version it was attached to, or would be
-    relative_path: str  # the exported file, inside the project folder
+    path: Path  # the exported file
+    is_in_export_folder: bool  # False: elsewhere in the project folder, part of its history
 
 
 def deal_with_export(
@@ -41,7 +43,5 @@ def deal_with_export(
     if head is None or decision is ExportDecision.IGNORE:
         return None
     if decision is ExportDecision.ATTACH:
-        attach_preview(
-            repository, head.snapshot_id, repository.project_folder / export.relative_path
-        )
-    return ExportOutcome(decision, head.snapshot_id, export.relative_path)
+        attach_preview(repository, head.snapshot_id, export.path)
+    return ExportOutcome(decision, head.snapshot_id, export.path, export.is_in_export_folder)

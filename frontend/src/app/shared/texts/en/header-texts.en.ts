@@ -8,6 +8,10 @@ export const HEADER_TEXTS_EN: HeaderTexts = {
     hint: "Open the project folder, with its sets, samples and recordings",
   }),
   fileManagerFallbackName: "file manager",
+  exportFolder: {
+    label: "Export folder…",
+    hint: "Where this project's mixes go: never part of a version, attached by themselves",
+  },
   cleanUp: {
     label: "Clean up history…",
     hint: "Free disk space: remove stored data no version needs any more",

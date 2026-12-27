@@ -1,3 +1,4 @@
+import type { SettingLink } from "./setting-link";
 import type { SettingRow } from "./setting-row";
 import type { SettingSlider } from "./setting-slider";
 
@@ -9,4 +10,6 @@ export interface SettingGroup {
   sliders: SettingSlider[];
   /** A line under the rows, when two of them together need saying how they work; else null. */
   note: string | null;
+  /** A setting changed in a panel of its own, shown here with the way there; else null. */
+  link: SettingLink | null;
 }

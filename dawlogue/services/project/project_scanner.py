@@ -17,8 +17,12 @@ class ScannedFile:
     status: FileStatus
 
 
-def scan_project_files(project_folder: Path, daw: DawFormat) -> list[ScannedFile]:
-    """All snapshot-worthy files, skipping our history store and the DAW's backups and caches."""
+def scan_project_files(
+    project_folder: Path, daw: DawFormat, left_out_folders: frozenset[str] = frozenset()
+) -> list[ScannedFile]:
+    """All snapshot-worthy files, skipping our history store, the DAW's backups and caches, and
+    `left_out_folders` (paths inside the project, POSIX style, any case: the export folder)."""
+    left_out = {folder.casefold() for folder in left_out_folders}
     excluded_folder_names = daw.excluded_folder_names | {HISTORY_STORE_FOLDER_NAME}
     scanned_files: list[ScannedFile] = []
     for current_folder, subfolder_names, file_names in os.walk(project_folder):
@@ -27,6 +31,7 @@ def scan_project_files(project_folder: Path, daw: DawFormat) -> list[ScannedFile
             name
             for name in subfolder_names
             if not (current_path == project_folder and name in excluded_folder_names)
+            and _relative(project_folder, current_path / name).casefold() not in left_out
         ]
         scanned_files += [
             _scan_file(project_folder, current_path / name)
@@ -77,6 +82,10 @@ def _is_snapshot_worthy_file(file_name: str, daw: DawFormat) -> bool:
     if lowered_name in FILE_NAMES_EXCLUDED_FROM_SNAPSHOTS:
         return False
     return Path(lowered_name).suffix not in daw.excluded_file_suffixes
+
+
+def _relative(project_folder: Path, path: Path) -> str:
+    return path.relative_to(project_folder).as_posix()
 
 
 def _scan_file(project_folder: Path, absolute_path: Path) -> ScannedFile:

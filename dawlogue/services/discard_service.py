@@ -47,7 +47,7 @@ def plan_discard(repository: ProjectRepository) -> DiscardPlan:
     head = repository.head_snapshot()
     if head is None:
         raise DawlogueError(texts().restore.nothing_to_go_back_to)
-    changes = repository.working_manifest().compare_to(head.manifest)
+    changes = repository.working_manifest().compare_to(repository.tracked(head.manifest))
     stored = head.manifest.entries  # a pending file has no stored content to bring back
     return DiscardPlan(
         put_back=tuple(path for path in changes.modified if path in stored),

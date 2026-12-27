@@ -8,7 +8,9 @@ from dawlogue.services.snapshot_service import create_snapshot
 from tests.builders.files import write_file
 from tests.builders.projects import SongProject
 
-MIX = FoundExport("Song.wav")
+
+def mix(song_project: SongProject) -> FoundExport:
+    return FoundExport(song_project.folder / "Song.wav", is_in_export_folder=False)
 
 
 def live_showing(title: str) -> DesktopWindows:
@@ -20,8 +22,10 @@ def test_a_mix_of_the_saved_set_is_attached_to_the_version_the_project_is_on(
 ) -> None:
     head = create_snapshot(repository, "v1.0", "").snapshot
     write_file(song_project.folder / "Song.wav", b"mix")
-    outcome = deal_with_export(repository, MIX, live_showing("Song"))
-    assert outcome == ExportOutcome(ExportDecision.ATTACH, head.snapshot_id, "Song.wav")
+    outcome = deal_with_export(repository, mix(song_project), live_showing("Song"))
+    assert outcome == ExportOutcome(
+        ExportDecision.ATTACH, head.snapshot_id, song_project.folder / "Song.wav", False
+    )
     preview = repository.get_snapshot(head.snapshot_id).preview
     assert preview is not None
     assert preview.file_name == "Song.wav"
@@ -32,8 +36,10 @@ def test_with_unsaved_changes_in_live_nothing_is_attached_and_the_user_is_asked(
 ) -> None:
     head = create_snapshot(repository, "v1.0", "").snapshot
     write_file(song_project.folder / "Song.wav", b"mix")
-    outcome = deal_with_export(repository, MIX, live_showing("Song*"))
-    assert outcome == ExportOutcome(ExportDecision.ASK_UNSAVED, head.snapshot_id, "Song.wav")
+    outcome = deal_with_export(repository, mix(song_project), live_showing("Song*"))
+    assert outcome == ExportOutcome(
+        ExportDecision.ASK_UNSAVED, head.snapshot_id, song_project.folder / "Song.wav", False
+    )
     assert repository.get_snapshot(head.snapshot_id).preview is None
 
 
@@ -42,7 +48,7 @@ def test_where_windows_can_not_be_seen_the_user_is_asked(
 ) -> None:
     create_snapshot(repository, "v1.0", "")
     write_file(song_project.folder / "Song.wav", b"mix")
-    outcome = deal_with_export(repository, MIX, None)
+    outcome = deal_with_export(repository, mix(song_project), None)
     assert outcome is not None
     assert outcome.decision is ExportDecision.ASK_UNKNOWN
 
@@ -52,7 +58,7 @@ def test_another_projects_set_in_live_means_asking(
 ) -> None:
     create_snapshot(repository, "v1.0", "")
     write_file(song_project.folder / "Song.wav", b"mix")
-    outcome = deal_with_export(repository, MIX, live_showing("Other song"))
+    outcome = deal_with_export(repository, mix(song_project), live_showing("Other song"))
     assert outcome is not None
     assert outcome.decision is ExportDecision.ASK_UNKNOWN
 
@@ -63,7 +69,7 @@ def test_a_preview_already_attached_is_kept_until_the_user_says(
     head = create_snapshot(repository, "v1.0", "").snapshot
     attach_preview(repository, head.snapshot_id, write_file(song_project.root / "old.wav", b"old"))
     write_file(song_project.folder / "Song.wav", b"mix")
-    outcome = deal_with_export(repository, MIX, live_showing("Song"))
+    outcome = deal_with_export(repository, mix(song_project), live_showing("Song"))
     assert outcome is not None
     assert outcome.decision is ExportDecision.ASK_REPLACE
     preview = repository.get_snapshot(head.snapshot_id).preview

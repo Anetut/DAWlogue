@@ -2,6 +2,7 @@ import { Injectable, inject } from "@angular/core";
 
 import { PythonBridge } from "../python-bridge";
 import type { CopiedPayload } from "./models/copied-payload";
+import type { ExportFolderPayload } from "./models/export-folder-payload";
 import type { DiscardPlanPayload } from "./models/discard-plan-payload";
 import type { DiscardedPayload } from "./models/discarded-payload";
 import type { PendingSnapshotPayload } from "./models/pending-snapshot-payload";
@@ -102,8 +103,24 @@ export class HistoryBackendService {
     return this.python.call((api) => api.discard_changes(newFilesToRemove));
   }
 
-  /** Attach a mix exported into the project folder (`relativePath` inside it) to the version. */
-  attachExport(snapshotId: string, relativePath: string): Promise<ProjectPayload> {
-    return this.python.call((api) => api.attach_export(snapshotId, relativePath));
+  /** Attach an exported mix (in the project folder or the export folder) to the version. */
+  attachExport(snapshotId: string, exportPath: string): Promise<ProjectPayload> {
+    return this.python.call((api) => api.attach_export(snapshotId, exportPath));
+  }
+
+  /** Where the open project's mixes go. */
+  getExportFolder(): Promise<ExportFolderPayload> {
+    return this.python.call((api) => api.get_export_folder());
+  }
+
+  /** Ask for the project's export folder (also the default with `forOtherProjectsToo`); null when
+   * the choice is cancelled. */
+  chooseExportFolder(forOtherProjectsToo: boolean): Promise<ExportFolderPayload | null> {
+    return this.python.call((api) => api.choose_export_folder(forOtherProjectsToo));
+  }
+
+  /** The project follows the default export folder again. */
+  useDefaultExportFolder(): Promise<ExportFolderPayload> {
+    return this.python.call((api) => api.use_default_export_folder());
   }
 }

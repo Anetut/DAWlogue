@@ -17,6 +17,7 @@ describe("ExportNoticeService", () => {
     getProject: vi.fn(),
     attachExport: vi.fn(),
     removePreview: vi.fn(),
+    getExportFolder: vi.fn(),
   };
   let toasts: ToastService;
 
@@ -24,7 +25,8 @@ describe("ExportNoticeService", () => {
     const detail: ExportNoticePayload = {
       kind: "attached",
       snapshotId: "s1",
-      relativePath: "Exports/Song.wav",
+      exportPath: "C:/Music/Song Project/Exports/Song.wav",
+      exportFolderTip: null,
       ...notice,
     };
     TestBed.inject(ExportNoticeService).exportFound(new CustomEvent("x", { detail }));
@@ -51,6 +53,7 @@ describe("ExportNoticeService", () => {
     backend.getProject.mockResolvedValue(withMix);
     backend.attachExport.mockResolvedValue(withMix);
     backend.removePreview.mockResolvedValue(TestPayloads.project());
+    backend.getExportFolder.mockResolvedValue(null);
     TestBed.configureTestingModule({ providers: TestBackends.provide(backend) });
     TestBed.inject(ProjectStore).setProject(TestPayloads.project());
     toasts = TestBed.inject(ToastService);
@@ -67,6 +70,18 @@ describe("ExportNoticeService", () => {
     });
   });
 
+  it("says once where mixes stay out of the history, after one exported elsewhere", async () => {
+    exportFound({
+      kind: "attached",
+      exportPath: "C:/Music/Song Project/Song.wav",
+      exportFolderTip: "Exports",
+    });
+    const toast = await shownToast();
+    expect(toast.message).toBe(
+      "Song.wav attached to v1.0. Tip: export into Exports to keep mixes out of your versions (see Settings).",
+    );
+  });
+
   it("asks when Live had unsaved changes, and attaches only when told", async () => {
     exportFound({ kind: "askUnsaved" });
     const toast = await shownToast();
@@ -76,7 +91,10 @@ describe("ExportNoticeService", () => {
     expect(backend.attachExport).not.toHaveBeenCalled();
     press(toast, "Attach");
     await vi.waitFor(() => {
-      expect(backend.attachExport).toHaveBeenCalledWith("s1", "Exports/Song.wav");
+      expect(backend.attachExport).toHaveBeenCalledWith(
+        "s1",
+        "C:/Music/Song Project/Exports/Song.wav",
+      );
     });
   });
 

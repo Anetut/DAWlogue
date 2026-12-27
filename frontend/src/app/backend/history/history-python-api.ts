@@ -1,4 +1,5 @@
 import type { CopiedPayload } from "./models/copied-payload";
+import type { ExportFolderPayload } from "./models/export-folder-payload";
 import type { DiscardPlanPayload } from "./models/discard-plan-payload";
 import type { DiscardedPayload } from "./models/discarded-payload";
 import type { PendingSnapshotPayload } from "./models/pending-snapshot-payload";
@@ -31,5 +32,8 @@ export interface HistoryPythonApi {
   get_discard_plan(): Promise<DiscardPlanPayload>;
   discard_changes(new_files_to_remove: string[]): Promise<DiscardedPayload>;
   // dawlogue/api/export_calls.py
-  attach_export(snapshot_id: string, relative_path: string): Promise<ProjectPayload>;
+  attach_export(snapshot_id: string, export_path: string): Promise<ProjectPayload>;
+  get_export_folder(): Promise<ExportFolderPayload>;
+  choose_export_folder(for_other_projects_too: boolean): Promise<ExportFolderPayload | null>;
+  use_default_export_folder(): Promise<ExportFolderPayload>;
 }

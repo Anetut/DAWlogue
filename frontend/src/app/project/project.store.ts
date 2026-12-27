@@ -21,6 +21,8 @@ export class ProjectStore {
     startsAtLogin: null,
     keepsRunningWhenClosed: null,
     attachesExports: true,
+    defaultExportFolder: "Exports",
+    defaultExportFolderIsInProject: true,
     remindsOfUnsavedChanges: null,
     savesUnsavedChanges: null,
     unsavedChangesMinutes: 15,

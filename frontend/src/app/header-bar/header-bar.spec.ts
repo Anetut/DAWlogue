@@ -350,6 +350,7 @@ describe("HeaderBar", () => {
     const labels = items.map((item) => item.querySelector(".menu-item-label")?.textContent);
     expect(labels).toEqual([
       "Show in file manager",
+      "Export folder…",
       "Clean up history…",
       "Unused audio…",
       "Tidy up saves…",
@@ -357,8 +358,8 @@ describe("HeaderBar", () => {
       "Close project",
       "Delete project history…",
     ]);
-    expect(items[6]?.classList).toContain("menu-item--dangerous");
-    items[6]?.click();
+    expect(items[7]?.classList).toContain("menu-item--dangerous");
+    items[7]?.click();
     expect(deleted).toHaveBeenCalledOnce();
   });
 

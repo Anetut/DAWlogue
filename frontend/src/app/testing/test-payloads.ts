@@ -89,6 +89,8 @@ export class TestPayloads {
       startsAtLogin: false,
       keepsRunningWhenClosed: true,
       attachesExports: true,
+      defaultExportFolder: "Exports",
+      defaultExportFolderIsInProject: true,
       remindsOfUnsavedChanges: true,
       savesUnsavedChanges: false,
       unsavedChangesMinutes: 15,

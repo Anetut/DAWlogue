@@ -7,6 +7,17 @@
   />
 }
 
+@if (exportFolderDialog.state(); as exportFolderState) {
+  <app-export-folder-dialog
+    [state]="exportFolderState"
+    [dawShortName]="dawShortName()"
+    (choose)="exportFolderDialog.choose()"
+    (toggleForOtherProjects)="exportFolderDialog.toggleForOtherProjects()"
+    (useDefault)="exportFolderDialog.useDefault()"
+    (closed)="exportFolderDialog.close()"
+  />
+}
+
 @if (discardChangesDialog.state(); as discardState) {
   <app-discard-changes-dialog
     [state]="discardState"
@@ -166,6 +177,7 @@
     [preferences]="store.preferences()"
     [dawShortName]="dawShortName()"
     (changed)="settingsDialog.change($event)"
+    (exportFolderAsked)="settingsDialog.openExportFolder()"
     (closed)="settingsDialog.close()"
   />
 }

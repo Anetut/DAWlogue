@@ -28,6 +28,20 @@ def existing_project_file(repository: ProjectRepository, relative_path: str) -> 
     return path
 
 
+def existing_export_file(
+    repository: ProjectRepository, path: str, export_folder: Path | None
+) -> Path:
+    """An exported mix named from the frontend: only a file in the project folder or in the
+    export folder (which may lie outside it)."""
+    resolved = Path(path).resolve()
+    folders = [repository.project_folder.resolve()]
+    if export_folder is not None:
+        folders.append(export_folder.resolve())
+    if not resolved.is_file() or not any(resolved.is_relative_to(f) for f in folders):
+        raise DawlogueError(texts().project.not_a_project_file(Path(path).name))
+    return resolved
+
+
 def existing_set_path(repository: ProjectRepository, set_path: str) -> Path:
     """A set path from the frontend (such as a copy the app wrote), only if it is a real set of
     the project's DAW."""

@@ -281,3 +281,8 @@
     transition: none;
   }
 }
+
+// A setting changed in its own panel: the same row, with a button instead of a switch.
+.link-action {
+  flex-shrink: 0;
+}

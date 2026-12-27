@@ -34,6 +34,8 @@ class PreferencesPayload(TypedDict):
     startsAtLogin: bool | None  # DAWlogue starts when the user logs in; None: not offered here
     keepsRunningWhenClosed: bool | None  # closing leaves it in the tray; None: no tray here
     attachesExports: bool  # a mix exported into the project is attached to its version
+    defaultExportFolder: str  # where mixes go in projects without a choice of their own
+    defaultExportFolderIsInProject: bool  # True: a folder inside each project ("Exports")
     # When the DAW's set has had unsaved changes for a while; None: not offered on this system.
     remindsOfUnsavedChanges: bool | None  # a notification, again after each such time
     savesUnsavedChanges: bool | None  # save for the user when they pause (experimental)
@@ -67,7 +69,20 @@ class ExportNoticePayload(TypedDict):
 
     kind: str  # "attached", "askUnsaved", "askUnknown" or "askReplace"
     snapshotId: str  # the version it belongs to (attached) or would belong to (asked)
-    relativePath: str  # the exported file, inside the project folder
+    exportPath: str  # the exported file: in the project folder or the export folder
+    # Exported elsewhere in the project folder, the first time: say where mixes stay out of the
+    # history. The export folder's name or path; None: no tip.
+    exportFolderTip: str | None
+
+
+class ExportFolderPayload(TypedDict):
+    """Where the open project's mixes are exported (the Project menu: Export folder)."""
+
+    folder: str  # as shown: "Exports", "Mixes\Final", or a full path outside the project
+    isInProject: bool  # inside the project: left out of its history
+    isProjectsOwn: bool  # False: the user's default
+    defaultFolder: str  # the default, as shown
+    defaultIsInProject: bool
 
 
 class SearchFolderPayload(TypedDict):

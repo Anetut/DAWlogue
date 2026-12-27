@@ -104,6 +104,7 @@ def test_preferences_are_kept_as_one_group_with_defaults(tmp_path: Path) -> None
         "follows_daw": True,
         "keeps_running_when_closed": True,
         "attaches_exports": True,
+        "default_export_folder": "Exports",
         "reminds_of_unsaved_changes": True,
         "saves_unsaved_changes": False,
         "unsaved_changes_minutes": 15,

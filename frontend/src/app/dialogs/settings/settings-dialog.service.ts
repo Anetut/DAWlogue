@@ -1,6 +1,8 @@
 import { Injectable, inject } from "@angular/core";
 
 import { AppBackendService } from "../../backend/app/app-backend.service";
+import { HistoryBackendService } from "../../backend/history/history-backend.service";
+import { ExportFolderDialogService } from "../export-folder/export-folder-dialog.service";
 import type { PreferencesChanges } from "../../backend/app/models/preferences-changes";
 import { ProjectStore } from "../../project/project.store";
 import { DialogState } from "../../shared/dialog-state/dialog-state";
@@ -17,6 +19,8 @@ import type { SettingsDialogState } from "./models/settings-dialog-state";
 @Injectable({ providedIn: "root" })
 export class SettingsDialogService {
   private readonly appBackend = inject(AppBackendService);
+  private readonly historyBackend = inject(HistoryBackendService);
+  private readonly exportFolderDialog = inject(ExportFolderDialogService);
   private readonly store = inject(ProjectStore);
   private readonly queue = inject(TaskQueue);
   private readonly dialog = new DialogState<SettingsDialogState>();
@@ -24,8 +28,23 @@ export class SettingsDialogService {
 
   readonly state = this.dialog.state;
 
+  /** Opens at once; the open project's export folder shows as soon as Python says where. */
   open(): void {
-    if (!this.dialog.isOpen) this.dialog.open({ changing: null, errorMessage: null });
+    if (this.dialog.isOpen) return;
+    this.dialog.open({ changing: null, errorMessage: null, exportFolder: null });
+    if (!this.store.project()) return;
+    this.historyBackend.getExportFolder().then(
+      (exportFolder) => {
+        this.dialog.update({ exportFolder });
+      },
+      () => undefined, // the row then shows the default, without the button
+    );
+  }
+
+  /** "Change…" by the export folder: its panel, in place of Settings. */
+  async openExportFolder(): Promise<void> {
+    this.dialog.close();
+    await this.exportFolderDialog.open();
   }
 
   /** One preference at a time, as the Settings window asks for it. A change asked for while

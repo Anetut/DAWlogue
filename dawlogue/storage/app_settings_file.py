@@ -12,6 +12,7 @@ from dawlogue.constants import (
     MAXIMUM_KNOWN_PROJECTS,
     MAXIMUM_RECENT_PROJECTS,
 )
+from dawlogue.core.export_folder_rules import is_well_formed
 from dawlogue.core.models.user_preferences import (
     UNSAVED_CHANGES_MINUTES_LEAST,
     UNSAVED_CHANGES_MINUTES_MOST,
@@ -27,6 +28,8 @@ _REOPEN_LAST_PROJECT_KEY = "reopen_last_project"  # false after the user closed 
 _DETAILS_PANEL_COLLAPSED_KEY = "details_panel_collapsed"
 _PREFERENCES_KEY = "preferences"  # UserPreferences, its field names as keys
 _BACKGROUND_NOTICE_SHOWN_KEY = "background_notice_shown"  # "still running in the tray", once
+# "Export into the export folder to keep mixes out of your versions", once
+_EXPORT_FOLDER_TIP_SHOWN_KEY = "export_folder_tip_shown"
 
 
 def default_app_settings_path() -> Path:
@@ -105,6 +108,9 @@ class AppSettingsFile:
                 stored.get("keeps_running_when_closed"), defaults.keeps_running_when_closed
             ),
             attaches_exports=_bool_or(stored.get("attaches_exports"), defaults.attaches_exports),
+            default_export_folder=_export_folder_or(
+                stored.get("default_export_folder"), defaults.default_export_folder
+            ),
             reminds_of_unsaved_changes=_bool_or(
                 stored.get("reminds_of_unsaved_changes"), defaults.reminds_of_unsaved_changes
             ),
@@ -119,6 +125,12 @@ class AppSettingsFile:
     def remember_preferences(self, preferences: UserPreferences) -> None:
         stored = {field.name: getattr(preferences, field.name) for field in fields(preferences)}
         self._update({_PREFERENCES_KEY: stored})
+
+    def has_shown_export_folder_tip(self) -> bool:
+        return self._load().get(_EXPORT_FOLDER_TIP_SHOWN_KEY) is True
+
+    def remember_export_folder_tip_shown(self) -> None:
+        self._update({_EXPORT_FOLDER_TIP_SHOWN_KEY: True})
 
     def has_shown_background_notice(self) -> bool:
         return self._load().get(_BACKGROUND_NOTICE_SHOWN_KEY) is True
@@ -155,6 +167,10 @@ def _is_same_folder(first: Path, second: Path) -> bool:
 
 def _bool_or(value: object, default: bool) -> bool:
     return value if isinstance(value, bool) else default
+
+
+def _export_folder_or(value: object, default: str) -> str:
+    return value if isinstance(value, str) and is_well_formed(value) else default
 
 
 def _minutes_or(value: object, default: int) -> int:

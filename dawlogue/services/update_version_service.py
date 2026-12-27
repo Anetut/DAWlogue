@@ -45,7 +45,7 @@ def update_head(repository: ProjectRepository) -> SnapshotCreation:
         raise VersionUpdateError(reason or texts().history.no_version_to_update)
     files = repository.scan_working_files()
     working = WorkingProject.from_files(repository, files, store_working_files(repository, files))
-    if working.manifest.compare_to(head.manifest).is_empty:
+    if working.manifest.compare_to(repository.tracked(head.manifest)).is_empty:
         raise VersionUpdateError(texts().history.nothing_changed_since(head.name_in_text))
     updated = dataclasses.replace(
         head,
@@ -53,7 +53,10 @@ def update_head(repository: ProjectRepository) -> SnapshotCreation:
         main_set_path=working.main_set_path,
         project_summary=working.set_summary,
         change_summary=describe_changes_since(
-            repository.history_graph().compared_to(SnapshotKind.VERSION, head.parent_id), working
+            repository.tracked_view(
+                repository.history_graph().compared_to(SnapshotKind.VERSION, head.parent_id)
+            ),
+            working,
         ),
         updated_at=repository.now(),
         previous_content=_content_of(head),

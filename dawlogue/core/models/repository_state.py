@@ -18,6 +18,9 @@ class RepositoryState:
     # Where versions fork, which child carries the line on: fork's id → that child's id. Forks not
     # listed continue with their oldest child. "Make main branch" fills this in.
     continues_at: Mapping[str, str] = field(default_factory=dict)
+    # Where this project's mixes are exported, when it has a choice of its own; None: the user's
+    # default (core/export_folder_rules.py says how it is kept).
+    export_folder: str | None = None
 
     def __post_init__(self) -> None:
         object.__setattr__(self, "branch_names", MappingProxyType(dict(self.branch_names)))
@@ -25,6 +28,9 @@ class RepositoryState:
 
     def with_head(self, snapshot_id: str) -> "RepositoryState":
         return dataclasses.replace(self, head_snapshot_id=snapshot_id)
+
+    def with_export_folder(self, export_folder: str | None) -> "RepositoryState":
+        return dataclasses.replace(self, export_folder=export_folder)
 
     def with_daw_id(self, daw_id: str) -> "RepositoryState":
         return dataclasses.replace(self, daw_id=daw_id)

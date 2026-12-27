@@ -1,0 +1,47 @@
+@let folder = state().folder;
+<app-modal-dialog
+  [title]="texts.title"
+  kind="panel"
+  [confirmLabel]="null"
+  [cancelLabel]="null"
+  [isBusy]="state().isBusy"
+  [errorMessage]="state().errorMessage"
+  (cancelled)="closed.emit()"
+>
+  <p class="intro">{{ texts.intro(state().projectName) }}</p>
+  <div class="folder">
+    <span class="folder-icon"><app-icon name="folder-open" /></span>
+    <span class="folder-text">
+      <span class="folder-path" [title]="folder.folder">{{ folder.folder }}</span>
+      <span class="folder-where">
+        {{ folder.isInProject ? texts.inProject : texts.outsideProject }}
+        @if (!folder.isProjectsOwn) {
+          · {{ texts.isDefault }}
+        }
+      </span>
+    </span>
+    <button type="button" class="button" [disabled]="state().isBusy" (click)="choose.emit()">
+      {{ texts.choose }}
+    </button>
+  </div>
+  <label class="for-others">
+    <input
+      type="checkbox"
+      [checked]="state().isForOtherProjectsToo"
+      [disabled]="state().isBusy"
+      (change)="toggleForOtherProjects.emit()"
+    />
+    {{ texts.forOtherProjects }}
+  </label>
+  @if (folder.isProjectsOwn) {
+    <button
+      type="button"
+      class="link-button use-default"
+      [disabled]="state().isBusy"
+      (click)="useDefault.emit()"
+    >
+      {{ texts.useDefault(folder.defaultFolder) }}
+    </button>
+  }
+  <p class="hint">{{ texts.howItWorks(dawShortName()) }}</p>
+</app-modal-dialog>

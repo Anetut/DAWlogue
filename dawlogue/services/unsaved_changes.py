@@ -31,7 +31,9 @@ def describe_unsaved_changes(
     """
     working = WorkingProject.read(repository)
     head = repository.head_snapshot()
-    is_unchanged = head is not None and working.manifest.compare_to(head.manifest).is_empty
+    is_unchanged = (
+        head is not None and working.manifest.compare_to(repository.tracked(head.manifest)).is_empty
+    )
     names_the_save = head is not None and head.is_save and kind is not SnapshotKind.SAVE
     if head is not None and is_unchanged and not names_the_save:
         return UnsavedChanges(is_modified=False, change_summary=ChangeSummary(groups=()))

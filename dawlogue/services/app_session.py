@@ -10,6 +10,7 @@ from dawlogue.errors import (
     ProjectInUseError,
     ProjectNotOpenError,
 )
+from dawlogue.services.export_folder import leave_out_export_folder
 from dawlogue.services.project.project_repository import ProjectRepository
 from dawlogue.storage.app_settings_file import AppSettingsFile, default_app_settings_path
 from dawlogue.storage.files.project_lock import ProjectLock
@@ -47,6 +48,7 @@ class AppSession:
         """Raises ProjectInUseError when another DAWlogue window has it open; the project open
         until then stays open."""
         repository = ProjectRepository.open(project_folder)  # first: is it a project at all?
+        leave_out_export_folder(repository, self.preferences())
         if self._repository and self._repository.project_folder == repository.project_folder:
             self._release_lock()  # reopening the same project: this window holds its lock
         lock = ProjectLock.acquire(repository.store.root)
@@ -100,6 +102,15 @@ class AppSession:
 
     def set_preferences(self, preferences: UserPreferences) -> None:
         self._settings_file.remember_preferences(preferences)
+        if self._repository is not None:
+            leave_out_export_folder(self._repository, preferences)
+
+    def takes_export_folder_tip(self) -> bool:
+        """True the first time only: the tip to export into the export folder, once."""
+        if self._settings_file.has_shown_export_folder_tip():
+            return False
+        self._settings_file.remember_export_folder_tip_shown()
+        return True
 
     def has_shown_background_notice(self) -> bool:
         """Whether the user was told, once, that closing the window keeps DAWlogue running."""

@@ -20,8 +20,17 @@ export const SETTINGS_TEXTS_EN: SettingsTexts = {
   attachExports: {
     label: "Attach mixes you export to their version",
     description: (dawShortName) =>
-      `Export a mix from ${dawShortName} into the project folder and DAWlogue attaches it to ` +
-      "the version you're on, so you can listen to it later. When it can't be sure, it asks.",
+      `Export a mix from ${dawShortName} and DAWlogue attaches it to the version you're on, so ` +
+      "you can listen to it later. When it can't be sure, it asks.",
+  },
+  exportFolder: {
+    label: "Export folder",
+    everyProject: (folder, isInProject) =>
+      isInProject ? `${folder}, in each project` : `${folder}, for every project`,
+    inThisProject: (folder) => `${folder}, in this project.`,
+    outsideThisProject: (folder) => `${folder}, for this project.`,
+    defaultIs: (everyProject) => `Other projects: ${everyProject}.`,
+    change: "Change…",
   },
   keepRunning: {
     label: "Keep running when the window is closed",

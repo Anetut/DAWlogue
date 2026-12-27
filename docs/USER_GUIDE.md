@@ -147,11 +147,17 @@ On the version you are on, **Open in Ableton** opens the set in your project fol
 
 ## 6. Listen to a version
 
-Export the mix from Live (File › Export Audio/Video) into the project folder, or a folder inside it (not `Samples`, where Live keeps its own audio). DAWlogue notices the new file once Live has finished writing it:
+Export the mix from Live (File › Export Audio/Video) into the project's **Exports** folder (create it in Live's export dialog with **New Folder** the first time). DAWlogue notices the new file once Live has finished writing it:
 
 - If the set was saved in Live (no `*` in Live's title bar), the mix is attached to the version you are on by itself. A message says so, with **Undo**.
 - If the set had unsaved changes, the mix sounds like no version DAWlogue has, so it asks whether to attach it anyway. Save in Live before exporting, and it won't need to ask.
 - If that version has audio already, or DAWlogue can't tell which set Live has open (on a Mac, for now), it asks too. A question stays until you answer it.
+
+The export folder is never part of a version: a mix there doesn't count as a change, isn't stored with your saves, and Restore and Discard never touch it.
+
+Each project can have its own: **Project › Export folder…** shows where this project's mixes go, and **Choose folder…** picks another one, inside the project (`Mixes\Final`, say) or anywhere else (`D:\Bounces`). The choice is kept with the project, so it moves along with the folder. Tick **Use the same for my other projects** to make it your default too; **Use the default** puts a project back. With a folder outside the project, a mix is attached by itself only when Live's title shows a set of the project open here; otherwise DAWlogue asks.
+
+Exported somewhere else in the project folder? It is still noticed and attached, but there it is part of the project: the next save includes it. The first time, the message says so.
 
 Rather attach audio yourself? Turn off **Attach mixes you export to their version** in [Settings](#settings) (each question has a **Settings** link too). Exports made while it is off are left alone, also after you turn it back on.
 
@@ -207,7 +213,8 @@ Click the faders button at the top right, next to **?**. It's always there, also
 |---|---|---|
 | **Keep every save** | Each save in Live is kept | Only the versions you save are kept |
 | **Follow the project open in Ableton** | Open another song in Live and DAWlogue switches to it, or offers to | DAWlogue stays on its project |
-| **Attach mixes you export to their version** | A mix you export into the project folder is attached to the version you're on, or DAWlogue asks | Exports are left alone; attach audio by hand with **Attach audio file…** |
+| **Attach mixes you export to their version** | A mix you export is attached to the version you're on, or DAWlogue asks | Exports are left alone; attach audio by hand with **Attach audio file…** |
+| **Export folder** | Where the open project's mixes go (and where other projects' go, when it has its own). **Change…** opens **Project › Export folder…** | |
 | **Remind me** (unsaved changes) | A notification from the tray once changes stay unsaved for the time below, and again each time it passes. With saving on too: only when DAWlogue can't save for you | No reminders |
 | **Save for me when I pause** (experimental) | DAWlogue presses Ctrl+S for you once that time has passed (see [Changes you haven't saved yet](#changes-you-havent-saved-yet)) | You save yourself |
 | **Keep running when the window is closed** | Closing the window leaves DAWlogue in the tray, still keeping your saves | Closing quits; saves in Live aren't kept until you open DAWlogue again |
@@ -237,6 +244,7 @@ It sits next to **Save snapshot**. In a narrow window it shrinks to **⋮** (poi
 | Item | What it does |
 |---|---|
 | **Show in Explorer** (Finder on a Mac) | Opens the project folder, with its sets, samples and recordings |
+| **Export folder…** | Where this project's mixes go (see [Listen to a version](#6-listen-to-a-version)) |
 | **Clean up history…** | Frees space no version needs |
 | **Unused audio…** | Audio files no set uses, to the Recycle Bin |
 | **Tidy up saves…** | Thins out older saves |

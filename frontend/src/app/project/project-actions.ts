@@ -204,10 +204,10 @@ export class ProjectActions {
   }
 
   /** A mix exported into the project folder, which the user said to attach. */
-  async attachExport(snapshotId: string, relativePath: string): Promise<void> {
+  async attachExport(snapshotId: string, exportPath: string): Promise<void> {
     await this.run(Texts.current.activity.attachingAudio, async () => {
-      this.store.setProject(await this.historyBackend.attachExport(snapshotId, relativePath));
-      const fileName = FormatUtils.folderName(relativePath);
+      this.store.setProject(await this.historyBackend.attachExport(snapshotId, exportPath));
+      const fileName = FormatUtils.folderName(exportPath);
       this.toasts.show(Texts.current.project.previewAttached(fileName), "success");
     });
   }

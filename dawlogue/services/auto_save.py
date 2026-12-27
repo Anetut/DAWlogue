@@ -78,7 +78,7 @@ class SaveWatcher:
         if working.set_summary is None:
             return None  # not a whole set: the DAW may have paused writing it. Try again
         self._handled = seen  # dealt with now, kept or not
-        if not _is_new_set_save(repository.head_snapshot(), working):
+        if not _is_new_set_save(repository.tracked_view(repository.head_snapshot()), working):
             return None
         return create_save(repository).snapshot
 

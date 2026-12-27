@@ -42,12 +42,14 @@ def restore_into_working_project(
     target = repository.get_snapshot(snapshot_id)
     safety_snapshot = _snapshot_unsaved_work(repository, target, keeps_saves)
     working_manifest = repository.working_manifest()
-    _check_files_can_be_changed(repository, working_manifest, target.manifest, safety_snapshot)
+    # The export folder is no part of the song: a mix there is never overwritten by an old one.
+    target_manifest = repository.tracked(target.manifest)
+    _check_files_can_be_changed(repository, working_manifest, target_manifest, safety_snapshot)
     try:
         _remove_files_missing_from_target(
-            repository.project_folder, working_manifest, target.manifest
+            repository.project_folder, working_manifest, target_manifest
         )
-        _write_files_that_differ(repository, working_manifest, target.manifest)
+        _write_files_that_differ(repository, working_manifest, target_manifest)
     except OSError as error:
         raise RestoreError(
             _describe_write_failure(error, safety_snapshot, repository.daw.name)

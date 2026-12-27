@@ -13,6 +13,8 @@ export interface ExportTexts {
   /** The buttons say which mix stays: a bare "Keep" could mean either one. */
   replace: string;
   keep: string;
+  /** Once, after a mix exported outside the export folder: it became part of the history. */
+  folderTip(exportFolder: string): string;
   /** A link on the questions, to the switch that turns them off. */
   settings: string;
 }

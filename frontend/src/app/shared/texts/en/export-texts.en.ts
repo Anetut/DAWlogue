@@ -13,5 +13,7 @@ export const EXPORT_TEXTS_EN: ExportTexts = {
     `${versionName} has audio already. Replace it with ${fileName}?`,
   replace: "Use new mix",
   keep: "Keep old mix",
+  folderTip: (exportFolder) =>
+    `Tip: export into ${exportFolder} to keep mixes out of your versions (see Settings).`,
   settings: "Settings",
 };

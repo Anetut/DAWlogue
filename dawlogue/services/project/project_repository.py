@@ -50,6 +50,9 @@ class ProjectRepository:
         self._snapshots_by_id = {s.snapshot_id: s for s in loaded.snapshots}
         self.unreadable_snapshot_records = tuple(loaded.unreadable_file_names)
         self.daw = _choose_daw(project_folder, self._state.daw_id, loaded.snapshots)
+        # Folders in the project that are no part of the song (the export folder; paths inside
+        # it, POSIX style): never scanned, never compared, never written by Restore or Discard.
+        self.left_out_folders: frozenset[str] = frozenset()
         if self._state.daw_id != self.daw.daw_id:
             self._save_state(self._state.with_daw_id(self.daw.daw_id))
 
@@ -145,6 +148,10 @@ class ProjectRepository:
     def set_head(self, snapshot_id: str) -> None:
         self._save_state(self._state.with_head(snapshot_id))
 
+    def set_export_folder(self, export_folder: str | None) -> None:
+        """This project's own export folder (core/export_folder_rules.py); None: the default."""
+        self._save_state(self._state.with_export_folder(export_folder))
+
     def rename_branch(self, branch_id: str, name: str) -> None:
         cleaned_name = " ".join(name.split())[:MAXIMUM_BRANCH_NAME_LENGTH]
         self.get_snapshot(branch_id)  # a branch id is the id of its first snapshot
@@ -158,7 +165,28 @@ class ProjectRepository:
 
     def scan_working_files(self) -> list[ScannedFile]:
         """Files currently in the working project."""
-        return scan_project_files(self.project_folder, self.daw)
+        return scan_project_files(self.project_folder, self.daw, self.left_out_folders)
+
+    def is_left_out(self, relative_path: str) -> bool:
+        """In a folder left out of the history (see left_out_folders)."""
+        path = relative_path.casefold()
+        return any(path.startswith(f"{folder.casefold()}/") for folder in self.left_out_folders)
+
+    def tracked_view[Found: Snapshot | None](self, snapshot: Found) -> Found:
+        """The snapshot as the working folder is compared with it: see tracked."""
+        if snapshot is None or not self.left_out_folders:
+            return snapshot
+        return dataclasses.replace(snapshot, manifest=self.tracked(snapshot.manifest))
+
+    def tracked(self, manifest: FileManifest) -> FileManifest:
+        """A snapshot's files without those in a left-out folder: what the working folder is
+        compared with. A version kept before the folder was left out may still have some."""
+        if not self.left_out_folders:
+            return manifest
+        return FileManifest(
+            {path: e for path, e in manifest.entries.items() if not self.is_left_out(path)},
+            {path: s for path, s in manifest.pending.items() if not self.is_left_out(path)},
+        )
 
     def scan_set_files(self, known_relative_paths: Iterable[str]) -> list[ScannedFile]:
         """Only the sets: those in the project folder itself, and the known ones further in."""

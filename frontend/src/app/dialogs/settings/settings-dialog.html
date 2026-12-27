@@ -83,6 +83,21 @@
           </span>
         </div>
       }
+      @if (group.link; as link) {
+        <!-- Changed in a panel of its own (it can differ per project): shown here, a click away. -->
+        <div class="row row--link">
+          <span class="row-icon"><app-icon [name]="link.icon" /></span>
+          <span class="row-text">
+            <span class="row-label">{{ link.label }}</span>
+            <span class="row-description">{{ link.description }}</span>
+          </span>
+          @if (link.actionLabel; as actionLabel) {
+            <button type="button" class="button link-action" (click)="exportFolderAsked.emit()">
+              {{ actionLabel }}
+            </button>
+          }
+        </div>
+      }
       @if (group.note; as note) {
         <p class="group-note" role="note">{{ note }}</p>
       }

@@ -24,7 +24,7 @@ def describe_changes_since_head(
     """What a snapshot of `working` on top of the head records as changed: against the
     snapshot it is compared with, or the whole project."""
     base = repository.history_graph().compared_to(kind, repository.state.head_snapshot_id)
-    return describe_changes_since(base, working)
+    return describe_changes_since(repository.tracked_view(base), working)
 
 
 def describe_changes_since(base: Snapshot | None, working: WorkingProject) -> ChangeSummary:
