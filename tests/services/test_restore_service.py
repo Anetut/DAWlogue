@@ -238,3 +238,18 @@ def test_a_copy_that_fails_leaves_no_folder_behind(
         restore_as_copy(repository, two_versions, destination)
 
     assert not destination.exists()
+
+
+def test_an_old_file_left_behind_after_restoring_still_counts_as_restored(
+    song_project: SongProject,
+    repository: ProjectRepository,
+    two_versions: str,
+    failing_disk: FailingDisk,
+) -> None:
+    failing_disk.fail_deletes(lambda path: path.name.endswith(".replaced"))
+
+    restore_into_working_project(repository, two_versions)
+
+    assert repository.state.head_snapshot_id == two_versions
+    assert not get_working_status(repository).is_modified  # the leftovers are no part of it
+    assert list(song_project.folder.glob(".Song.als.*.replaced"))

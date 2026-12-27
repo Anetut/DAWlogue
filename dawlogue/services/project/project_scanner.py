@@ -13,6 +13,7 @@ from pathlib import Path
 from dawlogue.constants import FILE_NAMES_EXCLUDED_FROM_SNAPSHOTS, HISTORY_STORE_FOLDER_NAME
 from dawlogue.core.daw import DawFormat
 from dawlogue.storage.blobs.file_hash_cache import FileStatus
+from dawlogue.storage.files.atomic_write import is_temporary_sibling_name
 
 
 @dataclass(frozen=True, slots=True)
@@ -110,7 +111,8 @@ def _is_set_file(file_name: str, daw: DawFormat) -> bool:
 
 def _is_snapshot_worthy_file(file_name: str, daw: DawFormat) -> bool:
     lowered_name = file_name.lower()
-    if lowered_name in FILE_NAMES_EXCLUDED_FROM_SNAPSHOTS:
+    # What the app leaves behind while writing, or after a crash, is no part of the song.
+    if lowered_name in FILE_NAMES_EXCLUDED_FROM_SNAPSHOTS or is_temporary_sibling_name(file_name):
         return False
     return Path(lowered_name).suffix not in daw.excluded_file_suffixes
 

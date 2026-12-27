@@ -171,3 +171,27 @@ def test_a_linked_set_in_the_project_folder_is_not_scanned(song_project: SongPro
     outside = write_file(song_project.folder.parent / "Other.als", b"other")
     link_file_or_skip(song_project.folder / "Other.als", outside)
     assert [file.relative_path for file in repository.scan_set_files([])] == ["Song.als"]
+
+
+def test_the_apps_own_temporary_files_are_left_out_of_the_scan(song_project: SongProject) -> None:
+    write_file(song_project.folder / ".Song.als.3fa9c01b.replaced", b"old set")
+    write_file(song_project.folder / "Samples" / ".kick.wav.0d4e7a12.partial", b"half a kick")
+    scanned = [file.relative_path for file in song_project.open_repository().scan_working_files()]
+    assert not any(path.endswith((".replaced", ".partial")) for path in scanned)
+
+
+@pytest.mark.parametrize(
+    "name",
+    [
+        pytest.param(".notes.partial", id="hidden, no random part"),
+        pytest.param(".mix.2024.replaced", id="hidden, a part that isn't 8 hex characters"),
+        pytest.param(".take.ABCDEF12.partial", id="hidden, uppercase"),
+        pytest.param("ideas.0d4e7a12.partial", id="not hidden"),
+    ],
+)
+def test_a_users_file_that_only_looks_like_a_temporary_one_is_kept(
+    song_project: SongProject, name: str
+) -> None:
+    write_file(song_project.folder / "Notes" / name, b"the user's own")
+    scanned = [file.relative_path for file in song_project.open_repository().scan_working_files()]
+    assert f"Notes/{name}" in scanned

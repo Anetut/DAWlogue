@@ -6,15 +6,16 @@ Only then are the files swapped in, the one they replace moved aside first. Rena
 folder need no space and hardly ever fail; when one does, the swaps done so far are undone.
 """
 
+import logging
 import shutil
 from dataclasses import dataclass
 from pathlib import Path
 from types import TracebackType
 
+from dawlogue.constants import PARTIAL_FILE_SUFFIX, REPLACED_FILE_SUFFIX
 from dawlogue.storage.files.atomic_write import create_temporary_sibling
 
-_STAGED_SUFFIX = ".partial"
-_REPLACED_SUFFIX = ".replaced"
+_logger = logging.getLogger(__name__)
 
 
 class ChangesPartlyAppliedError(Exception):
@@ -60,7 +61,7 @@ class StagedFileChanges:
         """Copy `source` next to the file's place now; it takes that place on apply()."""
         target = self._folder / relative_path
         self._make_folders(target.parent)
-        staged = create_temporary_sibling(target, _STAGED_SUFFIX)
+        staged = create_temporary_sibling(target, PARTIAL_FILE_SUFFIX)
         self._changes.append(_Change(target, staged))
         shutil.copyfile(source, staged)
 
@@ -78,9 +79,19 @@ class StagedFileChanges:
                 raise ChangesPartlyAppliedError(error) from error
             raise
         self._is_applied = True
+        self._remove_replaced_files()
+
+    def _remove_replaced_files(self) -> None:
+        """Past the point of no return: every new file is in place. An old one that can't be
+        deleted now (an antivirus scanning it, say) stays as a hidden leftover, which scans
+        leave out; it never makes the changes count as failed."""
         for change in self._changes:
-            if change.replaced is not None:
+            if change.replaced is None:
+                continue
+            try:
                 change.replaced.unlink(missing_ok=True)
+            except OSError:
+                _logger.warning("Left %s behind: it could not be deleted", change.replaced.name)
 
     def _make_folders(self, folder: Path) -> None:
         missing = folder
@@ -102,7 +113,7 @@ class StagedFileChanges:
 
 def _swap_in(change: _Change) -> None:
     if change.target.exists():
-        change.replaced = create_temporary_sibling(change.target, _REPLACED_SUFFIX)
+        change.replaced = create_temporary_sibling(change.target, REPLACED_FILE_SUFFIX)
         change.target.replace(change.replaced)
     if change.staged is not None:
         change.staged.replace(change.target)

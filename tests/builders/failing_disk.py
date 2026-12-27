@@ -11,7 +11,7 @@ import pytest
 
 class FailingDisk:
     """`fail_copies(when)` / `fail_renames(when)`: those for which `when(source, target)` holds
-    raise OSError; every other one works as usual."""
+    raise OSError, as do the deletes `fail_deletes(when)` picks; every other one works."""
 
     def __init__(self, monkeypatch: pytest.MonkeyPatch) -> None:
         self._monkeypatch = monkeypatch
@@ -25,6 +25,16 @@ class FailingDisk:
             return real_copy(source, target, *args, **kwargs)
 
         self._monkeypatch.setattr(shutil, "copyfile", copy_unless_failing)
+
+    def fail_deletes(self, when: Callable[[Path], bool]) -> None:
+        real_unlink = Path.unlink
+
+        def unlink_unless_failing(path: Path, missing_ok: bool = False) -> None:
+            if when(path):
+                raise PermissionError(13, "Permission denied", str(path))
+            real_unlink(path, missing_ok=missing_ok)
+
+        self._monkeypatch.setattr(Path, "unlink", unlink_unless_failing)
 
     def fail_renames(self, when: Callable[[Path, Path], bool]) -> None:
         real_replace = Path.replace

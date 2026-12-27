@@ -1,3 +1,4 @@
+import logging
 from pathlib import Path
 
 import pytest
@@ -95,3 +96,17 @@ def test_when_undoing_fails_too_the_old_file_waits_next_to_its_place(
     assert [content for path, content in contents.items() if path.endswith(".replaced")] == [
         b"old a"
     ]
+
+
+def test_an_old_file_that_cannot_be_deleted_after_applying_is_only_a_leftover(
+    folder: Path, sources: Path, failing_disk: FailingDisk, caplog: pytest.LogCaptureFixture
+) -> None:
+    failing_disk.fail_deletes(lambda path: path.name.startswith(".a.txt."))
+    with caplog.at_level(logging.WARNING):
+        apply_all(folder, sources)  # no error: every new file is in place
+    contents = read_folder(folder)
+    assert (contents["a.txt"], contents["b.txt"]) == (b"new a", b"new b")
+    assert [content for path, content in contents.items() if path.endswith(".replaced")] == [
+        b"old a"
+    ]
+    assert "could not be deleted" in caplog.text
