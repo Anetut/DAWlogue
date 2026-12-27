@@ -11,7 +11,7 @@ import time
 from collections.abc import Callable
 
 from dawlogue.core.models.unsaved_set_watch import UnsavedSetNudge
-from dawlogue.desktop.desktop_windows import DesktopWindowReader
+from dawlogue.desktop.desktop_windows import DesktopWindowReader, SaveShortcut
 from dawlogue.services.unsaved_set_check import UnsavedSetCheck, UnsavedSetNotice
 
 CHECK_INTERVAL_SECONDS = 5.0
@@ -72,10 +72,14 @@ class UnsavedSetReminders:
             _logger.info("Unsaved changes in the DAW, but no notification could be shown")
 
     def _save_for_user(self) -> None:
-        if not self._check.may_still_save(self._desktop.read()):
+        windows = self._desktop.read()
+        if windows.front_window is None or not self._check.may_still_save(windows):
             _logger.info("Not saving for the user: the DAW is no longer ready for it")
             return
-        if self._desktop.press_save_shortcut():
+        result = self._desktop.press_save_shortcut(windows.front_window)
+        if result is SaveShortcut.PRESSED:
             _logger.info("Saved the set in the DAW for the user (its save shortcut)")
+        elif result is SaveShortcut.WINDOW_CHANGED:
+            _logger.info("Not saving for the user: another window came to the front just now")
         else:
             _logger.warning("Could not press the DAW's save shortcut")

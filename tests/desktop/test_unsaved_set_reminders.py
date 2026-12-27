@@ -6,6 +6,7 @@ from pathlib import Path
 import pytest
 
 from dawlogue.core.models.desktop_windows import DesktopWindows
+from dawlogue.desktop.desktop_windows import SaveShortcut
 from dawlogue.desktop.unsaved_set_reminders import UnsavedSetReminders
 from dawlogue.services.app_session import AppSession
 from dawlogue.services.unsaved_set_check import UnsavedSetCheck
@@ -13,6 +14,7 @@ from dawlogue.storage.app_settings_file import AppSettingsFile
 from tests.builders.projects import SongProject
 
 LIVE_UNSAVED = "Song* - Ableton Live 12 Suite"
+LIVE_WINDOW = 0x1A2B
 FIFTEEN_MINUTES = 900.0
 
 
@@ -20,10 +22,12 @@ class FakeDesktop:
     """Live in front with unsaved changes and the user pausing, until a test changes `windows`."""
 
     def __init__(self) -> None:
-        self.windows = DesktopWindows((LIVE_UNSAVED,), LIVE_UNSAVED, idle_seconds=10.0)
+        self.windows = DesktopWindows(
+            (LIVE_UNSAVED,), LIVE_UNSAVED, idle_seconds=10.0, front_window=LIVE_WINDOW
+        )
         self.windows_after_check: DesktopWindows | None = None  # seen when asked a second time
-        self.shortcuts_pressed = 0
-        self.presses = True
+        self.pressed_for: list[int] = []  # the window each press was asked for
+        self.result = SaveShortcut.PRESSED
         self.reads = 0
 
     def read(self) -> DesktopWindows:
@@ -32,9 +36,13 @@ class FakeDesktop:
             return self.windows_after_check
         return self.windows
 
-    def press_save_shortcut(self) -> bool:
-        self.shortcuts_pressed += 1
-        return self.presses
+    @property
+    def shortcuts_pressed(self) -> int:
+        return len(self.pressed_for) if self.result is SaveShortcut.PRESSED else 0
+
+    def press_save_shortcut(self, window: int) -> SaveShortcut:
+        self.pressed_for.append(window)
+        return self.result
 
 
 class Clock:
@@ -97,6 +105,36 @@ def test_the_shortcut_is_not_pressed_when_the_user_switched_away_just_now(
     desktop.windows_after_check = replace(desktop.windows, front_title="Notes - Editor")
     reminders.check_once()
     assert desktop.shortcuts_pressed == 0
+
+
+def test_the_shortcut_is_asked_only_for_the_window_seen_in_front_just_before(
+    session: AppSession,
+) -> None:
+    desktop, notices = FakeDesktop(), Notices()
+    reminders = reminders_after_interval(session, desktop, notices, saves=True)
+    desktop.windows_after_check = replace(desktop.windows, front_window=0x3C4D)  # Live again
+    reminders.check_once()
+    assert desktop.pressed_for == [0x3C4D]
+
+
+def test_a_window_that_came_to_the_front_at_the_last_moment_gets_nothing(
+    session: AppSession, caplog: pytest.LogCaptureFixture
+) -> None:
+    desktop, notices = FakeDesktop(), Notices()
+    reminders = reminders_after_interval(session, desktop, notices, saves=True)
+    desktop.result = SaveShortcut.WINDOW_CHANGED
+    with caplog.at_level(logging.INFO):
+        reminders.check_once()
+    assert "another window came to the front just now" in caplog.text
+    assert "Saved the set" not in caplog.text
+
+
+def test_with_no_active_window_the_shortcut_is_not_asked_for(session: AppSession) -> None:
+    desktop, notices = FakeDesktop(), Notices()
+    reminders = reminders_after_interval(session, desktop, notices, saves=True)
+    desktop.windows_after_check = replace(desktop.windows, front_window=None)
+    reminders.check_once()
+    assert desktop.pressed_for == []
 
 
 def test_with_nothing_to_do_the_desktop_is_not_even_looked_at(session: AppSession) -> None:

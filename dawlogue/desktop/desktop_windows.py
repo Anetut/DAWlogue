@@ -7,6 +7,7 @@ create_desktop_windows returns None and the unsaved-changes options are not offe
 """
 
 import ctypes
+import enum
 import sys
 from ctypes import wintypes
 from typing import Protocol
@@ -18,11 +19,21 @@ _MILLISECONDS_PER_SECOND = 1000
 _TICK_COUNT_WRAP = 0x1_0000_0000  # GetTickCount is 32 bits: it starts over after 49.7 days
 
 
+class SaveShortcut(enum.Enum):
+    """What came of pressing the save shortcut for the user."""
+
+    PRESSED = "pressed"
+    WINDOW_CHANGED = "window-changed"  # another window is in front now: nothing was pressed
+    REFUSED = "refused"  # the system did not take the keys
+
+
 class DesktopWindowReader(Protocol):
     def read(self) -> DesktopWindows: ...
 
-    def press_save_shortcut(self) -> bool:
-        """Ctrl+S to the active window, as if typed; False when the system refused it."""
+    def press_save_shortcut(self, window: int) -> SaveShortcut:
+        """Ctrl+S, as if typed, but only while `window` (DesktopWindows.front_window) is the
+        active window: checked right before the keys go out, so a switch to another program
+        since the last look never gets them."""
         ...
 
 
@@ -83,9 +94,10 @@ if sys.platform == "win32":
                 titles=tuple(self._visible_window_titles()),
                 front_title=self._title_of(front) if front else None,
                 idle_seconds=self._idle_seconds(),
+                front_window=front or None,
             )
 
-        def press_save_shortcut(self) -> bool:
+        def press_save_shortcut(self, window: int) -> SaveShortcut:
             keys = (
                 (_VK_CONTROL, 0),
                 (_VK_S, 0),
@@ -96,8 +108,11 @@ if sys.platform == "win32":
             for index, (key, flags) in enumerate(keys):
                 inputs[index].type = _INPUT_KEYBOARD
                 inputs[index].union.ki = _KeyboardInput(key, 0, flags, 0, 0)
+            # The last moment to look: from here to the keys there is no other system call.
+            if self._user32.GetForegroundWindow() != window:
+                return SaveShortcut.WINDOW_CHANGED
             sent = self._user32.SendInput(len(keys), inputs, ctypes.sizeof(_Input))
-            return bool(sent == len(keys))
+            return SaveShortcut.PRESSED if sent == len(keys) else SaveShortcut.REFUSED
 
         def _visible_window_titles(self) -> list[str]:
             titles: list[str] = []
