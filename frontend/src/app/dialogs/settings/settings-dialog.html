@@ -1,6 +1,7 @@
 <app-modal-dialog
   [title]="texts.title"
-  [confirmLabel]="texts.done"
+  kind="panel"
+  [confirmLabel]="null"
   [cancelLabel]="null"
   [errorMessage]="state().errorMessage"
   (confirmed)="closed.emit()"

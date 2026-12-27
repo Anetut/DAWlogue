@@ -196,7 +196,7 @@ Click the faders button at the top right, next to **?**. It's always there, also
 
 **After** (shown while **Remind me** or **Save for me when I pause** is on): 1 to 60 minutes of unsaved changes. Drag the fader, or type the minutes and press Enter.
 
-A switch or the fader changes at once; there is nothing to save. Your settings are yours on this computer and the same for every project. **Start when you log in** uses the system's own list of startup apps, so you can also turn it off there (on Windows: Task Manager › Startup apps). On Linux, which has no tray yet, **Keep running when the window is closed** isn't offered.
+A switch or the fader changes at once; there is nothing to save. Close Settings with the **×** at the top right, Esc, or a click outside it. Your settings are yours on this computer and the same for every project. **Start when you log in** uses the system's own list of startup apps, so you can also turn it off there (on Windows: Task Manager › Startup apps). On Linux, which has no tray yet, **Keep running when the window is closed** isn't offered.
 
 ## Running in the background
 

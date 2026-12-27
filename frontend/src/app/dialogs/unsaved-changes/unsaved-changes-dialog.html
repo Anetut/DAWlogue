@@ -1,7 +1,8 @@
 <app-modal-dialog
   title="Not in a snapshot yet"
+  kind="panel"
   confirmLabel="Save snapshot…"
-  cancelLabel="Close"
+  [cancelLabel]="null"
   (confirmed)="saveSnapshot.emit()"
   (cancelled)="closed.emit()"
 >

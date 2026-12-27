@@ -11,4 +11,5 @@ export const COMMON_TEXTS_EN: CommonTexts = {
   samples: (count) => TextUtils.plural(count, { one: "# sample", other: "# samples" }),
   versions: (count) => TextUtils.plural(count, { one: "# version", other: "# versions" }),
   ok: "OK",
+  close: "Close",
 };

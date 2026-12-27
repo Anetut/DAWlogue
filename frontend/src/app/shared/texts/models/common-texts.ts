@@ -9,4 +9,5 @@ export interface CommonTexts {
   samples(count: number): string;
   versions(count: number): string;
   ok: string; // the only button of a dialog that just informs
+  close: string; // a dialog's close button (an X)
 }

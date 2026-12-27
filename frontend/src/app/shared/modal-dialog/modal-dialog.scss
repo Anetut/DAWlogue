@@ -7,6 +7,10 @@
   color: var(--color-text);
   box-shadow: 0 20px 50px rgb(0 0 0 / 50%);
 
+  &:focus {
+    outline: none; // focused only so the close button doesn't open lit up
+  }
+
   &::backdrop {
     background: rgb(0 0 0 / 55%);
   }
@@ -29,9 +33,46 @@
   padding: var(--spacing-large);
 }
 
+// The title, and on its right the close button: every dialog closes from the same place.
+.title-row {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--spacing-medium);
+  margin-right: calc(-1 * var(--spacing-small));
+}
+
 .title {
+  flex: 1;
+  min-width: 0;
   margin: 0;
   font-size: 1.2rem;
+}
+
+.close {
+  display: grid;
+  flex-shrink: 0;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  margin-top: -2px;
+  padding: 0;
+  border: none;
+  border-radius: var(--radius-small);
+  background: transparent;
+  color: var(--color-text-muted);
+  font: inherit;
+  cursor: pointer;
+
+  &:hover:not(:disabled),
+  &:focus-visible {
+    background: var(--color-surface-hover);
+    color: var(--color-text);
+  }
+
+  &:disabled {
+    cursor: progress;
+    opacity: 0.4;
+  }
 }
 
 .body {

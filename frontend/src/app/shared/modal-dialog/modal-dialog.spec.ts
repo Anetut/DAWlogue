@@ -46,6 +46,34 @@ class ConfirmDisabledHost {
   confirmed = 0;
 }
 
+/** A panel: nothing to lose, so a click outside closes it too. */
+@Component({
+  imports: [ModalDialog],
+  template: `
+    <app-modal-dialog
+      title="Settings"
+      kind="panel"
+      [confirmLabel]="null"
+      [cancelLabel]="null"
+      [isBusy]="isBusy()"
+      (cancelled)="cancelled = cancelled + 1"
+    >
+      <p class="content">Changes apply at once.</p>
+    </app-modal-dialog>
+  `,
+  changeDetection: ChangeDetectionStrategy.OnPush,
+})
+class PanelHost {
+  readonly isBusy = signal(false);
+  cancelled = 0;
+}
+
+/** A press and its release on `pressAt` and `releaseAt`, as the mouse does. */
+function click(pressAt: Element, releaseAt: Element = pressAt): void {
+  pressAt.dispatchEvent(new MouseEvent("mousedown", { bubbles: true }));
+  releaseAt.dispatchEvent(new MouseEvent("click", { bubbles: true }));
+}
+
 async function renderDialog(): Promise<{ host: DialogHost; page: HTMLElement }> {
   const fixture = TestBed.createComponent(DialogHost);
   await fixture.whenStable();
@@ -101,6 +129,55 @@ describe("ModalDialog", () => {
     expect(page.querySelector<HTMLButtonElement>("button[type=submit]")?.disabled).toBe(true);
     page.querySelector("form")?.dispatchEvent(new Event("submit", { cancelable: true }));
     expect(fixture.componentInstance.confirmed).toBe(0);
+  });
+
+  it("closes from the close button in the title row, unless busy", async () => {
+    const { host, page } = await renderDialog();
+    const close = page.querySelector<HTMLButtonElement>(".title-row .close");
+    expect(close?.getAttribute("aria-label")).toBe("Close");
+    close?.click();
+    expect(host.cancelled).toBe(1);
+    const busy = TestBed.createComponent(DialogHost);
+    busy.componentInstance.isBusy.set(true);
+    await busy.whenStable();
+    const busyClose = (busy.nativeElement as HTMLElement).querySelector<HTMLButtonElement>(
+      ".close",
+    );
+    expect(busyClose?.disabled).toBe(true);
+  });
+
+  it("keeps a form open on a click outside: a stray click must not lose what was typed", async () => {
+    const { host, page } = await renderDialog();
+    const dialog = page.querySelector("dialog");
+    if (!dialog) throw new Error("no dialog");
+    click(dialog); // the backdrop: outside the form that fills the dialog
+    expect(host.cancelled).toBe(0);
+  });
+
+  it("closes a panel on a click outside, but not on one inside or dragged out", async () => {
+    const fixture = TestBed.createComponent(PanelHost);
+    await fixture.whenStable();
+    const page = fixture.nativeElement as HTMLElement;
+    const dialog = page.querySelector("dialog");
+    const content = page.querySelector(".content");
+    if (!dialog || !content) throw new Error("no dialog");
+    click(content);
+    click(content, dialog); // a text selection dragged out of the dialog
+    expect(fixture.componentInstance.cancelled).toBe(0);
+    expect(page.querySelector(".actions")).toBeNull(); // no buttons at the bottom
+    click(dialog);
+    expect(fixture.componentInstance.cancelled).toBe(1);
+  });
+
+  it("keeps a busy panel open, even on a click outside", async () => {
+    const fixture = TestBed.createComponent(PanelHost);
+    fixture.componentInstance.isBusy.set(true);
+    await fixture.whenStable();
+    const dialog = (fixture.nativeElement as HTMLElement).querySelector("dialog");
+    if (!dialog) throw new Error("no dialog");
+    click(dialog);
+    dialog.dispatchEvent(new Event("cancel", { cancelable: true }));
+    expect(fixture.componentInstance.cancelled).toBe(0);
   });
 
   it("shows neither spinner nor busy message while idle", async () => {

@@ -1,7 +1,6 @@
 /** The Settings window: the user's preferences, the same for every project. */
 export interface SettingsTexts {
   title: string;
-  done: string;
   // The groups, in the order they show.
   savesGroup: string;
   unsavedChangesGroup(dawShortName: string): string;

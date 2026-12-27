@@ -2,7 +2,6 @@ import type { SettingsTexts } from "../models/settings-texts";
 
 export const SETTINGS_TEXTS_EN: SettingsTexts = {
   title: "Settings",
-  done: "Done",
   savesGroup: "Saves",
   unsavedChangesGroup: (dawShortName) => `Unsaved changes in ${dawShortName}`,
   backgroundGroup: "In the background",

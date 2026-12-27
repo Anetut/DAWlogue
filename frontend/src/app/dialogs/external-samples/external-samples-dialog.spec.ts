@@ -21,8 +21,10 @@ describe("ExternalSamplesDialog", () => {
     expect(page.querySelector(".samples__missing")?.textContent).toContain("D:/Gone/hat.wav");
     expect(page.querySelector(".warning")?.textContent).toContain("1 of them is already missing");
     expect(page.querySelector(".steps")?.textContent).toContain("Collect All and Save");
-    const buttons = [...page.querySelectorAll("button")].map((button) => button.textContent.trim());
-    expect(buttons).toEqual(["Close"]);
+    const buttons = [...page.querySelectorAll("button")].map((button) =>
+      button.getAttribute("aria-label"),
+    );
+    expect(buttons).toEqual(["Close"]); // only the close button: nothing to confirm
   });
 
   it("has no missing warning when every file is still there", async () => {

@@ -39,11 +39,12 @@ describe("DocumentDialog", () => {
     );
   });
 
-  it("closes with the Close button", async () => {
+  it("closes with the close button, as a panel without a button at the bottom", async () => {
     const { fixture, page } = await renderDocument("Text");
     const closed = vi.fn();
     fixture.componentInstance.closed.subscribe(closed);
-    page.querySelector<HTMLButtonElement>("button[type=submit]")?.click();
+    expect(page.querySelector(".actions")).toBeNull();
+    page.querySelector<HTMLButtonElement>(".close")?.click();
     expect(closed).toHaveBeenCalledOnce();
   });
 });
