@@ -6,7 +6,10 @@ class RestoreTexts:
         return f"'{folder}' is not empty. Choose an empty folder."
 
     def copy_failed(self, error: object) -> str:
-        return f"Could not write the copy: {error}"
+        return f"Could not write the copy ({error}). Nothing was left in its folder."
+
+    def copy_partly_failed(self, error: object) -> str:
+        return f"Could not write the copy ({error}), and some of its files are left in its folder."
 
     def files_in_use(self, named_files: str, daw_name: str) -> str:
         """`named_files`: "'a.wav', 'b.wav'" or with `more_files` after it."""
@@ -46,8 +49,21 @@ class RestoreTexts:
     def write_failed(self, reason: str | None, file_name: str | None, daw_name: str) -> str:
         return (
             f"Restoring stopped because a file could not be written ({reason}: {file_name}). "
-            f"Close the set in {daw_name} and try again."
+            f"Nothing in the project was changed. Close the set in {daw_name}, make sure the disk "
+            "has room, and try again."
         )
+
+    def write_partly_failed(self, reason: str | None, file_name: str | None) -> str:
+        return (
+            f"Restoring stopped because a file could not be written ({reason}: {file_name}), "
+            "and the project folder could not be put back as it was: some files are from the "
+            "version, some from before. A file that could not go back waits next to its place, "
+            "named '….replaced'."
+        )
+
+    def what_was_there_is_in(self, name: str) -> str:
+        """Added to a restore that stopped halfway: the version holding the folder as before."""
+        return f" Everything the project held before is in {name}: go back to it to fix this."
 
     # A copy's folder name when the version's label has nothing a folder name can use.
     copy_folder_fallback_name = "Restored project"

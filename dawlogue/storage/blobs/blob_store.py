@@ -97,9 +97,10 @@ class BlobStore:
 
     def copy_blob_to(self, blob_hash: str, destination: Path) -> None:
         """Write the blob's content to `destination`, replacing any file there atomically."""
-        copy_file_atomically(self._existing_blob_path(blob_hash), destination)
+        copy_file_atomically(self.existing_blob_path(blob_hash), destination)
 
-    def _existing_blob_path(self, blob_hash: str) -> Path:
+    def existing_blob_path(self, blob_hash: str) -> Path:
+        """Where the blob is kept; HistoryStoreError when it is missing."""
         path = self.blob_path(blob_hash)
         if not path.is_file():
             raise HistoryStoreError(texts().files.stored_file_missing(blob_hash[:12]))

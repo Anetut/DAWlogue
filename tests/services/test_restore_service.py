@@ -1,14 +1,17 @@
 import stat
+from pathlib import Path
 
 import pytest
 
+from dawlogue.constants import HISTORY_STORE_FOLDER_NAME
 from dawlogue.core.models.snapshot_kind import SnapshotKind
 from dawlogue.errors import RestoreError
 from dawlogue.services.project.project_repository import ProjectRepository
 from dawlogue.services.restore_service import restore_as_copy, restore_into_working_project
 from dawlogue.services.snapshot_service import create_snapshot
 from dawlogue.services.working_status import get_working_status
-from tests.builders.files import link_file_or_skip, link_folder, write_file
+from tests.builders.failing_disk import FailingDisk, putting_back_to, swapping_in_to
+from tests.builders.files import link_file_or_skip, link_folder, read_folder, write_file
 from tests.builders.projects import SongProject
 
 
@@ -154,3 +157,84 @@ def test_a_linked_file_an_old_version_does_not_have_stays_after_a_restore(
 
     assert link.is_symlink()
     assert outside.read_bytes() == b"take"
+
+
+@pytest.fixture
+def two_versions(song_project: SongProject, repository: ProjectRepository) -> str:
+    """v1.0, then v1.1 with another set and kick; the project is on v1.1. v1.0's id."""
+    first = create_snapshot(repository, "v1.0", "").snapshot
+    song_project.save_set(tempo=140, track_names=["Drums", "Synth"])
+    write_file(song_project.folder / "Samples" / "kick.wav", b"harder kick")
+    create_snapshot(repository, "v1.1", "")
+    return first.snapshot_id
+
+
+def test_a_full_disk_while_copying_leaves_the_project_as_it_was(
+    song_project: SongProject,
+    repository: ProjectRepository,
+    two_versions: str,
+    failing_disk: FailingDisk,
+) -> None:
+    before = read_folder(song_project.folder, skip=HISTORY_STORE_FOLDER_NAME)
+    head_before = repository.state.head_snapshot_id
+    failing_disk.fail_copies(lambda _source, target: target.name.startswith(".Song.als."))
+
+    with pytest.raises(RestoreError, match="Nothing in the project was changed"):
+        restore_into_working_project(repository, two_versions)
+
+    assert read_folder(song_project.folder, skip=HISTORY_STORE_FOLDER_NAME) == before
+    assert repository.state.head_snapshot_id == head_before
+
+
+def test_a_rename_that_fails_halfway_puts_every_file_back(
+    song_project: SongProject,
+    repository: ProjectRepository,
+    two_versions: str,
+    failing_disk: FailingDisk,
+) -> None:
+    before = read_folder(song_project.folder, skip=HISTORY_STORE_FOLDER_NAME)
+    failing_disk.fail_renames(swapping_in_to(song_project.folder / "Song.als"))
+
+    with pytest.raises(RestoreError, match="Nothing in the project was changed"):
+        restore_into_working_project(repository, two_versions)
+
+    assert read_folder(song_project.folder, skip=HISTORY_STORE_FOLDER_NAME) == before
+    assert not get_working_status(repository).is_modified
+
+
+def test_when_putting_back_fails_too_the_message_names_the_version_with_everything(
+    song_project: SongProject,
+    repository: ProjectRepository,
+    two_versions: str,
+    failing_disk: FailingDisk,
+) -> None:
+    kick = song_project.folder / "Samples" / "kick.wav"
+    failing_disk.fail_renames(
+        lambda source, target: (
+            swapping_in_to(song_project.folder / "Song.als")(source, target)
+            or putting_back_to(kick)(source, target)
+        )
+    )
+
+    with pytest.raises(RestoreError, match=r"Everything the project held before is in v1\.1"):
+        restore_into_working_project(repository, two_versions)
+
+    assert [path.read_bytes() for path in kick.parent.glob(".kick.wav.*.replaced")] == [
+        b"harder kick"
+    ]
+
+
+def test_a_copy_that_fails_leaves_no_folder_behind(
+    song_project: SongProject,
+    repository: ProjectRepository,
+    two_versions: str,
+    failing_disk: FailingDisk,
+    tmp_path: Path,
+) -> None:
+    failing_disk.fail_copies(lambda _source, target: target.name.startswith(".Song.als."))
+    destination = tmp_path / "Copies" / "Song v1.0"
+
+    with pytest.raises(RestoreError, match="Nothing was left in its folder"):
+        restore_as_copy(repository, two_versions, destination)
+
+    assert not destination.exists()

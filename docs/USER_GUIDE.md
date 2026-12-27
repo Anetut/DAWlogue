@@ -115,7 +115,7 @@ When it can't save, you get the reminder instead, if **Remind me** is on too. Tu
 
 ![The Restore dialog, with the steps to follow when Live is open](images/restore-dialog.png)
 
-Nothing is lost when you go back: whatever changed in the folder since the last save or version is kept as a save first. Restoring the version you are on throws away what changed since, and that is kept the same way.
+Nothing is lost when you go back: whatever changed in the folder since the last save or version is kept as a save first. Restoring the version you are on throws away what changed since, and that is kept the same way. Going back changes every file at once or none: if the disk fills up or a file can't be written halfway, the project stays as it was and DAWlogue says why.
 
 ### Discard changes
 
@@ -278,7 +278,7 @@ DAWlogue writes what it does to a log file. Choose **? › Open log folder** to 
 | macOS | `~/Library/Application Support/DAWlogue/logs` |
 | Linux | `~/.config/DAWlogue/logs` |
 
-The log has file and folder names from your projects, but nothing is ever sent anywhere by itself.
+The log has the names of your project's files, folders and versions, never the notes you write, and nothing is ever sent anywhere by itself.
 
 To tell us about a problem:
 

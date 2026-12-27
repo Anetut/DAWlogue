@@ -1,4 +1,8 @@
-"""Bring an old version back: into the working project, or into a separate folder."""
+"""Bring an old version back: into the working project, or into a separate folder.
+
+The files are changed all together or not at all (storage/files/staged_changes.py): a full
+disk or a read error halfway leaves the folder as it was, never part old and part new.
+"""
 
 import re
 from dataclasses import dataclass
@@ -13,6 +17,7 @@ from dawlogue.services.project.project_paths import check_paths_stay_inside
 from dawlogue.services.project.project_repository import ProjectRepository
 from dawlogue.services.snapshot_service import create_save, create_snapshot, suggest_next_label
 from dawlogue.services.working_status import get_working_status
+from dawlogue.storage.files.staged_changes import ChangesPartlyAppliedError, StagedFileChanges
 from dawlogue.texts import texts
 
 _WINDOWS_FORBIDDEN_NAME_CHARACTERS = re.compile(r'[<>:"/\\|?*]')
@@ -41,6 +46,7 @@ def restore_into_working_project(
     """
     fill_in_pending_files(repository)
     target = repository.get_snapshot(snapshot_id)
+    head_before = repository.head_snapshot()
     safety_snapshot = _snapshot_unsaved_work(repository, target, keeps_saves)
     working_manifest = repository.working_manifest()
     # The export folder is no part of the song: a mix there is never overwritten by an old one.
@@ -51,10 +57,10 @@ def restore_into_working_project(
         [*_paths_to_remove(working_manifest, target_manifest), *target_manifest.entries],
     )
     try:
-        _remove_files_missing_from_target(
-            repository.project_folder, working_manifest, target_manifest
-        )
-        _write_files_that_differ(repository, working_manifest, target_manifest)
+        _change_files(repository, working_manifest, target_manifest)
+    except ChangesPartlyAppliedError as error:
+        message = _describe_partial_write(error.cause, safety_snapshot or head_before)
+        raise RestoreError(message) from error
     except OSError as error:
         raise RestoreError(
             _describe_write_failure(error, safety_snapshot, repository.daw.name)
@@ -75,9 +81,14 @@ def restore_as_copy(
     if destination_folder.exists() and any(destination_folder.iterdir()):
         raise RestoreError(texts().restore.folder_not_empty(str(destination_folder)))
     check_paths_stay_inside(destination_folder, target.manifest.entries)
+    blobs = repository.store.blobs
     try:
-        for relative_path, entry in target.manifest.entries.items():
-            repository.store.blobs.copy_blob_to(entry.blob_hash, destination_folder / relative_path)
+        with StagedFileChanges(destination_folder) as changes:
+            for relative_path, entry in target.manifest.entries.items():
+                changes.write_copy(blobs.existing_blob_path(entry.blob_hash), relative_path)
+            changes.apply()
+    except ChangesPartlyAppliedError as error:
+        raise RestoreError(texts().restore.copy_partly_failed(error.cause)) from error
     except OSError as error:
         raise RestoreError(texts().restore.copy_failed(error)) from error
     return RestoreResult(
@@ -160,28 +171,34 @@ def can_be_changed(path: Path) -> bool:
         return False
 
 
-def _remove_files_missing_from_target(
-    project_folder: Path, working: FileManifest, target: FileManifest
+def _change_files(
+    repository: ProjectRepository, working: FileManifest, target: FileManifest
 ) -> None:
-    for relative_path in _paths_to_remove(working, target):
-        file_path = project_folder / relative_path
-        file_path.unlink(missing_ok=True)
-        remove_empty_parent_folders(file_path.parent, stop_at=project_folder)
+    """Remove what the target lacks and write what differs, all together (see module doc)."""
+    folder = repository.project_folder
+    removed = _paths_to_remove(working, target)
+    with StagedFileChanges(folder) as changes:
+        for relative_path in removed:
+            changes.remove(relative_path)
+        for relative_path, blob_hash in _blobs_that_differ(working, target):
+            changes.write_copy(repository.store.blobs.existing_blob_path(blob_hash), relative_path)
+        changes.apply()
+    for relative_path in removed:
+        remove_empty_parent_folders((folder / relative_path).parent, stop_at=folder)
 
 
 def _paths_to_remove(working: FileManifest, target: FileManifest) -> list[str]:
     return sorted(set(working) - set(target))
 
 
-def _write_files_that_differ(
-    repository: ProjectRepository, working: FileManifest, target: FileManifest
-) -> None:
-    for relative_path, entry in target.entries.items():
-        current_entry = working.entries.get(relative_path)
-        if current_entry is None or current_entry.blob_hash != entry.blob_hash:
-            repository.store.blobs.copy_blob_to(
-                entry.blob_hash, repository.project_folder / relative_path
-            )
+def _blobs_that_differ(working: FileManifest, target: FileManifest) -> list[tuple[str, str]]:
+    """(path, blob hash) of each target file the working project lacks or holds otherwise."""
+    return [
+        (relative_path, entry.blob_hash)
+        for relative_path, entry in target.entries.items()
+        if (current := working.entries.get(relative_path)) is None
+        or current.blob_hash != entry.blob_hash
+    ]
 
 
 def _missing_pending_files(folder: Path, snapshot: Snapshot) -> tuple[str, ...]:
@@ -205,6 +222,14 @@ def _describe_write_failure(error: OSError, safety_snapshot: Snapshot | None, da
     message = restore_texts.write_failed(error.strerror, error.filename, daw_name)
     if safety_snapshot is not None:
         message += texts().restore.changes_are_safe_in(_name(safety_snapshot))
+    return message
+
+
+def _describe_partial_write(error: OSError, version_before: Snapshot | None) -> str:
+    restore_texts = texts().restore
+    message = restore_texts.write_partly_failed(error.strerror, error.filename)
+    if version_before is not None:
+        message += restore_texts.what_was_there_is_in(_name(version_before))
     return message
 
 

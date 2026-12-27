@@ -5,6 +5,7 @@ from pathlib import Path
 import pytest
 
 from dawlogue.services.project.project_repository import ProjectRepository
+from tests.builders.failing_disk import FailingDisk
 from tests.builders.held_files import HeldFiles
 from tests.builders.projects import SongProject
 
@@ -23,3 +24,9 @@ def repository(song_project: SongProject) -> ProjectRepository:
 def held_files(monkeypatch: pytest.MonkeyPatch) -> HeldFiles:
     """Files a test holds open, the way Ableton holds new recordings until the set closes."""
     return HeldFiles(monkeypatch)
+
+
+@pytest.fixture
+def failing_disk(monkeypatch: pytest.MonkeyPatch) -> FailingDisk:
+    """File copies and renames a test makes fail, as on a full disk or a failing drive."""
+    return FailingDisk(monkeypatch)

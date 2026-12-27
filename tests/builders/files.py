@@ -37,3 +37,12 @@ def link_file_or_skip(link: Path, target: Path) -> Path:
     except OSError:
         pytest.skip("this account may not make symlinks")
     return link
+
+
+def read_folder(folder: Path, skip: str = "") -> dict[str, bytes]:
+    """Every file in `folder` (but the folder named `skip`) and what it holds, by POSIX path."""
+    return {
+        path.relative_to(folder).as_posix(): path.read_bytes()
+        for path in sorted(folder.rglob("*"))
+        if path.is_file() and not (skip and path.relative_to(folder).parts[0] == skip)
+    }

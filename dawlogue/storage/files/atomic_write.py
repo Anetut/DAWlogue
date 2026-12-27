@@ -13,7 +13,7 @@ _TEMPORARY_FILE_SUFFIX = ".partial"
 
 def write_bytes_atomically(target: Path, content: bytes) -> None:
     target.parent.mkdir(parents=True, exist_ok=True)
-    temporary_path = _create_temporary_sibling(target)
+    temporary_path = create_temporary_sibling(target)
     try:
         temporary_path.write_bytes(content)
         temporary_path.replace(target)
@@ -23,7 +23,7 @@ def write_bytes_atomically(target: Path, content: bytes) -> None:
 
 def copy_file_atomically(source: Path, target: Path) -> None:
     target.parent.mkdir(parents=True, exist_ok=True)
-    temporary_path = _create_temporary_sibling(target)
+    temporary_path = create_temporary_sibling(target)
     try:
         shutil.copyfile(source, temporary_path)
         temporary_path.replace(target)
@@ -31,9 +31,10 @@ def copy_file_atomically(source: Path, target: Path) -> None:
         temporary_path.unlink(missing_ok=True)
 
 
-def _create_temporary_sibling(target: Path) -> Path:
+def create_temporary_sibling(target: Path, suffix: str = _TEMPORARY_FILE_SUFFIX) -> Path:
+    """A new, empty, hidden file next to `target`, with a name no other file has."""
     file_descriptor, temporary_name = tempfile.mkstemp(
-        dir=target.parent, prefix=f".{target.name}.", suffix=_TEMPORARY_FILE_SUFFIX
+        dir=target.parent, prefix=f".{target.name}.", suffix=suffix
     )
     os.close(file_descriptor)
     return Path(temporary_name)
