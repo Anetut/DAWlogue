@@ -12,6 +12,7 @@ from pathlib import Path
 
 from dawlogue.errors import DawlogueError
 from dawlogue.services.pending_files import fill_in_pending_files
+from dawlogue.services.project.project_paths import check_paths_stay_inside
 from dawlogue.services.project.project_repository import ProjectRepository
 from dawlogue.services.restore_service import can_be_changed, remove_empty_parent_folders
 from dawlogue.texts import texts
@@ -70,6 +71,9 @@ def discard_changes(
         raise DawlogueError(texts().restore.nothing_to_go_back_to)
     removing = [path for path in plan.new_files if path in set(new_files_to_remove)]
     _check_files_can_be_changed(repository, [*plan.put_back, *removing])
+    check_paths_stay_inside(
+        repository.project_folder, [*plan.put_back, *plan.brought_back, *removing]
+    )
     folder = repository.project_folder
     put_back, not_moved = [], []
     for path in plan.put_back:

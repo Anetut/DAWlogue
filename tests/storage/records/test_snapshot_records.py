@@ -26,7 +26,7 @@ from dawlogue.storage.records.project_summary_serialization import (
 )
 from dawlogue.storage.records.snapshot_records import SnapshotRecords
 from dawlogue.storage.records.snapshot_serialization import snapshot_from_json, snapshot_to_json
-from tests.builders.files import write_file
+from tests.builders.files import fake_blob_hash, write_file
 
 
 def make_full_snapshot() -> Snapshot:
@@ -37,7 +37,7 @@ def make_full_snapshot() -> Snapshot:
         note="first ideas",
         created_at=datetime(2026, 1, 1, 12, 0, tzinfo=UTC),
         parent_id=None,
-        manifest=FileManifest({"Song.als": FileEntry("abc", 12)}),
+        manifest=FileManifest({"Song.als": FileEntry(fake_blob_hash("abc"), 12)}),
         main_set_path="Song.als",
         project_summary=ProjectSummary(
             saved_with="Ableton Live 12.1",
@@ -83,7 +83,7 @@ def make_full_snapshot() -> Snapshot:
                 ),
             )
         ),
-        preview=PreviewAttachment(blob_hash="def", file_name="mix.wav"),
+        preview=PreviewAttachment(blob_hash=fake_blob_hash("def"), file_name="mix.wav"),
         kind=SnapshotKind.VERSION,
     )
 
@@ -136,6 +136,28 @@ def test_a_damaged_record_is_skipped_and_reported(tmp_path: Path) -> None:
     assert damaged.read_text(encoding="utf-8") == '{"id": "x"'  # left untouched
 
 
+@pytest.mark.parametrize(
+    ("key", "value"),
+    [
+        pytest.param("manifest", {"../outside.txt": {"hash": fake_blob_hash("x"), "size": 1}}),
+        pytest.param("manifest", {"Song.als": {"hash": "../../secret", "size": 1}}, id="hash"),
+        pytest.param("pending_files", {"/Windows/evil.dll": 1}, id="pending"),
+        pytest.param("main_set_path", "../Other/Song.als", id="main set"),
+        pytest.param("id", "../state", id="id"),
+        pytest.param("parent_id", "../../x", id="parent"),
+        pytest.param("preview", {"blob_hash": "..", "file_name": "mix.wav"}, id="preview"),
+    ],
+)
+def test_a_record_naming_something_outside_the_project_is_skipped_as_damaged(
+    tmp_path: Path, key: str, value: object
+) -> None:
+    record = {**snapshot_to_json(make_full_snapshot()), key: value}
+    write_file(tmp_path / "snapshots" / "crafted.json", json.dumps(record))
+    loaded = SnapshotRecords(tmp_path / "snapshots").load_all()
+    assert loaded.snapshots == []
+    assert loaded.unreadable_file_names == ["crafted.json"]
+
+
 def test_a_record_from_a_newer_app_stops_loading(tmp_path: Path) -> None:
     records = SnapshotRecords(tmp_path / "snapshots")
     records.save(make_full_snapshot())
@@ -160,7 +182,9 @@ def test_an_updated_version_keeps_when_and_what_it_held_before(tmp_path: Path) -
     before = make_full_snapshot()
     updated = replace(
         before,
-        manifest=FileManifest({"Song.als": FileEntry(blob_hash="new", size_bytes=9)}),
+        manifest=FileManifest(
+            {"Song.als": FileEntry(blob_hash=fake_blob_hash("new"), size_bytes=9)}
+        ),
         updated_at=datetime(2026, 1, 2, 9, 30, tzinfo=UTC),
         previous_content=SnapshotContent(
             before.manifest, before.main_set_path, before.project_summary, before.change_summary
@@ -182,7 +206,7 @@ def test_pending_files_survive_save_and_load(tmp_path: Path) -> None:
     snapshot = replace(
         make_full_snapshot(),
         manifest=FileManifest(
-            {"Song.als": FileEntry(blob_hash="abc", size_bytes=3)},
+            {"Song.als": FileEntry(blob_hash=fake_blob_hash("abc"), size_bytes=3)},
             pending={"Samples/Recorded/take.wav": 4063232},
         ),
     )

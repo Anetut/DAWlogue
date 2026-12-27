@@ -9,6 +9,7 @@ from dawlogue.core.models.snapshot import Snapshot
 from dawlogue.core.models.snapshot_kind import SnapshotKind
 from dawlogue.errors import RestoreError
 from dawlogue.services.pending_files import fill_in_pending_files
+from dawlogue.services.project.project_paths import check_paths_stay_inside
 from dawlogue.services.project.project_repository import ProjectRepository
 from dawlogue.services.snapshot_service import create_save, create_snapshot, suggest_next_label
 from dawlogue.services.working_status import get_working_status
@@ -45,6 +46,10 @@ def restore_into_working_project(
     # The export folder is no part of the song: a mix there is never overwritten by an old one.
     target_manifest = repository.tracked(target.manifest)
     _check_files_can_be_changed(repository, working_manifest, target_manifest, safety_snapshot)
+    check_paths_stay_inside(
+        repository.project_folder,
+        [*_paths_to_remove(working_manifest, target_manifest), *target_manifest.entries],
+    )
     try:
         _remove_files_missing_from_target(
             repository.project_folder, working_manifest, target_manifest
@@ -69,6 +74,7 @@ def restore_as_copy(
     target = repository.get_snapshot(snapshot_id)
     if destination_folder.exists() and any(destination_folder.iterdir()):
         raise RestoreError(texts().restore.folder_not_empty(str(destination_folder)))
+    check_paths_stay_inside(destination_folder, target.manifest.entries)
     try:
         for relative_path, entry in target.manifest.entries.items():
             repository.store.blobs.copy_blob_to(entry.blob_hash, destination_folder / relative_path)
@@ -157,10 +163,14 @@ def can_be_changed(path: Path) -> bool:
 def _remove_files_missing_from_target(
     project_folder: Path, working: FileManifest, target: FileManifest
 ) -> None:
-    for relative_path in sorted(set(working) - set(target)):
+    for relative_path in _paths_to_remove(working, target):
         file_path = project_folder / relative_path
         file_path.unlink(missing_ok=True)
         remove_empty_parent_folders(file_path.parent, stop_at=project_folder)
+
+
+def _paths_to_remove(working: FileManifest, target: FileManifest) -> list[str]:
+    return sorted(set(working) - set(target))
 
 
 def _write_files_that_differ(

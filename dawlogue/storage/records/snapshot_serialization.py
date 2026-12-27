@@ -3,11 +3,19 @@
 The change summary is a list of groups: {"kind": "track", "title": "Bass", "lines": [...]}.
 Records made before groups existed have plain lines there; they are read as one untitled group,
 so those versions still show what changed.
+
+Paths, blob hashes and ids are checked as they are read (core/history_record_rules.py): a record
+that names a file outside the project, or something other than a blob, counts as damaged.
 """
 
 from datetime import datetime
 
 from dawlogue.constants import HISTORY_SCHEMA_VERSION
+from dawlogue.core.history_record_rules import (
+    is_blob_hash,
+    is_plain_file_name,
+    is_project_file_path,
+)
 from dawlogue.core.models.change_summary import ChangeGroup, ChangeGroupKind, ChangeSummary
 from dawlogue.core.models.file_manifest import FileEntry, FileManifest
 from dawlogue.core.models.snapshot import PreviewAttachment, Snapshot, SnapshotContent
@@ -58,11 +66,11 @@ def snapshot_from_json(record: JsonObject) -> Snapshot:
         updated_at = data.get("updated_at")
         previous = data.get("previous_content")
         return Snapshot(
-            snapshot_id=data["id"],
+            snapshot_id=_checked_name(data["id"]),
             label=data["label"],
             note=data["note"],
             created_at=datetime.fromisoformat(data["created_at"]),
-            parent_id=data["parent_id"],
+            parent_id=_checked_name(data["parent_id"]) if data["parent_id"] is not None else None,
             kind=SnapshotKind(data["kind"]),
             main_set_path=content.main_set_path,
             change_summary=content.change_summary,
@@ -104,12 +112,17 @@ def _content_from_json(data: JsonObject) -> SnapshotContent:
     return SnapshotContent(
         manifest=FileManifest(
             {
-                path: FileEntry(blob_hash=entry["hash"], size_bytes=entry["size"])
+                _checked_path(path): FileEntry(_checked_hash(entry["hash"]), entry["size"])
                 for path, entry in data["manifest"].items()
             },
-            pending={path: int(size) for path, size in data.get("pending_files", {}).items()},
+            pending={
+                _checked_path(path): int(size)
+                for path, size in data.get("pending_files", {}).items()
+            },
         ),
-        main_set_path=data["main_set_path"],
+        main_set_path=(
+            _checked_path(data["main_set_path"]) if data["main_set_path"] is not None else None
+        ),
         project_summary=(
             project_summary_from_json(data["project_summary"])
             if data["project_summary"] is not None
@@ -147,4 +160,24 @@ def _preview_to_json(preview: PreviewAttachment | None) -> JsonObject | None:
 def _preview_from_json(data: JsonObject | None) -> PreviewAttachment | None:
     if data is None:
         return None
-    return PreviewAttachment(blob_hash=data["blob_hash"], file_name=data["file_name"])
+    return PreviewAttachment(
+        blob_hash=_checked_hash(data["blob_hash"]), file_name=_checked_name(data["file_name"])
+    )
+
+
+def _checked_path(path: object) -> str:
+    if not isinstance(path, str) or not is_project_file_path(path):
+        raise ValueError(f"not a path inside the project: {path!r}")
+    return path
+
+
+def _checked_hash(blob_hash: object) -> str:
+    if not isinstance(blob_hash, str) or not is_blob_hash(blob_hash):
+        raise ValueError(f"not a blob hash: {blob_hash!r}")
+    return blob_hash
+
+
+def _checked_name(name: object) -> str:
+    if not isinstance(name, str) or not is_plain_file_name(name):
+        raise ValueError(f"not a plain file name: {name!r}")
+    return name

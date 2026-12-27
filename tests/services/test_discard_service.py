@@ -7,7 +7,7 @@ from dawlogue.services.discard_service import DiscardPlan, discard_changes, plan
 from dawlogue.services.project.project_repository import ProjectRepository
 from dawlogue.services.snapshot_service import create_snapshot
 from dawlogue.services.working_status import get_working_status
-from tests.builders.files import write_file
+from tests.builders.files import link_folder, write_file
 from tests.builders.held_files import HeldFiles
 from tests.builders.projects import MAIN_SET_NAME, SongProject
 
@@ -107,3 +107,20 @@ def test_without_a_version_there_is_nothing_to_go_back_to(tmp_path: Path) -> Non
     repository = ProjectRepository.open(project.folder)
     with pytest.raises(DawlogueError, match="no version"):
         plan_discard(repository)
+
+
+def test_a_linked_folder_leading_out_of_the_project_stops_discarding_before_writing(
+    song_project: SongProject, repository: ProjectRepository
+) -> None:
+    create_snapshot(repository, "v1.0", "")
+    elsewhere = song_project.folder.parent / "Elsewhere"
+    elsewhere.mkdir()
+    for name in ("kick.wav", "kick.wav.asd"):
+        (song_project.folder / "Samples" / name).unlink()
+    (song_project.folder / "Samples").rmdir()
+    link_folder(song_project.folder / "Samples", elsewhere)
+
+    with pytest.raises(DawlogueError, match="outside the project folder"):
+        discard_changes(repository, RecycleBin().move)
+
+    assert list(elsewhere.iterdir()) == []

@@ -9,6 +9,7 @@ import tempfile
 from dataclasses import dataclass
 from pathlib import Path
 
+from dawlogue.core.history_record_rules import BLOB_HASH_LENGTH, is_blob_hash
 from dawlogue.core.models.file_manifest import FileEntry
 from dawlogue.errors import HistoryStoreError
 from dawlogue.storage.blobs.file_hashing import hash_file
@@ -16,7 +17,6 @@ from dawlogue.storage.files.atomic_write import copy_file_atomically
 from dawlogue.texts import texts
 
 _HASH_PREFIX_LENGTH = 2
-_HASH_LENGTH = 64  # SHA-256 in hex
 _INCOMING_FOLDER_NAME = "incoming"
 
 
@@ -39,6 +39,10 @@ class BlobStore:
         return self.blob_path(blob_hash).is_file()
 
     def blob_path(self, blob_hash: str) -> Path:
+        """Where the blob is kept. Raises HistoryStoreError for anything but a blob hash, so a
+        damaged or crafted hash never names a file outside `objects/`."""
+        if not is_blob_hash(blob_hash):
+            raise HistoryStoreError(texts().files.not_a_blob_hash(blob_hash[:12]))
         return self._root / blob_hash[:_HASH_PREFIX_LENGTH] / blob_hash[_HASH_PREFIX_LENGTH:]
 
     def store_file(self, source: Path) -> FileEntry:
@@ -69,7 +73,7 @@ class BlobStore:
                 continue
             for path in prefix_folder.iterdir():
                 blob_hash = prefix_folder.name + path.name
-                if path.is_file() and _is_hex(blob_hash, _HASH_LENGTH):
+                if path.is_file() and _is_hex(blob_hash, BLOB_HASH_LENGTH):
                     blobs.append(StoredFile(path, path.stat().st_size, blob_hash))
         return blobs
 

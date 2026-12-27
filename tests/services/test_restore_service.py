@@ -8,7 +8,7 @@ from dawlogue.services.project.project_repository import ProjectRepository
 from dawlogue.services.restore_service import restore_as_copy, restore_into_working_project
 from dawlogue.services.snapshot_service import create_snapshot
 from dawlogue.services.working_status import get_working_status
-from tests.builders.files import write_file
+from tests.builders.files import link_folder, write_file
 from tests.builders.projects import SongProject
 
 
@@ -109,3 +109,20 @@ def test_a_file_that_cannot_be_changed_stops_the_restore_before_anything_changes
         assert repository.state.head_snapshot_id == second.snapshot_id
     finally:
         take.chmod(stat.S_IREAD | stat.S_IWRITE)
+
+
+def test_a_linked_folder_leading_out_of_the_project_stops_the_restore_before_writing(
+    song_project: SongProject, repository: ProjectRepository
+) -> None:
+    first = create_snapshot(repository, "v1.0", "").snapshot
+    elsewhere = song_project.folder.parent / "Elsewhere"
+    elsewhere.mkdir()
+    (song_project.folder / "Samples" / "kick.wav").unlink()
+    (song_project.folder / "Samples" / "kick.wav.asd").unlink()
+    (song_project.folder / "Samples").rmdir()
+    link_folder(song_project.folder / "Samples", elsewhere)
+
+    with pytest.raises(RestoreError, match="outside the project folder"):
+        restore_into_working_project(repository, first.snapshot_id)
+
+    assert list(elsewhere.iterdir()) == []

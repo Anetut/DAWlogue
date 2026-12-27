@@ -69,3 +69,12 @@ def test_removing_a_blob_also_removes_its_empty_folder(tmp_path: Path, store: Bl
     store.remove(blob)
     assert not store.has_blob(entry.blob_hash)
     assert not (tmp_path / "objects" / entry.blob_hash[:2]).exists()
+
+
+@pytest.mark.parametrize(
+    "blob_hash",
+    [pytest.param("../../../secret.txt", id="a path"), pytest.param("abc", id="too short")],
+)
+def test_only_a_blob_hash_names_a_stored_file(store: BlobStore, blob_hash: str) -> None:
+    with pytest.raises(HistoryStoreError):
+        store.blob_path(blob_hash)

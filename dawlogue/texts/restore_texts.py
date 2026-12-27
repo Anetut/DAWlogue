@@ -37,6 +37,12 @@ class RestoreTexts:
 
     a_save = "a save"  # where unsnapshotted changes went, when they were kept as a save
 
+    def outside_the_folder(self, path: str) -> str:
+        return (
+            f"'{path}' would be written outside the project folder (through a linked folder, or "
+            "a damaged history), so nothing was changed."
+        )
+
     def write_failed(self, reason: str | None, file_name: str | None, daw_name: str) -> str:
         return (
             f"Restoring stopped because a file could not be written ({reason}: {file_name}). "

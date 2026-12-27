@@ -18,7 +18,9 @@ jobs:
     strategy:
       fail-fast: false # a failure on one system should not hide the result on the others
       matrix:
-        os: [windows-latest, macos-latest, ubuntu-latest]
+        # Intel Mac on purpose: GitHub is short of Apple Silicon ones (what macos-latest is) and
+        # cancels a job that gets none in 15 minutes (actions/runner-images#15291).
+        os: [windows-latest, macos-15-intel, ubuntu-latest]
         python-version: ["3.13"] # the version we require, develop on and ship in the installer
     steps:
       - uses: actions/checkout@v7

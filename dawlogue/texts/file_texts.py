@@ -15,6 +15,9 @@ class FileTexts:
     def stored_file_missing(self, short_hash: str) -> str:
         return f"Stored file {short_hash}… is missing from the history."
 
+    def not_a_blob_hash(self, text: str) -> str:
+        return f"The history names a stored file as '{text}', which is not a stored file's name."
+
     # Sets.
     def set_unreadable(self, file_name: str, error: object) -> str:
         return f"Could not read '{file_name}': {error}"
