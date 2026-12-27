@@ -151,11 +151,75 @@ def test_a_damaged_record_is_skipped_and_reported(tmp_path: Path) -> None:
 def test_a_record_naming_something_outside_the_project_is_skipped_as_damaged(
     tmp_path: Path, key: str, value: object
 ) -> None:
-    record = {**snapshot_to_json(make_full_snapshot()), key: value}
-    write_file(tmp_path / "snapshots" / "crafted.json", json.dumps(record))
-    loaded = SnapshotRecords(tmp_path / "snapshots").load_all()
+    assert_skipped_as_damaged(tmp_path, {**snapshot_to_json(make_full_snapshot()), key: value})
+
+
+def assert_skipped_as_damaged(tmp_path: Path, record: object) -> None:
+    """Written where a record of make_full_snapshot belongs, so only what's in it can be wrong."""
+    file_name = f"{make_full_snapshot().snapshot_id}.json"
+    write_file(tmp_path / "snapshots" / file_name, json.dumps(record))
+    loaded = SnapshotRecords(tmp_path / "snapshots").load_all()  # never raises: the rest opens
     assert loaded.snapshots == []
-    assert loaded.unreadable_file_names == ["crafted.json"]
+    assert loaded.unreadable_file_names == [file_name]
+
+
+def full_record_with(**changes: object) -> dict[str, object]:
+    return {**snapshot_to_json(make_full_snapshot()), **changes}
+
+
+@pytest.mark.parametrize(
+    "record",
+    [
+        pytest.param(full_record_with(manifest=[]), id="a list for the files"),
+        pytest.param(full_record_with(manifest={"Song.als": []}), id="a list for a file"),
+        pytest.param(full_record_with(pending_files=["Song.als"]), id="a list for pending files"),
+        pytest.param(full_record_with(label=5), id="a number for the name"),
+        pytest.param(full_record_with(note=None), id="no note"),
+        pytest.param(full_record_with(created_at="2026-01-01T12:00:00"), id="no time zone"),
+        pytest.param(
+            full_record_with(change_summary=[{"kind": "track", "title": "Bass", "lines": "x"}]),
+            id="lines not a list",
+        ),
+        pytest.param(full_record_with(preview=["mix.wav"]), id="a list for the preview"),
+        pytest.param(full_record_with(imported_from=7), id="a number for the backup's name"),
+        pytest.param([1, 2, 3], id="not an object"),
+    ],
+)
+def test_a_record_of_the_wrong_shape_is_skipped_as_damaged(tmp_path: Path, record: object) -> None:
+    assert_skipped_as_damaged(tmp_path, record)
+
+
+@pytest.mark.parametrize(
+    ("key", "size"),
+    [
+        pytest.param("manifest", "12", id="text"),
+        pytest.param("manifest", True, id="true"),
+        pytest.param("manifest", -1, id="negative"),
+        pytest.param("pending_files", 2.5, id="pending, a fraction"),
+    ],
+)
+def test_a_size_that_is_no_number_of_bytes_is_skipped_as_damaged(
+    tmp_path: Path, key: str, size: object
+) -> None:
+    files = (
+        {"Song.als": {"hash": fake_blob_hash("abc"), "size": size}}
+        if key == "manifest"
+        else {"Samples/take.wav": size}
+    )
+    assert_skipped_as_damaged(tmp_path, full_record_with(**{key: files}))
+
+
+def test_a_record_under_another_versions_name_is_skipped_and_its_own_still_loads(
+    tmp_path: Path,
+) -> None:
+    records = SnapshotRecords(tmp_path / "snapshots")
+    snapshot = make_full_snapshot()
+    records.save(snapshot)
+    record = (tmp_path / "snapshots" / f"{snapshot.snapshot_id}.json").read_text(encoding="utf-8")
+    write_file(tmp_path / "snapshots" / "20260105T090000-copy.json", record)  # a copy: same id
+    loaded = records.load_all()
+    assert loaded.snapshots == [snapshot]
+    assert loaded.unreadable_file_names == ["20260105T090000-copy.json"]
 
 
 def test_a_record_from_a_newer_app_stops_loading(tmp_path: Path) -> None:

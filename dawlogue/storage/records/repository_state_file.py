@@ -7,6 +7,7 @@ from dawlogue.core.export_folder_rules import is_well_formed
 from dawlogue.core.models.repository_state import RepositoryState
 from dawlogue.errors import HistoryStoreError
 from dawlogue.storage.files.json_files import read_json_file, write_json_atomically
+from dawlogue.storage.records.record_values import optional_text, text_map
 from dawlogue.storage.records.record_versions import STATE_FILE_UPGRADES, upgrade_to_current
 from dawlogue.texts import texts
 
@@ -32,13 +33,13 @@ class RepositoryStateFile:
         data = upgrade_to_current(data, STATE_FILE_UPGRADES)
         try:
             return RepositoryState(
-                head_snapshot_id=data["head_snapshot_id"],
-                daw_id=data.get("daw_id"),
-                branch_names=data["branch_names"],
-                continues_at=data.get("continues_at", {}),
+                head_snapshot_id=optional_text(data["head_snapshot_id"]),
+                daw_id=optional_text(data.get("daw_id")),
+                branch_names=text_map(data["branch_names"]),
+                continues_at=text_map(data.get("continues_at", {})),
                 export_folder=_export_folder(data.get("mix_export_folder")),
             )
-        except (KeyError, TypeError) as error:
+        except (KeyError, TypeError, ValueError, AttributeError) as error:
             raise HistoryStoreError(texts().history_format.state_file_damaged(error)) from error
 
     def save(self, state: RepositoryState) -> None:

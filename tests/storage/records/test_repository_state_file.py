@@ -1,3 +1,4 @@
+import json
 from pathlib import Path
 
 import pytest
@@ -58,4 +59,21 @@ def test_state_from_a_newer_app_is_refused(tmp_path: Path) -> None:
         '{"schema_version": 99, "head_snapshot_id": null, "branch_names": {}}',
     )
     with pytest.raises(HistoryFromNewerAppError):
+        RepositoryStateFile(tmp_path / "state.json").load()
+
+
+@pytest.mark.parametrize(
+    "state",
+    [
+        pytest.param({"head_snapshot_id": 5, "branch_names": {}}, id="a number for the head"),
+        pytest.param({"head_snapshot_id": None, "branch_names": ["main"]}, id="a list of names"),
+        pytest.param({"head_snapshot_id": None, "branch_names": {"a": 1}}, id="a number as a name"),
+        pytest.param(
+            {"head_snapshot_id": None, "branch_names": {}, "continues_at": "x"}, id="text as forks"
+        ),
+    ],
+)
+def test_a_state_file_of_the_wrong_shape_is_damaged(tmp_path: Path, state: object) -> None:
+    write_file(tmp_path / "state.json", json.dumps(state))
+    with pytest.raises(HistoryStoreError):
         RepositoryStateFile(tmp_path / "state.json").load()

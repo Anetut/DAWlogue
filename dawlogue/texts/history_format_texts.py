@@ -19,3 +19,6 @@ class HistoryFormatTexts:
 
     def snapshot_record_damaged(self, error: object) -> str:
         return f"A snapshot record is damaged: {error!r}"
+
+    def record_under_another_name(self, file_name: str) -> str:
+        return f"The snapshot record {file_name} holds another version's id"

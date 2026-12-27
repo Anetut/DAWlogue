@@ -8,8 +8,6 @@ Paths, blob hashes and ids are checked as they are read (core/history_record_rul
 that names a file outside the project, or something other than a blob, counts as damaged.
 """
 
-from datetime import datetime
-
 from dawlogue.constants import HISTORY_SCHEMA_VERSION
 from dawlogue.core.history_record_rules import (
     is_blob_hash,
@@ -24,6 +22,13 @@ from dawlogue.errors import HistoryStoreError
 from dawlogue.storage.records.project_summary_serialization import (
     project_summary_from_json,
     project_summary_to_json,
+)
+from dawlogue.storage.records.record_values import (
+    moment,
+    optional_text,
+    size,
+    text,
+    text_list,
 )
 from dawlogue.storage.records.record_versions import (
     SNAPSHOT_RECORD_UPGRADES,
@@ -67,9 +72,9 @@ def snapshot_from_json(record: JsonObject) -> Snapshot:
         previous = data.get("previous_content")
         return Snapshot(
             snapshot_id=_checked_name(data["id"]),
-            label=data["label"],
-            note=data["note"],
-            created_at=datetime.fromisoformat(data["created_at"]),
+            label=text(data["label"]),
+            note=text(data["note"]),
+            created_at=moment(data["created_at"]),
             parent_id=_checked_name(data["parent_id"]) if data["parent_id"] is not None else None,
             kind=SnapshotKind(data["kind"]),
             main_set_path=content.main_set_path,
@@ -77,11 +82,12 @@ def snapshot_from_json(record: JsonObject) -> Snapshot:
             preview=_preview_from_json(data["preview"]),
             project_summary=content.project_summary,
             manifest=content.manifest,
-            updated_at=datetime.fromisoformat(updated_at) if updated_at else None,
+            updated_at=moment(updated_at) if updated_at else None,
             previous_content=_content_from_json(previous) if previous else None,
-            imported_from=data.get("imported_from"),
+            imported_from=optional_text(data.get("imported_from")),
         )
-    except (KeyError, TypeError, ValueError) as error:
+    # What a value of the wrong kind raises on the way (a list where an object belongs: .items()).
+    except (KeyError, TypeError, ValueError, AttributeError) as error:
         raise HistoryStoreError(texts().history_format.snapshot_record_damaged(error)) from error
 
 
@@ -112,12 +118,12 @@ def _content_from_json(data: JsonObject) -> SnapshotContent:
     return SnapshotContent(
         manifest=FileManifest(
             {
-                _checked_path(path): FileEntry(_checked_hash(entry["hash"]), entry["size"])
+                _checked_path(path): FileEntry(_checked_hash(entry["hash"]), size(entry["size"]))
                 for path, entry in data["manifest"].items()
             },
             pending={
-                _checked_path(path): int(size)
-                for path, size in data.get("pending_files", {}).items()
+                _checked_path(path): size(pending_size)
+                for path, pending_size in data.get("pending_files", {}).items()
             },
         ),
         main_set_path=(
@@ -142,7 +148,7 @@ def _change_summary_to_json(summary: ChangeSummary) -> list[JsonObject]:
 def _change_summary_from_json(data: list[JsonObject | str]) -> ChangeSummary:
     plain_lines = tuple(item for item in data if isinstance(item, str))
     groups = [
-        ChangeGroup(ChangeGroupKind(item["kind"]), item["title"], tuple(item["lines"]))
+        ChangeGroup(ChangeGroupKind(item["kind"]), text(item["title"]), text_list(item["lines"]))
         for item in data
         if not isinstance(item, str)
     ]

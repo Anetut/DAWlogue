@@ -7,6 +7,7 @@ from dawlogue.core.models.snapshot import Snapshot
 from dawlogue.errors import HistoryStoreError
 from dawlogue.storage.files.json_files import read_json_file, write_json_atomically
 from dawlogue.storage.records.snapshot_serialization import snapshot_from_json, snapshot_to_json
+from dawlogue.texts import texts
 
 _RECORD_SUFFIX = ".json"
 
@@ -40,10 +41,20 @@ class SnapshotRecords:
             return LoadedSnapshotRecords(snapshots, unreadable_file_names)
         for record_path in sorted(self._folder.glob(f"*{_RECORD_SUFFIX}")):
             try:
-                snapshots.append(snapshot_from_json(read_json_file(record_path)))
+                snapshots.append(_load_record(record_path))
             except HistoryStoreError:
                 unreadable_file_names.append(record_path.name)
         return LoadedSnapshotRecords(snapshots, unreadable_file_names)
 
     def _record_path(self, snapshot_id: str) -> Path:
         return self._folder / f"{snapshot_id}{_RECORD_SUFFIX}"
+
+
+def _load_record(record_path: Path) -> Snapshot:
+    """A record is saved and deleted by its id, so one under another name (a copy, a record
+    edited by hand) would never be deleted with its version and come back: damaged. Names
+    are unique in a folder, so this also leaves no two records with one id."""
+    snapshot = snapshot_from_json(read_json_file(record_path))
+    if record_path.name != f"{snapshot.snapshot_id}{_RECORD_SUFFIX}":
+        raise HistoryStoreError(texts().history_format.record_under_another_name(record_path.name))
+    return snapshot

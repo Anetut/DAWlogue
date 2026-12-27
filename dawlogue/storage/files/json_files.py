@@ -18,5 +18,6 @@ def read_json_file(source: Path) -> Any:
     """Parse a JSON file; an unreadable or invalid file becomes a HistoryStoreError."""
     try:
         return json.loads(source.read_text(encoding="utf-8"))
-    except (OSError, json.JSONDecodeError) as error:
+    # ValueError: not JSON, or not UTF-8 text; RecursionError: nested deeper than Python goes.
+    except (OSError, ValueError, RecursionError) as error:
         raise HistoryStoreError(texts().files.file_unreadable(source.name, error)) from error
