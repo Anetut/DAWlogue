@@ -136,8 +136,15 @@ On the version you are on, **Open in Ableton** opens the set in your project fol
 
 ## 6. Listen to a version
 
-1. Export the mix from Live (File › Export Audio/Video).
-2. Select the version and click **Attach audio file…** under **Audio preview**.
+Export the mix from Live (File › Export Audio/Video) into the project folder, or a folder inside it (not `Samples`, where Live keeps its own audio). DAWlogue notices the new file once Live has finished writing it:
+
+- If the set was saved in Live (no `*` in Live's title bar), the mix is attached to the version you are on by itself. A message says so, with **Undo**.
+- If the set had unsaved changes, the mix sounds like no version DAWlogue has, so it asks whether to attach it anyway. Save in Live before exporting, and it won't need to ask.
+- If that version has audio already, or DAWlogue can't tell which set Live has open (on a Mac, for now), it asks too. A question stays until you answer it.
+
+Rather attach audio yourself? Turn off **Attach mixes you export to their version** in [Settings](#settings) (each question has a **Settings** link too). Exports made while it is off are left alone, also after you turn it back on.
+
+Exporting stems as well? The full mix (the file with the shortest name) is the one attached. To attach any other audio file, or one exported somewhere else, select the version and click **Attach audio file…** under **Audio preview**.
 
 DAWlogue keeps its own copy, so you can move or delete the export afterwards. Versions with a preview get a play button in the tree too. Only one preview plays at a time, and pressing play again continues where you paused.
 
@@ -189,6 +196,7 @@ Click the faders button at the top right, next to **?**. It's always there, also
 |---|---|---|
 | **Keep every save** | Each save in Live is kept | Only the versions you save are kept |
 | **Follow the project open in Ableton** | Open another song in Live and DAWlogue switches to it, or offers to | DAWlogue stays on its project |
+| **Attach mixes you export to their version** | A mix you export into the project folder is attached to the version you're on, or DAWlogue asks | Exports are left alone; attach audio by hand with **Attach audio file…** |
 | **Remind me** (unsaved changes) | A notification from the tray once changes stay unsaved for the time below, and again each time it passes. With saving on too: only when DAWlogue can't save for you | No reminders |
 | **Save for me when I pause** (experimental) | DAWlogue presses Ctrl+S for you once that time has passed (see [Changes you haven't saved yet](#changes-you-havent-saved-yet)) | You save yourself |
 | **Keep running when the window is closed** | Closing the window leaves DAWlogue in the tray, still keeping your saves | Closing quits; saves in Live aren't kept until you open DAWlogue again |

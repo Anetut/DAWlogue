@@ -3,10 +3,12 @@ export interface SettingsTexts {
   title: string;
   // The groups, in the order they show.
   savesGroup: string;
+  exportsGroup: string;
   unsavedChangesGroup(dawShortName: string): string;
   backgroundGroup: string;
   keepEverySave: { label: string; description(dawShortName: string): string };
   followDaw: { label(dawShortName: string): string; description(dawShortName: string): string };
+  attachExports: { label: string; description(dawShortName: string): string };
   keepRunning: { label: string; description(dawShortName: string): string };
   startAtLogin: { label: string; description: string };
   remindUnsaved: {

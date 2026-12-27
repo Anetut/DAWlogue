@@ -104,6 +104,7 @@ class AppSettingsFile:
             keeps_running_when_closed=_bool_or(
                 stored.get("keeps_running_when_closed"), defaults.keeps_running_when_closed
             ),
+            attaches_exports=_bool_or(stored.get("attaches_exports"), defaults.attaches_exports),
             reminds_of_unsaved_changes=_bool_or(
                 stored.get("reminds_of_unsaved_changes"), defaults.reminds_of_unsaved_changes
             ),

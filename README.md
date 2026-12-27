@@ -15,7 +15,7 @@
 | **Names versions** | Click **Save snapshot** to turn a moment into v1.0, v1.1… with a note. |
 | **Says what changed** | Tempo, tracks, devices, notes, mixer, automation, samples: in words, for every save and version. |
 | **Goes back safely** | Restore any version; what you had is kept first, so nothing is lost. A new idea after going back becomes its own branch. |
-| **Plays versions back** | Attach an exported mix to a version and listen to it later. |
+| **Plays versions back** | Export a mix from Live into the project folder and it is attached to the version it belongs to, by itself. Listen to any version later. |
 | **Stays small** | Each file is stored once, so samples that don't change cost no extra space. |
 | **Stays private** | No account, no upload. The history lives in a hidden folder in your project. |
 

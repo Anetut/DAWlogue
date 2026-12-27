@@ -25,4 +25,6 @@ export interface HistoryPythonApi {
   choose_preview(snapshot_id: string): Promise<ProjectPayload | null>;
   download_preview(snapshot_id: string): Promise<string | null>;
   remove_preview(snapshot_id: string): Promise<ProjectPayload>;
+  // dawlogue/api/export_calls.py
+  attach_export(snapshot_id: string, relative_path: string): Promise<ProjectPayload>;
 }

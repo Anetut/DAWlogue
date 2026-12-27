@@ -203,6 +203,15 @@ export class ProjectActions {
     });
   }
 
+  /** A mix exported into the project folder, which the user said to attach. */
+  async attachExport(snapshotId: string, relativePath: string): Promise<void> {
+    await this.run(Texts.current.activity.attachingAudio, async () => {
+      this.store.setProject(await this.historyBackend.attachExport(snapshotId, relativePath));
+      const fileName = FormatUtils.folderName(relativePath);
+      this.toasts.show(Texts.current.project.previewAttached(fileName), "success");
+    });
+  }
+
   async downloadPreview(snapshotId: string): Promise<void> {
     await this.run(Texts.current.activity.savingAudio, async () => {
       const savedPath = await this.historyBackend.downloadPreview(snapshotId);

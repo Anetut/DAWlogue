@@ -14,10 +14,11 @@ from dawlogue.desktop.background_running import BackgroundRunning
 from dawlogue.desktop.background_save_checks import (
     SAVE_KEPT_EVENT_SCRIPT,
     BackgroundSaveChecks,
+    export_found_event_script,
     project_opened_event_script,
 )
 from dawlogue.desktop.daw_programs import SystemDawPrograms
-from dawlogue.desktop.desktop_windows import create_desktop_windows
+from dawlogue.desktop.desktop_windows import DesktopWindowReader, create_desktop_windows
 from dawlogue.desktop.downloads_folder import problem_report_folder
 from dawlogue.desktop.frontend_location import resolve_frontend_url
 from dawlogue.desktop.log_folder import FileManagerLogFolder
@@ -80,7 +81,9 @@ def _run_window(
     previews = PreviewMediaServer(
         lambda snapshot_id: get_preview_file(session.repository, snapshot_id)
     )
-    unsaved_set_reminders = _create_unsaved_set_reminders(session, background)
+    # Read for the unsaved-changes reminders and for exports; None where it can't be seen.
+    desktop = create_desktop_windows()
+    unsaved_set_reminders = _create_unsaved_set_reminders(session, background, desktop)
     api = FrontendApi(
         session,
         dialogs,
@@ -115,6 +118,8 @@ def _run_window(
         lambda: window.evaluate_js(SAVE_KEPT_EVENT_SCRIPT),
         find_opened_project=api.find_project_opened_in_daw,
         on_project_opened=lambda opened: window.evaluate_js(project_opened_event_script(opened)),
+        find_new_export=lambda: api.keep_new_export(desktop.read() if desktop else None),
+        on_export_found=lambda notice: window.evaluate_js(export_found_event_script(notice)),
     )
     previews.start()
     save_checks.start()
@@ -131,10 +136,9 @@ def _run_window(
 
 
 def _create_unsaved_set_reminders(
-    session: AppSession, background: BackgroundRunning
+    session: AppSession, background: BackgroundRunning, desktop: DesktopWindowReader | None
 ) -> UnsavedSetReminders | None:
     """None where DAWlogue can't see the DAW's window (desktop_windows.py)."""
-    desktop = create_desktop_windows()
     if desktop is None:
         return None
     return UnsavedSetReminders(UnsavedSetCheck(session), desktop, background.notify)

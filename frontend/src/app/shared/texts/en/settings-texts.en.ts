@@ -3,6 +3,7 @@ import type { SettingsTexts } from "../models/settings-texts";
 export const SETTINGS_TEXTS_EN: SettingsTexts = {
   title: "Settings",
   savesGroup: "Saves",
+  exportsGroup: "Exports",
   unsavedChangesGroup: (dawShortName) => `Unsaved changes in ${dawShortName}`,
   backgroundGroup: "In the background",
   keepEverySave: {
@@ -15,6 +16,12 @@ export const SETTINGS_TEXTS_EN: SettingsTexts = {
     label: (dawShortName) => `Follow the project open in ${dawShortName}`,
     description: (dawShortName) =>
       `Open another song in ${dawShortName} and DAWlogue switches to it, or offers to.`,
+  },
+  attachExports: {
+    label: "Attach mixes you export to their version",
+    description: (dawShortName) =>
+      `Export a mix from ${dawShortName} into the project folder and DAWlogue attaches it to ` +
+      "the version you're on, so you can listen to it later. When it can't be sure, it asks.",
   },
   keepRunning: {
     label: "Keep running when the window is closed",

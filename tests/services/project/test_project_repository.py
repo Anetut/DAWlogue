@@ -25,6 +25,7 @@ class OtherDaw:
     set_file_extension = ".oth"
     excluded_folder_names: frozenset[str] = frozenset()
     excluded_file_suffixes: frozenset[str] = frozenset()
+    own_audio_folder_names: frozenset[str] = frozenset()
 
     def read_set_summary(self, set_path: Path) -> ProjectSummary:
         raise NotImplementedError

@@ -88,6 +88,7 @@ export class TestPayloads {
       followsDaw: true,
       startsAtLogin: false,
       keepsRunningWhenClosed: true,
+      attachesExports: true,
       remindsOfUnsavedChanges: true,
       savesUnsavedChanges: false,
       unsavedChangesMinutes: 15,

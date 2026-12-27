@@ -25,11 +25,12 @@ describe("SettingsDialog", () => {
   it("shows each preference as a switch in its group", async () => {
     const { page } = await renderSettings(preferences);
     const groups = [...page.querySelectorAll(".group-title")].map((title) => title.textContent);
-    expect(groups).toEqual(["Saves", "Unsaved changes in Ableton", "In the background"]);
+    expect(groups).toEqual(["Saves", "Exports", "Unsaved changes in Ableton", "In the background"]);
     const switches = [...page.querySelectorAll<HTMLElement>(".switch")];
     expect(switches.map((button) => button.getAttribute("aria-checked"))).toEqual([
       "true",
       "false",
+      "true",
       "true",
       "false",
       "true",
@@ -41,6 +42,7 @@ describe("SettingsDialog", () => {
     expect(labels).toEqual([
       "Keep every save",
       "Follow the project open in Ableton",
+      "Attach mixes you export to their version",
       "Remind me",
       "Save for me when I pause Experimental",
       "After",
@@ -125,7 +127,7 @@ describe("SettingsDialog", () => {
 
   it("leaves out what the system doesn't offer, and the group when nothing is left", async () => {
     const withoutLogin = await renderSettings({ ...preferences, startsAtLogin: null });
-    expect(withoutLogin.page.querySelectorAll(".switch")).toHaveLength(5);
+    expect(withoutLogin.page.querySelectorAll(".switch")).toHaveLength(6);
     const linux = await renderSettings({
       ...preferences,
       startsAtLogin: null,
@@ -133,7 +135,7 @@ describe("SettingsDialog", () => {
       remindsOfUnsavedChanges: null,
       savesUnsavedChanges: null,
     });
-    expect(linux.page.querySelectorAll(".switch")).toHaveLength(2);
+    expect(linux.page.querySelectorAll(".switch")).toHaveLength(3); // saves, follow, exports
     expect(linux.page.textContent).not.toContain("In the background");
     expect(linux.page.textContent).not.toContain("Unsaved changes");
   });

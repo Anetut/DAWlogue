@@ -117,6 +117,18 @@ Expect: the warning lists the file; after collecting it goes away and the versio
 
 Expect: the preview still plays after the export is deleted; only one plays at a time; playing again resumes; remove asks first.
 
+### 8a. Exports attached by themselves
+
+1. Save in Live, then **File › Export Audio/Video** into the project folder (`Exports/Song.wav`).
+2. Press **Undo** on the message. Export again over the same file.
+3. Change something in Live without saving (a `*` in the title bar), export again.
+4. Save, export once more: the version has audio now.
+5. Export with **Export individual tracks** on (stems).
+6. Record a clip in Live (it lands in `Samples/Recorded`).
+7. On a question, click **Settings** and turn off **Attach mixes you export to their version**. Export again, then turn it back on.
+
+Expect: 1. within a few seconds "Song.wav attached to …" and the version plays it; 2. the preview goes away, the new export attaches again; 3. a question that says the changes are not saved, which stays until answered, and **Attach** attaches; 4. a question to replace it, **Keep old mix** leaves the old one; 5. only the full mix is attached or asked about; 6. nothing is asked; 7. Settings opens and the question stays (to answer after closing Settings); while off nothing happens, and turning it back on doesn't bring up the export made meanwhile.
+
 ### 9. Notes and branch names (R12)
 
 1. **Add a note** / **Edit note**; save with Ctrl+Enter, cancel with Esc.

@@ -31,6 +31,8 @@ class AbletonLive:
     # Live's own copies of earlier saves: never versioned as files, but a history's first open
     # turns them into saves (find_backup_sets).
     excluded_folder_names = frozenset({BACKUP_FOLDER_NAME})
+    # Live records, consolidates and freezes into Samples/ (Recorded, Processed, Imported).
+    own_audio_folder_names = frozenset({"Samples"})
     # .asd files are Live's waveform/warp analysis cache; Live regenerates them when missing.
     excluded_file_suffixes = frozenset({".asd"})
 

@@ -21,7 +21,13 @@ _logger = logging.getLogger("dawlogue.api.frontend_api")
 
 # Called every few seconds in the background: logged only when they fail, not to flood the log.
 _QUIET_METHODS = frozenset(
-    {"get_working_status", "is_daw_running", "keep_new_save", "find_project_opened_in_daw"}
+    {
+        "get_working_status",
+        "is_daw_running",
+        "keep_new_save",
+        "find_project_opened_in_daw",
+        "keep_new_export",
+    }
 )
 # Need the musical facts of the set on disk: read ahead, outside the lock.
 _READS_SET_FIRST = frozenset(

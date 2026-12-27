@@ -1,5 +1,6 @@
-"""Every few seconds, on a background thread: look for a new save in the DAW, and for a project the
-DAW just opened (when the window follows it), and tell the window.
+"""Every few seconds, on a background thread: look for a new save in the DAW, for a project the DAW
+just opened (when the window follows it) and for a mix just exported into the project, and tell the
+window.
 
 It runs whether or not the window is visible: producers save in Live with DAWlogue behind it or
 minimized. The check itself goes through the frontend API (FrontendApi.keep_new_save), so it never
@@ -26,6 +27,12 @@ def project_opened_event_script(opened_project: Any) -> str:
     return f"window.dispatchEvent({event})"
 
 
+def export_found_event_script(export_notice: Any) -> str:
+    """Fired on the window when a mix was exported: the frontend says it was attached, or asks."""
+    detail = json.dumps(export_notice)
+    return f"window.dispatchEvent(new CustomEvent('dawlogue-export-found', {{detail: {detail}}}))"
+
+
 _STOP_TIMEOUT_SECONDS = 10.0
 
 _logger = logging.getLogger("dawlogue.desktop.background_save_checks")
@@ -40,11 +47,15 @@ class BackgroundSaveChecks:
         *,
         find_opened_project: Callable[[], Any] = lambda: None,
         on_project_opened: Callable[[Any], None] = lambda _: None,
+        find_new_export: Callable[[], Any] = lambda: None,
+        on_export_found: Callable[[Any], None] = lambda _: None,
     ) -> None:
         self._keep_new_save = keep_new_save
         self._on_save_kept = on_save_kept
         self._find_opened_project = find_opened_project
         self._on_project_opened = on_project_opened
+        self._find_new_export = find_new_export
+        self._on_export_found = on_export_found
         self._interval_seconds = interval_seconds
         self._stopped = threading.Event()
         self._thread = threading.Thread(target=self._run, name="save-checks", daemon=True)
@@ -64,6 +75,7 @@ class BackgroundSaveChecks:
         try:
             is_kept = self._keep_new_save()
             opened_project = self._find_opened_project()
+            export_notice = self._find_new_export()
         except DawlogueError as error:  # e.g. the project folder's drive was unplugged
             self._log_once(str(error))
             return
@@ -72,6 +84,8 @@ class BackgroundSaveChecks:
             self._notify_window(self._on_save_kept)
         if opened_project is not None:
             self._notify_window(lambda: self._on_project_opened(opened_project))
+        if export_notice is not None:
+            self._notify_window(lambda: self._on_export_found(export_notice))
 
     def _run(self) -> None:
         while not self._stopped.wait(self._interval_seconds):

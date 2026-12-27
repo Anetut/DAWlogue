@@ -9,11 +9,12 @@ The calls are grouped by what they are about, one module each; this class puts t
 the one object pywebview exposes.
 """
 
+from dawlogue.api.export_calls import ExportCalls
 from dawlogue.api.history_calls import HistoryCalls
 from dawlogue.api.problem_report_calls import ProblemReportCalls
 from dawlogue.api.project_calls import ProjectCalls
 from dawlogue.api.project_search_calls import ProjectSearchCalls
 
 
-class FrontendApi(ProjectCalls, HistoryCalls, ProblemReportCalls, ProjectSearchCalls):
+class FrontendApi(ProjectCalls, HistoryCalls, ProblemReportCalls, ProjectSearchCalls, ExportCalls):
     """Facade exposing the application's use cases to the web frontend."""

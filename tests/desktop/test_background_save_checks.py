@@ -1,9 +1,11 @@
 import logging
+from typing import Any
 
 import pytest
 
 from dawlogue.desktop.background_save_checks import (
     BackgroundSaveChecks,
+    export_found_event_script,
     project_opened_event_script,
 )
 from dawlogue.errors import DawlogueError
@@ -81,3 +83,22 @@ def test_the_event_script_carries_the_project_as_json() -> None:
         "window.dispatchEvent(new CustomEvent('dawlogue-project-opened-in-daw', "
         '{detail: {"name": "Beat \\"Project\\""}}))'
     )
+
+
+def test_the_window_is_told_about_an_export_with_what_to_say() -> None:
+    told: list[Any] = []
+    notice = {"kind": "attached", "snapshotId": "s1", "relativePath": "Song.wav"}
+    background = BackgroundSaveChecks(
+        lambda: False,
+        lambda: None,
+        find_new_export=lambda: notice,
+        on_export_found=told.append,
+    )
+    background.check_once()
+    assert told == [notice]
+
+
+def test_the_export_event_carries_the_notice() -> None:
+    script = export_found_event_script({"kind": "askUnsaved", "relativePath": "It's.wav"})
+    assert script.startswith("window.dispatchEvent(new CustomEvent('dawlogue-export-found'")
+    assert '"relativePath": "It\'s.wav"' in script

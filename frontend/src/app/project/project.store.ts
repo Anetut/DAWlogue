@@ -20,6 +20,7 @@ export class ProjectStore {
     followsDaw: true,
     startsAtLogin: null,
     keepsRunningWhenClosed: null,
+    attachesExports: true,
     remindsOfUnsavedChanges: null,
     savesUnsavedChanges: null,
     unsavedChangesMinutes: 15,

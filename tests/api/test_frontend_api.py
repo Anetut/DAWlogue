@@ -13,6 +13,7 @@ from dawlogue.api.frontend_api import FrontendApi
 from dawlogue.api.payloads import PreferencesChanges, ProjectPayload
 from dawlogue.constants import PROBLEM_REPORT_EMAIL
 from dawlogue.core.daw import DawFormat
+from dawlogue.core.models.desktop_windows import DesktopWindows
 from dawlogue.core.models.user_preferences import UserPreferences
 from dawlogue.daws.ableton.ableton_live import AbletonLive
 from dawlogue.errors import (
@@ -1393,3 +1394,68 @@ def test_searches_a_folder_for_projects_in_the_background(
 def test_a_folder_that_is_gone_cannot_be_searched(api: FrontendApi, tmp_path: Path) -> None:
     with pytest.raises(DawlogueError, match="isn't there any more"):
         api.start_project_search(str(tmp_path / "gone"))
+
+
+def test_a_mix_exported_from_the_saved_set_is_attached_to_the_head(
+    open_api: FrontendApi, song_project: SongProject
+) -> None:
+    head_id = open_api.get_working_status()["headSnapshotId"]
+    live = DesktopWindows(("Song - Ableton Live 12 Suite",), None, 0.0)
+    write_file(song_project.folder / "Song.wav", b"RIFF mix")
+    assert open_api.keep_new_export(live) is None  # still being written, maybe
+    notice = open_api.keep_new_export(live)
+    assert notice == {"kind": "attached", "snapshotId": head_id, "relativePath": "Song.wav"}
+    head = next(s for s in open_api.get_project()["snapshots"] if s["id"] == head_id)
+    assert head["previewFileName"] == "Song.wav"
+
+
+def test_an_export_the_user_was_asked_about_is_attached_when_they_say(
+    open_api: FrontendApi, song_project: SongProject
+) -> None:
+    write_file(song_project.folder / "Exports" / "Song.wav", b"RIFF mix")
+    open_api.keep_new_export(None)
+    notice = open_api.keep_new_export(None)
+    assert notice is not None
+    assert notice["kind"] == "askUnknown"
+    project = open_api.attach_export(notice["snapshotId"], notice["relativePath"])
+    head = next(s for s in project["snapshots"] if s["id"] == notice["snapshotId"])
+    assert head["previewFileName"] == "Song.wav"
+
+
+def test_only_a_file_in_the_project_folder_can_be_attached_as_an_export(
+    open_api: FrontendApi, tmp_path: Path
+) -> None:
+    head_id = open_api.get_working_status()["headSnapshotId"]
+    assert head_id is not None
+    write_file(tmp_path / "elsewhere.wav", b"RIFF")
+    with pytest.raises(DawlogueError):
+        open_api.attach_export(head_id, "../elsewhere.wav")
+
+
+def test_without_an_open_project_there_are_no_exports(api: FrontendApi) -> None:
+    assert api.keep_new_export(None) is None
+
+
+def test_with_attaching_exports_turned_off_exports_are_left_alone(
+    open_api: FrontendApi, song_project: SongProject
+) -> None:
+    assert open_api.get_preferences()["attachesExports"] is True
+    assert open_api.update_preferences({"attachesExports": False})["attachesExports"] is False
+    write_file(song_project.folder / "Song.wav", b"RIFF mix")
+    assert open_api.keep_new_export(None) is None
+    assert open_api.keep_new_export(None) is None
+
+
+def test_exports_made_while_attaching_was_off_are_not_brought_up_later(
+    open_api: FrontendApi, song_project: SongProject
+) -> None:
+    open_api.update_preferences({"attachesExports": False})
+    write_file(song_project.folder / "Song.wav", b"RIFF mix")
+    open_api.update_preferences({"attachesExports": True})
+    assert open_api.keep_new_export(None) is None
+    assert open_api.keep_new_export(None) is None
+    write_file(song_project.folder / "Song 2.wav", b"RIFF mix 2")
+    open_api.keep_new_export(None)
+    notice = open_api.keep_new_export(None)
+    assert notice is not None
+    assert notice["relativePath"] == "Song 2.wav"

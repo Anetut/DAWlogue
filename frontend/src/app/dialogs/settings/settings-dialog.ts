@@ -62,8 +62,17 @@ export class SettingsDialog {
         isOn: preferences.followsDaw,
       },
     ];
+    const exports: SettingRow = {
+      key: "attachesExports",
+      icon: "file-audio",
+      label: texts.attachExports.label,
+      description: texts.attachExports.description(daw),
+      tag: null,
+      isOn: preferences.attachesExports,
+    };
     const groups: SettingGroup[] = [
       { title: texts.savesGroup, rows: saves, sliders: [], note: null },
+      { title: texts.exportsGroup, rows: [exports], sliders: [], note: null },
     ];
     const unsaved = this.unsavedChangesGroup(preferences);
     if (unsaved) groups.push(unsaved);

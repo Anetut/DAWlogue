@@ -6,6 +6,7 @@ import { DeleteModeService } from "./delete-mode/delete-mode.service";
 import { TaskQueue } from "./shared/task-queue/task-queue";
 import { DawFollowBar } from "./daw-follow/daw-follow-bar/daw-follow-bar";
 import { DawFollowService } from "./daw-follow/daw-follow.service";
+import { ExportNoticeService } from "./exports/export-notice.service";
 import type { OpenedProjectPayload } from "./backend/project/models/opened-project-payload";
 import { TidyUpDialogService } from "./dialogs/tidy-up/tidy-up-dialog.service";
 import { NameSaveDialogService } from "./dialogs/name-save/name-save-dialog.service";
@@ -69,6 +70,8 @@ import { WelcomeScreen } from "./welcome-screen/welcome-screen";
     "(window:dawlogue-save-kept)": "actions.showKeptSave()",
     // The DAW opened a set from another project folder (Python reads the DAW's log).
     "(window:dawlogue-project-opened-in-daw)": "onProjectOpenedInDaw($event)",
+    // A mix was exported from the DAW into the project folder: attached, or a question.
+    "(window:dawlogue-export-found)": "exportNotices.exportFound($event)",
   },
 })
 export class App {
@@ -92,6 +95,7 @@ export class App {
   protected readonly deleteMode = inject(DeleteModeService);
   protected readonly queue = inject(TaskQueue);
   protected readonly dawFollow = inject(DawFollowService);
+  protected readonly exportNotices = inject(ExportNoticeService);
   protected readonly tidyUpDialog = inject(TidyUpDialogService);
   protected readonly nameSaveDialog = inject(NameSaveDialogService);
   protected readonly settingsDialog = inject(SettingsDialogService);

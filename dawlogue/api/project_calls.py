@@ -77,7 +77,8 @@ class ProjectCalls(FrontendApiBase):
     @exclusive_frontend_call
     def update_preferences(self, changes: PreferencesChanges) -> PreferencesPayload:
         """Change some of the user's preferences (the Settings window), for every project. Keeping
-        every save turned on counts only saves from now on: not one made while it was off."""
+        every save or attaching exports turned on counts only what comes from now on: not a save or
+        an export made while it was off."""
         login = changes.get("startsAtLogin")
         if login is not None:
             if self._login_start is None or not self._login_start.is_available:
@@ -91,6 +92,7 @@ class ProjectCalls(FrontendApiBase):
             keeps_running_when_closed=changes.get(
                 "keepsRunningWhenClosed", before.keeps_running_when_closed
             ),
+            attaches_exports=changes.get("attachesExports", before.attaches_exports),
             reminds_of_unsaved_changes=changes.get(
                 "remindsOfUnsavedChanges", before.reminds_of_unsaved_changes
             ),
@@ -103,6 +105,9 @@ class ProjectCalls(FrontendApiBase):
         is_turned_on = after.keeps_every_save and not before.keeps_every_save
         if is_turned_on and self._session.has_open_project:
             self._save_watcher.watch(self._session.repository)
+        attaches_from_now = after.attaches_exports and not before.attaches_exports
+        if attaches_from_now and self._session.has_open_project:
+            self._export_watcher.watch(self._session.repository)
         return self._preferences()
 
     @exclusive_frontend_call
@@ -236,6 +241,7 @@ class ProjectCalls(FrontendApiBase):
                 if self._background_running is not None and self._background_running.is_available
                 else None
             ),
+            "attachesExports": preferences.attaches_exports,
             "remindsOfUnsavedChanges": (
                 preferences.reminds_of_unsaved_changes if self._watches_unsaved_sets() else None
             ),
@@ -249,9 +255,10 @@ class ProjectCalls(FrontendApiBase):
 
     def _start_watching(self, repository: ProjectRepository) -> None:
         """A project just opened: its history starts if it has none, and from now on each save in
-        the DAW counts (auto_save.py)."""
+        the DAW counts (auto_save.py), and so does each mix exported into it (export_watch.py)."""
         start_history(repository)
         self._save_watcher.watch(repository)
+        self._export_watcher.watch(repository)
 
 
 def _offered_minutes(minutes: object) -> int:

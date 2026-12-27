@@ -2,6 +2,7 @@ import type { ActivityTexts } from "./activity-texts";
 import type { CleanupDialogTexts } from "./cleanup-dialog-texts";
 import type { CommonTexts } from "./common-texts";
 import type { DetailsTexts } from "./details-texts";
+import type { ExportTexts } from "./export-texts";
 import type { FindProjectsTexts } from "./find-projects-texts";
 import type { HeaderTexts } from "./header-texts";
 import type { HistoryTexts } from "./history-texts";
@@ -29,4 +30,5 @@ export interface AppTexts {
   activity: ActivityTexts;
   welcome: WelcomeTexts;
   findProjects: FindProjectsTexts;
+  exports: ExportTexts;
 }

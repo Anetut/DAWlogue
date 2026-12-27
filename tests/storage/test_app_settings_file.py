@@ -103,6 +103,7 @@ def test_preferences_are_kept_as_one_group_with_defaults(tmp_path: Path) -> None
         "keeps_every_save": False,
         "follows_daw": True,
         "keeps_running_when_closed": True,
+        "attaches_exports": True,
         "reminds_of_unsaved_changes": True,
         "saves_unsaved_changes": False,
         "unsaved_changes_minutes": 15,
@@ -124,6 +125,12 @@ def test_the_still_running_notice_is_remembered_once_shown(tmp_path: Path) -> No
     assert not settings.has_shown_background_notice()
     settings.remember_background_notice_shown()
     assert AppSettingsFile(tmp_path / "settings.json").has_shown_background_notice()
+
+
+def test_attaching_exports_turned_off_is_kept(tmp_path: Path) -> None:
+    settings = AppSettingsFile(tmp_path / "settings.json")
+    settings.remember_preferences(UserPreferences(attaches_exports=False))
+    assert not AppSettingsFile(tmp_path / "settings.json").load_preferences().attaches_exports
 
 
 def test_what_to_do_about_unsaved_changes_is_kept(tmp_path: Path) -> None:

@@ -1,13 +1,42 @@
 @for (toast of toastService.toasts(); track toast.id) {
-  <button
-    type="button"
-    class="toast toast--{{ toast.kind }}"
-    [attr.role]="toast.kind === 'error' ? 'alert' : 'status'"
-    title="Click to close"
-    (click)="toastService.dismiss(toast.id)"
-  >
-    <span class="toast-message">{{ toast.message }}</span>
-    <!-- Shows that a click closes it, so a message never seems stuck over the window. -->
-    <app-icon class="toast-close" name="close" />
-  </button>
+  @if (toast.actions.length === 0) {
+    <button
+      type="button"
+      class="toast toast--{{ toast.kind }}"
+      [attr.role]="toast.kind === 'error' ? 'alert' : 'status'"
+      [title]="clickToClose"
+      (click)="toastService.dismiss(toast.id)"
+    >
+      <span class="toast-message">{{ toast.message }}</span>
+      <!-- Shows that a click closes it, so a message never seems stuck over the window. -->
+      <app-icon class="toast-close" name="close" />
+    </button>
+  } @else {
+    <!-- With buttons the toast itself is no button: its buttons and the × do the closing. -->
+    <div class="toast toast--{{ toast.kind }} toast--with-actions" role="status">
+      <span class="toast-message">{{ toast.message }}</span>
+      <button
+        type="button"
+        class="toast-dismiss"
+        [attr.aria-label]="closeLabel"
+        [title]="closeLabel"
+        (click)="toastService.dismiss(toast.id)"
+      >
+        <app-icon class="toast-close" name="close" />
+      </button>
+      <div class="toast-actions">
+        @for (action of toast.actions; track action.label; let isFirst = $first) {
+          <button
+            type="button"
+            class="toast-action"
+            [class.toast-action--main]="isFirst && !action.isLink"
+            [class.toast-action--link]="action.isLink"
+            (click)="toastService.act(toast.id, action)"
+          >
+            {{ action.label }}
+          </button>
+        }
+      </div>
+    </div>
+  }
 }

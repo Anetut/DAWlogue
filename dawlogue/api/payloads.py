@@ -33,6 +33,7 @@ class PreferencesPayload(TypedDict):
     followsDaw: bool  # the window follows the project open in the DAW
     startsAtLogin: bool | None  # DAWlogue starts when the user logs in; None: not offered here
     keepsRunningWhenClosed: bool | None  # closing leaves it in the tray; None: no tray here
+    attachesExports: bool  # a mix exported into the project is attached to its version
     # When the DAW's set has had unsaved changes for a while; None: not offered on this system.
     remindsOfUnsavedChanges: bool | None  # a notification, again after each such time
     savesUnsavedChanges: bool | None  # save for the user when they pause (experimental)
@@ -48,6 +49,7 @@ class PreferencesChanges(TypedDict, total=False):
     followsDaw: bool
     startsAtLogin: bool
     keepsRunningWhenClosed: bool
+    attachesExports: bool
     remindsOfUnsavedChanges: bool
     savesUnsavedChanges: bool
     unsavedChangesMinutes: int
@@ -58,6 +60,14 @@ class OpenedProjectPayload(TypedDict):
     name: str
     hasHistory: bool  # DAWlogue keeps versions of it already
     dawShortName: str  # the program that opened it: "Ableton"
+
+
+class ExportNoticePayload(TypedDict):
+    """A mix exported into the project folder: attached, or a question for the user."""
+
+    kind: str  # "attached", "askUnsaved", "askUnknown" or "askReplace"
+    snapshotId: str  # the version it belongs to (attached) or would belong to (asked)
+    relativePath: str  # the exported file, inside the project folder
 
 
 class SearchFolderPayload(TypedDict):

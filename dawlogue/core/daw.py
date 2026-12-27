@@ -46,6 +46,12 @@ class DawFormat(Hashable, Protocol):
         ...
 
     @property
+    def own_audio_folder_names(self) -> frozenset[str]:
+        """Folders directly in the project folder where the DAW writes audio itself (recordings,
+        consolidated clips): a new audio file there is never an export of the song."""
+        ...
+
+    @property
     def excluded_file_suffixes(self) -> frozenset[str]:
         """Lower-case suffixes of cache files the DAW regenerates when missing."""
         ...

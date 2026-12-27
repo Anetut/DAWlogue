@@ -88,4 +88,9 @@ export class HistoryBackendService {
   removePreview(snapshotId: string): Promise<ProjectPayload> {
     return this.python.call((api) => api.remove_preview(snapshotId));
   }
+
+  /** Attach a mix exported into the project folder (`relativePath` inside it) to the version. */
+  attachExport(snapshotId: string, relativePath: string): Promise<ProjectPayload> {
+    return this.python.call((api) => api.attach_export(snapshotId, relativePath));
+  }
 }

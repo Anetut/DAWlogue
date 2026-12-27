@@ -20,6 +20,7 @@ from dawlogue.core.unsaved_set_rules import can_save_for_user, decide_unsaved_se
 from dawlogue.daws.registry import SUPPORTED_DAWS
 from dawlogue.errors import DawlogueError
 from dawlogue.services.app_session import AppSession
+from dawlogue.services.daw_windows import find_daw_window
 from dawlogue.texts import texts
 
 _SECONDS_PER_MINUTE = 60
@@ -93,13 +94,7 @@ class UnsavedSetCheck:
         )
 
     def _find_daw_window(self, windows: DesktopWindows) -> tuple[DawFormat, DawWindow] | None:
-        """The first main window of a supported DAW (one DAW runs once)."""
-        for title in windows.titles:
-            for daw in self._daws:
-                window = daw.read_window_title(title)
-                if window is not None:
-                    return daw, window
-        return None
+        return find_daw_window(windows, self._daws)
 
     def _is_in_open_project(self, daw: DawFormat, window: DawWindow) -> bool:
         if window.set_name is None or not self._session.has_open_project:

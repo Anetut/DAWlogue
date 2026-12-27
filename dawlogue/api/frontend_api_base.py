@@ -19,6 +19,7 @@ from dawlogue.api.serializers import serialize_project
 from dawlogue.services.app_session import AppSession
 from dawlogue.services.auto_save import SaveWatcher
 from dawlogue.services.daw_follow import DawFollower
+from dawlogue.services.export_watch import ExportWatcher
 from dawlogue.services.project_search import ProjectSearch
 from dawlogue.services.set_read_ahead import SetReadAhead
 from dawlogue.services.working_status import get_working_status
@@ -56,6 +57,7 @@ class FrontendApiBase:
         self._report_folder = report_folder  # where problem reports are saved, e.g. Downloads
         self._lock = threading.RLock()
         self._save_watcher = SaveWatcher()
+        self._export_watcher = ExportWatcher()
         self._daw_follower = daw_follower or DawFollower.for_supported_daws()
         self._login_start = login_start  # None: starting at login is not offered
         self._background_running = background_running  # None: closing quits, not offered
