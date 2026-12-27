@@ -1003,11 +1003,30 @@ def test_each_call_is_logged_and_failures_say_why(
             open_api.create_snapshot("v1.0", "")
         open_api.get_working_status()
     messages = [record.getMessage() for record in caplog.records]
-    assert any(m.startswith("create_snapshot('v1.0', 'first idea') done in") for m in messages)
     assert any(
-        m.startswith("create_snapshot('v1.0', '') failed: A version named") for m in messages
+        m.startswith("create_snapshot(label='v1.0', note=<10 characters>) done in")
+        for m in messages
+    )
+    assert any(
+        m.startswith("create_snapshot(label='v1.0', note=<0 characters>) failed: A version named")
+        for m in messages
     )
     assert not any(m.startswith("get_working_status") for m in messages)  # too frequent
+    assert "first idea" not in caplog.text  # what the user writes stays out of the log
+
+
+def test_window_titles_stay_out_of_the_log_when_a_call_with_them_fails(
+    open_api: FrontendApi, caplog: pytest.LogCaptureFixture, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    def fail(*_arguments: object) -> None:
+        raise DawlogueError("the folder is gone")
+
+    monkeypatch.setattr(open_api._export_watcher, "find_export", fail)
+    windows = DesktopWindows(("Bank statement - Browser",), "Bank statement - Browser", 0.0)
+    with caplog.at_level(logging.INFO, logger="dawlogue.api"), pytest.raises(DawlogueError):
+        open_api.keep_new_export(windows)
+    assert "keep_new_export(windows=<DesktopWindows>) failed: the folder is gone" in caplog.text
+    assert "Bank statement" not in caplog.text
 
 
 def test_frontend_errors_are_logged(api: FrontendApi, caplog: pytest.LogCaptureFixture) -> None:
@@ -1095,6 +1114,18 @@ def test_preparing_a_report_saves_it_and_shows_it_without_opening_an_email(
     assert not prepared["isTooBigForEmail"]
     assert shell.shown_files == [report_path]
     assert shell.links == []
+
+
+def test_what_a_problem_report_says_stays_out_of_the_log(
+    reporting_api: FrontendApi, caplog: pytest.LogCaptureFixture
+) -> None:
+    with caplog.at_level(logging.INFO, logger="dawlogue.api"):
+        reporting_api.prepare_problem_report("My unreleased track froze", [])
+        reporting_api.write_problem_email("gmail", "My unreleased track froze", None)
+    assert "prepare_problem_report(description=<25 characters>, screenshot_paths=[])" in (
+        caplog.text
+    )
+    assert "unreleased" not in caplog.text
 
 
 def test_the_email_opens_in_gmail_and_asks_for_the_report_file(

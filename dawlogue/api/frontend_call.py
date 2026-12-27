@@ -5,9 +5,14 @@ never touch the history at once. An unexpected exception becomes a DawlogueError
 rejects the JavaScript promise; the traceback goes to the log. Calls that need the set as it is
 on disk read it first, before the lock (services/set_read_ahead.py): a big set takes seconds to
 read, and the window's other calls shouldn't wait for that.
+
+The log goes into problem reports, so a call's arguments are logged only when they are names,
+ids, paths or switches (_LOGGED_ARGUMENTS). What the user writes (a note, a problem's
+description) and what other programs show (window titles) are logged as their size only.
 """
 
 import functools
+import inspect
 import logging
 import time
 from collections.abc import Callable
@@ -41,16 +46,42 @@ _READS_SET_FIRST = frozenset(
     }
 )
 _MAXIMUM_LOGGED_ARGUMENT_LENGTH = 200
+# Arguments logged as they are. Every other one is logged as its size only; tests/api make sure
+# each argument of the API is in one of the two lists, so a new one is a deliberate choice.
+LOGGED_ARGUMENTS = frozenset(
+    {
+        "snapshot_id",
+        "snapshot_ids",
+        "branch_id",
+        "label",
+        "name",
+        "folder",
+        "set_path",
+        "export_path",
+        "relative_path",
+        "paths",
+        "new_files_to_remove",
+        "screenshot_paths",
+        "report_file_name",
+        "service",
+        "changes",
+        "for_other_projects_too",
+        "with_later_versions",
+        "is_collapsed",
+    }
+)
+UNLOGGED_ARGUMENTS = frozenset({"note", "description", "windows"})
 
 
 def exclusive_frontend_call[Api: FrontendApiBase, **Parameters, Result](
     method: Callable[Concatenate[Api, Parameters], Result],
 ) -> Callable[Concatenate[Api, Parameters], Result]:
     """Serialize calls, log each one, and turn unexpected exceptions into a readable error."""
+    signature = inspect.signature(method)
 
     @functools.wraps(method)
     def wrapper(self: Api, /, *args: Parameters.args, **kwargs: Parameters.kwargs) -> Result:
-        call = _describe_call(method.__name__, args, kwargs)
+        call = _describe_call(signature, method.__name__, self, args, kwargs)
         if method.__name__ in _READS_SET_FIRST:
             self._read_sets_ahead()
         with self._lock:
@@ -70,14 +101,35 @@ def exclusive_frontend_call[Api: FrontendApiBase, **Parameters, Result](
     return wrapper
 
 
-def _describe_call(name: str, args: tuple[object, ...], kwargs: dict[str, object]) -> str:
-    """`create_snapshot('v1.1', 'bass idea')`, long arguments cut short."""
-    parts = [repr(argument) for argument in args]
-    parts += [f"{key}={value!r}" for key, value in kwargs.items()]
-    shortened = [
-        part
-        if len(part) <= _MAXIMUM_LOGGED_ARGUMENT_LENGTH
-        else part[:_MAXIMUM_LOGGED_ARGUMENT_LENGTH] + "…"
-        for part in parts
-    ]
-    return f"{name}({', '.join(shortened)})"
+def _describe_call(
+    signature: inspect.Signature,
+    name: str,
+    api: object,
+    args: tuple[object, ...],
+    kwargs: dict[str, object],
+) -> str:
+    """`create_snapshot(label='v1.1', note=<9 characters>)`, long arguments cut short."""
+    try:
+        arguments = signature.bind(api, *args, **kwargs).arguments
+    except TypeError:
+        return f"{name}(<arguments that don't fit>)"  # the call itself then fails and says why
+    _api, *passed = arguments.items()
+    parts = [f"{key}={_describe_argument(key, value)}" for key, value in passed]
+    return f"{name}({', '.join(parts)})"
+
+
+def _describe_argument(key: str, value: object) -> str:
+    if key not in LOGGED_ARGUMENTS:
+        return _describe_size(value)
+    text = repr(value)
+    if len(text) <= _MAXIMUM_LOGGED_ARGUMENT_LENGTH:
+        return text
+    return text[:_MAXIMUM_LOGGED_ARGUMENT_LENGTH] + "…"
+
+
+def _describe_size(value: object) -> str:
+    if isinstance(value, str):
+        return f"<{len(value)} characters>"
+    if value is None:
+        return "None"
+    return f"<{type(value).__name__}>"

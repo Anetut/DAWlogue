@@ -30,6 +30,7 @@ flowchart LR
 
 - **pywebview** opens the window with the system's own web view (Edge WebView2 on Windows, WebKit on macOS and Linux) and connects the page to a Python object, `FrontendApi`.
 - **Nothing leaves the computer.** There is no server and no account. The only network socket is on 127.0.0.1: it streams audio previews to the page and lets a second start find the running DAWlogue.
+- **The log holds no words the user wrote.** Every call from the page is logged (`api/frontend_call.py`), and the log goes into problem reports, so an argument is logged only when it is on `LOGGED_ARGUMENTS` (ids, paths, version and branch names, switches); notes, problem descriptions and window titles are logged as their size only. `tests/api/test_frontend_call.py` fails when an argument is on neither list, so each new one is a choice.
 
 ## Layers
 
