@@ -165,6 +165,21 @@ class MovedAudioPayload(TypedDict):
     project: "ProjectPayload"
 
 
+class DiscardPlanPayload(TypedDict):
+    """What "Discard changes" would do, by project-relative path."""
+
+    putBack: list[str]  # changed since the snapshot: its content comes back
+    broughtBack: list[str]  # deleted since the snapshot: it comes back
+    newFiles: list[str]  # not in the snapshot: removed only when chosen
+
+
+class DiscardedPayload(TypedDict):
+    putBackCount: int  # files put back or brought back
+    removedCount: int  # new files moved to the Recycle Bin
+    notMoved: list[str]  # could not go to the Recycle Bin (in use): left as they were
+    project: "ProjectPayload"
+
+
 class CleanupResultPayload(TypedDict):
     removedFileCount: int
     freedBytes: int

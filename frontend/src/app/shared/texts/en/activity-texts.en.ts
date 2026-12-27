@@ -16,6 +16,8 @@ export const ACTIVITY_TEXTS_EN: ActivityTexts = {
   undoingUpdate: (versionLabel) => `Undoing the update of ${versionLabel}`,
   namingSave: "Naming the save",
   restoring: (name) => `Restoring ${name}`,
+  discarding: (name) => `Going back to ${name}`,
+  lookingAtDiscard: "Looking at what would go back",
   writingCopy: (name) => `Writing a copy of ${name}`,
   savingNote: "Saving the note",
   renamingBranch: "Renaming the branch",

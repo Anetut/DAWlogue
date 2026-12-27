@@ -16,6 +16,17 @@ class RestoreTexts:
             "restore again."
         )
 
+    def discard_files_in_use(self, named_files: str, daw_name: str) -> str:
+        return (
+            f"Nothing was changed: {named_files} can't be changed right now, because another "
+            f"program has them open (or they are read-only). Close the set in {daw_name}, then "
+            "discard again."
+        )
+
+    @property
+    def nothing_to_go_back_to(self) -> str:
+        return "There is no version to go back to yet."
+
     def more_files(self, count: int) -> str:
         """Follows the files named in a message: "'a.wav', 'b.wav' and 3 more"."""
         return f" and {count} more"

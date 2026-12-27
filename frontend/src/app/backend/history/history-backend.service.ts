@@ -2,6 +2,8 @@ import { Injectable, inject } from "@angular/core";
 
 import { PythonBridge } from "../python-bridge";
 import type { CopiedPayload } from "./models/copied-payload";
+import type { DiscardPlanPayload } from "./models/discard-plan-payload";
+import type { DiscardedPayload } from "./models/discarded-payload";
 import type { PendingSnapshotPayload } from "./models/pending-snapshot-payload";
 import type { ProjectPayload } from "../project/models/project-payload";
 import type { RestoredPayload } from "./models/restored-payload";
@@ -87,6 +89,17 @@ export class HistoryBackendService {
   /** Unlink the audio preview from the version; the version itself is not changed. */
   removePreview(snapshotId: string): Promise<ProjectPayload> {
     return this.python.call((api) => api.remove_preview(snapshotId));
+  }
+
+  /** What "Discard changes" would do; nothing changes yet. */
+  getDiscardPlan(): Promise<DiscardPlanPayload> {
+    return this.python.call((api) => api.get_discard_plan());
+  }
+
+  /** Put the project folder back as the version it is on; the new files listed go to the
+   * Recycle Bin, the others stay. */
+  discardChanges(newFilesToRemove: string[]): Promise<DiscardedPayload> {
+    return this.python.call((api) => api.discard_changes(newFilesToRemove));
   }
 
   /** Attach a mix exported into the project folder (`relativePath` inside it) to the version. */

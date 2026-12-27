@@ -3,6 +3,7 @@ import { TestBed } from "@angular/core/testing";
 import { TestBackends } from "../../testing/test-backends";
 import { ProjectStore } from "../../project/project.store";
 import { ToastService } from "../../shared/toasts/toast.service";
+import { DiscardChangesDialogService } from "../discard-changes/discard-changes-dialog.service";
 import { SnapshotDialogService } from "../snapshot/snapshot-dialog.service";
 import { TestPayloads } from "../../testing/test-payloads";
 import { UnsavedChangesDialogService } from "./unsaved-changes-dialog.service";
@@ -12,6 +13,8 @@ describe("UnsavedChangesDialogService", () => {
     getUnsavedChanges: vi.fn(),
     getWorkingStatus: vi.fn(),
     prepareSnapshot: vi.fn(),
+    getDiscardPlan: vi.fn(),
+    isDawRunning: vi.fn(),
   };
   let dialog: UnsavedChangesDialogService;
 
@@ -50,6 +53,24 @@ describe("UnsavedChangesDialogService", () => {
       "Nothing changed on disk since v1.0.",
     );
     expect(backend.getWorkingStatus).toHaveBeenCalled();
+  });
+
+  it("hands over to the discard dialog", async () => {
+    backend.getUnsavedChanges.mockResolvedValue({
+      isModified: true,
+      changeSummary: [TestPayloads.changeGroup("general", "", ["x"])],
+      matchingVersion: null,
+    });
+    backend.getDiscardPlan.mockResolvedValue({
+      putBack: ["Song.als"],
+      broughtBack: [],
+      newFiles: [],
+    });
+    backend.isDawRunning.mockResolvedValue(false);
+    await dialog.open();
+    await dialog.discard();
+    expect(dialog.state()).toBeNull();
+    expect(TestBed.inject(DiscardChangesDialogService).state()?.plan.putBack).toEqual(["Song.als"]);
   });
 
   it("hands over to the save dialog", async () => {

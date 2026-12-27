@@ -98,3 +98,11 @@
   justify-content: flex-end;
   gap: var(--spacing-small);
 }
+
+.secondary {
+  margin-right: auto;
+
+  &--dangerous {
+    color: var(--color-danger);
+  }
+}

@@ -2,7 +2,18 @@
   <app-unsaved-changes-dialog
     [state]="changesState"
     (saveSnapshot)="unsavedChangesDialog.saveSnapshot()"
+    (discard)="unsavedChangesDialog.discard()"
     (closed)="unsavedChangesDialog.close()"
+  />
+}
+
+@if (discardChangesDialog.state(); as discardState) {
+  <app-discard-changes-dialog
+    [state]="discardState"
+    (toggleNewFile)="discardChangesDialog.toggleNewFile($event)"
+    (confirmed)="discardChangesDialog.confirm()"
+    (openInDaw)="discardChangesDialog.openInDaw()"
+    (cancelled)="discardChangesDialog.cancel()"
   />
 }
 

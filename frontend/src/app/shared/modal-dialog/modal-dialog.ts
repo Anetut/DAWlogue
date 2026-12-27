@@ -37,6 +37,10 @@ export class ModalDialog {
   readonly cancelLabel = input<string | null>("Cancel");
   readonly kind = input<ModalDialogKind>("form");
   readonly isDangerous = input(false);
+  /** A third button, on the left of the others; null: none. */
+  readonly secondaryLabel = input<string | null>(null);
+  /** The secondary button throws something away: shown in the danger color. */
+  readonly isSecondaryDangerous = input(false);
   /** For long reading, like the user guide: wider, with a scrolling body. */
   readonly isWide = input(false);
   /** While true, nothing closes, the buttons are disabled and the confirm button spins. */
@@ -50,6 +54,7 @@ export class ModalDialog {
   readonly errorMessage = input<string | null>(null);
   readonly confirmed = output();
   readonly cancelled = output();
+  readonly secondary = output();
 
   protected readonly closeLabel = Texts.current.common.close;
   private readonly dialog = viewChild.required<ElementRef<HTMLDialogElement>>("dialog");

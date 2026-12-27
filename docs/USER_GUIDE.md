@@ -117,6 +117,17 @@ When it can't save, you get the reminder instead, if **Remind me** is on too. Tu
 
 Nothing is lost when you go back: whatever changed in the folder since the last save or version is kept as a save first. Restoring the version you are on throws away what changed since, and that is kept the same way.
 
+### Discard changes
+
+Don't want to keep what changed since the version you are on? Click **View changes** in the header, then **Discard changes…**. The project folder goes back exactly as that version was kept, and nothing new appears in the history.
+
+- The dialog lists every file that is put back and every deleted file that comes back.
+- New files (an export, a recording) stay, unless you tick them.
+- Every file that is replaced or removed goes to the Recycle Bin first, so a slip can still be undone there.
+- If Live has the set open, it still has your changes in memory. Click **Reopen in Ableton** and choose **Don't Save** when Live asks.
+
+Changes you only made in Live and never saved aren't in any file, so DAWlogue can't see them; closing the set in Live without saving discards those.
+
 ### Branches
 
 After going back, your next version starts a new branch, drawn to the right of the line it came from. Its name tells you where it grew from:

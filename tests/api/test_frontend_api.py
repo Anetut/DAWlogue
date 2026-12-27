@@ -1459,3 +1459,22 @@ def test_exports_made_while_attaching_was_off_are_not_brought_up_later(
     notice = open_api.keep_new_export(None)
     assert notice is not None
     assert notice["relativePath"] == "Song 2.wav"
+
+
+def test_discarding_changes_puts_the_folder_back_and_no_save_is_kept_for_it(
+    reporting_api: FrontendApi, song_project: SongProject, shell: FakeShell
+) -> None:
+    reporting_api.open_project(str(song_project.folder))
+    reporting_api.create_snapshot("v1.0", "")
+    assert reporting_api.keep_new_save() is False
+    song_project.save_set(tempo=96, track_names=["Drums"])
+    write_file(song_project.folder / "Exports" / "Song.wav", b"RIFF mix")
+    plan = reporting_api.get_discard_plan()
+    assert plan == {"putBack": ["Song.als"], "broughtBack": [], "newFiles": ["Exports/Song.wav"]}
+    discarded = reporting_api.discard_changes(["Exports/Song.wav"])
+    assert (discarded["putBackCount"], discarded["removedCount"]) == (1, 1)
+    assert discarded["notMoved"] == []
+    assert discarded["project"]["status"]["isModified"] is False
+    assert len(shell.trashed) == 2  # the changed set and the export, both in the Recycle Bin
+    assert reporting_api.keep_new_save() is False  # the set put back is no new save
+    assert reporting_api.keep_new_save() is False

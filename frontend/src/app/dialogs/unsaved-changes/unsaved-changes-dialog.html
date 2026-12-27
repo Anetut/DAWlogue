@@ -3,7 +3,10 @@
   kind="panel"
   confirmLabel="Save snapshot…"
   [cancelLabel]="null"
+  [secondaryLabel]="discardLabel"
+  [isSecondaryDangerous]="true"
   (confirmed)="saveSnapshot.emit()"
+  (secondary)="discard.emit()"
   (cancelled)="closed.emit()"
 >
   @if (state().matchingVersion; as match) {

@@ -20,6 +20,8 @@ export interface ActivityTexts {
   undoingUpdate(versionLabel: string): string;
   namingSave: string;
   restoring(name: string): string;
+  discarding(name: string): string;
+  lookingAtDiscard: string;
   writingCopy(name: string): string;
   savingNote: string;
   renamingBranch: string;

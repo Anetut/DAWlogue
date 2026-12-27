@@ -16,7 +16,10 @@ import { Texts } from "../../shared/texts/texts";
 export class UnsavedChangesDialog {
   readonly state = input.required<UnsavedChangesDialogState>();
   readonly saveSnapshot = output();
+  readonly discard = output();
   readonly closed = output();
+
+  protected readonly discardLabel = Texts.current.discardDialog.openButton;
 
   protected readonly heading = computed(() => {
     const headLabel = this.state().headLabel;

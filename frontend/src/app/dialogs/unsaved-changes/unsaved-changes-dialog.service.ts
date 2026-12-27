@@ -7,6 +7,7 @@ import { TaskQueue } from "../../shared/task-queue/task-queue";
 import { DialogState } from "../../shared/dialog-state/dialog-state";
 import { ToastService } from "../../shared/toasts/toast.service";
 import { ErrorUtils } from "../../shared/utils/error.utils";
+import { DiscardChangesDialogService } from "../discard-changes/discard-changes-dialog.service";
 import { SnapshotDialogService } from "../snapshot/snapshot-dialog.service";
 import type { UnsavedChangesDialogState } from "./models/unsaved-changes-dialog-state";
 import { Texts } from "../../shared/texts/texts";
@@ -21,6 +22,7 @@ export class UnsavedChangesDialogService {
   private readonly actions = inject(ProjectActions);
   private readonly toasts = inject(ToastService);
   private readonly snapshotDialog = inject(SnapshotDialogService);
+  private readonly discardDialog = inject(DiscardChangesDialogService);
   private readonly dialog = new DialogState<UnsavedChangesDialogState>();
 
   readonly state = this.dialog.state;
@@ -56,6 +58,12 @@ export class UnsavedChangesDialogService {
 
   close(): void {
     this.dialog.close();
+  }
+
+  /** "Discard changes…": swap this dialog for the one that confirms it, file by file. */
+  async discard(): Promise<void> {
+    this.close();
+    await this.discardDialog.open();
   }
 
   /** "Save snapshot…": swap this dialog for the save dialog, which lists the same changes. */

@@ -5,6 +5,8 @@ import { CleanupDialogService } from "./cleanup/cleanup-dialog.service";
 import { CopyDialog } from "./copy/copy-dialog";
 import { CopyDialogService } from "./copy/copy-dialog.service";
 import { DeleteModeService } from "../delete-mode/delete-mode.service";
+import { DiscardChangesDialog } from "./discard-changes/discard-changes-dialog";
+import { DiscardChangesDialogService } from "./discard-changes/discard-changes-dialog.service";
 import { DeleteHistoryDialog } from "./delete-history/delete-history-dialog";
 import { DeleteHistoryDialogService } from "./delete-history/delete-history-dialog.service";
 import { DeleteSelectionDialog } from "./delete-selection/delete-selection-dialog";
@@ -51,6 +53,7 @@ import { Texts } from "../shared/texts/texts";
     DeleteHistoryDialog,
     DeleteSelectionDialog,
     DeleteVersionDialog,
+    DiscardChangesDialog,
     DocumentDialog,
     FilesInUseDialog,
     FindProjectsDialog,
@@ -72,6 +75,7 @@ export class Dialogs {
   protected readonly snapshotDialog = inject(SnapshotDialogService);
   protected readonly documentDialog = inject(DocumentDialogService);
   protected readonly unsavedChangesDialog = inject(UnsavedChangesDialogService);
+  protected readonly discardChangesDialog = inject(DiscardChangesDialogService);
   protected readonly restoreDialog = inject(RestoreDialogService);
   protected readonly copyDialog = inject(CopyDialogService);
   protected readonly externalSamplesDialog = inject(ExternalSamplesDialogService);

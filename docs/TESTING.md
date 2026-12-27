@@ -94,6 +94,16 @@ Expect: (1) the header says "saved again, nothing tracked changed". (2) the Save
 
 Expect: Live opens the old set; what wasn't in the history yet is kept as a save first; the new versions are v1.0.1 and then v1.0a, each on a lane to the right; **Make main** swaps the lines without changing any version.
 
+### 5a. Discard changes
+
+1. Save a version. In Live, change the tempo and save; delete a sample from the project folder; export a mix into `Exports/`.
+2. **View changes** › **Discard changes…**. Tick nothing, confirm.
+3. Repeat step 1, then discard again with the export ticked.
+4. With Live open on the set: discard, then **Reopen in Ableton**.
+5. Record a clip in Live (Live holds the new file), tick it, discard.
+
+Expect: 2. the set and the sample are back, the export stays, nothing new in the tree, the old set is in the Recycle Bin; 3. the export is in the Recycle Bin too; 4. Live asks to save: **Don't Save** opens the set as the version; 5. "Nothing was changed", naming the recording.
+
 ### 6. Open an old version as a copy (R9)
 
 1. Select an older version, **Open as copy…**, pick a folder, open it in Live.

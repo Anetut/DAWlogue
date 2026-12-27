@@ -24,15 +24,22 @@ describe("UnsavedChangesDialog", () => {
     );
   });
 
-  it("offers to save a snapshot or close", async () => {
+  it("offers to save a snapshot, to discard the changes, or to close", async () => {
     const { dialog, page } = await renderDialog();
     const saved = vi.fn();
+    const discarded = vi.fn();
     const closed = vi.fn();
     dialog.saveSnapshot.subscribe(saved);
+    dialog.discard.subscribe(discarded);
     dialog.closed.subscribe(closed);
     page.querySelector("form")?.dispatchEvent(new Event("submit", { cancelable: true }));
-    page.querySelector<HTMLButtonElement>("button[type=button]")?.click();
+    const discard = page.querySelector<HTMLButtonElement>(".actions .secondary");
+    expect(discard?.textContent.trim()).toBe("Discard changes…");
+    expect(discard?.classList).toContain("secondary--dangerous");
+    discard?.click();
+    page.querySelector<HTMLButtonElement>(".close")?.click();
     expect(saved).toHaveBeenCalledOnce();
+    expect(discarded).toHaveBeenCalledOnce();
     expect(closed).toHaveBeenCalledOnce();
   });
 });

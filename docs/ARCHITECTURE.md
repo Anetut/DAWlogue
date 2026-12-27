@@ -227,6 +227,8 @@ sequenceDiagram
 
 The next snapshot after a restore starts a **branch** by itself: v1.0 already has a child, so the new one forks, named v1.0.1 (a later fork v1.0a, `core/version_label.py`). In the tree a branch gets a lane to the right of the one it forks from (`HistoryGraph.layout`). **Open as copy** copies the same way into a new, empty folder and leaves the project alone.
 
+**Discard changes** (`services/discard_service.py`, `api/discard_calls.py`) is the one way back that keeps nothing in the history: the folder goes back to the head as it was kept. Instead of a safety save, each file it overwrites goes to the Recycle Bin first (a file the bin won't take is left as it is, never overwritten without a copy), deleted files are copied back from the store, and new files go to the bin only when ticked. Like Restore, it first checks that no file it would change is held open, so it never ends halfway. The head doesn't move, so the next save check finds the set as the head has it and keeps nothing.
+
 ## On disk
 
 In each project folder:

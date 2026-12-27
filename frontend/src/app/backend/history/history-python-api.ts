@@ -1,4 +1,6 @@
 import type { CopiedPayload } from "./models/copied-payload";
+import type { DiscardPlanPayload } from "./models/discard-plan-payload";
+import type { DiscardedPayload } from "./models/discarded-payload";
 import type { PendingSnapshotPayload } from "./models/pending-snapshot-payload";
 import type { ProjectPayload } from "../project/models/project-payload";
 import type { RestoredPayload } from "./models/restored-payload";
@@ -25,6 +27,9 @@ export interface HistoryPythonApi {
   choose_preview(snapshot_id: string): Promise<ProjectPayload | null>;
   download_preview(snapshot_id: string): Promise<string | null>;
   remove_preview(snapshot_id: string): Promise<ProjectPayload>;
+  // dawlogue/api/discard_calls.py
+  get_discard_plan(): Promise<DiscardPlanPayload>;
+  discard_changes(new_files_to_remove: string[]): Promise<DiscardedPayload>;
   // dawlogue/api/export_calls.py
   attach_export(snapshot_id: string, relative_path: string): Promise<ProjectPayload>;
 }

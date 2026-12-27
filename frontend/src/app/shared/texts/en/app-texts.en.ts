@@ -3,6 +3,7 @@ import { ACTIVITY_TEXTS_EN } from "./activity-texts.en";
 import { CLEANUP_DIALOG_TEXTS_EN } from "./cleanup-dialog-texts.en";
 import { COMMON_TEXTS_EN } from "./common-texts.en";
 import { DETAILS_TEXTS_EN } from "./details-texts.en";
+import { DISCARD_DIALOG_TEXTS_EN } from "./discard-dialog-texts.en";
 import { EXPORT_TEXTS_EN } from "./export-texts.en";
 import { FIND_PROJECTS_TEXTS_EN } from "./find-projects-texts.en";
 import { HEADER_TEXTS_EN } from "./header-texts.en";
@@ -32,4 +33,5 @@ export const APP_TEXTS_EN: AppTexts = {
   welcome: WELCOME_TEXTS_EN,
   findProjects: FIND_PROJECTS_TEXTS_EN,
   exports: EXPORT_TEXTS_EN,
+  discardDialog: DISCARD_DIALOG_TEXTS_EN,
 };

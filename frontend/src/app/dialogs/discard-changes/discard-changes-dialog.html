@@ -1,0 +1,71 @@
+@if (state().isDone) {
+  <app-modal-dialog
+    [title]="texts.doneTitle"
+    [confirmLabel]="texts.reopen(state().dawShortName)"
+    [cancelLabel]="texts.close"
+    [isBusy]="state().isBusy"
+    [errorMessage]="state().errorMessage"
+    (confirmed)="openInDaw.emit()"
+    (cancelled)="cancelled.emit()"
+  >
+    <p>{{ texts.doneBody(state().versionName) }}</p>
+  </app-modal-dialog>
+} @else {
+  <app-modal-dialog
+    [title]="texts.title"
+    [confirmLabel]="texts.confirm"
+    [isDangerous]="true"
+    [isBusy]="state().isBusy"
+    [busyLabel]="texts.busy"
+    [errorMessage]="state().errorMessage"
+    (confirmed)="confirmed.emit()"
+    (cancelled)="cancelled.emit()"
+  >
+    <p>{{ texts.intro(state().versionName) }}</p>
+    @if (state().plan.putBack.length > 0) {
+      <section class="files">
+        <h3 class="files-title">{{ texts.putBack(state().plan.putBack.length) }}</h3>
+        <ul>
+          @for (path of state().plan.putBack; track path) {
+            <li class="file-path">{{ path }}</li>
+          }
+        </ul>
+      </section>
+    }
+    @if (state().plan.broughtBack.length > 0) {
+      <section class="files">
+        <h3 class="files-title">{{ texts.broughtBack(state().plan.broughtBack.length) }}</h3>
+        <ul>
+          @for (path of state().plan.broughtBack; track path) {
+            <li class="file-path">{{ path }}</li>
+          }
+        </ul>
+      </section>
+    }
+    @if (state().plan.newFiles.length > 0) {
+      <section class="files new-files">
+        <h3 class="files-title">{{ texts.newFiles(state().versionName) }}</h3>
+        <p class="hint">{{ texts.newFilesHint }}</p>
+        <ul>
+          @for (path of state().plan.newFiles; track path) {
+            <li>
+              <label class="new-file">
+                <input
+                  type="checkbox"
+                  [checked]="isRemoving(path)"
+                  [disabled]="state().isBusy"
+                  (change)="toggleNewFile.emit(path)"
+                />
+                <span class="file-path">{{ path }}</span>
+              </label>
+            </li>
+          }
+        </ul>
+      </section>
+    }
+    <p class="hint">{{ texts.recycleBin }}</p>
+    @if (state().isDawRunning) {
+      <p class="warning">{{ texts.dawOpen(state().dawShortName) }}</p>
+    }
+  </app-modal-dialog>
+}

@@ -116,7 +116,7 @@ def _check_files_can_be_changed(
     blocked = [
         relative_path
         for relative_path in _paths_restoring_changes(working, target)
-        if not _can_be_changed(repository.project_folder / relative_path)
+        if not can_be_changed(repository.project_folder / relative_path)
     ]
     if not blocked:
         return
@@ -143,7 +143,7 @@ def _paths_restoring_changes(working: FileManifest, target: FileManifest) -> lis
     )
 
 
-def _can_be_changed(path: Path) -> bool:
+def can_be_changed(path: Path) -> bool:
     """Opening for writing (without writing) fails while another program holds the file."""
     try:
         with path.open("r+b"):
@@ -158,7 +158,7 @@ def _remove_files_missing_from_target(
     for relative_path in sorted(set(working) - set(target)):
         file_path = project_folder / relative_path
         file_path.unlink(missing_ok=True)
-        _remove_empty_parent_folders(file_path.parent, stop_at=project_folder)
+        remove_empty_parent_folders(file_path.parent, stop_at=project_folder)
 
 
 def _write_files_that_differ(
@@ -178,7 +178,7 @@ def _missing_pending_files(folder: Path, snapshot: Snapshot) -> tuple[str, ...]:
     )
 
 
-def _remove_empty_parent_folders(folder: Path, stop_at: Path) -> None:
+def remove_empty_parent_folders(folder: Path, stop_at: Path) -> None:
     while folder != stop_at and folder.is_dir() and not any(folder.iterdir()):
         folder.rmdir()
         folder = folder.parent
