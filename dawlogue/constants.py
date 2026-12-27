@@ -13,6 +13,7 @@ APP_SETTINGS_FILE_NAME = "settings.json"
 LOG_FOLDER_NAME = "logs"  # next to settings.json
 LOG_FILE_NAME = "dawlogue.log"
 MAXIMUM_RECENT_PROJECTS = 10  # in the project switcher
+MAXIMUM_KNOWN_PROJECTS = 500  # every project ever opened, for Find projects
 
 HISTORY_SCHEMA_VERSION = 2
 

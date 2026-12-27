@@ -31,8 +31,14 @@
     font-size: 1.7rem;
   }
 
-  .open-folder {
+  .open-folder,
+  .find-projects {
     justify-self: center;
+  }
+
+  .about > .find-projects {
+    align-self: center;
+    margin-top: var(--spacing-medium);
   }
 
   .intro {
@@ -123,6 +129,10 @@
     align-self: stretch;
     justify-content: center;
     margin-top: var(--spacing-small);
+  }
+
+  .find-projects {
+    align-self: center;
   }
 }
 

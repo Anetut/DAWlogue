@@ -29,6 +29,7 @@ from dawlogue.services.project.project_repository import ProjectRepository
 from dawlogue.services.set_read_ahead import SetReadAhead
 from dawlogue.storage.app_settings_file import AppSettingsFile
 from tests.builders.als_files import make_als_xml, make_sample_clip_xml, make_track_xml, write_als
+from tests.builders.files import write_file
 from tests.builders.held_files import HeldFiles
 from tests.builders.projects import SongProject
 
@@ -1356,3 +1357,39 @@ def test_other_calls_do_not_wait_while_a_call_reads_the_set_ahead(
     finally:
         read_ahead.may_finish.set()
         status_check.join(timeout=10)
+
+
+def test_knows_every_project_opened_and_suggests_where_to_look(
+    dialogs: FakeDialogs,
+    daw_programs: FakeDawPrograms,
+    session: AppSession,
+    song_project: SongProject,
+) -> None:
+    api = FrontendApi(
+        session, dialogs, daw_programs, FakePreviewServer(), home_folder=song_project.root
+    )
+    api.open_project(str(song_project.folder))
+    assert [project["folder"] for project in api.get_known_projects()] == [str(song_project.folder)]
+    folders = [folder["folder"] for folder in api.get_search_folders()]
+    assert folders[0] == str(song_project.folder.parent)  # beside the known project
+
+
+def test_searches_a_folder_for_projects_in_the_background(
+    api: FrontendApi, song_project: SongProject
+) -> None:
+    write_file(song_project.root / "Sketch Project" / "Idea.als", b"set")
+    started = api.start_project_search(str(song_project.root))
+    assert started["folder"] == str(song_project.root)
+    api._project_search.wait(timeout=10)
+    search = api.get_project_search()
+    assert not search["isRunning"]
+    assert {(found["name"], found["hasHistory"]) for found in search["found"]} == {
+        ("Sketch Project", False),
+        (song_project.folder.name, False),  # a set, no history yet in this test
+    }
+    assert api.cancel_project_search()["isRunning"] is False
+
+
+def test_a_folder_that_is_gone_cannot_be_searched(api: FrontendApi, tmp_path: Path) -> None:
+    with pytest.raises(DawlogueError, match="isn't there any more"):
+        api.start_project_search(str(tmp_path / "gone"))

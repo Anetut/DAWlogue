@@ -127,6 +127,18 @@
   />
 }
 
+@if (findProjectsDialog.state(); as findState) {
+  <app-find-projects-dialog
+    [state]="findState"
+    [appName]="store.appInfo()?.name ?? ''"
+    (searchFolder)="findProjectsDialog.search($event)"
+    (chooseFolder)="findProjectsDialog.chooseFolder()"
+    (stop)="findProjectsDialog.stop()"
+    (openProject)="findProjectsDialog.openProject($event.folder, $event.name)"
+    (closed)="findProjectsDialog.close()"
+  />
+}
+
 @if (filesInUseDialog.isOpen()) {
   <app-files-in-use-dialog
     [files]="store.project()?.status?.filesInUse ?? []"

@@ -8,6 +8,9 @@ class ProjectTexts:
     def set_missing(self, set_path: str) -> str:
         return f"'{set_path}' is missing from the project folder."
 
+    def search_folder_gone(self, folder_name: str) -> str:
+        return f"'{folder_name}' can't be searched: it isn't there any more."
+
     def not_a_project_file(self, file_name: str) -> str:
         return f"'{file_name}' is not in the project folder any more."
 

@@ -13,6 +13,7 @@ from dawlogue.api.payloads import (
     HistoryRemovalPlanPayload,
     MovedAudioPayload,
     ProjectPayload,
+    ProjectSearchPayload,
     RecentProjectPayload,
     RestoredPayload,
     SelectionDeletionPlanPayload,
@@ -28,6 +29,7 @@ from dawlogue.api.ports import PreviewServer
 from dawlogue.core.history_graph import HistoryGraph
 from dawlogue.core.models.change_summary import ChangeSummary
 from dawlogue.core.models.graph_node import GraphNode
+from dawlogue.core.models.project_search_progress import ProjectSearchProgress
 from dawlogue.core.models.snapshot import Snapshot
 from dawlogue.services.app_session import RecentProject
 from dawlogue.services.cleanup_service import CleanupPlan, CleanupResult
@@ -147,6 +149,26 @@ def serialize_recent_projects(projects: list[RecentProject]) -> list[RecentProje
         }
         for project in projects
     ]
+
+
+def serialize_project_search(progress: ProjectSearchProgress) -> ProjectSearchPayload:
+    return {
+        "folder": str(progress.folder) if progress.folder is not None else None,
+        "isRunning": progress.is_running,
+        "foldersLookedAt": progress.folders_looked_at,
+        "currentFolder": (
+            str(progress.current_folder) if progress.current_folder is not None else None
+        ),
+        "found": [
+            {
+                "folder": str(found.folder),
+                "name": found.folder.name,
+                "hasHistory": found.has_history,
+            }
+            for found in progress.found
+        ],
+        "wasCancelled": progress.was_cancelled,
+    }
 
 
 def serialize_deletion_plan(plan: DeletionPlan) -> DeletionPlanPayload:

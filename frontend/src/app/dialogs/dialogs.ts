@@ -14,6 +14,8 @@ import { ExternalSamplesDialog } from "./external-samples/external-samples-dialo
 import { ExternalSamplesDialogService } from "./external-samples/external-samples-dialog.service";
 import { DocumentDialog } from "./document/document-dialog";
 import { FilesInUseDialog } from "./files-in-use/files-in-use-dialog";
+import { FindProjectsDialog } from "./find-projects/find-projects-dialog";
+import { FindProjectsDialogService } from "./find-projects/find-projects-dialog.service";
 import { FilesInUseDialogService } from "./files-in-use/files-in-use-dialog.service";
 import { DocumentDialogService } from "./document/document-dialog.service";
 import { NameSaveDialog } from "./name-save/name-save-dialog";
@@ -51,6 +53,7 @@ import { Texts } from "../shared/texts/texts";
     DeleteVersionDialog,
     DocumentDialog,
     FilesInUseDialog,
+    FindProjectsDialog,
     NameSaveDialog,
     ExternalSamplesDialog,
     ProblemReportDialog,
@@ -83,6 +86,7 @@ export class Dialogs {
   protected readonly nameSaveDialog = inject(NameSaveDialogService);
   protected readonly settingsDialog = inject(SettingsDialogService);
   protected readonly filesInUseDialog = inject(FilesInUseDialogService);
+  protected readonly findProjectsDialog = inject(FindProjectsDialogService);
   protected readonly fileManagerFallbackName = Texts.current.header.fileManagerFallbackName;
   protected readonly store = inject(ProjectStore);
   /** Settings name the open project's DAW; without a project, a general name. */

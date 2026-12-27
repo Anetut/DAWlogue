@@ -1,0 +1,162 @@
+.intro {
+  margin: 0;
+  color: var(--color-text-muted);
+  line-height: 1.5;
+}
+
+// Where to look: the suggested folders as chips, then any folder.
+.look-in {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--spacing-small);
+
+  &__label {
+    color: var(--color-text-muted);
+    font-size: var(--font-size-small);
+    font-weight: 600;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+  }
+}
+
+.folder-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 12px;
+  border: 1px solid var(--color-border);
+  border-radius: 999px;
+  background: var(--color-surface-raised);
+  color: var(--color-text);
+  font: inherit;
+  font-size: var(--font-size-small);
+  cursor: pointer;
+
+  &:hover {
+    border-color: var(--color-text-muted);
+  }
+
+  // The folder searched: filled, so it never looks like the keyboard focus ring.
+  &--active {
+    border-color: color-mix(in srgb, var(--color-accent) 60%, var(--color-border));
+    background: color-mix(in srgb, var(--color-accent) 16%, transparent);
+    color: var(--color-accent);
+  }
+}
+
+.progress {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-small);
+  min-height: 32px;
+  color: var(--color-text-muted);
+  font-size: var(--font-size-small);
+
+  &__spinner {
+    flex-shrink: 0;
+    width: 12px;
+    height: 12px;
+    border: 2px solid var(--color-accent);
+    border-right-color: transparent;
+    border-radius: 50%;
+    animation: find-spin 0.8s linear infinite;
+  }
+
+  &__where {
+    flex: 1;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  &__count {
+    flex-shrink: 0;
+    font-variant-numeric: tabular-nums;
+  }
+}
+
+@keyframes find-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .progress__spinner {
+    animation-duration: 2.4s;
+  }
+}
+
+.section-title {
+  margin: 0;
+  color: var(--color-text-muted);
+  font-size: var(--font-size-small);
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+// The projects: name and folder, what they have, and the way in.
+.projects {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  max-height: 300px;
+  margin: 0;
+  padding: var(--spacing-tiny);
+  overflow-y: auto;
+  list-style: none;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-small);
+  background: var(--color-background);
+}
+
+.project {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-medium);
+  padding: 6px var(--spacing-small);
+  border-radius: var(--radius-small);
+
+  &:hover {
+    background: var(--color-surface-hover);
+  }
+
+  &--gone {
+    opacity: 0.55;
+  }
+
+  &__text {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    min-width: 0;
+  }
+
+  &__name {
+    font-weight: 600;
+  }
+
+  &__folder {
+    overflow: hidden;
+    color: var(--color-text-muted);
+    font-size: var(--font-size-small);
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .tag {
+    flex-shrink: 0;
+  }
+
+  .open {
+    flex-shrink: 0;
+  }
+}
+
+.tag--history {
+  background: color-mix(in srgb, var(--color-accent) 18%, transparent);
+  color: var(--color-accent);
+}

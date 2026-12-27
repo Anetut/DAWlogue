@@ -7,7 +7,11 @@ from pathlib import Path
 from typing import Any
 
 from dawlogue.app_data_folder import app_data_folder
-from dawlogue.constants import APP_SETTINGS_FILE_NAME, MAXIMUM_RECENT_PROJECTS
+from dawlogue.constants import (
+    APP_SETTINGS_FILE_NAME,
+    MAXIMUM_KNOWN_PROJECTS,
+    MAXIMUM_RECENT_PROJECTS,
+)
 from dawlogue.core.models.user_preferences import (
     UNSAVED_CHANGES_MINUTES_LEAST,
     UNSAVED_CHANGES_MINUTES_MOST,
@@ -17,6 +21,7 @@ from dawlogue.errors import HistoryStoreError
 from dawlogue.storage.files.json_files import read_json_file, write_json_atomically
 
 _RECENT_PROJECT_FOLDERS_KEY = "recent_project_folders"
+_KNOWN_PROJECT_FOLDERS_KEY = "known_project_folders"  # every project ever opened, newest first
 _LAST_PROJECT_FOLDER_KEY = "last_project_folder"  # the only key before version 0.16
 _REOPEN_LAST_PROJECT_KEY = "reopen_last_project"  # false after the user closed the project
 _DETAILS_PANEL_COLLAPSED_KEY = "details_panel_collapsed"
@@ -47,14 +52,26 @@ class AppSettingsFile:
 
     def remember_project_folder(self, folder: Path) -> None:
         """Put the folder first in the recent list, dropping the oldest beyond the maximum, and
-        reopen it on the next start."""
+        reopen it on the next start. It also joins the projects ever opened."""
         recent_folders = [folder, *self._recent_folders_except(folder)]
+        known_folders = [folder, *self._known_folders_except(folder)]
         self._update(
             {
                 _RECENT_PROJECT_FOLDERS_KEY: _as_strings(recent_folders),
+                _KNOWN_PROJECT_FOLDERS_KEY: [
+                    str(known) for known in known_folders[:MAXIMUM_KNOWN_PROJECTS]
+                ],
                 _REOPEN_LAST_PROJECT_KEY: True,
             }
         )
+
+    def load_known_project_folders(self) -> list[Path]:
+        """Every project ever opened, most recently first; taking one off the recent list keeps
+        it here. Before this list existed, the recent projects are all that is known."""
+        folders = self._load().get(_KNOWN_PROJECT_FOLDERS_KEY)
+        if not isinstance(folders, list):
+            return self.load_recent_project_folders()
+        return [Path(folder) for folder in folders if isinstance(folder, str) and folder]
 
     def forget_project_folder(self, folder: Path) -> None:
         """Take the folder off the recent list. The project itself is not touched."""
@@ -107,6 +124,9 @@ class AppSettingsFile:
 
     def remember_background_notice_shown(self) -> None:
         self._update({_BACKGROUND_NOTICE_SHOWN_KEY: True})
+
+    def _known_folders_except(self, folder: Path) -> list[Path]:
+        return [f for f in self.load_known_project_folders() if not _is_same_folder(f, folder)]
 
     def _recent_folders_except(self, folder: Path) -> list[Path]:
         return [f for f in self.load_recent_project_folders() if not _is_same_folder(f, folder)]

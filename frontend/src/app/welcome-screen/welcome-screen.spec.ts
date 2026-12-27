@@ -64,6 +64,19 @@ describe("WelcomeScreen", () => {
     expect(page.querySelector(".start .open-folder")).not.toBeNull();
   });
 
+  it.each([
+    ["on the first start", []],
+    ["beside the recent projects", [TestPayloads.recentProject()]],
+  ])("offers to find projects on this computer %s", async (_case, recent) => {
+    const { welcome, page } = await renderWelcome(recent);
+    const found = vi.fn();
+    welcome.findProjects.subscribe(found);
+    const link = page.querySelector<HTMLElement>(".find-projects");
+    expect(link?.textContent.trim()).toBe("Find projects on this computer…");
+    link?.click();
+    expect(found).toHaveBeenCalledOnce();
+  });
+
   it("removes a project from the list, even one that cannot be found", async () => {
     const { welcome, page } = await renderWelcome([
       TestPayloads.recentProject({ name: "Old", folder: "D:/Old", isAvailable: false }),

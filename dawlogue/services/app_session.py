@@ -113,6 +113,14 @@ class AppSession:
             self._lock.release()
             self._lock = None
 
+    def known_projects(self) -> list[RecentProject]:
+        """Every project ever opened here, most recently first (Find projects)."""
+        open_folder = self._repository.project_folder if self._repository else None
+        return [
+            RecentProject(folder, is_open=folder == open_folder, is_available=folder.is_dir())
+            for folder in self._settings_file.load_known_project_folders()
+        ]
+
     def forget_recent_project(self, project_folder: Path) -> None:
         """Remove it from the recent list only: the project folder and its history stay."""
         self._settings_file.forget_project_folder(project_folder)

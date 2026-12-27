@@ -19,6 +19,7 @@ from dawlogue.api.serializers import serialize_project
 from dawlogue.services.app_session import AppSession
 from dawlogue.services.auto_save import SaveWatcher
 from dawlogue.services.daw_follow import DawFollower
+from dawlogue.services.project_search import ProjectSearch
 from dawlogue.services.set_read_ahead import SetReadAhead
 from dawlogue.services.working_status import get_working_status
 
@@ -43,6 +44,8 @@ class FrontendApiBase:
         background_running: BackgroundRunning | None = None,
         unsaved_set_watching: UnsavedSetWatching | None = None,
         set_read_ahead: SetReadAhead | None = None,
+        project_search: ProjectSearch | None = None,
+        home_folder: Path | None = None,
     ) -> None:
         self._session = session
         self._dialogs = dialogs
@@ -58,6 +61,8 @@ class FrontendApiBase:
         self._background_running = background_running  # None: closing quits, not offered
         self._unsaved_set_watching = unsaved_set_watching  # None: not offered
         self._set_read_ahead = set_read_ahead or SetReadAhead()
+        self._project_search = project_search or ProjectSearch()
+        self._home_folder = home_folder or Path.home()  # where Find projects suggests looking
 
     def _read_sets_ahead(self) -> None:
         """Before the lock (frontend_call.py): read the set a call is about to need, so the

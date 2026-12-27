@@ -157,6 +157,14 @@ Expect: Settings shows the same switches with or without a project (without one,
 
 Expect: the first close shows a notice once ("DAWlogue is still running"); the save appears when the window comes back; the second start brings back the same window instead of a new one; Quit ends it; after signing in DAWlogue runs in the tray without showing its window. On Linux, closing quits.
 
+### 13a. Find projects (R1)
+
+1. On the start screen, click **Find projects on this computer…**; then the same from the project list at the top left.
+2. Click a suggested folder under **Look in**, then **Choose a folder…** and pick a drive with many folders; click **Stop** while it runs.
+3. Open a project with a history from the results, then **Start history** on one without.
+
+Expect: before a search, every project opened before is listed, missing ones marked **Not found**; suggestions sharing a name show their parent ("Music (Public)"); the search shows the folder it is in and a growing count, and the window stays responsive meanwhile; results list projects with a history first; closing the dialog stops a running search; **Start history** asks before copying, as opening a new project does.
+
 ### 13. Follow the project open in Live
 
 1. Open a project in DAWlogue. In Live, open another song that DAWlogue already keeps.

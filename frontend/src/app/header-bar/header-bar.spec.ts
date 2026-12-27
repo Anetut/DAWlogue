@@ -260,6 +260,7 @@ describe("HeaderBar", () => {
         "Song Project",
         "Beat Project",
         "Open project folder…",
+        "Find projects on this computer…",
       ]);
       items[1]?.click();
       expect(switched).toHaveBeenCalledWith("C:/Music/Beat Project");
@@ -271,6 +272,14 @@ describe("HeaderBar", () => {
       component.openProject.subscribe(opened);
       items[2]?.click();
       expect(opened).toHaveBeenCalledOnce();
+    });
+
+    it("finds projects on this computer from the very end of the list", async () => {
+      const { items, component } = await openSwitcher();
+      const found = vi.fn();
+      component.findProjects.subscribe(found);
+      items[3]?.click();
+      expect(found).toHaveBeenCalledOnce();
     });
   });
 

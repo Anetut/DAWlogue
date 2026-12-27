@@ -68,6 +68,7 @@ export class HeaderBar {
   readonly openSettings = output();
   readonly viewChanges = output();
   readonly viewFilesInUse = output();
+  readonly findProjects = output();
   readonly viewExternalSamples = output();
   readonly showProjectFolder = output();
 
@@ -289,6 +290,7 @@ export class HeaderBar {
   protected onSwitcherItem(itemId: string): void {
     if (itemId === ProjectSwitcherUtils.CURRENT_PROJECT_ITEM_ID) return; // already open
     if (itemId === ProjectSwitcherUtils.OPEN_FOLDER_ITEM_ID) this.openProject.emit();
+    else if (itemId === ProjectSwitcherUtils.FIND_PROJECTS_ITEM_ID) this.findProjects.emit();
     else this.openRecentProject.emit(itemId);
   }
 

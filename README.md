@@ -10,6 +10,7 @@
 |---|---|
 | **Keeps every save** | Save in Live as usual; each save appears in the history a few seconds later. |
 | **Reminds you to save** | Unsaved changes in Live for too long? A reminder, or, if you like, DAWlogue saves for you when you pause (Windows, experimental). |
+| **Finds your projects** | Every project you opened is remembered, and a search of any folder finds the others: ones with a history, and Live projects that could start one. |
 | **Starts with your song's past** | The first time you open a project, the older sets Live kept in its Backup folder become the start of its history. |
 | **Names versions** | Click **Save snapshot** to turn a moment into v1.0, v1.1… with a note. |
 | **Says what changed** | Tempo, tracks, devices, notes, mixer, automation, samples: in words, for every save and version. |

@@ -36,6 +36,24 @@ def test_keeps_only_the_most_recent_projects(tmp_path: Path) -> None:
     assert folders[0] == Path(f"C:/Music/Song {MAXIMUM_RECENT_PROJECTS + 1}")
 
 
+def test_remembers_every_project_ever_opened_even_beyond_the_recent_ones(tmp_path: Path) -> None:
+    settings = AppSettingsFile(tmp_path / "settings.json")
+    for number in range(MAXIMUM_RECENT_PROJECTS + 2):
+        settings.remember_project_folder(Path(f"C:/Music/Song {number}"))
+    settings.forget_project_folder(Path("C:/Music/Song 3"))  # off the recent list only
+    known = settings.load_known_project_folders()
+    assert len(known) == MAXIMUM_RECENT_PROJECTS + 2
+    assert known[0] == Path(f"C:/Music/Song {MAXIMUM_RECENT_PROJECTS + 1}")
+    assert Path("C:/Music/Song 3") in known
+
+
+def test_before_the_full_list_the_recent_projects_are_the_known_ones(tmp_path: Path) -> None:
+    path = write_file(
+        tmp_path / "settings.json", json.dumps({"recent_project_folders": ["C:/Song"]})
+    )
+    assert AppSettingsFile(path).load_known_project_folders() == [Path("C:/Song")]
+
+
 def test_settings_from_older_versions_give_the_last_project(tmp_path: Path) -> None:
     path = write_file(tmp_path / "settings.json", json.dumps({"last_project_folder": "C:/Song"}))
     assert AppSettingsFile(path).load_recent_project_folders() == [Path("C:/Song")]

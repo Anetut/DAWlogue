@@ -23,8 +23,10 @@ export class WelcomeScreen {
   readonly openProject = output();
   readonly openRecentProject = output<string>(); // the project folder
   readonly removeRecentProject = output<string>(); // the project folder
+  readonly findProjects = output();
 
   protected readonly texts = Texts.current.welcome;
+  protected readonly findLabel = Texts.current.findProjects.link;
   protected readonly hasRecentProjects = computed(() => this.recentProjects().length > 0);
 
   // The steps' icons, in the order of Texts.current.welcome.steps.

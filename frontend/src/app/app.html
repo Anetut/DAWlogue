@@ -12,6 +12,7 @@
   (openSettings)="settingsDialog.open()"
   (viewChanges)="unsavedChangesDialog.open()"
   (viewFilesInUse)="filesInUseDialog.open()"
+  (findProjects)="findProjectsDialog.open()"
   (viewExternalSamples)="externalSamplesDialog.open()"
   (cleanUpHistory)="cleanupDialog.open()"
   (reviewUnusedAudio)="unusedAudioDialog.open()"
@@ -137,6 +138,7 @@
     (openProject)="actions.openProject()"
     (openRecentProject)="actions.openRecentProject($event)"
     (removeRecentProject)="actions.removeRecentProject($event)"
+    (findProjects)="findProjectsDialog.open()"
   />
 }
 

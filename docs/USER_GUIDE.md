@@ -48,6 +48,17 @@ The first time you start DAWlogue, it shows how it works in three steps:
 
 To switch projects, click the project name at the top left. It lists the open project first, then the last 10 you opened, and **Open project folder…** for a new one. The **×** next to a project only takes it off the list: the folder and its history stay as they are.
 
+### Find your projects
+
+Lost track of where a song is, or moved projects from another computer? Click **Find projects on this computer…** on the start screen, or at the end of the project list at the top left.
+
+- Before you search, it lists every project you've opened in DAWlogue, not only the last 10.
+- **Look in** suggests where projects usually are: beside the ones you know, your Music and Documents folders. **Choose a folder…** searches any other folder or drive.
+- The search shows where it is looking and how many folders it has looked in; **Stop** ends it. It skips hidden folders and the system's and programs' own, and doesn't look inside a project it found.
+- It finds projects with a history (**History**, then **Open**) and Live projects without one yet (**No history yet**, then **Start history**, which asks first, as opening any new project does).
+
+Only folder names are read, and nothing leaves your computer.
+
 A project's history lives in a hidden `.dawlogue` folder inside the project folder. Move or copy the project folder, and its history goes with it.
 
 ### Your song's past, from Live's backups

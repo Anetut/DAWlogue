@@ -53,6 +53,9 @@
         <app-icon name="folder-open" />
         {{ texts.openFolder }}
       </button>
+      <button type="button" class="link-button find-projects" (click)="findProjects.emit()">
+        {{ findLabel }}
+      </button>
     }
   </div>
 
@@ -90,6 +93,9 @@
       <button type="button" class="button button--primary open-folder" (click)="openProject.emit()">
         <app-icon name="folder-open" />
         {{ texts.openFolder }}
+      </button>
+      <button type="button" class="link-button find-projects" (click)="findProjects.emit()">
+        {{ findLabel }}
       </button>
     </aside>
   }

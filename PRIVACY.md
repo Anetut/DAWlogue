@@ -4,7 +4,7 @@
 
 ## What DAWlogue stores, and where
 - **Your project's history**, in a hidden `.dawlogue` folder inside each project you open: copies of the project's files as they were in each version, the names and notes you give versions, the change summaries, and audio previews you attach.
-- **App settings**, in `%APPDATA%\DAWlogue` on Windows, `~/Library/Application Support/DAWlogue` on macOS and `~/.config/DAWlogue` on Linux: the folders of your last 10 projects, whether to reopen the last one, whether the details panel is collapsed, and your choices in Settings.
+- **App settings**, in `%APPDATA%\DAWlogue` on Windows, `~/Library/Application Support/DAWlogue` on macOS and `~/.config/DAWlogue` on Linux: the folders of your last 10 projects and of every project you opened (for **Find projects**, which only reads folder names when you search), whether to reopen the last one, whether the details panel is collapsed, and your choices in Settings.
 - **A log file**, in the `logs` folder next to the settings: what the app did and any errors, including the names of your project files and folders. At most six files of 1 MB are kept; older lines are deleted automatically.
 - **Problem reports**, only when you make one with **⋮ › Report a problem…**: a zip in your Downloads folder with what you wrote, the screenshots you added, the log files, and the versions of the app, your system and Ableton Live. It stays there until you delete it.
 

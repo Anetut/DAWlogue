@@ -1,0 +1,95 @@
+<app-modal-dialog
+  [title]="texts.title"
+  confirmLabel="Close"
+  [cancelLabel]="null"
+  [isWide]="true"
+  [errorMessage]="state().errorMessage"
+  (confirmed)="closed.emit()"
+  (cancelled)="closed.emit()"
+>
+  <p class="intro">{{ texts.intro(appName()) }}</p>
+
+  <div class="look-in">
+    <span class="look-in__label">{{ texts.lookIn }}</span>
+    @for (folder of state().folders; track folder.folder) {
+      <button
+        type="button"
+        class="folder-chip"
+        [class.folder-chip--active]="state().search?.folder === folder.folder"
+        [title]="folder.folder"
+        (click)="searchFolder.emit(folder.folder)"
+      >
+        <app-icon name="folder-open" />
+        {{ folder.name }}
+      </button>
+    }
+    <button type="button" class="link-button choose-folder" (click)="chooseFolder.emit()">
+      {{ texts.chooseFolder }}
+    </button>
+  </div>
+
+  @if (state().search; as search) {
+    <div class="progress" role="status">
+      @if (search.isRunning) {
+        <span class="progress__spinner" aria-hidden="true"></span>
+        <span class="progress__where">{{
+          texts.searching(search.currentFolder ?? search.folder ?? "")
+        }}</span>
+        <span class="progress__count">{{ texts.foldersLookedAt(search.foldersLookedAt) }}</span>
+        <button type="button" class="button button--ghost stop" (click)="stop.emit()">
+          {{ texts.stop }}
+        </button>
+      } @else if (found().length === 0) {
+        <span>{{
+          search.wasCancelled ? texts.stopped : texts.noneFound(searchedFolderName())
+        }}</span>
+      } @else {
+        <span
+          >{{ texts.found(found().length)
+          }}{{ search.wasCancelled ? " · " + texts.stopped : "" }}</span
+        >
+      }
+    </div>
+    @if (found().length > 0) {
+      <ul class="projects found-list">
+        @for (project of found(); track project.folder) {
+          <li class="project">
+            <span class="project__text">
+              <span class="project__name">{{ project.name }}</span>
+              <span class="project__folder">{{ project.folder }}</span>
+            </span>
+            <span
+              class="tag"
+              [class.tag--history]="project.hasHistory"
+              [class.tag--muted]="!project.hasHistory"
+            >
+              {{ project.hasHistory ? texts.withHistory : texts.withoutHistory }}
+            </span>
+            <button type="button" class="button button--secondary open" (click)="open(project)">
+              {{ project.hasHistory ? texts.open : texts.startHistory }}
+            </button>
+          </li>
+        }
+      </ul>
+    }
+  } @else if (state().known.length > 0) {
+    <h3 class="section-title">{{ texts.knownTitle }}</h3>
+    <ul class="projects known-list">
+      @for (project of state().known; track project.folder) {
+        <li class="project" [class.project--gone]="!project.isAvailable">
+          <span class="project__text">
+            <span class="project__name">{{ project.name }}</span>
+            <span class="project__folder">{{ project.folder }}</span>
+          </span>
+          @if (project.isAvailable) {
+            <button type="button" class="button button--secondary open" (click)="open(project)">
+              {{ texts.open }}
+            </button>
+          } @else {
+            <span class="tag tag--muted">{{ texts.notFound }}</span>
+          }
+        </li>
+      }
+    </ul>
+  }
+</app-modal-dialog>

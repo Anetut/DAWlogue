@@ -2,7 +2,7 @@ import { TestPayloads } from "../../testing/test-payloads";
 import { ProjectSwitcherUtils } from "./project-switcher.utils";
 
 describe("ProjectSwitcherUtils", () => {
-  it("lists the open project first, then the other recent projects, then opening a folder", () => {
+  it("lists the open project, the other recent ones, then opening and finding projects", () => {
     const items = ProjectSwitcherUtils.menuItems([
       TestPayloads.recentProject({ name: "Song", folder: "C:/Song", isOpen: true }),
       TestPayloads.recentProject({ name: "Beat", folder: "C:/Beat" }),
@@ -27,6 +27,7 @@ describe("ProjectSwitcherUtils", () => {
         hasDividerBefore: false,
       },
       { id: "open-folder", label: "Open project folder…", hasDividerBefore: true },
+      { id: "find-projects", label: "Find projects on this computer…" },
     ]);
   });
 
@@ -34,13 +35,18 @@ describe("ProjectSwitcherUtils", () => {
     const items = ProjectSwitcherUtils.menuItems([
       TestPayloads.recentProject({ name: "Song", folder: "C:/Song", isOpen: true }),
     ]);
-    expect(items.map((item) => item.id)).toEqual(["current-project", "open-folder"]);
+    expect(items.map((item) => item.id)).toEqual([
+      "current-project",
+      "open-folder",
+      "find-projects",
+    ]);
     expect(items[1]?.hasDividerBefore).toBe(true);
   });
 
-  it("offers only opening a folder when there is nothing else", () => {
+  it("offers only opening and finding projects when there is nothing else", () => {
     expect(ProjectSwitcherUtils.menuItems([])).toEqual([
       { id: "open-folder", label: "Open project folder…", hasDividerBefore: false },
+      { id: "find-projects", label: "Find projects on this computer…" },
     ]);
   });
 });
