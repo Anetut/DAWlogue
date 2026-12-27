@@ -1,0 +1,35 @@
+# The exact version of every package the app, its tests and its build install, as tested
+# together. Every `pip install` takes it with `-c constraints.txt`: it pins versions, it never
+# installs anything by itself, so the packages of one system only (pythonnet on Windows) are
+# harmless elsewhere. requirements*.txt say what is needed; this file says which version.
+#
+# To update: in a new virtual environment run
+#   pip install --upgrade -r requirements.txt -r requirements-dev.txt
+# run every check, then put the output of `pip freeze` below these lines. Packages only macOS
+# installs (pyobjc for the window) are added the same way on a Mac.
+altgraph==0.17.5
+ast_serialize==0.13.1
+bottle==0.13.5
+cffi==2.1.1
+clr_loader==0.3.1
+colorama==0.4.6
+iniconfig==2.3.1
+librt==0.17.0
+mypy==2.5.0
+mypy_extensions==1.2.0
+packaging==26.4
+pathspec==1.1.1
+pefile==2024.8.26
+pluggy==1.7.0
+proxy_tools==0.1.0
+pycparser==3.12
+Pygments==2.21.0
+pyinstaller==6.22.3
+pyinstaller-hooks-contrib==2026.10
+pytest==9.2.0
+pythonnet==3.2.1
+pywebview==6.2.1
+pywin32-ctypes==0.2.3
+ruff==0.17.6
+setuptools==84.2.1
+typing_extensions==4.16.0

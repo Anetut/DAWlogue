@@ -53,7 +53,7 @@ The guide for musicians: [docs/USER_GUIDE.md](docs/USER_GUIDE.md). The app shows
 ```
 python -m venv .venv
 .venv\Scripts\activate
-pip install -r requirements.txt -r requirements-dev.txt
+pip install -r requirements.txt -r requirements-dev.txt -c constraints.txt
 cd frontend && npm install && npm run build && cd ..
 python -m dawlogue
 ```
@@ -65,7 +65,7 @@ python -m dawlogue
 ```
 python3 -m venv .venv
 source .venv/bin/activate
-pip install -r requirements.txt -r requirements-dev.txt
+pip install -r requirements.txt -r requirements-dev.txt -c constraints.txt
 cd frontend && npm install && npm run build && cd ..
 python -m dawlogue
 ```
@@ -80,7 +80,7 @@ The window needs WebKitGTK from the system, so the virtual environment must see 
 sudo apt install python3-venv python3-gi python3-gi-cairo gir1.2-gtk-3.0 gir1.2-webkit2-4.1 gstreamer1.0-plugins-good gstreamer1.0-libav xdg-utils
 python3 -m venv --system-site-packages .venv
 source .venv/bin/activate
-pip install -r requirements.txt -r requirements-dev.txt
+pip install -r requirements.txt -r requirements-dev.txt -c constraints.txt
 cd frontend && npm install && npm run build && cd ..
 python -m dawlogue
 ```
@@ -106,6 +106,7 @@ python -m dawlogue --dev            # terminal 2: the app, with the web inspecto
 - Python tests live in `tests/`, mirroring the package: `tests/core/test_version_label.py` tests `dawlogue/core/version_label.py`. Builders for test data are in `tests/builders/`. `tests/fixtures/live_12_project/` holds four saves of a small project Ableton Live 12 really wrote, so the tests read, snapshot and restore real sets too. Any warning fails the tests.
 - Frontend tests sit next to the code they test (`header-bar.spec.ts` next to `header-bar.ts`).
 - GitHub runs every check on each push (`.github/workflows/checks.yml`), the Python ones on Windows, macOS and Linux. It also checks the version: a `feat` commit must raise the minor version in `dawlogue/__init__.py`, a `fix` the patch version, anything else must leave it. Locally: `python -m tools.check_version_bump origin/main HEAD`.
+- `constraints.txt` holds the exact version of every Python package. The installs above, GitHub and the build all use it, so they run with the same versions the checks passed with. How to update them is at the top of the file.
 - The app icon is `frontend/public/icon.svg`. After changing it, run `python -m tools.render_icons` (on Windows) to redraw the icons in `dawlogue/desktop/icons/`.
 - The user guide's pictures are in `docs/images/`; the frontend build copies them into the app, so the guide in the app shows them too.
 

@@ -96,6 +96,8 @@ def prepare_build_environment(base_python: Path) -> Path:
             "-r",
             str(REPOSITORY_ROOT / "requirements.txt"),
             "pyinstaller",
+            "-c",
+            str(REPOSITORY_ROOT / "constraints.txt"),  # the versions the checks ran with
         ]
     )
     return build_python
