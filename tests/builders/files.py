@@ -4,6 +4,8 @@ import hashlib
 import sys
 from pathlib import Path
 
+import pytest
+
 
 def write_file(path: Path, content: bytes | str) -> Path:
     path.parent.mkdir(parents=True, exist_ok=True)
@@ -24,4 +26,14 @@ def link_folder(link: Path, target: Path) -> Path:
         _winapi.CreateJunction(str(target), str(link))
     else:
         link.symlink_to(target, target_is_directory=True)
+    return link
+
+
+def link_file_or_skip(link: Path, target: Path) -> Path:
+    """A symlink to a file. Windows allows one only with developer mode or admin rights (the CI
+    machines have them): without, the test is skipped."""
+    try:
+        link.symlink_to(target)
+    except OSError:
+        pytest.skip("this account may not make symlinks")
     return link

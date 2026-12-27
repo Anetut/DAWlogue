@@ -8,7 +8,7 @@ from dawlogue.services.project.project_repository import ProjectRepository
 from dawlogue.services.restore_service import restore_as_copy, restore_into_working_project
 from dawlogue.services.snapshot_service import create_snapshot
 from dawlogue.services.working_status import get_working_status
-from tests.builders.files import link_folder, write_file
+from tests.builders.files import link_file_or_skip, link_folder, write_file
 from tests.builders.projects import SongProject
 
 
@@ -126,3 +126,31 @@ def test_a_linked_folder_leading_out_of_the_project_stops_the_restore_before_wri
         restore_into_working_project(repository, first.snapshot_id)
 
     assert list(elsewhere.iterdir()) == []
+
+
+def test_a_linked_folder_and_what_it_holds_are_never_kept_and_survive_a_restore(
+    song_project: SongProject, repository: ProjectRepository
+) -> None:
+    first = create_snapshot(repository, "v1.0", "").snapshot
+    library = write_file(song_project.folder.parent / "Library" / "pad.wav", b"pad").parent
+    link = link_folder(song_project.folder / "Samples" / "Library", library)
+    second = create_snapshot(repository, "v1.1", "").snapshot
+
+    restore_into_working_project(repository, first.snapshot_id)
+
+    assert not any(path.startswith("Samples/Library") for path in second.manifest)
+    assert link.is_dir()
+    assert (library / "pad.wav").read_bytes() == b"pad"
+
+
+def test_a_linked_file_an_old_version_does_not_have_stays_after_a_restore(
+    song_project: SongProject, repository: ProjectRepository
+) -> None:
+    first = create_snapshot(repository, "v1.0", "").snapshot
+    outside = write_file(song_project.folder.parent / "take.wav", b"take")
+    link = link_file_or_skip(song_project.folder / "Samples" / "take.wav", outside)
+
+    restore_into_working_project(repository, first.snapshot_id)
+
+    assert link.is_symlink()
+    assert outside.read_bytes() == b"take"

@@ -1,4 +1,9 @@
-"""List the files of a working project that belong in a snapshot."""
+"""List the files of a working project that belong in a snapshot.
+
+A link (a symlink, or a junction on Windows) is left out, file or folder: what it points to lies
+outside the project, and a history, which travels with the folder, must never carry a copy of
+it. The link itself stays in the folder untouched, as a file outside the project would.
+"""
 
 import os
 from collections.abc import Iterable
@@ -25,19 +30,21 @@ def scan_project_files(
     left_out = {folder.casefold() for folder in left_out_folders}
     excluded_folder_names = daw.excluded_folder_names | {HISTORY_STORE_FOLDER_NAME}
     scanned_files: list[ScannedFile] = []
-    for current_folder, subfolder_names, file_names in os.walk(project_folder):
-        current_path = Path(current_folder)
-        subfolder_names[:] = [
-            name
-            for name in subfolder_names
-            if not (current_path == project_folder and name in excluded_folder_names)
-            and _relative(project_folder, current_path / name).casefold() not in left_out
-        ]
-        scanned_files += [
-            _scan_file(project_folder, current_path / name)
-            for name in file_names
-            if _is_snapshot_worthy_file(name, daw)
-        ]
+    folders_to_scan = [project_folder]
+    while folders_to_scan:
+        current_folder = folders_to_scan.pop()
+        for entry in _entries_of(current_folder):
+            if _is_link(entry):
+                continue
+            if entry.is_dir():
+                is_excluded = (
+                    current_folder == project_folder and entry.name in excluded_folder_names
+                )
+                relative_path = _relative(project_folder, Path(entry.path))
+                if not is_excluded and relative_path.casefold() not in left_out:
+                    folders_to_scan.append(Path(entry.path))
+            elif entry.is_file() and _is_snapshot_worthy_file(entry.name, daw):
+                scanned_files.append(_scan_file(project_folder, Path(entry.path)))
     return sorted(scanned_files, key=lambda scanned_file: scanned_file.relative_path)
 
 
@@ -49,10 +56,10 @@ def scan_set_files(
     found: dict[str, ScannedFile] = {}
     with os.scandir(project_folder) as entries:
         for entry in entries:
-            if entry.is_file() and _is_set_file(entry.name, daw):
+            if not _is_link(entry) and entry.is_file() and _is_set_file(entry.name, daw):
                 found[entry.name] = _scan_file(project_folder, Path(entry.path))
     for relative_path in known_relative_paths:
-        if relative_path in found:
+        if relative_path in found or _passes_through_link(project_folder, relative_path):
             continue
         try:
             found[relative_path] = _scan_file(project_folder, project_folder / relative_path)
@@ -69,6 +76,30 @@ def find_main_set(scanned_files: list[ScannedFile], daw: DawFormat) -> ScannedFi
         if file.relative_path.lower().endswith(daw.set_file_extension)
     ]
     return max(sets, key=lambda file: file.status.modified_time_ns, default=None)
+
+
+def _entries_of(folder: Path) -> list[os.DirEntry[str]]:
+    """A folder that can't be listed (no permission, gone since) is skipped, as os.walk does."""
+    try:
+        with os.scandir(folder) as entries:
+            return list(entries)
+    except OSError:
+        return []
+
+
+def _is_link(entry: os.DirEntry[str]) -> bool:
+    # Known from the listing itself: no extra call to the system for each file.
+    return entry.is_symlink() or entry.is_junction()
+
+
+def _passes_through_link(project_folder: Path, relative_path: str) -> bool:
+    """The file, or a folder on the way to it, is a link."""
+    path = project_folder
+    for part in Path(relative_path).parts:
+        path /= part
+        if path.is_symlink() or path.is_junction():
+            return True
+    return False
 
 
 def _is_set_file(file_name: str, daw: DawFormat) -> bool:

@@ -177,6 +177,8 @@ Click **Add a note** or **Edit note** under a version to write what you tried. C
 
 If your set uses samples from somewhere else (a sample library, Downloads, another project), the header shows **⚠ 3 samples outside the project**. Versions can't keep those files. Click the warning to see which ones, then use **File › Collect All and Save** in Live to copy them into the project. The next version then says `1 sample collected into the project`.
 
+A linked folder or file in the project (a symlink, or a junction on Windows) counts as outside too: versions don't keep what it points to, and going back to a version leaves the link and its files as they are. To have versions keep those files, copy them into the project instead of linking them.
+
 ## 9. Free up space
 
 | To | Use | What happens |

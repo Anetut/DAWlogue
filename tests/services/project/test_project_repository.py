@@ -12,7 +12,7 @@ from dawlogue.daws import registry
 from dawlogue.errors import HistoryStoreError, NotADawProjectError
 from dawlogue.services.project.project_repository import ProjectRepository
 from dawlogue.services.snapshot_service import create_snapshot
-from tests.builders.files import write_file
+from tests.builders.files import link_file_or_skip, link_folder, write_file
 from tests.builders.projects import SongProject
 
 
@@ -141,3 +141,33 @@ def test_scanning_the_sets_looks_in_the_project_folder_and_at_known_sets_only(
 
     assert scanned([]) == ["Song.als"]
     assert scanned(["Ideas/Alt.als", "Gone/Old.als", "Song.als"]) == ["Ideas/Alt.als", "Song.als"]
+
+
+def test_a_linked_folder_is_left_out_of_the_scan(song_project: SongProject) -> None:
+    library = write_file(song_project.folder.parent / "Library" / "pad.wav", b"pad").parent
+    link_folder(song_project.folder / "Samples" / "Library", library)
+    scanned = [file.relative_path for file in song_project.open_repository().scan_working_files()]
+    assert "Samples/kick.wav" in scanned
+    assert not any(path.startswith("Samples/Library") for path in scanned)
+
+
+def test_a_linked_file_is_left_out_of_the_scan(song_project: SongProject) -> None:
+    outside = write_file(song_project.folder.parent / "secret.txt", b"not the project's")
+    link_file_or_skip(song_project.folder / "Samples" / "linked.wav", outside)
+    scanned = [file.relative_path for file in song_project.open_repository().scan_working_files()]
+    assert "Samples/linked.wav" not in scanned
+
+
+def test_a_set_reached_through_a_linked_folder_is_not_scanned(song_project: SongProject) -> None:
+    repository = song_project.open_repository()
+    elsewhere = write_file(song_project.folder.parent / "Elsewhere" / "Alt.als", b"alt").parent
+    link_folder(song_project.folder / "Ideas", elsewhere)
+    scanned = [file.relative_path for file in repository.scan_set_files(["Ideas/Alt.als"])]
+    assert scanned == ["Song.als"]
+
+
+def test_a_linked_set_in_the_project_folder_is_not_scanned(song_project: SongProject) -> None:
+    repository = song_project.open_repository()
+    outside = write_file(song_project.folder.parent / "Other.als", b"other")
+    link_file_or_skip(song_project.folder / "Other.als", outside)
+    assert [file.relative_path for file in repository.scan_set_files([])] == ["Song.als"]

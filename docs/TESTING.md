@@ -118,6 +118,10 @@ Expect: a new folder `<project> v1.0` opens in Live; the project folder and the 
 
 Expect: the warning lists the file; after collecting it goes away and the version says "1 sample collected into the project".
 
+4. Link a folder from outside into the project: in a Command Prompt, `mklink /J "<project>\Samples\Library" "<a folder with audio>"` (on macOS `ln -s`). Save a version, then go back to an older one.
+
+Expect: the version doesn't list the files in `Samples\Library`; after going back the link is still there and the linked folder holds what it held before.
+
 ### 8. Audio previews (R11)
 
 1. Export a mix from Live. Select a version › **Attach audio file…**, then delete the export.
