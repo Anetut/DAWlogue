@@ -12,7 +12,8 @@ export class HeaderFitUtils {
   static readonly MOST_COMPACT_STEP = HeaderFitUtils.STEP_CLASSES.length;
   // What must never be cut off with "…" before the next step is tried. The activity note may
   // shorten: it lasts a moment, and the buttons shouldn't jump while it shows.
-  private static readonly KEPT_WHOLE = ".status-badge .truncated, .project-name";
+  private static readonly KEPT_WHOLE =
+    ".status-badge .truncated, .status-problem .truncated, .project-name";
 
   /** The first (roomiest) step at which `fits` holds; the most compact when none does. */
   static roomiestFittingStep(fits: (step: number) => boolean): number {

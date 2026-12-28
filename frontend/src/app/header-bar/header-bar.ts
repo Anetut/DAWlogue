@@ -61,6 +61,8 @@ export class HeaderBar {
   readonly isPreparingSnapshot = input(false);
   /** What the app is doing, while it takes a moment (TaskQueue); null otherwise. */
   readonly activity = input<string | null>(null);
+  /** Why the status can't be checked (ProjectStore.statusProblem); shown in its place. */
+  readonly statusProblem = input<string | null>(null);
   readonly openProject = output();
   readonly openRecentProject = output<string>(); // the project folder
   readonly removeRecentProject = output<string>(); // the project folder
@@ -71,6 +73,7 @@ export class HeaderBar {
   readonly viewFilesInUse = output();
   readonly findProjects = output();
   readonly viewExternalSamples = output();
+  readonly viewStatusProblem = output();
   readonly showProjectFolder = output();
   readonly chooseExportFolder = output();
 
@@ -82,6 +85,7 @@ export class HeaderBar {
     // whenever what the header shows changes (a longer status, a note appearing).
     afterRenderEffect(() => {
       this.statusBadge();
+      this.statusProblem();
       this.filesInUse();
       this.externalSamples();
       this.activityText();
@@ -201,7 +205,7 @@ export class HeaderBar {
   protected readonly filesInUse = computed(() => {
     const project = this.project();
     const files = project?.status.filesInUse ?? [];
-    if (!project || files.length === 0) return null;
+    if (!project || files.length === 0 || this.statusProblem() !== null) return null;
     const daw = project.daw.shortName;
     const shown = files.slice(0, HeaderBar.NAMED_FILES_IN_USE).join(", ");
     const hasMore = files.length > HeaderBar.NAMED_FILES_IN_USE;
@@ -221,7 +225,7 @@ export class HeaderBar {
 
   protected readonly externalSamples = computed(() => {
     const count = this.project()?.status.externalSampleCount ?? 0;
-    if (count === 0) return null;
+    if (count === 0 || this.statusProblem() !== null) return null; // out of date like the status
     const header = Texts.current.header;
     return {
       text: header.samplesOutside(count),

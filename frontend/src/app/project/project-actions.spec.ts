@@ -340,11 +340,49 @@ describe("ProjectActions", () => {
       ]);
     });
 
-    it("ignores a failed background check: the next one will try again", async () => {
+    it("shows no toast for a failed background check: the next one will try again", async () => {
       backend.getWorkingStatus.mockRejectedValue(new Error("file is busy"));
       store.setProject(TestPayloads.project());
       await actions.refreshWorkingStatus();
       expect(shownToasts()).toEqual([]);
+      expect(store.statusProblem()).toBeNull();
+    });
+
+    it("says why the status can't be checked once checks fail in a row, until one works", async () => {
+      store.setProject(TestPayloads.project());
+      backend.getWorkingStatus.mockRejectedValue(
+        new Error(
+          "DAWlogue can't read the folder 'Samples/Locked' in this project (Access is denied).",
+        ),
+      );
+      await actions.refreshWorkingStatus();
+      await actions.refreshWorkingStatus();
+      expect(store.statusProblem()).toBe(
+        "DAWlogue can't read the folder 'Samples/Locked' in this project (Access is denied).",
+      );
+      backend.getWorkingStatus.mockResolvedValue(TestPayloads.status());
+      await actions.refreshWorkingStatus();
+      expect(store.statusProblem()).toBeNull();
+    });
+
+    it("keeps a failure of a project that is no longer open to itself", async () => {
+      store.setProject(TestPayloads.project());
+      let fail: (error: Error) => void = () => undefined;
+      backend.getWorkingStatus.mockReturnValue(new Promise((_, reject) => (fail = reject)));
+      store.noteFailedStatusCheck("an earlier hiccup");
+      const check = actions.refreshWorkingStatus();
+      await vi.waitFor(() => {
+        expect(backend.getWorkingStatus).toHaveBeenCalled();
+      });
+      store.setProject(TestPayloads.project({ folder: "C:/Music/Beat Project" }));
+      fail(
+        new Error(
+          "DAWlogue can't read the folder 'Samples/Locked' in this project (Access is denied).",
+        ),
+      );
+      await check;
+      store.noteFailedStatusCheck("Beat's first hiccup");
+      expect(store.statusProblem()).toBeNull(); // Song's failure didn't count for Beat
     });
 
     it("never runs two checks at once", async () => {

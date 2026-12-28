@@ -21,6 +21,8 @@ import { FilesInUseDialog } from "./files-in-use/files-in-use-dialog";
 import { FindProjectsDialog } from "./find-projects/find-projects-dialog";
 import { FindProjectsDialogService } from "./find-projects/find-projects-dialog.service";
 import { FilesInUseDialogService } from "./files-in-use/files-in-use-dialog.service";
+import { StatusProblemDialog } from "./status-problem/status-problem-dialog";
+import { StatusProblemDialogService } from "./status-problem/status-problem-dialog.service";
 import { DocumentDialogService } from "./document/document-dialog.service";
 import { NameSaveDialog } from "./name-save/name-save-dialog";
 import { NameSaveDialogService } from "./name-save/name-save-dialog.service";
@@ -59,6 +61,7 @@ import { Texts } from "../shared/texts/texts";
     DocumentDialog,
     ExportFolderDialog,
     FilesInUseDialog,
+    StatusProblemDialog,
     FindProjectsDialog,
     NameSaveDialog,
     ExternalSamplesDialog,
@@ -94,6 +97,7 @@ export class Dialogs {
   protected readonly nameSaveDialog = inject(NameSaveDialogService);
   protected readonly settingsDialog = inject(SettingsDialogService);
   protected readonly filesInUseDialog = inject(FilesInUseDialogService);
+  protected readonly statusProblemDialog = inject(StatusProblemDialogService);
   protected readonly findProjectsDialog = inject(FindProjectsDialogService);
   protected readonly fileManagerFallbackName = Texts.current.header.fileManagerFallbackName;
   protected readonly store = inject(ProjectStore);

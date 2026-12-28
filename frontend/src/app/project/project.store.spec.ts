@@ -34,6 +34,41 @@ describe("ProjectStore", () => {
     expect(store.headSnapshot()?.label).toBe("v1.0.1");
   });
 
+  describe("statusProblem", () => {
+    const reason =
+      "DAWlogue can't read the folder 'Samples/Locked' in this project (Access is denied).";
+
+    it("waits for a second failed check in a row: one can be a hiccup", () => {
+      store.setProject(TestPayloads.project());
+      store.noteFailedStatusCheck(reason);
+      expect(store.statusProblem()).toBeNull();
+      store.noteFailedStatusCheck(reason);
+      expect(store.statusProblem()).toBe(reason);
+    });
+
+    it("clears with the next status from Python, and counts from the start again", () => {
+      store.setProject(TestPayloads.project());
+      store.noteFailedStatusCheck(reason);
+      store.noteFailedStatusCheck(reason);
+      store.setWorkingStatus(TestPayloads.status());
+      expect(store.statusProblem()).toBeNull();
+      store.noteFailedStatusCheck(reason);
+      expect(store.statusProblem()).toBeNull();
+    });
+
+    it("clears when the project is loaded again or closed", () => {
+      store.setProject(TestPayloads.project());
+      store.noteFailedStatusCheck(reason);
+      store.noteFailedStatusCheck(reason);
+      store.setProject(TestPayloads.project());
+      expect(store.statusProblem()).toBeNull();
+      store.noteFailedStatusCheck(reason);
+      store.noteFailedStatusCheck(reason);
+      store.clearProject();
+      expect(store.statusProblem()).toBeNull();
+    });
+  });
+
   describe("setWorkingStatus", () => {
     it("keeps the same project object when the status did not change", () => {
       store.setProject(TestPayloads.project());

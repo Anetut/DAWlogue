@@ -10,6 +10,9 @@ import { ProjectUtils } from "./utils/project.utils";
 /** The single source of UI state. Components read its signals; ProjectActions updates it. */
 @Injectable({ providedIn: "root" })
 export class ProjectStore {
+  /** A failed check can be a hiccup (the DAW writing a file): only this many in a row warn. */
+  private static readonly FAILED_CHECKS_BEFORE_WARNING = 2;
+
   private readonly appInfoState = signal<AppInfo | null>(null);
   private readonly projectState = signal<ProjectPayload | null>(null);
   private readonly recentProjectsState = signal<RecentProjectPayload[]>([]);
@@ -33,6 +36,8 @@ export class ProjectStore {
   private readonly expandedSaveGroupsState = signal<ReadonlySet<string>>(new Set());
   // The app starts by looking for the last project, so it is loading until start() says otherwise.
   private readonly loadingMessageState = signal<string | null>("Starting…");
+  private readonly statusProblemState = signal<string | null>(null);
+  private failedStatusChecks = 0;
 
   readonly appInfo = this.appInfoState.asReadonly();
   readonly project = this.projectState.asReadonly();
@@ -48,6 +53,9 @@ export class ProjectStore {
   readonly expandedSaveGroups = this.expandedSaveGroupsState.asReadonly();
   /** While a project opens: what to show instead of the welcome screen or the old project. */
   readonly loadingMessage = this.loadingMessageState.asReadonly();
+  /** Why the project's status can't be checked (Python's message), after checks failed in a row;
+   * null while it can. The status shown meanwhile is out of date, so the header shows this. */
+  readonly statusProblem = this.statusProblemState.asReadonly();
 
   readonly selectedSnapshot = computed(() =>
     ProjectUtils.findSnapshot(this.projectState(), this.selectedIdState()),
@@ -71,10 +79,20 @@ export class ProjectStore {
     const keepsSelection = ProjectUtils.findSnapshot(project, preferredId) !== undefined;
     this.projectState.set(project);
     this.selectedIdState.set(keepsSelection ? preferredId : ProjectUtils.defaultSelection(project));
+    this.clearStatusProblem(); // Python just worked out its status
+  }
+
+  /** A background status check failed with `message`; the second in a row shows the problem. */
+  noteFailedStatusCheck(message: string): void {
+    this.failedStatusChecks += 1;
+    if (this.failedStatusChecks >= ProjectStore.FAILED_CHECKS_BEFORE_WARNING) {
+      this.statusProblemState.set(message);
+    }
   }
 
   /** No project open: the welcome screen. */
   clearProject(): void {
+    this.clearStatusProblem();
     this.projectState.set(null);
     this.selectedIdState.set(null);
     this.expandedSaveGroupsState.set(new Set());
@@ -97,6 +115,7 @@ export class ProjectStore {
 
   /** Update the status of the open project; unchanged statuses don't trigger a redraw. */
   setWorkingStatus(status: WorkingStatusPayload): void {
+    this.clearStatusProblem();
     const project = this.projectState();
     if (!project || ProjectUtils.isSameStatus(project.status, status)) return;
     this.projectState.set({ ...project, status });
@@ -108,5 +127,10 @@ export class ProjectStore {
 
   setLoadingMessage(message: string | null): void {
     this.loadingMessageState.set(message);
+  }
+
+  private clearStatusProblem(): void {
+    this.failedStatusChecks = 0;
+    this.statusProblemState.set(null);
   }
 }

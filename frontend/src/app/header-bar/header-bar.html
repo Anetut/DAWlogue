@@ -32,6 +32,20 @@
       <span class="activity__spinner" aria-hidden="true"></span>
       <span class="truncated">{{ activity }}</span>
     </span>
+  } @else if (statusProblem(); as problem) {
+    <!-- The status is out of date: it gives way to why, until a check works again. -->
+    <span class="status-problem-note" role="status">
+      <button
+        type="button"
+        class="status-problem"
+        [title]="headerTexts.statusProblem + ' · ' + problem + ' ' + headerTexts.statusProblemHint"
+        (click)="viewStatusProblem.emit()"
+      >
+        <app-icon name="warning" />
+        <span class="truncated until-4">{{ headerTexts.statusProblem }}</span>
+        <span class="truncated from-4">{{ headerTexts.statusProblemShort }}</span>
+      </button>
+    </span>
   } @else if (statusBadge(); as badge) {
     <span
       class="status-badge"

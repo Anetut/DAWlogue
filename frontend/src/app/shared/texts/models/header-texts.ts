@@ -41,6 +41,10 @@ export interface HeaderTexts {
   viewChanges: string;
   viewChangesShort: string; // in a narrow window
   viewChangesHint: string; // its tooltip
+  /** In place of the status while it can't be checked (the store's statusProblem). */
+  statusProblem: string;
+  statusProblemShort: string; // in a narrow window
+  statusProblemHint: string; // the tooltip, after Python's reason
   samplesOutside(count: number): string;
   samplesOutsideShort(count: number): string; // in a narrow window: "39 outside"
 }

@@ -6,6 +6,7 @@ import { ProjectBackendService } from "../backend/project/project-backend.servic
 import { HistoryBackendService } from "../backend/history/history-backend.service";
 import type { NewProjectPayload } from "../backend/project/models/new-project-payload";
 import type { ProjectPayload } from "../backend/project/models/project-payload";
+import type { WorkingStatusPayload } from "../backend/project/models/working-status-payload";
 import { ToastService } from "../shared/toasts/toast.service";
 import type { NoteEdit } from "../snapshot-details/models/note-edit";
 import { ErrorUtils } from "../shared/utils/error.utils";
@@ -228,12 +229,21 @@ export class ProjectActions {
   }
 
   /** Background check whether files changed since the head snapshot, once nothing else runs;
-   * asked again meanwhile, it still runs once. Failures are left for the next check. */
+   * asked again meanwhile, it still runs once. A failure is no toast, but checks failing in a row
+   * make the header say the status can't be checked (ProjectStore.noteFailedStatusCheck). */
   refreshWorkingStatus(): Promise<void> {
     return this.queue.whenIdle("working-status", async () => {
       const project = this.store.project();
       if (!project) return;
-      const status = await this.projectBackend.getWorkingStatus();
+      let status: WorkingStatusPayload;
+      try {
+        status = await this.projectBackend.getWorkingStatus();
+      } catch (error) {
+        if (this.store.project()?.folder === project.folder) {
+          this.store.noteFailedStatusCheck(ErrorUtils.messageOf(error));
+        }
+        return;
+      }
       if (this.store.project()?.folder !== project.folder) return; // another project opened
       if (status.headSnapshotId !== project.status.headSnapshotId) {
         this.store.setProject(await this.projectBackend.getProject()); // a save not shown yet

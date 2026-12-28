@@ -16,4 +16,11 @@ export const PROJECT_FILES_DIALOG_TEXTS_EN: ProjectFilesDialogTexts = {
   leftInUse: (fileNames) =>
     `Left where they are, because another program has them open: ${fileNames.join(", ")}.`,
   allSamplesInside: "Every sample is inside the project folder now.",
+  statusProblemTitle: "DAWlogue can't check this project right now",
+  statusProblemConsequence: (dawShortName) =>
+    "Until it can, the header can't tell what changed, and saves you make in " +
+    `${dawShortName} may not be kept as versions. DAWlogue keeps trying by itself: this goes ` +
+    "away as soon as a check works.",
+  statusProblemSolved: "Checking works again: the header shows where the project stands.",
+  showProjectFolderIn: (fileManagerName) => `Show the project in ${fileManagerName}`,
 };

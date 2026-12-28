@@ -78,6 +78,9 @@ export const HEADER_TEXTS_EN: HeaderTexts = {
   viewChanges: "View changes",
   viewChangesShort: "Changes",
   viewChangesHint: "What changed in the project folder since the version it is on",
+  statusProblem: "Can't check for changes",
+  statusProblemShort: "Can't check",
+  statusProblemHint: "Click for what to do.",
   samplesOutsideShort: (count) => `${count} outside`,
   samplesOutside: (count) =>
     TextUtils.plural(count, {

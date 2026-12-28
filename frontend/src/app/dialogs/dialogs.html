@@ -171,6 +171,16 @@
   />
 }
 
+@if (statusProblemDialog.isOpen()) {
+  <app-status-problem-dialog
+    [problem]="store.statusProblem()"
+    [dawShortName]="dawShortName()"
+    [fileManagerName]="store.appInfo()?.fileManagerName ?? fileManagerFallbackName"
+    (showProjectFolder)="statusProblemDialog.showProjectFolder()"
+    (closed)="statusProblemDialog.close()"
+  />
+}
+
 @if (settingsDialog.state(); as settingsState) {
   <app-settings-dialog
     [state]="settingsState"

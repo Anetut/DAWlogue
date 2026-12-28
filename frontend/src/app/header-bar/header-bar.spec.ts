@@ -495,4 +495,55 @@ describe("HeaderBar", () => {
     items[3]?.click();
     expect(reported).toHaveBeenCalledOnce();
   });
+
+  describe("when the status can't be checked", () => {
+    const reason =
+      "DAWlogue can't read the folder 'Samples/Locked' in this project (Access is denied).";
+
+    async function renderWithProblem(): Promise<{
+      header: HTMLElement;
+      viewed: ReturnType<typeof vi.fn>;
+    }> {
+      const fixture = TestBed.createComponent(HeaderBar);
+      const status = TestPayloads.status({
+        filesInUse: ["Samples/take.wav"],
+        externalSampleCount: 2,
+      });
+      fixture.componentRef.setInput("project", TestPayloads.project({ status }));
+      fixture.componentRef.setInput("statusProblem", reason);
+      const viewed = vi.fn();
+      fixture.componentInstance.viewStatusProblem.subscribe(viewed);
+      await fixture.whenStable();
+      return { header: fixture.nativeElement as HTMLElement, viewed };
+    }
+
+    it("says so in place of the status, which is out of date", async () => {
+      const { header } = await renderWithProblem();
+      expect(header.querySelector(".status-badge")).toBeNull();
+      const note = header.querySelector(".status-problem");
+      expect(note?.querySelector(".until-4")?.textContent).toBe("Can't check for changes");
+      expect(note?.querySelector(".from-4")?.textContent).toBe("Can't check");
+      expect(note?.getAttribute("title")).toBe(
+        `Can't check for changes · ${reason} Click for what to do.`,
+      );
+      expect(note?.closest("[role=status]")).not.toBeNull(); // read out once, not as an alarm
+    });
+
+    it("leaves out the other notes, as out of date as the status", async () => {
+      const { header } = await renderWithProblem();
+      expect(header.querySelector(".files-in-use")).toBeNull();
+      expect(header.querySelector(".external-samples")).toBeNull();
+    });
+
+    it("opens the details when clicked", async () => {
+      const { header, viewed } = await renderWithProblem();
+      header.querySelector<HTMLElement>(".status-problem")?.click();
+      expect(viewed).toHaveBeenCalledOnce();
+    });
+
+    it("keeps the save button working: its own error explains", async () => {
+      const { header } = await renderWithProblem();
+      expect(header.querySelector<HTMLButtonElement>(".save-snapshot")?.disabled).toBe(false);
+    });
+  });
 });

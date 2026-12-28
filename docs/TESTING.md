@@ -122,6 +122,10 @@ Expect: the warning lists the file; after collecting it goes away and the versio
 
 Expect: the version doesn't list the files in `Samples\Library`; after going back the link is still there and the linked folder holds what it held before.
 
+5. Take away your access to a folder in the project: in a Command Prompt, `icacls "<project>\Samples\Locked" /deny %USERNAME%:(OI)(CI)(RX)`. Switch to another window and back twice. Click the note, then **Save snapshot**. Give access back with `icacls "<project>\Samples\Locked" /remove:d %USERNAME%` and switch windows again.
+
+Expect: the header shows **⚠ Can't check for changes** instead of the status (in a narrow window **Can't check**); the panel names `Samples/Locked` and "Access is denied"; saving says the same and keeps nothing; with access back the note goes away and the status returns.
+
 ### 8. Audio previews (R11)
 
 1. Export a mix from Live. Select a version › **Attach audio file…**, then delete the export.

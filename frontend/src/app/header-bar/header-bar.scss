@@ -100,6 +100,7 @@
 
   // The status text is the one that shortens, with "…": the small notes beside it stay whole.
   > .status-badge,
+  > .status-problem-note,
   > .activity {
     display: inline-flex;
     flex-shrink: 1;
@@ -259,6 +260,32 @@ $header-steps: 7;
 
   .activity__spinner {
     animation-duration: 2.4s;
+  }
+}
+
+.status-problem-note {
+  min-width: 0;
+}
+
+// Louder than the other notes: what the header says otherwise can't be trusted right now.
+.status-problem {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+  max-width: 100%;
+  border: 1px solid var(--color-warning);
+  border-radius: 999px;
+  padding: 2px 10px;
+  background: color-mix(in srgb, var(--color-warning) 18%, transparent);
+  color: var(--color-warning);
+  font: inherit;
+  font-size: var(--font-size-small);
+  white-space: nowrap;
+  cursor: pointer;
+
+  &:hover {
+    background: color-mix(in srgb, var(--color-warning) 26%, transparent);
   }
 }
 

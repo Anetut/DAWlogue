@@ -1,0 +1,22 @@
+p {
+  margin: 0;
+}
+
+// Python's own words: where it went wrong and what to do, so it stands out from the rest.
+.reason {
+  padding: var(--spacing-small);
+  border-left: 3px solid var(--color-warning);
+  border-radius: var(--radius-small);
+  background: color-mix(in srgb, var(--color-warning) 10%, transparent);
+  overflow-wrap: anywhere;
+  user-select: text;
+}
+
+.actions {
+  display: flex;
+  justify-content: flex-start;
+}
+
+.solved {
+  color: var(--color-success);
+}

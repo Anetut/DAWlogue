@@ -10,4 +10,10 @@ export interface ProjectFilesDialogTexts {
   moved(count: number, size: string): string;
   leftInUse(fileNames: string[]): string;
   allSamplesInside: string;
+  statusProblemTitle: string;
+  /** What it means, after Python's reason. */
+  statusProblemConsequence(dawShortName: string): string;
+  /** Once a check worked again while the dialog is open. */
+  statusProblemSolved: string;
+  showProjectFolderIn(fileManagerName: string): string;
 }
