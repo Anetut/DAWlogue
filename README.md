@@ -133,7 +133,13 @@ flowchart LR
 
 The installer shows the license agreement, installs for the current user without administrator rights, adds a Start-menu entry and an uninstaller (which asks whether to remove the app's settings and logs too, never a project's history), and installs Microsoft Edge WebView2 where it's missing.
 
-Without a code-signing certificate, Windows warns before the first start ("Windows protected your PC" › **More info** › **Run anyway**). With one, set `DAWLOGUE_SIGN_COMMAND` to its signing command, with `$f` for the file (for example `signtool sign /fd SHA256 /a /tr http://timestamp.digicert.com /td SHA256 $f`), and the build signs the app and its installer.
+Then check the installer on a machine without DAWlogue installed: `python -m tools.check_installer` installs it into a temporary folder, starts the app once (with its settings and logs in that folder too) until its page has reached Python, and uninstalls it. It refuses to run where DAWlogue is installed, since uninstalling at the end would take that installation's entry in Windows' list of apps with it. GitHub does the same on a clean Windows machine after every push to main, and on demand from the Actions tab (`.github/workflows/installer.yml`).
+
+### Signing
+
+Without a code-signing certificate, Windows warns before the first start ("Windows protected your PC" › **More info** › **Run anyway**). With one, set `DAWLOGUE_SIGN_COMMAND` to its signing command, with `$f` for the file (for example `signtool sign /fd SHA256 /a /tr http://timestamp.digicert.com /td SHA256 $f`), and the build signs the app and its installer. Signing happens on the machine that holds the certificate, never in GitHub's checks, so the certificate never leaves it.
+
+macOS builds are not signed or notarized yet: that needs an Apple Developer ID. Until then a Mac build is for testing only (macOS blocks it until it is allowed under **System Settings › Privacy & Security**).
 
 ## Documentation
 
