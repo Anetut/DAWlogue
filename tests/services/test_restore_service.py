@@ -1,9 +1,11 @@
 import stat
+from dataclasses import replace
 from pathlib import Path
 
 import pytest
 
 from dawlogue.constants import HISTORY_STORE_FOLDER_NAME
+from dawlogue.core.models.file_manifest import FileManifest
 from dawlogue.core.models.snapshot_kind import SnapshotKind
 from dawlogue.errors import RestoreError, UnreadableFolderError
 from dawlogue.services.project.project_repository import ProjectRepository
@@ -12,6 +14,7 @@ from dawlogue.services.snapshot_service import create_snapshot
 from dawlogue.services.working_status import get_working_status
 from tests.builders.failing_disk import FailingDisk, putting_back_to, swapping_in_to
 from tests.builders.files import link_file_or_skip, link_folder, read_folder, write_file
+from tests.builders.old_versions import INNER_HISTORY_FILE, add_version_with_inner_history
 from tests.builders.projects import SongProject
 
 
@@ -273,3 +276,60 @@ def test_nothing_is_restored_while_a_folder_cannot_be_read(
     monkeypatch.undo()  # the folder can be read again, so the check below sees all of it
     assert read_folder(song_project.folder, skip=HISTORY_STORE_FOLDER_NAME) == before
     assert repository.state.head_snapshot_id == head_before
+
+
+def test_restoring_never_touches_the_history_of_a_project_inside_this_one(
+    song_project: SongProject, repository: ProjectRepository
+) -> None:
+    first = create_snapshot(repository, "v1.0", "").snapshot
+    inner = SongProject(song_project.folder / "Ideas")
+    create_snapshot(inner.open_repository(), "v1.0", "an idea")
+    inner_history = read_folder(inner.folder / HISTORY_STORE_FOLDER_NAME)
+    second = create_snapshot(repository, "v1.1", "").snapshot
+
+    restore_into_working_project(repository, first.snapshot_id)
+
+    assert not any(".dawlogue" in path for path in second.manifest)
+    assert read_folder(inner.folder / HISTORY_STORE_FOLDER_NAME) == inner_history
+
+
+def test_a_version_kept_before_with_a_nested_history_in_it_neither_restores_nor_copies_it(
+    song_project: SongProject, repository: ProjectRepository, tmp_path: Path
+) -> None:
+    """Histories made before nested histories were left out hold their files as the song's."""
+    first = create_snapshot(repository, "v1.0", "").snapshot
+    nested = "Ideas/Song Project/.dawlogue/state.json"
+    entry = repository.store.blobs.store_file(write_file(tmp_path / "old state.json", "old"))
+    old_style = replace(
+        first,
+        snapshot_id="20260101T130000-old",
+        label="v1.1",
+        parent_id=first.snapshot_id,
+        manifest=FileManifest({**first.manifest.entries, nested: entry}),
+    )
+    repository.add_snapshot(old_style)
+    current = write_file(song_project.folder / nested, "the inner project's own, newer")
+
+    assert not get_working_status(repository).is_modified  # its absence counts for nothing
+    restore_into_working_project(repository, first.snapshot_id)
+    restore_into_working_project(repository, old_style.snapshot_id)
+    assert current.read_text(encoding="utf-8") == "the inner project's own, newer"
+
+    restore_as_copy(repository, old_style.snapshot_id, tmp_path / "Copy")
+    assert not (tmp_path / "Copy" / nested).exists()
+
+
+def test_a_missing_file_of_an_inner_projects_history_is_not_reported_missing(
+    song_project: SongProject, repository: ProjectRepository, tmp_path: Path
+) -> None:
+    first = create_snapshot(repository, "v1.0", "").snapshot
+    version = add_version_with_inner_history(
+        repository, first, "v1.1", pending={INNER_HISTORY_FILE: 25}
+    )
+    restore_into_working_project(repository, first.snapshot_id)
+
+    restored = restore_into_working_project(repository, version.snapshot_id)
+    copied = restore_as_copy(repository, version.snapshot_id, tmp_path / "Copy")
+
+    assert restored.missing_files == ()
+    assert copied.missing_files == ()

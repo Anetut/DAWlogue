@@ -1,3 +1,4 @@
+import hashlib
 from pathlib import Path
 
 from dawlogue.services.pending_files import fill_in_pending_files
@@ -7,6 +8,7 @@ from dawlogue.services.snapshot_service import create_save, create_snapshot
 from dawlogue.services.working_status import get_working_status
 from tests.builders.files import write_file
 from tests.builders.held_files import HeldFiles
+from tests.builders.old_versions import INNER_HISTORY_FILE, add_version_with_inner_history
 from tests.builders.projects import SongProject
 
 TAKE = "Samples/Recorded/take.wav"
@@ -122,3 +124,21 @@ def test_a_save_whose_files_are_in_completes_quietly(
     held_files.release(take)
     assert fill_in_pending_files(repository) == ()
     assert not repository.get_snapshot(save.snapshot_id).manifest.pending
+
+
+def test_a_pending_file_in_an_inner_projects_history_is_never_stored_and_never_waited_for(
+    song_project: SongProject, repository: ProjectRepository
+) -> None:
+    first = create_snapshot(repository, "v1.0", "").snapshot
+    write_file(song_project.folder / TAKE, b"recording")
+    inner = write_file(song_project.folder / INNER_HISTORY_FILE, b"the inner project's state")
+    version = add_version_with_inner_history(
+        repository, first, "v1.1", pending={TAKE: 9, INNER_HISTORY_FILE: 25}
+    )
+
+    assert fill_in_pending_files(repository) == (version.snapshot_id,)  # complete without it
+
+    filled = repository.get_snapshot(version.snapshot_id)
+    assert TAKE in filled.manifest.entries
+    assert INNER_HISTORY_FILE not in filled.manifest.entries
+    assert not repository.store.blobs.has_blob(hashlib.sha256(inner.read_bytes()).hexdigest())

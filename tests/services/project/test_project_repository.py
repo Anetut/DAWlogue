@@ -13,6 +13,7 @@ from dawlogue.core.models.project_summary import ProjectSummary
 from dawlogue.daws import registry
 from dawlogue.errors import HistoryStoreError, NotADawProjectError, UnreadableFolderError
 from dawlogue.services.project.project_repository import ProjectRepository
+from dawlogue.services.restore_service import restore_into_working_project
 from dawlogue.services.snapshot_service import create_snapshot
 from tests.builders.failing_disk import FailingDisk
 from tests.builders.files import link_file_or_skip, link_folder, write_file
@@ -252,3 +253,35 @@ def test_a_folder_without_permission_stops_the_scan(song_project: SongProject) -
             repository.scan_working_files()
     finally:
         locked.chmod(0o755)
+
+
+def test_the_history_of_a_project_inside_this_one_is_left_out_of_the_scan(
+    song_project: SongProject,
+) -> None:
+    write_file(song_project.folder / "Ideas" / "Song Project" / "Song.als", b"inner set")
+    write_file(song_project.folder / "Ideas" / "Song Project" / ".dawlogue" / "state.json", "{}")
+    write_file(song_project.folder / "Old" / ".DAWLOGUE" / "state.json", "{}")  # another case
+    scanned = [file.relative_path for file in song_project.open_repository().scan_working_files()]
+    assert "Ideas/Song Project/Song.als" in scanned  # its files are this project's too
+    assert not any(".dawlogue" in path.casefold() for path in scanned)
+
+
+def test_a_known_set_inside_an_inner_projects_history_is_not_scanned(
+    song_project: SongProject,
+) -> None:
+    repository = song_project.open_repository()
+    write_file(song_project.folder / "Ideas" / "P" / ".dawlogue" / "Old.als", b"not a set")
+    scanned = repository.scan_set_files(["Ideas/P/.dawlogue/Old.als"])
+    assert [file.relative_path for file in scanned] == ["Song.als"]
+
+
+@pytest.mark.skipif(sys.platform == "win32", reason="Windows allows no backslash in a file name")
+def test_a_file_whose_name_has_backslashes_is_kept_and_restored(song_project: SongProject) -> None:
+    name = "x" + "\\" + ".dawlogue" + "\\" + "y.wav"  # one file on macOS and Linux
+    take = write_file(song_project.folder / "Samples" / name, b"take")
+    repository = song_project.open_repository()
+    version = create_snapshot(repository, "v1.0", "").snapshot
+    assert f"Samples/{name}" in version.manifest.entries
+    take.unlink()
+    restore_into_working_project(repository, version.snapshot_id)
+    assert take.read_bytes() == b"take"

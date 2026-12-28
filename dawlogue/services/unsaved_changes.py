@@ -38,7 +38,7 @@ def describe_unsaved_changes(
     if head is not None and is_unchanged and not names_the_save:
         return UnsavedChanges(is_modified=False, change_summary=ChangeSummary(groups=()))
     earlier_versions = [
-        snapshot
+        repository.tracked_view(snapshot)  # as the folder is compared with it
         for snapshot in repository.history_graph().snapshots_newest_first
         if snapshot is not head and not snapshot.is_save
     ]

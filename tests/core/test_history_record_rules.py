@@ -4,6 +4,7 @@ import pytest
 
 from dawlogue.core.history_record_rules import (
     is_blob_hash,
+    is_in_a_history_folder,
     is_plain_file_name,
     is_project_file_path,
 )
@@ -74,3 +75,32 @@ def test_only_a_sha256_in_lowercase_hex_is_a_blob_hash() -> None:
 )
 def test_a_plain_file_name_has_no_folder_part(name: str, is_plain: bool) -> None:
     assert is_plain_file_name(name) is is_plain
+
+
+@pytest.mark.parametrize(
+    ("path", "is_in_one"),
+    [
+        pytest.param("Ideas/Song Project/.dawlogue/state.json", True, id="a nested project's"),
+        pytest.param("A/B/C/.DAWLOGUE/objects/ab/cd", True, id="deeper, another case"),
+        pytest.param("Ideas/Song Project/Song.als", False, id="a nested project's set"),
+        pytest.param("Samples/.dawlogue notes.txt", False, id="only a name that starts the same"),
+    ],
+)
+def test_a_path_in_a_history_folder_is_found_at_any_depth(path: str, is_in_one: bool) -> None:
+    assert is_in_a_history_folder(path) is is_in_one
+
+
+def test_a_backslash_separates_folders_only_where_the_system_says_so() -> None:
+    # On Windows a history folder behind backslashes is found; on macOS and Linux a backslash is
+    # a letter of the file name, and such a file is the song's like any other.
+    is_windows = sys.platform == "win32"
+    assert is_in_a_history_folder(r"Ideas\Song Project\.dawlogue\state.json") is is_windows
+    assert is_in_a_history_folder(r"Ideas/Song Project\.DAWLOGUE\objects/ab/cd") is is_windows
+    assert is_in_a_history_folder(r"Ideas/Song Project/.dawlogue/state.json")  # always
+
+
+def test_on_windows_a_path_with_backslashes_is_refused_since_the_app_writes_slashes() -> None:
+    # On Windows they separate folders that the path rules (which read "/") wouldn't see.
+    inner_history = r"Ideas\Song Project\.dawlogue\state.json"
+    assert is_project_file_path(inner_history) is (sys.platform != "win32")
+    assert is_project_file_path(r"Samples\kick.wav") is (sys.platform != "win32")

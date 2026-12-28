@@ -34,6 +34,7 @@ from tests.builders.als_files import make_als_xml, make_sample_clip_xml, make_tr
 from tests.builders.failing_disk import FailingDisk
 from tests.builders.files import write_file
 from tests.builders.held_files import HeldFiles
+from tests.builders.old_versions import INNER_HISTORY_FILE, add_version_with_inner_history
 from tests.builders.projects import SongProject
 
 
@@ -1655,3 +1656,17 @@ def test_a_folder_that_cannot_be_read_fails_the_status_and_is_logged_once(
                 open_api.get_working_status()
     assert caplog.text.count("get_working_status() failed") == 1
     assert "Reading the set ahead failed" not in caplog.text
+
+
+def test_an_inner_projects_history_never_counts_as_pending_or_missing_on_the_page(
+    open_api: FrontendApi,
+) -> None:
+    open_api.create_snapshot("v1.0", "")
+    repository = open_api._session.repository
+    first = repository.head_snapshot()
+    assert first is not None
+    version = add_version_with_inner_history(
+        repository, first, "v1.1", pending={INNER_HISTORY_FILE: 25}
+    )
+    [shown] = [s for s in open_api.get_project()["snapshots"] if s["id"] == version.snapshot_id]
+    assert (shown["pendingFileCount"], shown["missingFileCount"]) == (0, 0)

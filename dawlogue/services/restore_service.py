@@ -8,7 +8,8 @@ import re
 from dataclasses import dataclass
 from pathlib import Path
 
-from dawlogue.core.models.file_manifest import FileManifest
+from dawlogue.core.history_record_rules import is_in_a_history_folder
+from dawlogue.core.models.file_manifest import FileEntry, FileManifest
 from dawlogue.core.models.snapshot import Snapshot
 from dawlogue.core.models.snapshot_kind import SnapshotKind
 from dawlogue.errors import RestoreError
@@ -68,7 +69,7 @@ def restore_into_working_project(
     repository.working_manifest()  # refresh the hash cache with the restored files
     repository.set_head(target.snapshot_id)
     folder = repository.project_folder
-    missing = _missing_pending_files(folder, target)
+    missing = _missing_pending_files(folder, repository.tracked_view(target))
     return RestoreResult(target, safety_snapshot, folder, _main_set_path(folder, target), missing)
 
 
@@ -80,11 +81,11 @@ def restore_as_copy(
     target = repository.get_snapshot(snapshot_id)
     if destination_folder.exists() and any(destination_folder.iterdir()):
         raise RestoreError(texts().restore.folder_not_empty(str(destination_folder)))
-    check_paths_stay_inside(destination_folder, target.manifest.entries)
+    check_paths_stay_inside(destination_folder, _without_other_histories(target.manifest))
     blobs = repository.store.blobs
     try:
         with StagedFileChanges(destination_folder) as changes:
-            for relative_path, entry in target.manifest.entries.items():
+            for relative_path, entry in _without_other_histories(target.manifest).items():
                 changes.write_copy(blobs.existing_blob_path(entry.blob_hash), relative_path)
             changes.apply()
     except ChangesPartlyAppliedError as error:
@@ -96,7 +97,8 @@ def restore_as_copy(
         None,
         destination_folder,
         _main_set_path(destination_folder, target),
-        tuple(sorted(target.manifest.pending)),  # still held open: nothing to copy them from
+        # Still held open: nothing to copy them from (other projects' histories aren't copied).
+        tuple(sorted(path for path in target.manifest.pending if not is_in_a_history_folder(path))),
     )
 
 
@@ -185,6 +187,14 @@ def _change_files(
         changes.apply()
     for relative_path in removed:
         remove_empty_parent_folders((folder / relative_path).parent, stop_at=folder)
+
+
+def _without_other_histories(manifest: FileManifest) -> dict[str, FileEntry]:
+    """A copy gets the song, not the history of a project inside it that a version from before
+    those were left out still holds (a copy of a history would be a stale double of it)."""
+    return {
+        path: entry for path, entry in manifest.entries.items() if not is_in_a_history_folder(path)
+    }
 
 
 def _paths_to_remove(working: FileManifest, target: FileManifest) -> list[str]:

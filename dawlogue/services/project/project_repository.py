@@ -8,6 +8,7 @@ from pathlib import Path
 from dawlogue.constants import HISTORY_STORE_FOLDER_NAME
 from dawlogue.core.daw import DawFormat
 from dawlogue.core.history_graph import HistoryGraph
+from dawlogue.core.history_record_rules import is_in_a_history_folder
 from dawlogue.core.models.file_manifest import FileEntry, FileManifest
 from dawlogue.core.models.repository_state import RepositoryState
 from dawlogue.core.models.snapshot import Snapshot
@@ -168,20 +169,27 @@ class ProjectRepository:
         return scan_project_files(self.project_folder, self.daw, self.left_out_folders)
 
     def is_left_out(self, relative_path: str) -> bool:
-        """In a folder left out of the history (see left_out_folders)."""
+        """In a folder left out of the history (see left_out_folders), or in the history of a
+        project inside this one (core/history_record_rules.py is_in_a_history_folder)."""
         path = relative_path.casefold()
+        if is_in_a_history_folder(relative_path):
+            return True
         return any(path.startswith(f"{folder.casefold()}/") for folder in self.left_out_folders)
 
     def tracked_view[Found: Snapshot | None](self, snapshot: Found) -> Found:
         """The snapshot as the working folder is compared with it: see tracked."""
-        if snapshot is None or not self.left_out_folders:
+        if snapshot is None:
             return snapshot
-        return dataclasses.replace(snapshot, manifest=self.tracked(snapshot.manifest))
+        tracked = self.tracked(snapshot.manifest)
+        if tracked is snapshot.manifest:
+            return snapshot
+        return dataclasses.replace(snapshot, manifest=tracked)
 
     def tracked(self, manifest: FileManifest) -> FileManifest:
-        """A snapshot's files without those in a left-out folder: what the working folder is
-        compared with. A version kept before the folder was left out may still have some."""
-        if not self.left_out_folders:
+        """A snapshot's files without those left out: what the working folder is compared with,
+        and all restores and discards touch. A version kept before a folder was left out may
+        still have some (also versions kept before nested projects' histories were)."""
+        if not any(self.is_left_out(path) for path in manifest):
             return manifest
         return FileManifest(
             {path: e for path, e in manifest.entries.items() if not self.is_left_out(path)},

@@ -28,6 +28,7 @@ from dawlogue.api.payloads import (
 from dawlogue.api.ports import PreviewServer
 from dawlogue.core.export_folder_rules import is_inside_project
 from dawlogue.core.history_graph import HistoryGraph
+from dawlogue.core.history_record_rules import is_in_a_history_folder
 from dawlogue.core.models.change_summary import ChangeSummary
 from dawlogue.core.models.graph_node import GraphNode
 from dawlogue.core.models.project_search_progress import ProjectSearchProgress
@@ -271,9 +272,9 @@ def _serialize_snapshot(
         "lane": node.lane,
         "kind": snapshot.kind,
         "isTip": graph.is_tip(snapshot.snapshot_id),
-        "pendingFileCount": len(snapshot.manifest.pending),
+        "pendingFileCount": len(_own_pending_files(snapshot)),
         "missingFileCount": sum(
-            1 for path in snapshot.manifest.pending if not (project_folder / path).is_file()
+            1 for path in _own_pending_files(snapshot) if not (project_folder / path).is_file()
         ),
         "updatedAt": snapshot.updated_at.isoformat() if snapshot.updated_at else None,
         "canUndoUpdate": (
@@ -302,3 +303,8 @@ def shown_export_folder(kept: str) -> str:
     r"""An export folder as the window shows it: "Exports", "Mixes\Final" (this system's
     separators) or a full path outside the project."""
     return str(PurePath(kept)) if is_inside_project(kept) else kept
+
+
+def _own_pending_files(snapshot: Snapshot) -> list[str]:
+    """Not one in the history of a project inside this one (core/history_record_rules.py)."""
+    return [path for path in snapshot.manifest.pending if not is_in_a_history_folder(path)]

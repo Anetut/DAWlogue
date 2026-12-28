@@ -10,6 +10,9 @@ writes the end of a recording and its header when it closes it, so a copy taken 
 have been incomplete anyway.
 """
 
+from collections.abc import Iterable
+
+from dawlogue.core.history_record_rules import is_in_a_history_folder
 from dawlogue.core.models.file_manifest import FileEntry
 from dawlogue.errors import FileInUseError
 from dawlogue.services.project.project_repository import ProjectRepository
@@ -19,20 +22,28 @@ from dawlogue.storage.blobs.file_hash_cache import FileStatus
 def fill_in_pending_files(repository: ProjectRepository) -> tuple[str, ...]:
     """Store every pending file that can be read now; the ids of versions now complete (saves
     complete quietly), for the window to name."""
-    waiting = [s for s in repository.history_graph().snapshots_newest_first if s.manifest.pending]
+    snapshots = repository.history_graph().snapshots_newest_first
+    waiting = [snapshot for snapshot in snapshots if _waiting_for(snapshot.manifest.pending)]
     if not waiting:
         return ()
     stored = _store_readable_files(
-        repository, {path for s in waiting for path in s.manifest.pending}
+        repository, {path for s in waiting for path in _waiting_for(s.manifest.pending)}
     )
     completed: list[str] = []
     for snapshot in waiting:
-        entries = {path: stored[path] for path in snapshot.manifest.pending if path in stored}
+        waited = _waiting_for(snapshot.manifest.pending)
+        entries = {path: stored[path] for path in waited if path in stored}
         if entries:
             filled = repository.fill_in_pending_files(snapshot.snapshot_id, entries)
-            if not filled.manifest.pending and not snapshot.is_save:
+            if not _waiting_for(filled.manifest.pending) and not snapshot.is_save:
                 completed.append(snapshot.snapshot_id)
     return tuple(completed)
+
+
+def _waiting_for(pending: Iterable[str]) -> list[str]:
+    """The pending files still to store: never one in the history of a project inside this one,
+    which a version kept before those were left out may list (it belongs to that project)."""
+    return [path for path in pending if not is_in_a_history_folder(path)]
 
 
 def _store_readable_files(repository: ProjectRepository, paths: set[str]) -> dict[str, FileEntry]:

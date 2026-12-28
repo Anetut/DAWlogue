@@ -1,7 +1,11 @@
+from pathlib import Path
+
 from dawlogue.core.models.snapshot_kind import SnapshotKind
 from dawlogue.services.project.project_repository import ProjectRepository
 from dawlogue.services.snapshot_service import create_save, create_snapshot
 from dawlogue.services.unsaved_changes import describe_unsaved_changes
+from tests.builders.files import write_file
+from tests.builders.old_versions import INNER_HISTORY_FILE, add_version_with_inner_history
 from tests.builders.projects import SongProject
 
 
@@ -82,3 +86,20 @@ def test_viewing_changes_on_a_save_shows_what_changed_since_that_save(
     as_version = describe_unsaved_changes(repository)
     assert "Tempo 124 → 128 BPM" in since_save.change_summary.lines
     assert "Tempo 120 → 128 BPM" in as_version.change_summary.lines
+
+
+def test_an_earlier_version_with_an_inner_projects_history_in_it_still_matches_exactly(
+    song_project: SongProject, repository: ProjectRepository, tmp_path: Path
+) -> None:
+    first = create_snapshot(repository, "v1.0", "").snapshot
+    inner = repository.store.blobs.store_file(write_file(tmp_path / "state.json", "inner"))
+    add_version_with_inner_history(repository, first, "v1.1", {INNER_HISTORY_FILE: inner})
+    original_set = song_project.read_file("Song.als")
+    song_project.save_set(tempo=140, track_names=["Drums"])
+    create_snapshot(repository, "v1.2", "")
+    write_file(song_project.folder / "Song.als", original_set)  # back to how v1.0 and v1.1 were
+
+    match = describe_unsaved_changes(repository).matching_version
+
+    assert match is not None
+    assert (match.snapshot.label, match.is_exact) == ("v1.1", True)  # the newest, files and all

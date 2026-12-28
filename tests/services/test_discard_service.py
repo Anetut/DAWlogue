@@ -9,6 +9,7 @@ from dawlogue.services.snapshot_service import create_snapshot
 from dawlogue.services.working_status import get_working_status
 from tests.builders.files import link_folder, write_file
 from tests.builders.held_files import HeldFiles
+from tests.builders.old_versions import INNER_HISTORY_FILE, add_version_with_inner_history
 from tests.builders.projects import MAIN_SET_NAME, SongProject
 
 
@@ -124,3 +125,24 @@ def test_a_linked_folder_leading_out_of_the_project_stops_discarding_before_writ
         discard_changes(repository, RecycleBin().move)
 
     assert list(elsewhere.iterdir()) == []
+
+
+def test_discarding_never_touches_the_history_of_a_project_inside_this_one(
+    song_project: SongProject, repository: ProjectRepository, tmp_path: Path
+) -> None:
+    first = create_snapshot(repository, "v1.0", "").snapshot
+    old_state = repository.store.blobs.store_file(write_file(tmp_path / "state.json", "old"))
+    add_version_with_inner_history(repository, first, "v1.1", {INNER_HISTORY_FILE: old_state})
+    inner_history = write_file(
+        song_project.folder / INNER_HISTORY_FILE, "the inner project's, newer"
+    )
+    song_project.save_set(tempo=96, track_names=["Drums"])  # a real change to discard
+    recycle_bin = RecycleBin()
+
+    plan = plan_discard(repository)
+    discard_changes(repository, recycle_bin.move)
+
+    assert INNER_HISTORY_FILE not in (*plan.put_back, *plan.brought_back, *plan.new_files)
+    assert inner_history.read_text(encoding="utf-8") == "the inner project's, newer"
+    assert song_project.folder / INNER_HISTORY_FILE not in recycle_bin.kept
+    assert not get_working_status(repository).is_modified

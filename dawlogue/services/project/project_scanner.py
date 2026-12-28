@@ -15,6 +15,7 @@ from pathlib import Path
 
 from dawlogue.constants import FILE_NAMES_EXCLUDED_FROM_SNAPSHOTS, HISTORY_STORE_FOLDER_NAME
 from dawlogue.core.daw import DawFormat
+from dawlogue.core.history_record_rules import is_in_a_history_folder
 from dawlogue.errors import UnreadableFolderError
 from dawlogue.storage.blobs.file_hash_cache import FileStatus
 from dawlogue.storage.files.atomic_write import is_temporary_sibling_name
@@ -46,7 +47,7 @@ def scan_project_files(
             if entry.is_dir():
                 is_excluded = (
                     current_folder == project_folder and entry.name in excluded_folder_names
-                )
+                ) or _is_history_folder(entry.name)
                 relative_path = _relative(project_folder, Path(entry.path))
                 if not is_excluded and relative_path.casefold() not in left_out:
                     folders_to_scan.append(Path(entry.path))
@@ -65,7 +66,11 @@ def scan_set_files(
         if not _is_link(entry) and entry.is_file() and _is_set_file(entry.name, daw):
             found[entry.name] = _scan_file(project_folder, Path(entry.path))
     for relative_path in known_relative_paths:
-        if relative_path in found or _passes_through_link(project_folder, relative_path):
+        if (
+            relative_path in found
+            or is_in_a_history_folder(relative_path)
+            or _passes_through_link(project_folder, relative_path)
+        ):
             continue
         try:
             found[relative_path] = _scan_file(project_folder, project_folder / relative_path)
@@ -99,6 +104,11 @@ def _entries_of(project_folder: Path, folder: Path) -> list[os.DirEntry[str]]:
             name or project_texts.project_folder_itself, error.strerror
         )
         raise UnreadableFolderError(message) from error
+
+
+def _is_history_folder(name: str) -> bool:
+    """This project's history, or, further in, that of a project inside it: it keeps its own."""
+    return name.casefold() == HISTORY_STORE_FOLDER_NAME.casefold()
 
 
 def _is_link(entry: os.DirEntry[str]) -> bool:

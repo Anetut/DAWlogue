@@ -46,6 +46,8 @@ The first time you start DAWlogue, it shows how it works in three steps:
 
 ![The start screen once you have projects: the same picture and steps, with your recent projects and the button to open a folder beside them](images/welcome.png)
 
+A project inside another project's folder (say `Ideas\Bassline Project` in your album's folder) keeps its own history. The outer project's versions hold its files but never its history, and going back to an older version of the outer project leaves the inner project's history as it is.
+
 To switch projects, click the project name at the top left. It lists the open project first, then the last 10 you opened, and **Open project folder…** for a new one. The **×** next to a project only takes it off the list: the folder and its history stay as they are.
 
 ### Find your projects

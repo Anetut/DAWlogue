@@ -44,7 +44,10 @@ def describe_changes_since(base: Snapshot | None, working: WorkingProject) -> Ch
 def describe_snapshot_changes(
     repository: ProjectRepository, base: Snapshot | None, snapshot: Snapshot
 ) -> ChangeSummary:
-    """What changed from `base` to a stored snapshot, as if it had been saved right after it."""
+    """What changed from `base` to a stored snapshot, as if it had been saved right after it;
+    both as the folder is compared with them (ProjectRepository.tracked)."""
+    base = repository.tracked_view(base)
+    snapshot = repository.tracked_view(snapshot)
     if base is None:
         return describe_initial_snapshot(
             snapshot.project_summary, file_count=len(snapshot.manifest)
