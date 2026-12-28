@@ -23,6 +23,7 @@ from dawlogue.errors import (
     NotADawProjectError,
     ProjectNotOpenError,
     SnapshotNotFoundError,
+    UnreadableFolderError,
 )
 from dawlogue.services.app_session import AppSession
 from dawlogue.services.daw_follow import DawFollower
@@ -30,6 +31,7 @@ from dawlogue.services.project.project_repository import ProjectRepository
 from dawlogue.services.set_read_ahead import SetReadAhead
 from dawlogue.storage.app_settings_file import AppSettingsFile
 from tests.builders.als_files import make_als_xml, make_sample_clip_xml, make_track_xml, write_als
+from tests.builders.failing_disk import FailingDisk
 from tests.builders.files import write_file
 from tests.builders.held_files import HeldFiles
 from tests.builders.projects import SongProject
@@ -1637,3 +1639,19 @@ def test_a_mix_in_a_shared_export_folder_is_noticed_and_can_be_attached(
     project = open_api.attach_export(notice["snapshotId"], notice["exportPath"])
     head = next(s for s in project["snapshots"] if s["id"] == notice["snapshotId"])
     assert head["previewFileName"] == "Song.wav"
+
+
+def test_a_folder_that_cannot_be_read_fails_the_status_and_is_logged_once(
+    open_api: FrontendApi,
+    song_project: SongProject,
+    failing_disk: FailingDisk,
+    caplog: pytest.LogCaptureFixture,
+) -> None:
+    write_file(song_project.folder / "Samples" / "Locked" / "take.wav", b"take")
+    failing_disk.fail_listing(song_project.folder / "Samples" / "Locked")
+    with caplog.at_level(logging.WARNING):
+        for _ in range(3):  # the window asks every few seconds
+            with pytest.raises(UnreadableFolderError, match="Samples/Locked"):
+                open_api.get_working_status()
+    assert caplog.text.count("get_working_status() failed") == 1
+    assert "Reading the set ahead failed" not in caplog.text

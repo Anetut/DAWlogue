@@ -1,4 +1,6 @@
 import json
+import os
+import sys
 from collections.abc import Mapping
 from pathlib import Path
 
@@ -9,9 +11,10 @@ from dawlogue.core.models.backup_set import BackupSet
 from dawlogue.core.models.daw_window import DawWindow
 from dawlogue.core.models.project_summary import ProjectSummary
 from dawlogue.daws import registry
-from dawlogue.errors import HistoryStoreError, NotADawProjectError
+from dawlogue.errors import HistoryStoreError, NotADawProjectError, UnreadableFolderError
 from dawlogue.services.project.project_repository import ProjectRepository
 from dawlogue.services.snapshot_service import create_snapshot
+from tests.builders.failing_disk import FailingDisk
 from tests.builders.files import link_file_or_skip, link_folder, write_file
 from tests.builders.projects import SongProject
 
@@ -206,3 +209,46 @@ def test_a_project_whose_history_folder_is_a_link_does_not_open(
     with pytest.raises(HistoryStoreError, match="is a link to another place"):
         song_project.open_repository()
     assert list(elsewhere.iterdir()) == []
+
+
+def test_a_folder_that_cannot_be_listed_stops_the_scan_and_is_named(
+    song_project: SongProject, failing_disk: FailingDisk
+) -> None:
+    write_file(song_project.folder / "Samples" / "Locked" / "take.wav", b"take")
+    repository = song_project.open_repository()
+    failing_disk.fail_listing(song_project.folder / "Samples" / "Locked")
+    with pytest.raises(UnreadableFolderError, match=r"'Samples/Locked'.*Access is denied"):
+        repository.scan_working_files()
+
+
+def test_a_folder_deleted_while_the_scan_runs_is_simply_gone(
+    song_project: SongProject, failing_disk: FailingDisk
+) -> None:
+    write_file(song_project.folder / "Samples" / "Old" / "take.wav", b"take")
+    repository = song_project.open_repository()
+    failing_disk.fail_listing(song_project.folder / "Samples" / "Old", FileNotFoundError)
+    scanned = [file.relative_path for file in repository.scan_working_files()]
+    assert "Samples/kick.wav" in scanned
+
+
+def test_an_unreadable_project_folder_stops_the_set_scan_too(
+    song_project: SongProject, failing_disk: FailingDisk
+) -> None:
+    repository = song_project.open_repository()
+    failing_disk.fail_listing(song_project.folder)
+    with pytest.raises(UnreadableFolderError, match="the project folder itself"):
+        repository.scan_set_files([])
+
+
+@pytest.mark.skipif(sys.platform == "win32", reason="a folder's access is not set with chmod here")
+def test_a_folder_without_permission_stops_the_scan(song_project: SongProject) -> None:
+    locked = write_file(song_project.folder / "Samples" / "Locked" / "take.wav", b"take").parent
+    repository = song_project.open_repository()
+    locked.chmod(0)
+    try:
+        if os.access(locked, os.R_OK):
+            pytest.skip("this account can read any folder (root)")
+        with pytest.raises(UnreadableFolderError, match="'Samples/Locked'"):
+            repository.scan_working_files()
+    finally:
+        locked.chmod(0o755)

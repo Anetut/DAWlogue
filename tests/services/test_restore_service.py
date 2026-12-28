@@ -5,7 +5,7 @@ import pytest
 
 from dawlogue.constants import HISTORY_STORE_FOLDER_NAME
 from dawlogue.core.models.snapshot_kind import SnapshotKind
-from dawlogue.errors import RestoreError
+from dawlogue.errors import RestoreError, UnreadableFolderError
 from dawlogue.services.project.project_repository import ProjectRepository
 from dawlogue.services.restore_service import restore_as_copy, restore_into_working_project
 from dawlogue.services.snapshot_service import create_snapshot
@@ -253,3 +253,23 @@ def test_an_old_file_left_behind_after_restoring_still_counts_as_restored(
     assert repository.state.head_snapshot_id == two_versions
     assert not get_working_status(repository).is_modified  # the leftovers are no part of it
     assert list(song_project.folder.glob(".Song.als.*.replaced"))
+
+
+def test_nothing_is_restored_while_a_folder_cannot_be_read(
+    song_project: SongProject,
+    repository: ProjectRepository,
+    two_versions: str,
+    failing_disk: FailingDisk,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    write_file(song_project.folder / "Samples" / "Locked" / "take.wav", b"take")
+    before = read_folder(song_project.folder, skip=HISTORY_STORE_FOLDER_NAME)
+    head_before = repository.state.head_snapshot_id
+    failing_disk.fail_listing(song_project.folder / "Samples" / "Locked")
+
+    with pytest.raises(UnreadableFolderError, match="Samples/Locked"):
+        restore_into_working_project(repository, two_versions)
+
+    monkeypatch.undo()  # the folder can be read again, so the check below sees all of it
+    assert read_folder(song_project.folder, skip=HISTORY_STORE_FOLDER_NAME) == before
+    assert repository.state.head_snapshot_id == head_before

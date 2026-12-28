@@ -1,6 +1,7 @@
 """Make chosen file copies and renames fail, as a full disk or a failing drive would."""
 
 import errno
+import os
 import shutil
 from collections.abc import Callable
 from pathlib import Path
@@ -25,6 +26,17 @@ class FailingDisk:
             return real_copy(source, target, *args, **kwargs)
 
         self._monkeypatch.setattr(shutil, "copyfile", copy_unless_failing)
+
+    def fail_listing(self, folder: Path, error: type[OSError] = PermissionError) -> None:
+        """Listing `folder` fails, as for a folder the user's account may not open."""
+        real_scandir = os.scandir
+
+        def scandir_unless_failing(path: Any = ".") -> Any:
+            if Path(path) == folder:
+                raise error(errno.EACCES, "Access is denied", str(folder))
+            return real_scandir(path)
+
+        self._monkeypatch.setattr(os, "scandir", scandir_unless_failing)
 
     def fail_deletes(self, when: Callable[[Path], bool]) -> None:
         real_unlink = Path.unlink

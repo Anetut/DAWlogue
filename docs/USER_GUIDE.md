@@ -270,6 +270,8 @@ Live keeps new recordings and consolidated clips locked until the set is closed.
 
 ## If something goes wrong
 
+If DAWlogue says it can't read a folder in your project, it keeps and changes nothing until it can: a version without that folder's files would look complete but wasn't. Give your account access to the folder (or move it out of the project) and try again.
+
 DAWlogue writes what it does to a log file. Choose **? › Open log folder** to find it. Which version of DAWlogue you have is the last line of the **?** menu.
 
 | System | Log folder |

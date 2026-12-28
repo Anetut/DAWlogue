@@ -1,5 +1,8 @@
 """List the files of a working project that belong in a snapshot.
 
+A folder that can't be listed stops the scan (UnreadableFolderError): a version must never lack
+files just because they couldn't be seen.
+
 A link (a symlink, or a junction on Windows) is left out, file or folder: what it points to lies
 outside the project, and a history, which travels with the folder, must never carry a copy of
 it. The link itself stays in the folder untouched, as a file outside the project would.
@@ -12,9 +15,11 @@ from pathlib import Path
 
 from dawlogue.constants import FILE_NAMES_EXCLUDED_FROM_SNAPSHOTS, HISTORY_STORE_FOLDER_NAME
 from dawlogue.core.daw import DawFormat
+from dawlogue.errors import UnreadableFolderError
 from dawlogue.storage.blobs.file_hash_cache import FileStatus
 from dawlogue.storage.files.atomic_write import is_temporary_sibling_name
 from dawlogue.storage.files.links import is_link
+from dawlogue.texts import texts
 
 
 @dataclass(frozen=True, slots=True)
@@ -35,7 +40,7 @@ def scan_project_files(
     folders_to_scan = [project_folder]
     while folders_to_scan:
         current_folder = folders_to_scan.pop()
-        for entry in _entries_of(current_folder):
+        for entry in _entries_of(project_folder, current_folder):
             if _is_link(entry):
                 continue
             if entry.is_dir():
@@ -56,10 +61,9 @@ def scan_set_files(
     """The sets in the project folder itself, and the known ones further in that still exist: a
     handful of files, where scan_project_files looks at every file."""
     found: dict[str, ScannedFile] = {}
-    with os.scandir(project_folder) as entries:
-        for entry in entries:
-            if not _is_link(entry) and entry.is_file() and _is_set_file(entry.name, daw):
-                found[entry.name] = _scan_file(project_folder, Path(entry.path))
+    for entry in _entries_of(project_folder, project_folder):
+        if not _is_link(entry) and entry.is_file() and _is_set_file(entry.name, daw):
+            found[entry.name] = _scan_file(project_folder, Path(entry.path))
     for relative_path in known_relative_paths:
         if relative_path in found or _passes_through_link(project_folder, relative_path):
             continue
@@ -80,13 +84,21 @@ def find_main_set(scanned_files: list[ScannedFile], daw: DawFormat) -> ScannedFi
     return max(sets, key=lambda file: file.status.modified_time_ns, default=None)
 
 
-def _entries_of(folder: Path) -> list[os.DirEntry[str]]:
-    """A folder that can't be listed (no permission, gone since) is skipped, as os.walk does."""
+def _entries_of(project_folder: Path, folder: Path) -> list[os.DirEntry[str]]:
+    """Raises UnreadableFolderError for a folder that can't be listed (no permission, a failing
+    drive): skipping it, as os.walk does, would make a version without its files look fine."""
     try:
         with os.scandir(folder) as entries:
             return list(entries)
-    except OSError:
-        return []
+    except FileNotFoundError:
+        return []  # deleted since its parent was listed: nothing in it to miss
+    except OSError as error:
+        name = _relative(project_folder, folder) if folder != project_folder else None
+        project_texts = texts().project
+        message = project_texts.folder_unreadable(
+            name or project_texts.project_folder_itself, error.strerror
+        )
+        raise UnreadableFolderError(message) from error
 
 
 def _is_link(entry: os.DirEntry[str]) -> bool:

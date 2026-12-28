@@ -89,11 +89,15 @@ def exclusive_frontend_call[Api: FrontendApiBase, **Parameters, Result](
             try:
                 result = method(self, *args, **kwargs)
             except DawlogueError as error:
-                _logger.warning("%s failed: %s", call, error)  # shown to the user as is
+                if self._last_quiet_failures.get(method.__name__) != str(error):
+                    _logger.warning("%s failed: %s", call, error)  # shown to the user as is
+                if method.__name__ in _QUIET_METHODS:  # every few seconds: once until it changes
+                    self._last_quiet_failures[method.__name__] = str(error)
                 raise
             except Exception as error:
                 _logger.exception("%s: unexpected error", call)
                 raise DawlogueError(texts().app.something_went_wrong(error)) from error
+            self._last_quiet_failures.pop(method.__name__, None)
             if method.__name__ not in _QUIET_METHODS:
                 _logger.info("%s done in %.2f s", call, time.perf_counter() - started)
             return result

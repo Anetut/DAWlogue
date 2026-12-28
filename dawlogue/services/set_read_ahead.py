@@ -10,7 +10,7 @@ import logging
 import threading
 from pathlib import Path
 
-from dawlogue.errors import FileInUseError
+from dawlogue.errors import FileInUseError, UnreadableFolderError
 from dawlogue.services.project.project_repository import ProjectRepository
 from dawlogue.services.project.project_scanner import find_main_set
 from dawlogue.services.set_summaries import (
@@ -34,7 +34,11 @@ class SetReadAhead:
     def read_ahead(self, repository: ProjectRepository) -> None:
         """Read the project's main set (the one saved last) unless it is read already."""
         with self._reading:
-            main_set = find_main_set(repository.scan_working_files(), repository.daw)
+            try:
+                scanned = repository.scan_working_files()
+            except UnreadableFolderError:
+                return  # the call itself scans again and says which folder
+            main_set = find_main_set(scanned, repository.daw)
             if main_set is None or self._read == (main_set.absolute_path, main_set.status):
                 return
             try:

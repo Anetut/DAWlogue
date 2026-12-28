@@ -11,6 +11,15 @@ class ProjectTexts:
     def search_folder_gone(self, folder_name: str) -> str:
         return f"'{folder_name}' can't be searched: it isn't there any more."
 
+    def folder_unreadable(self, folder: str, reason: str | None) -> str:
+        return (
+            f"DAWlogue can't read the folder '{folder}' in this project ({reason}), so it can't "
+            "tell which files are in it. Nothing was kept or changed. Give your account access "
+            "to the folder, or move it out of the project, and try again."
+        )
+
+    project_folder_itself = "the project folder itself"  # in folder_unreadable
+
     def not_a_project_file(self, file_name: str) -> str:
         return f"'{file_name}' is not in the project folder any more."
 

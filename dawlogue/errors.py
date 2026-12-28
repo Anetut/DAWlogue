@@ -47,6 +47,11 @@ class FileInUseError(DawlogueError):
         self.path = path  # the file in use
 
 
+class UnreadableFolderError(DawlogueError):
+    """A folder of the project can't be listed: what it holds is unknown, so no version, restore
+    or discard goes ahead (a version would silently lack its files)."""
+
+
 class VersionUpdateError(DawlogueError):
     """A version can't be updated or its update undone: nothing changed, or versions follow it."""
 

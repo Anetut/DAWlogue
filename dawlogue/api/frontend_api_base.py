@@ -56,6 +56,8 @@ class FrontendApiBase:
         self._shell = shell
         self._report_folder = report_folder  # where problem reports are saved, e.g. Downloads
         self._lock = threading.RLock()
+        # A background call's last failure (frontend_call.py), so it is logged once, not each time.
+        self._last_quiet_failures: dict[str, str] = {}
         self._save_watcher = SaveWatcher()
         self._export_watcher = ExportWatcher()
         self._daw_follower = daw_follower or DawFollower.for_supported_daws()

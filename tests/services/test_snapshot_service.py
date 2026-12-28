@@ -4,7 +4,7 @@ from pathlib import Path
 import pytest
 
 from dawlogue.daws.ableton.ableton_live import AbletonLive
-from dawlogue.errors import InvalidVersionLabelError, NotADawProjectError
+from dawlogue.errors import InvalidVersionLabelError, NotADawProjectError, UnreadableFolderError
 from dawlogue.services.project.project_repository import ProjectRepository
 from dawlogue.services.project.project_scanner import scan_project_files
 from dawlogue.services.snapshot_service import (
@@ -13,6 +13,7 @@ from dawlogue.services.snapshot_service import (
     suggest_next_label,
 )
 from tests.builders.als_files import make_als_xml, make_sample_clip_xml, make_track_xml
+from tests.builders.failing_disk import FailingDisk
 from tests.builders.files import write_file
 from tests.builders.projects import SongProject
 
@@ -208,3 +209,13 @@ def test_the_next_label_follows_the_version_the_saves_came_from(
 def test_a_save_takes_no_label_away(repository: ProjectRepository) -> None:
     create_save(repository)
     assert suggest_next_label(repository) == "v1.0"
+
+
+def test_no_version_is_made_while_a_folder_cannot_be_read(
+    song_project: SongProject, repository: ProjectRepository, failing_disk: FailingDisk
+) -> None:
+    write_file(song_project.folder / "Samples" / "Locked" / "take.wav", b"take")
+    failing_disk.fail_listing(song_project.folder / "Samples" / "Locked")
+    with pytest.raises(UnreadableFolderError, match="Samples/Locked"):
+        create_snapshot(repository, "v1.0", "")
+    assert repository.history_graph().snapshots_newest_first == []
