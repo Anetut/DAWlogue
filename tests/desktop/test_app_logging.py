@@ -75,3 +75,25 @@ def test_without_a_console_only_the_file_is_written(
     finally:
         file_handler.close()
         sys.excepthook, threading.excepthook = old_hooks
+
+
+def test_the_home_folder_is_written_as_a_tilde_also_in_tracebacks(tmp_path: Path) -> None:
+    home = tmp_path / "Users" / "ann"
+    handler = configure_logging(tmp_path / "logs", home_folder=home)
+    try:
+        song = home / "Music" / "Song Project"
+        logger = logging.getLogger("dawlogue.test")
+        logger.info("open_project(folder=%r)", str(song))
+        try:
+            raise FileNotFoundError(2, "No such file", str(song / "Song.als"))
+        except FileNotFoundError:
+            logger.exception("Could not read the set")
+        handler.flush()
+        text = (tmp_path / "logs" / LOG_FILE_NAME).read_text(encoding="utf-8")
+    finally:
+        logging.getLogger().removeHandler(handler)
+        handler.close()
+    assert str(home) not in text
+    assert repr(str(home))[1:-1] not in text  # nor with the backslashes doubled
+    assert "open_project(folder='~" in text
+    assert "No such file: '~" in text

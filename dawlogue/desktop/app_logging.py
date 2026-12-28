@@ -2,7 +2,8 @@
 
 `logs/dawlogue.log` in the app data folder (see app_data_folder.py), rolled over at 1 MB with
 the last five kept, so it never grows without limit. Uncaught errors (also in background threads)
-end up there with their traceback.
+end up there with their traceback. The user's home folder is written as "~": the log goes into
+problem reports, and that path holds the account name.
 """
 
 import logging
@@ -17,6 +18,7 @@ from types import TracebackType
 from dawlogue import __version__
 from dawlogue.app_data_folder import app_data_folder
 from dawlogue.constants import LOG_FILE_NAME, LOG_FOLDER_NAME
+from dawlogue.core.home_folder_redaction import HomeFolderRedaction
 
 MAXIMUM_LOG_FILE_BYTES = 1_000_000
 KEPT_OLD_LOG_FILES = 5
@@ -29,9 +31,10 @@ def default_log_folder() -> Path:
     return app_data_folder() / LOG_FOLDER_NAME
 
 
-def configure_logging(log_folder: Path) -> logging.Handler:
+def configure_logging(log_folder: Path, home_folder: Path | None = None) -> logging.Handler:
     """Log INFO and up to the file (and the console), and catch uncaught errors. Returns the file
-    handler, so a caller (a test) can remove it again."""
+    handler, so a caller (a test) can remove it again. `home_folder`: written as "~" (default:
+    the user's)."""
     log_folder.mkdir(parents=True, exist_ok=True)
     file_handler = RotatingFileHandler(
         log_folder / LOG_FILE_NAME,
@@ -39,7 +42,7 @@ def configure_logging(log_folder: Path) -> logging.Handler:
         backupCount=KEPT_OLD_LOG_FILES,
         encoding="utf-8",
     )
-    file_handler.setFormatter(logging.Formatter(_LOG_FORMAT))
+    file_handler.setFormatter(_HomeHidingFormatter(home_folder or Path.home()))
     root = logging.getLogger()
     root.setLevel(logging.INFO)
     root.addHandler(file_handler)
@@ -51,6 +54,19 @@ def configure_logging(log_folder: Path) -> logging.Handler:
     sys.excepthook = _log_uncaught_error
     threading.excepthook = _log_uncaught_thread_error
     return file_handler
+
+
+class _HomeHidingFormatter(logging.Formatter):
+    """The usual line, tracebacks included, with the home folder as "~"."""
+
+    def __init__(self, home_folder: Path) -> None:
+        super().__init__(_LOG_FORMAT)
+        self._redaction = HomeFolderRedaction(
+            str(home_folder), ignores_case=sys.platform == "win32"
+        )
+
+    def format(self, record: logging.LogRecord) -> str:
+        return self._redaction.redact(super().format(record))
 
 
 def _skip_repeated_api_errors(record: logging.LogRecord) -> bool:

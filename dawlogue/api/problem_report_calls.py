@@ -42,6 +42,7 @@ class ProblemReportCalls(FrontendApiBase):
             description,
             [Path(path) for path in screenshot_paths],
             datetime.now().astimezone(),
+            self._home_folder,
         )
         shell.show_file(report.path)
         return {

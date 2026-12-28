@@ -280,7 +280,7 @@ DAWlogue writes what it does to a log file. Choose **? › Open log folder** to 
 | macOS | `~/Library/Application Support/DAWlogue/logs` |
 | Linux | `~/.config/DAWlogue/logs` |
 
-The log has the names of your project's files, folders and versions, never the notes you write, and nothing is ever sent anywhere by itself.
+The log has the names of your project's files, folders and versions, with your home folder shown as `~`, never the notes you write, and nothing is ever sent anywhere by itself.
 
 To tell us about a problem:
 

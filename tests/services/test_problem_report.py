@@ -15,6 +15,7 @@ from dawlogue.services.problem_report import (
     create_problem_report,
     describe_setup,
 )
+from tests.builders.files import write_file
 
 NOW = datetime(2026, 12, 8, 14, 30, 5, tzinfo=UTC)
 SETUP = "DAWlogue 0.31.0\nSystem: Windows-11\nSet saved with: Ableton Live 12.4.16"
@@ -133,3 +134,14 @@ def test_email_websites_get_a_new_message_with_everything_filled_in(
     assert query[to_field] == [PROBLEM_REPORT_EMAIL]
     assert query[subject_field] == [f"DAWlogue {__version__} problem report"]
     assert query["body"][0].startswith("It & crashed\n\nPlease attach report.zip")
+
+
+def test_the_logs_in_a_report_show_the_home_folder_as_a_tilde(tmp_path: Path) -> None:
+    home = tmp_path / "Users" / "ann"
+    logs = tmp_path / "logs"
+    write_file(logs / "dawlogue.log", f"opened {home / 'Music' / 'Song Project'}\n")  # an old line
+    report = create_problem_report(tmp_path / "Downloads", logs, SETUP, "", [], NOW, home)
+    with zipfile.ZipFile(report.path) as archive:
+        log = archive.read("logs/dawlogue.log").decode("utf-8")
+    assert str(home) not in log
+    assert log.startswith("opened ~")

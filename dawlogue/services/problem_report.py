@@ -5,6 +5,7 @@ presses Send themselves.
 """
 
 import platform
+import sys
 import zipfile
 from dataclasses import dataclass
 from datetime import datetime
@@ -19,6 +20,7 @@ from dawlogue.constants import (
     PROBLEM_REPORT_EMAIL,
     PROBLEM_REPORT_EMAIL_SIZE_LIMIT_BYTES,
 )
+from dawlogue.core.home_folder_redaction import HomeFolderRedaction
 from dawlogue.errors import DawlogueError
 from dawlogue.texts import texts
 
@@ -67,8 +69,13 @@ def create_problem_report(
     description: str,
     screenshots: list[Path],
     now: datetime,
+    home_folder: Path | None = None,
 ) -> PreparedReport:
-    """Write `DAWlogue-report-<date>-<time>.zip` into the destination folder."""
+    """Write `DAWlogue-report-<date>-<time>.zip` into the destination folder. The logs go in with
+    `home_folder` (default: the user's) as "~", also in lines older versions wrote in full."""
+    redaction = HomeFolderRedaction(
+        str(home_folder or Path.home()), ignores_case=sys.platform == "win32"
+    )
     for screenshot in screenshots:
         if not screenshot.is_file():
             raise DawlogueError(texts().problem_report.screenshot_missing(screenshot.name))
@@ -79,7 +86,8 @@ def create_problem_report(
     with zipfile.ZipFile(unfinished_path, "w", zipfile.ZIP_DEFLATED) as archive:
         archive.writestr(_DETAILS_FILE_NAME, _details_text(setup, description, now))
         for log_file in _log_files(log_folder):
-            archive.write(log_file, f"{_LOGS_FOLDER_IN_ZIP}/{log_file.name}")
+            text = log_file.read_text(encoding="utf-8", errors="replace")
+            archive.writestr(f"{_LOGS_FOLDER_IN_ZIP}/{log_file.name}", redaction.redact(text))
         for number, screenshot in enumerate(screenshots, start=1):
             archive.write(screenshot, f"{_SCREENSHOTS_FOLDER_IN_ZIP}/{number}-{screenshot.name}")
     unfinished_path.replace(report_path)
