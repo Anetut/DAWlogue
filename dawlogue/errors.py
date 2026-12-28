@@ -47,6 +47,12 @@ class FileInUseError(DawlogueError):
         self.path = path  # the file in use
 
 
+class ProjectFolderGoneError(DawlogueError):
+    """The open project's folder, or its history folder, is no longer where it was opened from
+    (moved, renamed, deleted, its drive disconnected): nothing is read or written there, or the
+    app would take the project for empty and write a new, almost empty history in its place."""
+
+
 class UnreadableFolderError(DawlogueError):
     """A folder of the project can't be listed: what it holds is unknown, so no version, restore
     or discard goes ahead (a version would silently lack its files)."""

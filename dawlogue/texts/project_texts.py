@@ -11,6 +11,27 @@ class ProjectTexts:
     def search_folder_gone(self, folder_name: str) -> str:
         return f"'{folder_name}' can't be searched: it isn't there any more."
 
+    def project_folder_gone(self, name: str, folder: str) -> str:
+        return (
+            f"The project folder '{name}' isn't at {folder} any more: it was moved or renamed, "
+            "or its drive was disconnected. Nothing was kept or changed. Open it again from "
+            "where it is now (or plug the drive back in)."
+        )
+
+    def project_folder_replaced(self, name: str) -> str:
+        return (
+            f"The folder '{name}' isn't the one DAWlogue opened any more: another folder (a "
+            "copy, or one put back from a backup or a sync) is in its place. Nothing was kept "
+            "or changed. Open the project again to work with the folder that is there now."
+        )
+
+    def history_folder_gone(self, name: str) -> str:
+        return (
+            f"The history folder of '{name}' was removed while the project was open, so "
+            "DAWlogue keeps and changes nothing in it. Close the project, or open it again to "
+            "start a new history."
+        )
+
     def folder_unreadable(self, folder: str, reason: str | None) -> str:
         return (
             f"DAWlogue can't read the folder '{folder}' in this project ({reason}), so it can't "

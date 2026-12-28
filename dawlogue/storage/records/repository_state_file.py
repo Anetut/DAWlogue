@@ -16,8 +16,9 @@ class RepositoryStateFile:
     """`state.json`: where the working project is (head), branch names, the DAW and where its
     mixes are exported.
 
-    "daw_id", "continues_at" and "mix_export_folder" came later than the other keys, so they are
-    optional when reading: older histories load. An export folder that doesn't fit is left out.
+    "daw_id", "continues_at", "mix_export_folder" and "history_id" came later than the other
+    keys, so they are optional when reading: older histories load. An export folder that doesn't
+    fit is left out.
     (Early histories had an "export_folder" key that meant something else: never read.)
     """
 
@@ -38,6 +39,7 @@ class RepositoryStateFile:
                 branch_names=text_map(data["branch_names"]),
                 continues_at=text_map(data.get("continues_at", {})),
                 export_folder=_export_folder(data.get("mix_export_folder")),
+                history_id=optional_text(data.get("history_id")),
             )
         except (KeyError, TypeError, ValueError, AttributeError) as error:
             raise HistoryStoreError(texts().history_format.state_file_damaged(error)) from error
@@ -52,6 +54,7 @@ class RepositoryStateFile:
                 "branch_names": dict(state.branch_names),
                 "continues_at": dict(state.continues_at),
                 "mix_export_folder": state.export_folder,
+                "history_id": state.history_id,
             },
         )
 

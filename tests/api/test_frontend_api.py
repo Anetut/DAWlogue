@@ -21,6 +21,7 @@ from dawlogue.errors import (
     HistoryFromNewerAppError,
     InvalidVersionLabelError,
     NotADawProjectError,
+    ProjectFolderGoneError,
     ProjectNotOpenError,
     SnapshotNotFoundError,
     UnreadableFolderError,
@@ -29,6 +30,7 @@ from dawlogue.services.app_session import AppSession
 from dawlogue.services.daw_follow import DawFollower
 from dawlogue.services.project.project_repository import ProjectRepository
 from dawlogue.services.set_read_ahead import SetReadAhead
+from dawlogue.services.snapshot_service import create_snapshot
 from dawlogue.storage.app_settings_file import AppSettingsFile
 from tests.builders.als_files import make_als_xml, make_sample_clip_xml, make_track_xml, write_als
 from tests.builders.failing_disk import FailingDisk
@@ -1670,3 +1672,133 @@ def test_an_inner_projects_history_never_counts_as_pending_or_missing_on_the_pag
     )
     [shown] = [s for s in open_api.get_project()["snapshots"] if s["id"] == version.snapshot_id]
     assert (shown["pendingFileCount"], shown["missingFileCount"]) == (0, 0)
+
+
+def move_away(song_project: SongProject, open_api: FrontendApi) -> Path:
+    """The project folder moves (or its drive goes) while the window has it open. On Windows the
+    lock file inside it stops a move, as a pulled drive wouldn't: let go of it first."""
+    open_api._session.shut_down()
+    moved = song_project.folder.with_name("Moved Song Project")
+    song_project.folder.rename(moved)
+    return moved
+
+
+def test_a_project_folder_that_moved_away_is_never_taken_for_an_empty_project(
+    open_api: FrontendApi, song_project: SongProject
+) -> None:
+    open_api.create_snapshot("v1.0", "")
+    snapshot_id = open_api.get_project()["snapshots"][0]["id"]
+    moved = move_away(song_project, open_api)
+
+    for call in (
+        open_api.get_working_status,
+        open_api.prepare_snapshot,
+        lambda: open_api.create_snapshot("v1.1", ""),
+        lambda: open_api.update_note(snapshot_id, "a note"),
+        lambda: open_api.restore_snapshot(snapshot_id),
+    ):
+        with pytest.raises(ProjectFolderGoneError, match=r"isn't at .* any more"):
+            call()
+
+    assert not song_project.folder.exists()  # the old place wasn't brought back
+    assert len(list((moved / ".dawlogue" / "snapshots").glob("*.json"))) == 2  # untouched
+    open_api.close_project()  # the way out still works
+
+
+def test_a_project_folder_that_comes_back_works_again(
+    open_api: FrontendApi, song_project: SongProject
+) -> None:
+    moved = move_away(song_project, open_api)
+    with pytest.raises(ProjectFolderGoneError):
+        open_api.get_working_status()
+    moved.rename(song_project.folder)  # the drive is plugged back in
+    assert open_api.get_working_status()["isModified"] is False
+
+
+def test_a_history_folder_removed_while_open_is_never_made_again(
+    open_api: FrontendApi, song_project: SongProject
+) -> None:
+    open_api._session.shut_down()
+    shutil.rmtree(song_project.folder / ".dawlogue")
+    with pytest.raises(ProjectFolderGoneError, match="history folder"):
+        open_api.create_snapshot("v1.0", "")
+    assert not (song_project.folder / ".dawlogue").exists()
+
+
+def test_a_project_folder_that_moved_away_is_logged_once_without_a_traceback(
+    open_api: FrontendApi, song_project: SongProject, caplog: pytest.LogCaptureFixture
+) -> None:
+    move_away(song_project, open_api)
+    with caplog.at_level(logging.WARNING):
+        for _ in range(3):  # the window asks every few seconds
+            with pytest.raises(ProjectFolderGoneError):
+                open_api.get_working_status()
+    assert caplog.text.count("get_working_status() failed") == 1
+    assert "Reading the set ahead failed" not in caplog.text
+
+
+def test_another_project_put_where_the_open_one_was_is_never_taken_for_it(
+    open_api: FrontendApi, song_project: SongProject
+) -> None:
+    open_api.create_snapshot("v1.0", "")
+    move_away(song_project, open_api)
+    other = SongProject(song_project.folder.parent)  # a copy or backup, at the very same path
+    create_snapshot(other.open_repository(), "Other v1.0", "")
+    records = song_project.folder / ".dawlogue" / "snapshots"
+    before = sorted(path.name for path in records.glob("*.json"))
+
+    for call in (open_api.get_working_status, lambda: open_api.create_snapshot("v1.1", "")):
+        with pytest.raises(ProjectFolderGoneError, match="isn't the one DAWlogue opened"):
+            call()
+
+    assert sorted(path.name for path in records.glob("*.json")) == before  # its history as it was
+
+
+def test_a_history_copied_into_an_open_copy_is_taken_on_once_the_copy_is_opened_again(
+    api: FrontendApi, song_project: SongProject, tmp_path: Path
+) -> None:
+    original = song_project.open_repository()
+    create_snapshot(original, "v1.0", "")
+    copy = tmp_path / "Copy" / "Song Project"
+    shutil.copytree(song_project.folder, copy, ignore=shutil.ignore_patterns(".dawlogue"))
+    api.open_project(str(copy))  # the copy starts a history of its own
+    api._session.shut_down()  # (on Windows the lock file would stop the copying below)
+    shutil.rmtree(copy / ".dawlogue")
+    shutil.copytree(song_project.folder / ".dawlogue", copy / ".dawlogue")
+
+    with pytest.raises(ProjectFolderGoneError, match="isn't the one DAWlogue opened"):
+        api.get_working_status()  # never mixed with the history the window had
+    api.open_project(str(copy))
+    assert "v1.0" in [snapshot["label"] for snapshot in api.get_project()["snapshots"]]
+
+
+def test_where_the_drive_gives_folders_no_identity_a_moved_folder_is_still_noticed(
+    api: FrontendApi, song_project: SongProject, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """FAT, exFAT, some network drives: only whether the folder is there can be told."""
+    monkeypatch.setattr("dawlogue.services.app_session.folder_identity", lambda _folder: None)
+    api.open_project(str(song_project.folder))
+    move_away(song_project, api)
+    with pytest.raises(ProjectFolderGoneError, match=r"isn't at .* any more"):
+        api.get_working_status()
+
+
+def test_a_history_put_in_place_is_noticed_even_where_its_folder_gets_the_old_identity(
+    open_api: FrontendApi,
+    song_project: SongProject,
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """Linux gives a folder made right after one was deleted the deleted one's inode: then
+    only the history's own name tells the two apart."""
+    monkeypatch.setattr("dawlogue.services.app_session.folder_identity", lambda _folder: (1, 1))
+    open_api.close_project()
+    open_api.open_project(str(song_project.folder))  # opened as (1, 1), like every folder now
+    other = SongProject(tmp_path / "Other")
+    other.open_repository()
+    open_api._session.shut_down()
+    shutil.rmtree(song_project.folder / ".dawlogue")
+    shutil.copytree(other.folder / ".dawlogue", song_project.folder / ".dawlogue")
+
+    with pytest.raises(ProjectFolderGoneError, match="isn't the one DAWlogue opened"):
+        open_api.get_working_status()

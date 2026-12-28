@@ -21,6 +21,10 @@ class RepositoryState:
     # Where this project's mixes are exported, when it has a choice of its own; None: the user's
     # default (core/export_folder_rules.py says how it is kept).
     export_folder: str | None = None
+    # A random name this history got once, when first opened: another history put in its place
+    # (a copy, a restored backup) has another, even where the file system gives the new folder
+    # the old one's identity (Linux reuses a deleted folder's inode). None until then.
+    history_id: str | None = None
 
     def __post_init__(self) -> None:
         object.__setattr__(self, "branch_names", MappingProxyType(dict(self.branch_names)))
@@ -31,6 +35,9 @@ class RepositoryState:
 
     def with_export_folder(self, export_folder: str | None) -> "RepositoryState":
         return dataclasses.replace(self, export_folder=export_folder)
+
+    def with_history_id(self, history_id: str) -> "RepositoryState":
+        return dataclasses.replace(self, history_id=history_id)
 
     def with_daw_id(self, daw_id: str) -> "RepositoryState":
         return dataclasses.replace(self, daw_id=daw_id)

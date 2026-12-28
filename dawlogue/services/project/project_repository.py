@@ -1,6 +1,7 @@
 """An open project: the working folder, its DAW, its history store and the loaded snapshots."""
 
 import dataclasses
+import secrets
 from collections.abc import Callable, Iterable, Mapping
 from datetime import UTC, datetime
 from pathlib import Path
@@ -37,6 +38,9 @@ Clock = Callable[[], datetime]
 MAXIMUM_BRANCH_NAME_LENGTH = 60
 
 
+_HISTORY_ID_BYTES = 8  # RepositoryState.history_id: 16 hex characters
+
+
 def utc_now() -> datetime:
     return datetime.now(UTC)
 
@@ -56,6 +60,8 @@ class ProjectRepository:
         self.left_out_folders: frozenset[str] = frozenset()
         if self._state.daw_id != self.daw.daw_id:
             self._save_state(self._state.with_daw_id(self.daw.daw_id))
+        if self._state.history_id is None:  # a new history, or one from before the name
+            self._save_state(self._state.with_history_id(secrets.token_hex(_HISTORY_ID_BYTES)))
 
     @classmethod
     def open(cls, project_folder: Path, clock: Clock = utc_now) -> "ProjectRepository":

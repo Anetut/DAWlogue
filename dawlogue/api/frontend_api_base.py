@@ -16,6 +16,7 @@ from dawlogue.api.ports import (
     UnsavedSetWatching,
 )
 from dawlogue.api.serializers import serialize_project
+from dawlogue.errors import DawlogueError
 from dawlogue.services.app_session import AppSession
 from dawlogue.services.auto_save import SaveWatcher
 from dawlogue.services.daw_follow import DawFollower
@@ -75,6 +76,8 @@ class FrontendApiBase:
         try:
             if self._session.has_open_project:
                 self._set_read_ahead.read_ahead(self._session.repository)
+        except DawlogueError:
+            return  # expected (the project folder moved away…): the call itself says so, once
         except Exception:  # never in the way of the call itself
             _logger.warning("Reading the set ahead failed", exc_info=True)
 

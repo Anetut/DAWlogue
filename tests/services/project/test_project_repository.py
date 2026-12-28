@@ -11,7 +11,12 @@ from dawlogue.core.models.backup_set import BackupSet
 from dawlogue.core.models.daw_window import DawWindow
 from dawlogue.core.models.project_summary import ProjectSummary
 from dawlogue.daws import registry
-from dawlogue.errors import HistoryStoreError, NotADawProjectError, UnreadableFolderError
+from dawlogue.errors import (
+    HistoryStoreError,
+    NotADawProjectError,
+    ProjectFolderGoneError,
+    UnreadableFolderError,
+)
 from dawlogue.services.project.project_repository import ProjectRepository
 from dawlogue.services.restore_service import restore_into_working_project
 from dawlogue.services.snapshot_service import create_snapshot
@@ -285,3 +290,20 @@ def test_a_file_whose_name_has_backslashes_is_kept_and_restored(song_project: So
     take.unlink()
     restore_into_working_project(repository, version.snapshot_id)
     assert take.read_bytes() == b"take"
+
+
+def test_a_project_folder_that_is_gone_stops_the_scan_instead_of_looking_empty(
+    song_project: SongProject,
+) -> None:
+    repository = song_project.open_repository()
+    song_project.folder.rename(song_project.folder.with_name("Moved"))
+    with pytest.raises(ProjectFolderGoneError, match="Song Project"):
+        repository.scan_working_files()
+
+
+def test_a_history_gets_a_name_of_its_own_once_and_keeps_it(song_project: SongProject) -> None:
+    first = song_project.open_repository().state.history_id
+    assert first is not None
+    assert song_project.open_repository().state.history_id == first  # the same on every open
+    other = SongProject(song_project.folder.parent / "Other").open_repository().state.history_id
+    assert other != first

@@ -7,12 +7,14 @@ from dawlogue.core.models.user_preferences import UserPreferences
 from dawlogue.errors import (
     DawlogueError,
     NotADawProjectError,
+    ProjectFolderGoneError,
     ProjectInUseError,
     ProjectNotOpenError,
 )
 from dawlogue.services.export_folder import leave_out_export_folder
 from dawlogue.services.project.project_repository import ProjectRepository
 from dawlogue.storage.app_settings_file import AppSettingsFile, default_app_settings_path
+from dawlogue.storage.files.folder_identity import FolderIdentity, folder_identity
 from dawlogue.storage.files.project_lock import ProjectLock
 from dawlogue.texts import texts
 
@@ -29,6 +31,8 @@ class AppSession:
         self._settings_file = settings_file
         self._repository: ProjectRepository | None = None
         self._lock: ProjectLock | None = None  # held while _repository is open
+        # Which folders the open project and its history were when opened (folder_identity.py).
+        self._opened_as: OpenedAs = OpenedAs(None, None, None)
 
     @classmethod
     def create_default(cls) -> "AppSession":
@@ -36,8 +40,11 @@ class AppSession:
 
     @property
     def repository(self) -> ProjectRepository:
+        """The open project, while its folder and history are where they were opened from:
+        raises ProjectFolderGoneError otherwise (close_project still works then)."""
         if self._repository is None:
             raise ProjectNotOpenError(texts().project.open_folder_first)
+        _check_still_there(self._repository, self._opened_as)
         return self._repository
 
     @property
@@ -54,6 +61,11 @@ class AppSession:
         lock = ProjectLock.acquire(repository.store.root)
         self._release_lock()
         self._repository, self._lock = repository, lock
+        self._opened_as = OpenedAs(
+            folder_identity(repository.project_folder),
+            folder_identity(repository.store.root),
+            repository.state.history_id,
+        )
         self._settings_file.remember_project_folder(project_folder)
         return repository
 
@@ -143,3 +155,45 @@ class AppSession:
             RecentProject(folder, is_open=folder == open_folder, is_available=folder.is_dir())
             for folder in self._settings_file.load_recent_project_folders()
         ]
+
+
+@dataclass(frozen=True, slots=True)
+class OpenedAs:
+    """What the open project was when opened: its folders' identities and its history's name."""
+
+    folder: FolderIdentity | None
+    history_folder: FolderIdentity | None
+    history_id: str | None
+
+
+def _check_still_there(repository: ProjectRepository, opened_as: OpenedAs) -> None:
+    """Every use of the open project comes through here: a folder that moved away is never
+    taken for an empty project, nor written to (that would bring the old folder back), and
+    another folder put at its path (a restored backup, a copy, a sync tool's) is never taken for
+    it: its history would get this one's versions."""
+    folder = repository.project_folder
+    if not folder.is_dir():
+        raise ProjectFolderGoneError(texts().project.project_folder_gone(folder.name, str(folder)))
+    if not repository.store.root.is_dir():
+        raise ProjectFolderGoneError(texts().project.history_folder_gone(folder.name))
+    now = OpenedAs(
+        folder_identity(folder),
+        folder_identity(repository.store.root),
+        _history_id_on_disk(repository),
+    )
+    pairs = zip(
+        (opened_as.folder, opened_as.history_folder, opened_as.history_id),
+        (now.folder, now.history_folder, now.history_id),
+        strict=True,
+    )
+    if any(was is not None and is_now != was for was, is_now in pairs):
+        raise ProjectFolderGoneError(texts().project.project_folder_replaced(folder.name))
+
+
+def _history_id_on_disk(repository: ProjectRepository) -> str | None:
+    """The history's name as its state file says now; None when that can't be read (it counts
+    as another history then: the one opened always had a name)."""
+    try:
+        return repository.store.state_file.load().history_id
+    except DawlogueError:
+        return None

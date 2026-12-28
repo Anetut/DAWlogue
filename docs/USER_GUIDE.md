@@ -272,6 +272,10 @@ Live keeps new recordings and consolidated clips locked until the set is closed.
 
 ## If something goes wrong
 
+If you move or rename the project folder while it is open in DAWlogue, or its drive is disconnected, DAWlogue keeps and changes nothing until you open the project again from where it is now (or plug the drive back in); the header says so. The same goes when another folder takes its place while it is open, or its hidden `.dawlogue` folder is replaced: a copy you put there, or one put back from a backup or by a sync service. Open the project again and DAWlogue works with what is there now. (On some external drives, formatted as FAT or exFAT, and some network drives, DAWlogue notices another project taking its place, but not a copy of this same project: there, close the project before you swap its folder.)
+
+Copying a project together with its `.dawlogue` folder is fine: the copy opens with the same history and goes on from there, separately from the original.
+
 If DAWlogue can't read a folder in your project, it keeps and changes nothing until it can: a version without that folder's files would look complete but wasn't. The header then says **⚠ Can't check for changes** in place of where the project stands; click it to see which folder and why, and **Show the project in Explorer** to fix it there. Give your account access to the folder (or move it out of the project): the note goes away by itself once DAWlogue can check again.
 
 DAWlogue writes what it does to a log file. Choose **? › Open log folder** to find it. Which version of DAWlogue you have is the last line of the **?** menu.
