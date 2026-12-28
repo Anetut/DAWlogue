@@ -14,6 +14,7 @@ from dawlogue.constants import FILE_NAMES_EXCLUDED_FROM_SNAPSHOTS, HISTORY_STORE
 from dawlogue.core.daw import DawFormat
 from dawlogue.storage.blobs.file_hash_cache import FileStatus
 from dawlogue.storage.files.atomic_write import is_temporary_sibling_name
+from dawlogue.storage.files.links import is_link
 
 
 @dataclass(frozen=True, slots=True)
@@ -98,7 +99,7 @@ def _passes_through_link(project_folder: Path, relative_path: str) -> bool:
     path = project_folder
     for part in Path(relative_path).parts:
         path /= part
-        if path.is_symlink() or path.is_junction():
+        if is_link(path):
             return True
     return False
 

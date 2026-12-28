@@ -20,5 +20,12 @@ class HistoryFormatTexts:
     def snapshot_record_damaged(self, error: object) -> str:
         return f"A snapshot record is damaged: {error!r}"
 
+    def history_folder_is_a_link(self, folder: str) -> str:
+        return (
+            f"This project's history folder {folder} is a link to another place, so DAWlogue "
+            "didn't open it: it never reads or writes a history somewhere else. Nothing was "
+            "changed. Put the folder itself there instead of the link to open the project."
+        )
+
     def record_under_another_name(self, file_name: str) -> str:
         return f"The snapshot record {file_name} holds another version's id"

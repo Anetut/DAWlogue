@@ -6,6 +6,7 @@ APP_SETTINGS_FOLDER_NAME = "DAWlogue"
 HISTORY_STORE_FOLDER_NAME = ".dawlogue"
 SNAPSHOTS_FOLDER_NAME = "snapshots"
 BLOBS_FOLDER_NAME = "objects"
+INCOMING_FOLDER_NAME = "incoming"  # in objects/: a copy on its way in, until it has its hash
 REPOSITORY_STATE_FILE_NAME = "state.json"
 HASH_CACHE_FILE_NAME = "hash-cache.json"
 PROJECT_LOCK_FILE_NAME = "open.lock"  # held while a DAWlogue window has the project open

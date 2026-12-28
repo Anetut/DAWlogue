@@ -195,3 +195,14 @@ def test_a_users_file_that_only_looks_like_a_temporary_one_is_kept(
     write_file(song_project.folder / "Notes" / name, b"the user's own")
     scanned = [file.relative_path for file in song_project.open_repository().scan_working_files()]
     assert f"Notes/{name}" in scanned
+
+
+def test_a_project_whose_history_folder_is_a_link_does_not_open(
+    song_project: SongProject, tmp_path: Path
+) -> None:
+    elsewhere = (tmp_path / "Elsewhere").resolve()
+    elsewhere.mkdir()
+    link_folder(song_project.folder / HISTORY_STORE_FOLDER_NAME, elsewhere)
+    with pytest.raises(HistoryStoreError, match="is a link to another place"):
+        song_project.open_repository()
+    assert list(elsewhere.iterdir()) == []

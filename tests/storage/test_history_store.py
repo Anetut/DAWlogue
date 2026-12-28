@@ -3,7 +3,9 @@ from pathlib import Path
 
 import pytest
 
+from dawlogue.errors import HistoryStoreError
 from dawlogue.storage.history_store import HistoryStore
+from tests.builders.files import link_folder, read_folder, write_file
 
 _FILE_ATTRIBUTE_HIDDEN = 0x2
 
@@ -27,3 +29,28 @@ def test_history_folder_is_hidden_in_explorer(tmp_path: Path) -> None:
 
         attributes = ctypes.windll.kernel32.GetFileAttributesW(str(tmp_path / ".dawlogue"))
         assert attributes & _FILE_ATTRIBUTE_HIDDEN
+
+
+@pytest.mark.parametrize(
+    "linked",
+    [
+        pytest.param(".dawlogue", id="the history folder"),
+        pytest.param(".dawlogue/objects", id="the stored files"),
+        pytest.param(".dawlogue/objects/incoming", id="copies on their way in"),
+        pytest.param(".dawlogue/snapshots", id="the records"),
+    ],
+)
+def test_a_history_with_a_linked_folder_is_not_opened_and_nothing_is_written(
+    tmp_path: Path, linked: str
+) -> None:
+    project = tmp_path / "Song Project"
+    elsewhere = write_file(tmp_path / "Elsewhere" / "taxes.pdf", b"someone's taxes").parent
+    (project / linked).parent.mkdir(parents=True)
+    link_folder(project / linked, elsewhere)
+    before = read_folder(project)
+
+    with pytest.raises(HistoryStoreError, match=rf"{linked} is a link"):
+        HistoryStore.open_or_create(project)
+
+    assert read_folder(elsewhere) == {"taxes.pdf": b"someone's taxes"}
+    assert read_folder(project) == before
