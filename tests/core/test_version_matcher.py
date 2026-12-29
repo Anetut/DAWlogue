@@ -60,3 +60,34 @@ def test_the_newest_of_several_musical_matches_is_named() -> None:
 def test_an_unreadable_set_can_only_match_exactly() -> None:
     v10 = version("v1.0", "aaa", None)
     assert find_matching_version([v10], manifest_with_set("bbb"), None) is None
+
+
+def with_take(manifest: FileManifest, take_hash: str) -> FileManifest:
+    return FileManifest({**manifest.entries, "Samples/take.wav": FileEntry(take_hash, 10)})
+
+
+def test_a_take_recorded_again_under_its_old_name_is_no_musical_match() -> None:
+    summary = make_project_summary(samples=("Samples/take.wav",))
+    v10 = version("v1.0", "aaa", summary)
+    v10 = replace(v10, manifest=with_take(v10.manifest, "first take"))
+    assert (
+        find_matching_version([v10], with_take(manifest_with_set("bbb"), "second take"), summary)
+        is None
+    )
+    match = find_matching_version([v10], with_take(manifest_with_set("bbb"), "first take"), summary)
+    assert match is not None
+    assert not match.is_exact
+
+
+def test_a_take_still_open_in_the_daw_is_not_known_to_match() -> None:
+    summary = make_project_summary(samples=("Samples/take.wav",))
+    v10 = version("v1.0", "aaa", summary)
+    v10 = replace(v10, manifest=with_take(v10.manifest, "first take"))
+    still_open = FileManifest(manifest_with_set("bbb").entries, {"Samples/take.wav": 10})
+    assert find_matching_version([v10], still_open, summary) is None
+
+
+def test_a_sample_outside_the_project_does_not_stop_a_musical_match() -> None:
+    summary = make_project_summary(samples=("C:/Library/kick.wav",))
+    v10 = version("v1.0", "aaa", summary)
+    assert find_matching_version([v10], manifest_with_set("bbb"), summary) is not None

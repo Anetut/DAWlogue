@@ -83,7 +83,7 @@ Expect: the header says "Modified on disk since …" within a few seconds; **Vie
 1. In Live, only click around (select, scroll, solo, move the playhead) and save.
 2. In Live, undo back to the previous version and save.
 
-Expect: (1) the header says "saved again, nothing tracked changed". (2) the Save version dialog says "Sounds like v1.x again".
+Expect: (1) the header says "saved again, nothing tracked changed". (2) the Save version dialog says "Matches v1.x again".
 
 ### 5. Restore and branch (R6, R7, R8)
 

@@ -17,9 +17,11 @@ describe("MatchingVersionHint", () => {
     );
   });
 
-  it("says when only the music matches an earlier version", async () => {
-    expect(await renderHint({ label: "v1.0", kind: "version", isExact: false })).toMatch(
-      /^Sounds like v1\.0 again: tempo, tracks/,
+  it("says when only the music matches an earlier version, and what can't be compared", async () => {
+    expect(await renderHint({ label: "v1.0", kind: "version", isExact: false })).toBe(
+      "Matches v1.0 again: tempo, tracks, devices, notes, mixer, automation and samples are " +
+        "the same. Settings inside plugins can't be compared. You can still save it as a new " +
+        "version.",
     );
   });
 });

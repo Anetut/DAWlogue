@@ -20,7 +20,7 @@ describe("UnsavedChangesDialog", () => {
     expect(page.querySelector(".field__label")?.textContent).toBe("Changes since v1.0");
     expect(page.querySelector("li")?.textContent).toBe("Tempo 120 → 124 BPM");
     expect(page.querySelector("app-matching-version-hint")?.textContent).toContain(
-      "Sounds like v0.9 again:",
+      "Matches v0.9 again:",
     );
   });
 
