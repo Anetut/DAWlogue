@@ -12,8 +12,10 @@ from dawlogue.errors import (
     InvalidVersionLabelError,
     NotADawProjectError,
     NotEnoughSpaceError,
+    PathTooLongError,
     UnreadableFolderError,
 )
+from dawlogue.services.project import project_scanner
 from dawlogue.services.project.project_repository import ProjectRepository
 from dawlogue.services.project.project_scanner import scan_project_files
 from dawlogue.services.snapshot_service import (
@@ -21,9 +23,10 @@ from dawlogue.services.snapshot_service import (
     create_snapshot,
     suggest_next_label,
 )
+from dawlogue.storage.files.long_paths import long_paths_turned_off
 from tests.builders.als_files import make_als_xml, make_sample_clip_xml, make_track_xml
 from tests.builders.failing_disk import FailingDisk
-from tests.builders.files import write_file
+from tests.builders.files import PAST_EVERY_PATH_LIMIT, write_far_inside, write_file
 from tests.builders.projects import SongProject
 
 
@@ -252,3 +255,64 @@ def test_a_version_with_nothing_new_to_copy_is_saved_on_an_almost_full_drive(
     create_snapshot(repository, "v1.0", "")
     failing_disk.free_space(0)
     assert create_snapshot(repository, "v1.1", "a name for the same music").snapshot.label == "v1.1"
+
+
+@pytest.mark.parametrize(
+    ("folder_length", "file_name"),
+    [
+        pytest.param(PAST_EVERY_PATH_LIMIT, "take.wav", id="a folder too deep"),
+        # Windows lists the folder, then can't read the file in it.
+        pytest.param(50, "t" * 140 + ".wav", id="a file too deep"),
+    ],
+)
+def test_a_file_deeper_than_the_system_reads_is_never_silently_left_out(
+    song_project: SongProject, repository: ProjectRepository, folder_length: int, file_name: str
+) -> None:
+    deep = write_far_inside(song_project.folder / "Samples", b"take", folder_length, file_name)
+    try:
+        manifest = create_snapshot(repository, "v1.0", "").snapshot.manifest
+    except PathTooLongError as error:
+        refusal = str(error)
+    else:  # it reads long paths: Windows with them turned on, or a short enough path elsewhere
+        assert f"Samples/{deep}" in manifest
+        return
+    assert "longer than this computer can read" in refusal
+    # Where turning on Windows' setting would let it be read, the message says so.
+    assert ("Enable Win32 long paths" in refusal) == long_paths_turned_off()
+    assert repository.history_graph().snapshots_newest_first == []
+
+
+def scan_as_windows_with_a_limit_at(monkeypatch: pytest.MonkeyPatch, folder: Path) -> None:
+    """Windows without long paths, its limit at `folder`'s path: the same on every system."""
+    monkeypatch.setattr(project_scanner, "_SYSTEM", "win32")
+    limit = len(str(folder)) + 2  # with the "\\*" a listing adds
+    monkeypatch.setattr(project_scanner, "_WINDOWS_PATH_LIMIT", limit)
+
+
+def test_windows_saying_a_folder_at_its_limit_is_not_there_stops_the_version(
+    song_project: SongProject,
+    repository: ProjectRepository,
+    failing_disk: FailingDisk,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    deep = song_project.folder / "Samples" / "Vendor Pack" / "Kicks"
+    write_file(deep / "kick.wav", b"kick")
+    scan_as_windows_with_a_limit_at(monkeypatch, deep)
+    failing_disk.fail_listing(deep, FileNotFoundError)  # what Windows says past the limit
+    with pytest.raises(PathTooLongError, match="Samples/Vendor Pack/Kicks"):
+        create_snapshot(repository, "v1.0", "")
+    assert repository.history_graph().snapshots_newest_first == []
+
+
+def test_a_folder_below_the_limit_that_is_not_there_was_deleted_meanwhile(
+    song_project: SongProject,
+    repository: ProjectRepository,
+    failing_disk: FailingDisk,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    deep = song_project.folder / "Samples" / "Vendor Pack" / "Kicks"
+    write_file(deep / "kick.wav", b"kick")
+    scan_as_windows_with_a_limit_at(monkeypatch, deep / "much deeper than this")
+    failing_disk.fail_listing(deep, FileNotFoundError)
+    snapshot = create_snapshot(repository, "v1.0", "").snapshot
+    assert "Samples/Vendor Pack/Kicks/kick.wav" not in snapshot.manifest

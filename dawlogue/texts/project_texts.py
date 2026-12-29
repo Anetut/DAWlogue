@@ -41,6 +41,21 @@ class ProjectTexts:
 
     project_folder_itself = "the project folder itself"  # in folder_unreadable
 
+    def path_too_long(self, path: str, long_paths_turned_off: bool) -> str:
+        return (
+            f"The path to '{path}' in this project is longer than this computer can read (on "
+            "Windows, 260 characters), so DAWlogue can't tell what's in it. Nothing was kept or "
+            "changed. Shorten some folder or file names on the way to it, or move the project "
+            "folder closer to the top of the drive"
+            + (
+                ', or turn on long paths in Windows (the setting "Enable Win32 long paths", which '
+                "needs an administrator)"
+                if long_paths_turned_off
+                else ""
+            )
+            + ", and try again."
+        )
+
     def not_a_project_file(self, file_name: str) -> str:
         return f"'{file_name}' is not in the project folder any more."
 

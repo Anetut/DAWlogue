@@ -62,6 +62,11 @@ class UnreadableFolderError(DawlogueError):
     or discard goes ahead (a version would silently lack its files)."""
 
 
+class PathTooLongError(UnreadableFolderError):
+    """A folder or file of the project lies deeper than the system can read (on Windows, 260
+    characters): treated as an unreadable folder, never as one that is empty or gone."""
+
+
 class VersionUpdateError(DawlogueError):
     """A version can't be updated or its update undone: nothing changed, or versions follow it."""
 

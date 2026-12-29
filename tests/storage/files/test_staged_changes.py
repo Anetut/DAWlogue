@@ -1,4 +1,6 @@
 import logging
+import os
+import sys
 from pathlib import Path
 
 import pytest
@@ -110,3 +112,27 @@ def test_an_old_file_that_cannot_be_deleted_after_applying_is_only_a_leftover(
         b"old a"
     ]
     assert "could not be deleted" in caplog.text
+
+
+def test_a_file_with_a_name_as_long_as_allowed_is_replaced(tmp_path: Path) -> None:
+    name = "é" * 120 + ".wav"  # 244 bytes: room for no longer temporary name on macOS or Linux
+    write_file(tmp_path / "folder" / name, "old")
+    source = write_file(tmp_path / "new.wav", "new")
+    with StagedFileChanges(tmp_path / "folder") as changes:
+        changes.write_copy(source, name)
+        changes.apply()
+    assert read_folder(tmp_path / "folder") == {name: b"new"}
+
+
+@pytest.mark.skipif(
+    sys.platform in ("win32", "darwin"),
+    reason="Windows stores names as UTF-16, and macOS takes only valid UTF-8 names",
+)
+def test_a_file_whose_name_is_no_valid_utf8_is_replaced(tmp_path: Path) -> None:
+    name = os.fsdecode(b"\xe9" * 240 + b".wav")  # Latin-1 accents, 244 bytes
+    write_file(tmp_path / "folder" / name, "old")
+    source = write_file(tmp_path / "new.wav", "new")
+    with StagedFileChanges(tmp_path / "folder") as changes:
+        changes.write_copy(source, name)
+        changes.apply()
+    assert read_folder(tmp_path / "folder") == {name: b"new"}

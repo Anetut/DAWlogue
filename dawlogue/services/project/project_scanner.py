@@ -3,12 +3,18 @@
 A folder that can't be listed stops the scan (UnreadableFolderError): a version must never lack
 files just because they couldn't be seen.
 
+A path too long to read (on Windows, without long paths turned on, over 260 characters) stops
+the scan too (PathTooLongError): Windows then says the folder or file is not there, which must
+not pass for one deleted meanwhile.
+
 A link (a symlink, or a junction on Windows) is left out, file or folder: what it points to lies
 outside the project, and a history, which travels with the folder, must never carry a copy of
 it. The link itself stays in the folder untouched, as a file outside the project would.
 """
 
+import errno
 import os
+import sys
 from collections.abc import Iterable
 from dataclasses import dataclass
 from pathlib import Path
@@ -16,11 +22,17 @@ from pathlib import Path
 from dawlogue.constants import FILE_NAMES_EXCLUDED_FROM_SNAPSHOTS, HISTORY_STORE_FOLDER_NAME
 from dawlogue.core.daw import DawFormat
 from dawlogue.core.history_record_rules import is_in_a_history_folder
-from dawlogue.errors import ProjectFolderGoneError, UnreadableFolderError
+from dawlogue.errors import PathTooLongError, ProjectFolderGoneError, UnreadableFolderError
 from dawlogue.storage.blobs.file_hash_cache import FileStatus
 from dawlogue.storage.files.atomic_write import is_temporary_sibling_name
 from dawlogue.storage.files.links import is_link
+from dawlogue.storage.files.long_paths import long_paths_turned_off
 from dawlogue.texts import texts
+
+# MAX_PATH, its closing NUL included. A listing asks for "<folder>\*", 2 more.
+_SYSTEM = sys.platform  # whose limit applies; a test scans as Windows on any system
+_WINDOWS_PATH_LIMIT = 260
+_LISTING_PATTERN_LENGTH = 2
 
 
 @dataclass(frozen=True, slots=True)
@@ -99,8 +111,10 @@ def _entries_of(project_folder: Path, folder: Path) -> list[os.DirEntry[str]]:
         if folder == project_folder:  # the whole project moved away, not a folder in it
             message = texts().project.project_folder_gone(folder.name, str(folder))
             raise ProjectFolderGoneError(message) from error
+        _check_not_too_long(project_folder, folder, error)
         return []  # deleted since its parent was listed: nothing in it to miss
     except OSError as error:
+        _check_not_too_long(project_folder, folder, error)
         name = _relative(project_folder, folder) if folder != project_folder else None
         project_texts = texts().project
         message = project_texts.folder_unreadable(
@@ -148,8 +162,34 @@ def _relative(project_folder: Path, path: Path) -> str:
 
 
 def _scan_file(project_folder: Path, absolute_path: Path) -> ScannedFile:
+    try:
+        status = FileStatus.of(absolute_path)
+    except OSError as error:
+        _check_not_too_long(project_folder, absolute_path, error)
+        raise
     return ScannedFile(
         relative_path=absolute_path.relative_to(project_folder).as_posix(),
         absolute_path=absolute_path,
-        status=FileStatus.of(absolute_path),
+        status=status,
+    )
+
+
+def _check_not_too_long(project_folder: Path, path: Path, error: OSError) -> None:
+    """Raises PathTooLongError when `error` came from `path` being too long to read."""
+    if _is_too_long(path, error):
+        message = texts().project.path_too_long(
+            _relative(project_folder, path), long_paths_turned_off()
+        )
+        raise PathTooLongError(message) from error
+
+
+def _is_too_long(path: Path, error: OSError) -> bool:
+    if error.errno == errno.ENAMETOOLONG:  # macOS and Linux say so
+        return True
+    # Windows says "not found": too long, when the path is at its limit (a folder or file
+    # deleted meanwhile with a path that long is not worth telling apart).
+    return (
+        _SYSTEM == "win32"
+        and isinstance(error, FileNotFoundError)
+        and len(str(path)) + _LISTING_PATTERN_LENGTH >= _WINDOWS_PATH_LIMIT
     )
