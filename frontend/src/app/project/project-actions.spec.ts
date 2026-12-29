@@ -1,5 +1,6 @@
 import { TestBed } from "@angular/core/testing";
 
+import { BackendError } from "../backend/backend-error";
 import { TestBackends } from "../testing/test-backends";
 import { ToastService } from "../shared/toasts/toast.service";
 import { TestPayloads } from "../testing/test-payloads";
@@ -34,6 +35,7 @@ function createBackendMock() {
     openLogFolder: vi.fn(),
     showProjectFolder: vi.fn(),
     removePreview: vi.fn(),
+    relinkProject: vi.fn(),
     makeMainBranch: vi.fn(),
     undoVersionUpdate: vi.fn(),
   };
@@ -263,6 +265,62 @@ describe("ProjectActions", () => {
     });
   });
 
+  describe("a project that can't be reached", () => {
+    it("is relinked to the folder chosen, and the list follows", async () => {
+      store.setProject(TestPayloads.project({ name: "Song Project" }));
+      backend.chooseProjectFolder.mockResolvedValue("D:/Moved/Song Project");
+      backend.relinkProject.mockResolvedValue(
+        TestPayloads.project({ name: "Song Project", folder: "D:/Moved/Song Project" }),
+      );
+      const moved = TestPayloads.recentProject({ folder: "D:/Moved/Song Project", isOpen: true });
+      backend.getRecentProjects.mockResolvedValue([moved]);
+      await actions.relinkProject();
+      expect(backend.relinkProject).toHaveBeenCalledWith("D:/Moved/Song Project");
+      expect(store.project()?.folder).toBe("D:/Moved/Song Project");
+      expect(store.recentProjects()).toEqual([moved]);
+    });
+
+    it("stays as it is when the folder choice is cancelled", async () => {
+      store.setProject(TestPayloads.project());
+      backend.chooseProjectFolder.mockResolvedValue(null);
+      await actions.relinkProject();
+      expect(backend.relinkProject).not.toHaveBeenCalled();
+    });
+
+    it("says why a folder can't be relinked to", async () => {
+      store.setProject(TestPayloads.project());
+      backend.chooseProjectFolder.mockResolvedValue("D:/Other");
+      backend.relinkProject.mockRejectedValue(new Error("'Other' isn't 'Song Project'."));
+      await actions.relinkProject();
+      expect(shownToasts()).toEqual(["'Other' isn't 'Song Project'."]);
+    });
+
+    it("is closed and taken off the list, nothing on disk changed", async () => {
+      store.setProject(TestPayloads.project({ name: "Song Project", folder: "X:/Song Project" }));
+      backend.closeProject.mockResolvedValue([]);
+      const other = TestPayloads.recentProject({ name: "Beat", folder: "C:/Beat" });
+      backend.removeRecentProject.mockResolvedValue([other]);
+      await actions.removeOpenProjectFromList();
+      expect(backend.closeProject).toHaveBeenCalledOnce();
+      expect(backend.removeRecentProject).toHaveBeenCalledWith("X:/Song Project");
+      expect(store.project()).toBeNull(); // the welcome screen
+      expect(store.recentProjects()).toEqual([other]);
+      expect(shownToasts()).toEqual([
+        "Song Project is off the project list. Nothing on disk was changed.",
+      ]);
+    });
+
+    it("starts a new history by opening the project again when only its history is gone", async () => {
+      store.setProject(
+        TestPayloads.project({ name: "Song Project", folder: "C:/Music/Song Project" }),
+      );
+      backend.openRecentProject.mockResolvedValue(TestPayloads.project({ name: "Song Project" }));
+      backend.getRecentProjects.mockResolvedValue([]);
+      await actions.startNewHistory();
+      expect(backend.openRecentProject).toHaveBeenCalledWith("C:/Music/Song Project");
+    });
+  });
+
   it("warns about versions that could not be read when a project opens", async () => {
     const project = TestPayloads.project({
       unreadableSnapshotRecords: ["20261205T150920-77e4e1.json"],
@@ -427,6 +485,30 @@ describe("ProjectActions", () => {
       backend.getWorkingStatus.mockResolvedValue(TestPayloads.status());
       await actions.refreshWorkingStatus();
       expect(store.statusProblem()).toBeNull();
+    });
+
+    it("knows from Python's error that the project folder is gone", async () => {
+      store.setProject(TestPayloads.project());
+      backend.getWorkingStatus.mockRejectedValue(
+        new BackendError("The folder of 'Song Project' was moved.", "ProjectFolderGoneError"),
+      );
+      await actions.refreshWorkingStatus();
+      await actions.refreshWorkingStatus();
+      expect(store.isProjectFolderGone()).toBe(true);
+      backend.getWorkingStatus.mockRejectedValue(
+        new BackendError("DAWlogue can't read the folder 'Samples'.", "UnreadableFolderError"),
+      );
+      await actions.refreshWorkingStatus();
+      expect(store.isProjectFolderGone()).toBe(false);
+      // Only the history was removed: the project folder is still there to show.
+      backend.getWorkingStatus.mockRejectedValue(
+        new BackendError(
+          "The history folder of 'Song Project' was removed.",
+          "HistoryFolderGoneError",
+        ),
+      );
+      await actions.refreshWorkingStatus();
+      expect(store.isProjectFolderGone()).toBe(false);
     });
 
     it("keeps a failure of a project that is no longer open to itself", async () => {

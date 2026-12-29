@@ -14,7 +14,7 @@ export const HEADER_TEXTS_EN: HeaderTexts = {
   },
   cleanUp: {
     label: "Clean up history…",
-    hint: "Free disk space: remove stored data no version needs any more",
+    hint: "Free disk space: remove stored data no version needs anymore",
   },
   unusedAudio: {
     label: "Unused audio…",

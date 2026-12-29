@@ -32,12 +32,13 @@ describe("PythonBridge", () => {
 
   it("turns Python errors into a BackendError with Python's message", async () => {
     // pywebview rejects with a plain object, not an Error.
-    const rejection = { message: "No project is open." };
+    const rejection = { name: "ProjectNotOpenError", message: "No project is open." };
     // eslint-disable-next-line @typescript-eslint/prefer-promise-reject-errors -- like pywebview
     installPythonApi({ get_project: () => Promise.reject(rejection) });
     const answer = TestBed.inject(PythonBridge).call((api) => api.get_project());
     await expect(answer).rejects.toThrow(BackendError);
     await expect(answer).rejects.toThrow("No project is open.");
+    await expect(answer).rejects.toMatchObject({ kind: "ProjectNotOpenError" });
   });
 
   it("is what each area's backend service calls through", async () => {

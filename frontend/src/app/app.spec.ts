@@ -4,6 +4,7 @@ import { App } from "./app";
 import { TestBackends } from "./testing/test-backends";
 import type { ProjectPayload } from "./backend/project/models/project-payload";
 import { TestPayloads } from "./testing/test-payloads";
+import { ProjectStore } from "./project/project.store";
 
 function provideBackend(project: ProjectPayload | null) {
   return TestBackends.provide({
@@ -41,6 +42,21 @@ describe("App", () => {
     expect(page.querySelector(".project-name")?.textContent).toBe("Song Project");
     expect(page.querySelectorAll(".row")).toHaveLength(1);
     expect(page.querySelector("app-snapshot-details .label")?.textContent).toBe("v1.0");
+  });
+
+  it("shows the project as unavailable, not its out-of-date history, while it can't be reached", async () => {
+    const { fixture, page } = await renderApp(TestPayloads.project());
+    const store = TestBed.inject(ProjectStore);
+    const reason = "The project folder 'Song Project' isn't at X: anymore.";
+    store.noteFailedStatusCheck(reason, "ProjectFolderGoneError");
+    store.noteFailedStatusCheck(reason, "ProjectFolderGoneError");
+    await fixture.whenStable();
+    expect(page.querySelector("app-history-tree")).toBeNull();
+    expect(page.querySelector("app-project-unavailable .reason")?.textContent).toBe(reason);
+    store.setWorkingStatus(TestPayloads.status()); // the drive is back
+    await fixture.whenStable();
+    expect(page.querySelector("app-project-unavailable")).toBeNull();
+    expect(page.querySelector("app-history-tree")).not.toBeNull();
   });
 
   it("collapses the details panel to a strip with the selected version, and opens it again", async () => {

@@ -72,6 +72,37 @@ export class ProjectActions {
     }
   }
 
+  /** The open project's folder is gone: pick where it is now, and it opens there (Python takes
+   * only a folder with this same history). */
+  async relinkProject(): Promise<void> {
+    await this.run(Texts.current.activity.gettingReady, async () => {
+      const folder = await this.projectBackend.chooseProjectFolder();
+      if (!folder) return; // the folder choice was cancelled
+      this.showOpenedProject(await this.projectBackend.relinkProject(folder));
+      this.store.setRecentProjects(await this.projectBackend.getRecentProjects());
+    });
+  }
+
+  /** Only the open project's history folder is gone: open the project again, which starts a new
+   * history with the project as it is now (a big one is asked about first). */
+  async startNewHistory(): Promise<void> {
+    const project = this.store.project();
+    if (project) await this.openRecentProject(project.folder, project.name);
+  }
+
+  /** The open project can't be reached and isn't wanted: close it and take it off the list.
+   * Nothing on disk changes (wherever the folder is, its history stays with it). */
+  async removeOpenProjectFromList(): Promise<void> {
+    const project = this.store.project();
+    if (!project) return;
+    await this.run(Texts.current.activity.updatingProjectList, async () => {
+      await this.projectBackend.closeProject();
+      this.store.clearProject();
+      this.store.setRecentProjects(await this.projectBackend.removeRecentProject(project.folder));
+      this.toasts.show(Texts.current.project.removedFromList(project.name), "success");
+    });
+  }
+
   /** Back to the welcome screen; the project folder and its history stay as they are. */
   async closeProject(): Promise<void> {
     await this.run(Texts.current.activity.closingProject, async () => {
@@ -249,7 +280,7 @@ export class ProjectActions {
         status = await this.projectBackend.getWorkingStatus();
       } catch (error) {
         if (this.store.project()?.folder === project.folder) {
-          this.store.noteFailedStatusCheck(ErrorUtils.messageOf(error));
+          this.store.noteFailedStatusCheck(ErrorUtils.messageOf(error), ErrorUtils.kindOf(error));
         }
         return;
       }

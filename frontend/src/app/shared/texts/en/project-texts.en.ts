@@ -23,6 +23,19 @@ export const PROJECT_TEXTS_EN: ProjectTexts = {
         })
       : ".") +
     (keepsEverySave ? ` Every save in ${dawShortName} is kept from here on.` : ""),
+  unavailableTitle: (projectName) => `${projectName} isn't available`,
+  historyGoneTitle: (projectName) => `${projectName} has no history anymore`,
+  relink: "Relink…",
+  relinkHint: "Choose the folder the project is in now: it opens there, with its history",
+  startNewHistory: "Start a new history",
+  startNewHistoryHint: "Keep versions of the project as it is now, from a new starting point",
+  closeProjectLabel: "Close project",
+  removeFromListLabel: "Remove from list",
+  removeFromListHint: "Close it and take it off the project list; nothing on disk changes",
+  removedFromList: (projectName) =>
+    `${projectName} is off the project list. Nothing on disk was changed.`,
+  comesBackByItself:
+    "If its drive is only disconnected, plug it back in: the project carries on by itself.",
   followedDaw: (dawShortName, projectName) =>
     `${dawShortName} opened ${projectName}: DAWlogue is on it now.`,
   notFound: (folder) => `Not found: ${folder}`,

@@ -38,6 +38,21 @@ describe("SnapshotDialogService", () => {
       .map((toast) => `${toast.kind}: ${toast.message}`);
   }
 
+  it("says why instead of saving while the history can't be reached (the shortcut)", async () => {
+    store.noteFailedStatusCheck(
+      "The project folder isn't there anymore.",
+      "ProjectFolderGoneError",
+    );
+    store.noteFailedStatusCheck(
+      "The project folder isn't there anymore.",
+      "ProjectFolderGoneError",
+    );
+    await dialog.open();
+    expect(backend.prepareSnapshot).not.toHaveBeenCalled();
+    expect(dialog.state()).toBeNull();
+    expect(shownToasts()).toEqual(["error: The project folder isn't there anymore."]);
+  });
+
   it("opens with the suggested name and what changed since the current version", async () => {
     await dialog.open();
     expect(dialog.state()).toEqual({

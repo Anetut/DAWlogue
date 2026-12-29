@@ -19,6 +19,14 @@ export class PythonApiUtils {
     });
   }
 
+  /** pywebview rejects with a plain `{ name, message }` object: `name` is Python's error class. */
+  static errorKindOf(error: unknown): string | null {
+    if (typeof error === "object" && error !== null && "name" in error) {
+      return typeof error.name === "string" ? error.name : null;
+    }
+    return null;
+  }
+
   /** pywebview rejects with a plain `{ message }` object rather than an Error. */
   static describeError(error: unknown): string {
     if (error instanceof Error) return error.message;

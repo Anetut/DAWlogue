@@ -13,6 +13,18 @@ export interface ProjectTexts {
     importedCount: number,
   ): string;
   followedDaw(dawShortName: string, projectName: string): string; // switched by itself
+  // The open project can't be reached (project-unavailable/).
+  unavailableTitle(projectName: string): string;
+  historyGoneTitle(projectName: string): string;
+  relink: string;
+  relinkHint: string;
+  startNewHistory: string;
+  startNewHistoryHint: string;
+  closeProjectLabel: string;
+  removeFromListLabel: string;
+  removeFromListHint: string;
+  removedFromList(projectName: string): string;
+  comesBackByItself: string;
   // The project switcher.
   notFound(folder: string): string;
   removeFromList(projectName: string): string;

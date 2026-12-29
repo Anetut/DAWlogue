@@ -9,27 +9,33 @@ class ProjectTexts:
         return f"'{set_path}' is missing from the project folder."
 
     def search_folder_gone(self, folder_name: str) -> str:
-        return f"'{folder_name}' can't be searched: it isn't there any more."
+        return f"'{folder_name}' can't be searched: it isn't there anymore."
 
     def project_folder_gone(self, name: str, folder: str) -> str:
         return (
-            f"The project folder '{name}' isn't at {folder} any more: it was moved or renamed, "
-            "or its drive was disconnected. Nothing was kept or changed. Open it again from "
-            "where it is now (or plug the drive back in)."
+            f"The project folder '{name}' isn't at {folder} anymore: its drive may be "
+            "disconnected, or it was moved or renamed. Nothing was kept or changed. When it is "
+            "back there, DAWlogue carries on by itself; if it moved, relink it to where it is now."
         )
 
     def project_folder_replaced(self, name: str) -> str:
         return (
-            f"The folder '{name}' isn't the one DAWlogue opened any more: another folder (a "
+            f"The folder '{name}' isn't the one DAWlogue opened anymore: another folder (a "
             "copy, or one put back from a backup or a sync) is in its place. Nothing was kept "
-            "or changed. Open the project again to work with the folder that is there now."
+            "or changed. Relink the project to work with the folder that is there now."
         )
 
     def history_folder_gone(self, name: str) -> str:
         return (
             f"The history folder of '{name}' was removed while the project was open, so "
-            "DAWlogue keeps and changes nothing in it. Close the project, or open it again to "
-            "start a new history."
+            "DAWlogue keeps and changes nothing in it. Start a new history to keep versions of "
+            "the project as it is now, or close the project."
+        )
+
+    def not_the_same_project(self, chosen: str, project: str) -> str:
+        return (
+            f"'{chosen}' isn't '{project}': it holds another project's history, or none. Choose "
+            f"the folder '{project}' is in now. Nothing was opened or changed."
         )
 
     def folder_unreadable(self, folder: str, reason: str | None) -> str:
@@ -57,7 +63,7 @@ class ProjectTexts:
         )
 
     def not_a_project_file(self, file_name: str) -> str:
-        return f"'{file_name}' is not in the project folder any more."
+        return f"'{file_name}' is not in the project folder anymore."
 
     def not_an_existing_set(self, file_name: str, set_file_extension: str) -> str:
         return f"'{file_name}' is not an existing set ({set_file_extension})."

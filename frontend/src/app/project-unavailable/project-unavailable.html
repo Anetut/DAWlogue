@@ -1,0 +1,54 @@
+<section class="panel" role="alert">
+  <app-icon class="icon" name="warning" />
+  <h2 class="title">{{ title() }}</h2>
+  <p class="reason">{{ reason() }}</p>
+  <div class="actions">
+    @if (!isOnlyHistoryGone()) {
+      <button
+        type="button"
+        class="button button--ghost remove-from-list"
+        [title]="texts.removeFromListHint"
+        (click)="removeFromList.emit()"
+      >
+        <app-icon name="delete" />
+        {{ texts.removeFromListLabel }}
+      </button>
+    }
+    <button type="button" class="button button--ghost close-project" (click)="closeProject.emit()">
+      <app-icon name="close-project" />
+      {{ texts.closeProjectLabel }}
+    </button>
+    @if (isOnlyHistoryGone()) {
+      <button
+        type="button"
+        class="button button--secondary show-project-folder"
+        (click)="showProjectFolder.emit()"
+      >
+        <app-icon name="folder-open" />
+        {{ showLabel() }}
+      </button>
+      <button
+        type="button"
+        class="button button--primary start-new-history"
+        [title]="texts.startNewHistoryHint"
+        (click)="startNewHistory.emit()"
+      >
+        <app-icon name="history" />
+        {{ texts.startNewHistory }}
+      </button>
+    } @else {
+      <button
+        type="button"
+        class="button button--primary relink"
+        [title]="texts.relinkHint"
+        (click)="relink.emit()"
+      >
+        <app-icon name="folder-open" />
+        {{ texts.relink }}
+      </button>
+    }
+  </div>
+  @if (!isOnlyHistoryGone()) {
+    <p class="hint">{{ texts.comesBackByItself }}</p>
+  }
+</section>

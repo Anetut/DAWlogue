@@ -59,6 +59,9 @@ export class HeaderBar {
   readonly recentProjects = input<RecentProjectPayload[]>([]);
   /** "Save snapshot" was clicked and the changes are being worked out before its dialog opens. */
   readonly isPreparingSnapshot = input(false);
+  /** The history can't be reached (the project or its history folder is gone): the page says
+   * why, and the buttons that would fail are left out. */
+  readonly isHistoryUnreachable = input(false);
   /** What the app is doing, while it takes a moment (TaskQueue); null otherwise. */
   readonly activity = input<string | null>(null);
   /** Why the status can't be checked (ProjectStore.statusProblem); shown in its place. */

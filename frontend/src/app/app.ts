@@ -37,6 +37,8 @@ import { ProjectActions } from "./project/project-actions";
 import { ProjectStore } from "./project/project.store";
 import { WorkingStatusWatcher } from "./project/working-status-watcher.service";
 import { Icon } from "./shared/icon/icon";
+import { ProjectUnavailable } from "./project-unavailable/project-unavailable";
+import { Texts } from "./shared/texts/texts";
 import { LoadingIndicator } from "./shared/loading-indicator/loading-indicator";
 import { Toasts } from "./shared/toasts/toasts";
 import { KeyboardUtils } from "./shared/utils/keyboard.utils";
@@ -58,6 +60,7 @@ import { WelcomeScreen } from "./welcome-screen/welcome-screen";
     HistoryTree,
     Icon,
     LoadingIndicator,
+    ProjectUnavailable,
     SnapshotDetails,
     Toasts,
     WelcomeScreen,
@@ -97,6 +100,7 @@ export class App {
   protected readonly problemReportDialog = inject(ProblemReportDialogService);
   protected readonly deleteMode = inject(DeleteModeService);
   protected readonly queue = inject(TaskQueue);
+  protected readonly fileManagerFallbackName = Texts.current.header.fileManagerFallbackName;
   protected readonly dawFollow = inject(DawFollowService);
   protected readonly exportNotices = inject(ExportNoticeService);
   protected readonly exportFolderDialog = inject(ExportFolderDialogService);

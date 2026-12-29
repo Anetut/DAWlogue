@@ -17,6 +17,19 @@ async function renderHeader(project: ProjectPayload | null): Promise<HTMLElement
 }
 
 describe("HeaderBar", () => {
+  it("leaves out the status, Save and Open in Live while the history can't be reached", async () => {
+    const fixture = TestBed.createComponent(HeaderBar);
+    fixture.componentRef.setInput("project", TestPayloads.project());
+    fixture.componentRef.setInput("statusProblem", "The project folder isn't there anymore.");
+    fixture.componentRef.setInput("isHistoryUnreachable", true);
+    await fixture.whenStable();
+    const header = fixture.nativeElement as HTMLElement;
+    expect(header.querySelector(".save-snapshot")).toBeNull();
+    expect(header.querySelector(".open-in-daw")).toBeNull();
+    expect(header.querySelector(".status-problem")).toBeNull(); // the page says why
+    expect(header.querySelector(".project-name")?.textContent).toBe("Song Project");
+  });
+
   it("says when the project matches its version", async () => {
     const header = await renderHeader(TestPayloads.project());
     const badge = header.querySelector(".status-badge");

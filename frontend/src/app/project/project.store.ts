@@ -1,3 +1,4 @@
+import { ErrorUtils } from "../shared/utils/error.utils";
 import { Injectable, computed, signal } from "@angular/core";
 
 import type { AppInfo } from "../backend/app/models/app-info";
@@ -37,6 +38,7 @@ export class ProjectStore {
   // The app starts by looking for the last project, so it is loading until start() says otherwise.
   private readonly loadingMessageState = signal<string | null>("Starting…");
   private readonly statusProblemState = signal<string | null>(null);
+  private readonly statusProblemKindState = signal<string | null>(null); // Python's error class
   private failedStatusChecks = 0;
 
   readonly appInfo = this.appInfoState.asReadonly();
@@ -56,6 +58,14 @@ export class ProjectStore {
   /** Why the project's status can't be checked (Python's message), after checks failed in a row;
    * null while it can. The status shown meanwhile is out of date, so the header shows this. */
   readonly statusProblem = this.statusProblemState.asReadonly();
+  /** The status problem is that the project folder is gone: there is no folder to show. */
+  readonly isProjectFolderGone = computed(() =>
+    ErrorUtils.isProjectFolderGone(this.statusProblemKindState()),
+  );
+  /** The status problem is that the history can't be reached: nothing can be saved. */
+  readonly isHistoryUnreachable = computed(() =>
+    ErrorUtils.isHistoryUnreachable(this.statusProblemKindState()),
+  );
 
   readonly selectedSnapshot = computed(() =>
     ProjectUtils.findSnapshot(this.projectState(), this.selectedIdState()),
@@ -83,10 +93,11 @@ export class ProjectStore {
   }
 
   /** A background status check failed with `message`; the second in a row shows the problem. */
-  noteFailedStatusCheck(message: string): void {
+  noteFailedStatusCheck(message: string, kind: string | null = null): void {
     this.failedStatusChecks += 1;
     if (this.failedStatusChecks >= ProjectStore.FAILED_CHECKS_BEFORE_WARNING) {
       this.statusProblemState.set(message);
+      this.statusProblemKindState.set(kind);
     }
   }
 
@@ -132,5 +143,6 @@ export class ProjectStore {
   private clearStatusProblem(): void {
     this.failedStatusChecks = 0;
     this.statusProblemState.set(null);
+    this.statusProblemKindState.set(null);
   }
 }

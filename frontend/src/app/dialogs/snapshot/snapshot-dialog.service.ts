@@ -35,6 +35,11 @@ export class SnapshotDialogService {
   async open(): Promise<void> {
     const project = this.store.project();
     if (!project || this.dialog.isOpen || this.preparingState()) return;
+    if (this.store.isHistoryUnreachable()) {
+      // The button is off; the keyboard shortcut says why instead of doing nothing.
+      this.toasts.show(this.store.statusProblem() ?? "", "error");
+      return;
+    }
     this.preparingState.set(true);
     try {
       const pending = await this.queue.run(Texts.current.activity.lookingAtChanges, () =>

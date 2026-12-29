@@ -46,6 +46,23 @@ describe("ProjectStore", () => {
       expect(store.statusProblem()).toBe(reason);
     });
 
+    it("knows when the problem is that the project folder is gone, until it clears", () => {
+      store.setProject(TestPayloads.project());
+      store.noteFailedStatusCheck(reason, "ProjectFolderGoneError");
+      expect(store.isProjectFolderGone()).toBe(false); // nothing shown yet
+      store.noteFailedStatusCheck(reason, "ProjectFolderGoneError");
+      expect([store.isProjectFolderGone(), store.isHistoryUnreachable()]).toEqual([true, true]);
+      store.setWorkingStatus(TestPayloads.status());
+      expect([store.isProjectFolderGone(), store.isHistoryUnreachable()]).toEqual([false, false]);
+    });
+
+    it("knows that only the history is gone: the folder is there, saving is not", () => {
+      store.setProject(TestPayloads.project());
+      store.noteFailedStatusCheck(reason, "HistoryFolderGoneError");
+      store.noteFailedStatusCheck(reason, "HistoryFolderGoneError");
+      expect([store.isProjectFolderGone(), store.isHistoryUnreachable()]).toEqual([false, true]);
+    });
+
     it("clears with the next status from Python, and counts from the start again", () => {
       store.setProject(TestPayloads.project());
       store.noteFailedStatusCheck(reason);

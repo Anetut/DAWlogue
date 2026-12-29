@@ -7,7 +7,7 @@ import { PythonApiUtils } from "./utils/python-api.utils";
 /**
  * The only code that talks to Python: each area's backend service (app/, project/, history/,
  * cleanup/, problem-report/) makes its calls through it. It waits until pywebview has put its
- * API on the page, and turns a Python error into a BackendError with Python's message.
+ * API on the page, and turns a Python error into a BackendError with Python's message and kind.
  */
 @Injectable({ providedIn: "root" })
 export class PythonBridge {
@@ -18,7 +18,10 @@ export class PythonBridge {
     try {
       return await invoke(api);
     } catch (error) {
-      throw new BackendError(PythonApiUtils.describeError(error));
+      throw new BackendError(
+        PythonApiUtils.describeError(error),
+        PythonApiUtils.errorKindOf(error),
+      );
     }
   }
 }

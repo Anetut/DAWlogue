@@ -18,6 +18,7 @@ from dawlogue.api.payloads import (
 )
 from dawlogue.api.serializers import serialize_recent_projects, serialize_working_status
 from dawlogue.constants import APP_NAME
+from dawlogue.core.folder_names import display_name
 from dawlogue.errors import DawlogueError
 from dawlogue.services.daw_sets import (
     existing_project_file,
@@ -77,7 +78,7 @@ class ProjectCalls(FrontendApiBase):
             return None
         return {
             "folder": str(opened.folder),
-            "name": opened.folder.name,
+            "name": display_name(opened.folder),
             "hasHistory": opened.has_history,
             "dawShortName": opened.daw.short_name,
         }
@@ -125,6 +126,13 @@ class ProjectCalls(FrontendApiBase):
     @exclusive_frontend_call
     def open_recent_project(self, folder: str) -> ProjectPayload:
         self._start_watching(self._session.open_recent_project(Path(folder)))
+        return self._project_payload()
+
+    @exclusive_frontend_call
+    def relink_project(self, folder: str) -> ProjectPayload:
+        """The open project, gone from its folder, opened where it is now (see
+        AppSession.relink_project)."""
+        self._start_watching(self._session.relink_project(Path(folder)))
         return self._project_payload()
 
     @exclusive_frontend_call

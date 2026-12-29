@@ -27,6 +27,7 @@ from dawlogue.api.payloads import (
 )
 from dawlogue.api.ports import PreviewServer
 from dawlogue.core.export_folder_rules import is_inside_project
+from dawlogue.core.folder_names import display_name
 from dawlogue.core.history_graph import HistoryGraph
 from dawlogue.core.history_record_rules import is_in_a_history_folder
 from dawlogue.core.models.change_summary import ChangeSummary
@@ -58,7 +59,7 @@ def serialize_project(
     nodes = graph.layout()
     lane_by_branch_id = {node.branch_id: node.lane for node in nodes}
     return {
-        "name": repository.project_folder.name,
+        "name": display_name(repository.project_folder),
         "folder": str(repository.project_folder),
         "daw": {"name": repository.daw.name, "shortName": repository.daw.short_name},
         "laneCount": max((node.lane for node in nodes), default=-1) + 1,
@@ -144,7 +145,7 @@ def serialize_copy(result: RestoreResult) -> CopiedPayload:
 def serialize_recent_projects(projects: list[RecentProject]) -> list[RecentProjectPayload]:
     return [
         {
-            "name": project.folder.name,
+            "name": display_name(project.folder),
             "folder": str(project.folder),
             "isOpen": project.is_open,
             "isAvailable": project.is_available,
@@ -164,7 +165,7 @@ def serialize_project_search(progress: ProjectSearchProgress) -> ProjectSearchPa
         "found": [
             {
                 "folder": str(found.folder),
-                "name": found.folder.name,
+                "name": display_name(found.folder),
                 "hasHistory": found.has_history,
             }
             for found in progress.found

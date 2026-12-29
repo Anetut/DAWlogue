@@ -3,11 +3,15 @@
 from dataclasses import dataclass
 from pathlib import Path
 
+from dawlogue.constants import HISTORY_STORE_FOLDER_NAME, REPOSITORY_STATE_FILE_NAME
 from dawlogue.core.export_folder_rules import is_inside_project
+from dawlogue.core.folder_names import display_name
 from dawlogue.core.models.user_preferences import UserPreferences
 from dawlogue.errors import (
     DawlogueError,
+    HistoryFolderGoneError,
     NotADawProjectError,
+    NotTheSameProjectError,
     ProjectFolderGoneError,
     ProjectInUseError,
     ProjectNotOpenError,
@@ -19,6 +23,7 @@ from dawlogue.services.starting_point import describe_new_project
 from dawlogue.storage.app_settings_file import AppSettingsFile, default_app_settings_path
 from dawlogue.storage.files.folder_identity import FolderIdentity, folder_identity
 from dawlogue.storage.files.project_lock import ProjectLock
+from dawlogue.storage.records.repository_state_file import RepositoryStateFile
 from dawlogue.texts import texts
 
 
@@ -81,9 +86,37 @@ class AppSession:
     def open_recent_project(self, project_folder: Path) -> ProjectRepository:
         if not project_folder.is_dir():
             raise NotADawProjectError(
-                texts().project.folder_gone(project_folder.name, str(project_folder.parent))
+                texts().project.folder_gone(
+                    display_name(project_folder), str(project_folder.parent)
+                )
             )
         return self.open_project(project_folder)
+
+    def relink_project(self, new_folder: Path) -> ProjectRepository:
+        """The open project, gone from where it was opened (moved, renamed, or its drive back
+        under another letter), opened at `new_folder` instead, which takes its place in the
+        recent list. Only a folder with this same history is taken (its history id): any other
+        would get this project's place, and a project with no history would start a new one."""
+        if self._repository is None:
+            raise ProjectNotOpenError(texts().project.open_folder_first)
+        old = self._repository
+        if _history_id_in(new_folder) != old.history_id:
+            raise NotTheSameProjectError(
+                texts().project.not_the_same_project(
+                    display_name(new_folder), display_name(old.project_folder)
+                )
+            )
+        repository = self.open_project(new_folder)
+        if old.outside_export_folder and repository.outside_export_folder is None:
+            # This computer's export folder for it goes along (kept by folder and history id).
+            self._settings_file.remember_outside_export_folder(
+                repository.project_folder, old.outside_export_folder, repository.history_id
+            )
+            repository.outside_export_folder = old.outside_export_folder
+            leave_out_export_folder(repository, self.preferences())
+        if old.project_folder != repository.project_folder:
+            self._settings_file.forget_project_folder(old.project_folder)
+        return repository
 
     def close_project(self) -> None:
         """Back to no open project; the next start does not reopen it either."""
@@ -193,9 +226,11 @@ def _check_still_there(repository: ProjectRepository, opened_as: OpenedAs) -> No
     it: its history would get this one's versions."""
     folder = repository.project_folder
     if not folder.is_dir():
-        raise ProjectFolderGoneError(texts().project.project_folder_gone(folder.name, str(folder)))
+        raise ProjectFolderGoneError(
+            texts().project.project_folder_gone(display_name(folder), str(folder))
+        )
     if not repository.store.root.is_dir():
-        raise ProjectFolderGoneError(texts().project.history_folder_gone(folder.name))
+        raise HistoryFolderGoneError(texts().project.history_folder_gone(display_name(folder)))
     now = OpenedAs(
         folder_identity(folder),
         folder_identity(repository.store.root),
@@ -207,7 +242,16 @@ def _check_still_there(repository: ProjectRepository, opened_as: OpenedAs) -> No
         strict=True,
     )
     if any(was is not None and is_now != was for was, is_now in pairs):
-        raise ProjectFolderGoneError(texts().project.project_folder_replaced(folder.name))
+        raise ProjectFolderGoneError(texts().project.project_folder_replaced(display_name(folder)))
+
+
+def _history_id_in(project_folder: Path) -> str | None:
+    """The history id of the project in `project_folder`; None without a readable history."""
+    state_path = project_folder / HISTORY_STORE_FOLDER_NAME / REPOSITORY_STATE_FILE_NAME
+    try:
+        return RepositoryStateFile(state_path).load().history_id if state_path.is_file() else None
+    except (DawlogueError, OSError):
+        return None
 
 
 def _history_id_on_disk(repository: ProjectRepository) -> str | None:

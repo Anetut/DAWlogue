@@ -53,6 +53,15 @@ class ProjectFolderGoneError(DawlogueError):
     app would take the project for empty and write a new, almost empty history in its place."""
 
 
+class HistoryFolderGoneError(ProjectFolderGoneError):
+    """Only the history folder is gone: the project folder itself is still where it was (the
+    window can still show it)."""
+
+
+class NotTheSameProjectError(DawlogueError):
+    """A folder chosen to relink the open project to holds another history, or none."""
+
+
 class NotEnoughSpaceError(DawlogueError):
     """A copy would leave the drive (almost) full: nothing was copied (services/disk_space.py)."""
 

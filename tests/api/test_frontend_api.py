@@ -18,10 +18,12 @@ from dawlogue.core.models.user_preferences import UserPreferences
 from dawlogue.daws.ableton.ableton_live import AbletonLive
 from dawlogue.errors import (
     DawlogueError,
+    HistoryFolderGoneError,
     HistoryFromNewerAppError,
     InvalidVersionLabelError,
     NotADawProjectError,
     NotEnoughSpaceError,
+    NotTheSameProjectError,
     ProjectFolderGoneError,
     ProjectNotOpenError,
     SnapshotNotFoundError,
@@ -1432,7 +1434,7 @@ def test_searches_a_folder_for_projects_in_the_background(
 
 
 def test_a_folder_that_is_gone_cannot_be_searched(api: FrontendApi, tmp_path: Path) -> None:
-    with pytest.raises(DawlogueError, match="isn't there any more"):
+    with pytest.raises(DawlogueError, match="isn't there anymore"):
         api.start_project_search(str(tmp_path / "gone"))
 
 
@@ -1700,7 +1702,7 @@ def test_a_project_folder_that_moved_away_is_never_taken_for_an_empty_project(
         lambda: open_api.update_note(snapshot_id, "a note"),
         lambda: open_api.restore_snapshot(snapshot_id),
     ):
-        with pytest.raises(ProjectFolderGoneError, match=r"isn't at .* any more"):
+        with pytest.raises(ProjectFolderGoneError, match=r"isn't at .* anymore"):
             call()
 
     assert not song_project.folder.exists()  # the old place wasn't brought back
@@ -1723,7 +1725,8 @@ def test_a_history_folder_removed_while_open_is_never_made_again(
 ) -> None:
     open_api._session.shut_down()
     shutil.rmtree(song_project.folder / ".dawlogue")
-    with pytest.raises(ProjectFolderGoneError, match="history folder"):
+    # Its own kind, a ProjectFolderGoneError still: the window can still show the project folder.
+    with pytest.raises(HistoryFolderGoneError, match="history folder"):
         open_api.create_snapshot("v1.0", "")
     assert not (song_project.folder / ".dawlogue").exists()
 
@@ -1782,7 +1785,7 @@ def test_where_the_drive_gives_folders_no_identity_a_moved_folder_is_still_notic
     monkeypatch.setattr("dawlogue.services.app_session.folder_identity", lambda _folder: None)
     api.open_project(str(song_project.folder))
     move_away(song_project, api)
-    with pytest.raises(ProjectFolderGoneError, match=r"isn't at .* any more"):
+    with pytest.raises(ProjectFolderGoneError, match=r"isn't at .* anymore"):
         api.get_working_status()
 
 
@@ -1932,3 +1935,35 @@ def test_a_project_too_big_for_its_drive_is_not_opened_and_nothing_is_made(
     with pytest.raises(NotEnoughSpaceError, match="Nothing was copied"):
         api.open_project(str(song_project.folder))
     assert not (song_project.folder / ".dawlogue").exists()
+
+
+def test_a_moved_project_is_relinked_to_where_it_is_now(
+    open_api: FrontendApi, song_project: SongProject
+) -> None:
+    open_api.create_snapshot("v1.0", "")
+    moved = move_away(song_project, open_api)
+    with pytest.raises(ProjectFolderGoneError):
+        open_api.get_working_status()
+    project = open_api.relink_project(str(moved))
+    assert (project["folder"], [s["label"] for s in project["snapshots"]][:1]) == (
+        str(moved),
+        ["v1.0"],
+    )
+    assert open_api.get_working_status()["isModified"] is False
+    # It takes the old place in the list: the folder it left is no project to switch to.
+    assert [p["folder"] for p in open_api.get_recent_projects()] == [str(moved)]
+
+
+@pytest.mark.parametrize("has_history", [True, False], ids=["another project", "no history"])
+def test_relinking_to_a_folder_with_another_history_or_none_opens_nothing(
+    open_api: FrontendApi, song_project: SongProject, tmp_path: Path, has_history: bool
+) -> None:
+    move_away(song_project, open_api)
+    other = SongProject(tmp_path / "Other")
+    if has_history:
+        other.open_repository()  # a history of its own
+    with pytest.raises(NotTheSameProjectError, match="isn't 'Song Project'"):
+        open_api.relink_project(str(other.folder))
+    assert (other.folder / ".dawlogue").exists() is has_history  # no history started in it
+    with pytest.raises(ProjectFolderGoneError):  # still the project that moved away
+        open_api.get_working_status()

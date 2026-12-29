@@ -57,6 +57,11 @@ export class ProjectBackendService {
   }
 
   /** Close the open project (nothing on disk changes); the recent projects to show instead. */
+  /** The open project, gone from its folder, opened where it is now: only the same history. */
+  relinkProject(folder: string): Promise<ProjectPayload> {
+    return this.python.call((api) => api.relink_project(folder));
+  }
+
   closeProject(): Promise<RecentProjectPayload[]> {
     return this.python.call((api) => api.close_project());
   }

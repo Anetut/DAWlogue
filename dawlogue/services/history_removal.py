@@ -9,6 +9,7 @@ from dataclasses import dataclass
 from pathlib import Path
 
 from dawlogue.constants import HISTORY_STORE_FOLDER_NAME
+from dawlogue.core.folder_names import display_name
 from dawlogue.errors import DawlogueError, HistoryStoreError
 from dawlogue.services.app_session import AppSession
 from dawlogue.services.project.project_repository import ProjectRepository
@@ -27,7 +28,7 @@ def plan_history_removal(repository: ProjectRepository) -> HistoryRemovalPlan:
     blobs = repository.store.blobs
     stored_files = (*blobs.list_blobs(), *blobs.list_leftovers())
     return HistoryRemovalPlan(
-        project_name=repository.project_folder.name,
+        project_name=display_name(repository.project_folder),
         version_count=len(repository.history_graph().snapshots_newest_first)
         + len(repository.unreadable_snapshot_records),
         stored_bytes=sum(stored_file.size_bytes for stored_file in stored_files),
@@ -49,7 +50,7 @@ def delete_project_history(session: AppSession, move_to_trash: MoveToTrash) -> s
         session.open_project(project_folder)
         raise
     session.forget_recent_project(project_folder)
-    return project_folder.name
+    return display_name(project_folder)
 
 
 def _check_is_history_folder(history_folder: Path, project_folder: Path) -> None:

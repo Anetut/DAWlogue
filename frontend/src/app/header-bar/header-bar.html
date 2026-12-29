@@ -32,6 +32,8 @@
       <span class="activity__spinner" aria-hidden="true"></span>
       <span class="truncated">{{ activity }}</span>
     </span>
+  } @else if (isHistoryUnreachable()) {
+    <!-- The page says why, in place of the history (project-unavailable/). -->
   } @else if (statusProblem(); as problem) {
     <!-- The status is out of date: it gives way to why, until a check works again. -->
     <span class="status-problem-note" role="status">
@@ -107,36 +109,38 @@
 <div class="actions">
   <span class="divider" aria-hidden="true"></span>
   @if (project(); as project) {
-    <button
-      type="button"
-      class="button button--secondary open-in-daw"
-      [title]="'Open the set in your project folder in ' + project.daw.name + ' (not a copy)'"
-      (click)="openInDaw.emit()"
-    >
-      <app-icon name="external-link" />
-      <span class="until-3">Open in {{ project.daw.shortName }}</span>
-    </button>
-    <!-- The one primary action keeps words longest: "Save version", then "Save", then only
+    @if (!isHistoryUnreachable()) {
+      <button
+        type="button"
+        class="button button--secondary open-in-daw"
+        [title]="'Open the set in your project folder in ' + project.daw.name + ' (not a copy)'"
+        (click)="openInDaw.emit()"
+      >
+        <app-icon name="external-link" />
+        <span class="until-3">Open in {{ project.daw.shortName }}</span>
+      </button>
+      <!-- The one primary action keeps words longest: "Save version", then "Save", then only
          its icon, still filled orange so it stays the one to look for. -->
-    <button
-      type="button"
-      class="button button--primary save-snapshot"
-      [title]="'Save version (' + saveShortcut + ')'"
-      [attr.aria-label]="isPreparingSnapshot() ? 'Checking changes…' : 'Save version'"
-      [disabled]="isPreparingSnapshot()"
-      [attr.aria-busy]="isPreparingSnapshot()"
-      (click)="createSnapshot.emit()"
-    >
-      @if (isPreparingSnapshot()) {
-        <span class="button__spinner" aria-hidden="true"></span>
-        <span class="until-5">Checking changes…</span>
-        <span class="from-5 until-7">Checking…</span>
-      } @else {
-        <app-icon name="save" />
-        <span class="until-5">Save version</span>
-        <span class="from-5 until-7">Save</span>
-      }
-    </button>
+      <button
+        type="button"
+        class="button button--primary save-snapshot"
+        [title]="'Save version (' + saveShortcut + ')'"
+        [attr.aria-label]="isPreparingSnapshot() ? 'Checking changes…' : 'Save version'"
+        [disabled]="isPreparingSnapshot()"
+        [attr.aria-busy]="isPreparingSnapshot()"
+        (click)="createSnapshot.emit()"
+      >
+        @if (isPreparingSnapshot()) {
+          <span class="button__spinner" aria-hidden="true"></span>
+          <span class="until-5">Checking changes…</span>
+          <span class="from-5 until-7">Checking…</span>
+        } @else {
+          <app-icon name="save" />
+          <span class="until-5">Save version</span>
+          <span class="from-5 until-7">Save</span>
+        }
+      </button>
+    }
     <app-menu-button
       class="project-menu"
       label="Project actions"

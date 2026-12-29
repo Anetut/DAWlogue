@@ -18,6 +18,7 @@ export interface ProjectPythonApi {
   get_recent_projects(): Promise<RecentProjectPayload[]>;
   open_recent_project(folder: string): Promise<ProjectPayload>;
   remove_recent_project(folder: string): Promise<RecentProjectPayload[]>;
+  relink_project(folder: string): Promise<ProjectPayload>;
   close_project(): Promise<RecentProjectPayload[]>;
   get_project(): Promise<ProjectPayload>;
   get_working_status(): Promise<WorkingStatusPayload>;

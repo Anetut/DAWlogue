@@ -21,6 +21,7 @@ from pathlib import Path
 
 from dawlogue.constants import FILE_NAMES_EXCLUDED_FROM_SNAPSHOTS, HISTORY_STORE_FOLDER_NAME
 from dawlogue.core.daw import DawFormat
+from dawlogue.core.folder_names import display_name
 from dawlogue.core.history_record_rules import is_in_a_history_folder
 from dawlogue.errors import PathTooLongError, ProjectFolderGoneError, UnreadableFolderError
 from dawlogue.storage.blobs.file_hash_cache import FileStatus
@@ -109,7 +110,7 @@ def _entries_of(project_folder: Path, folder: Path) -> list[os.DirEntry[str]]:
             return list(entries)
     except FileNotFoundError as error:
         if folder == project_folder:  # the whole project moved away, not a folder in it
-            message = texts().project.project_folder_gone(folder.name, str(folder))
+            message = texts().project.project_folder_gone(display_name(folder), str(folder))
             raise ProjectFolderGoneError(message) from error
         _check_not_too_long(project_folder, folder, error)
         return []  # deleted since its parent was listed: nothing in it to miss

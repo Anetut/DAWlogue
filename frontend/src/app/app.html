@@ -5,6 +5,7 @@
   [isPreparingSnapshot]="snapshotDialog.isPreparing()"
   [activity]="queue.activity()"
   [statusProblem]="store.statusProblem()"
+  [isHistoryUnreachable]="store.isHistoryUnreachable()"
   (openProject)="actions.openProject()"
   (openRecentProject)="actions.openRecentProject($event)"
   (removeRecentProject)="actions.removeRecentProject($event)"
@@ -40,6 +41,18 @@
 
 @if (store.loadingMessage(); as loadingMessage) {
   <app-loading-indicator [message]="loadingMessage" />
+} @else if (store.isHistoryUnreachable() && store.project(); as project) {
+  <app-project-unavailable
+    [project]="project"
+    [reason]="store.statusProblem() ?? ''"
+    [isOnlyHistoryGone]="!store.isProjectFolderGone()"
+    [fileManagerName]="store.appInfo()?.fileManagerName ?? fileManagerFallbackName"
+    (relink)="actions.relinkProject()"
+    (startNewHistory)="actions.startNewHistory()"
+    (showProjectFolder)="actions.showProjectFolder()"
+    (closeProject)="actions.closeProject()"
+    (removeFromList)="actions.removeOpenProjectFromList()"
+  />
 } @else if (store.project(); as project) {
   <main class="workspace">
     <section class="history">
