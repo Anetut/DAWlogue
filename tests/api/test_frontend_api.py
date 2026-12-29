@@ -1802,3 +1802,121 @@ def test_a_history_put_in_place_is_noticed_even_where_its_folder_gets_the_old_id
 
     with pytest.raises(ProjectFolderGoneError, match="isn't the one DAWlogue opened"):
         open_api.get_working_status()
+
+
+def test_a_shared_project_naming_a_folder_outside_it_never_makes_the_app_watch_that_folder(
+    api: FrontendApi, song_project: SongProject, tmp_path: Path
+) -> None:
+    anywhere = tmp_path / "Someone's whole Music folder"
+    write_file(anywhere / "old.wav", b"RIFF old")
+    repository = song_project.open_repository()
+    repository.set_export_folder(str(anywhere))  # as a shared history may name it
+    api.open_project(str(song_project.folder))
+
+    assert api.get_export_folder()["folder"] == "Exports"  # the default instead
+    write_file(anywhere / "private recording.wav", b"RIFF someone else's")
+    api.keep_new_export(None)
+    assert api.keep_new_export(None) is None  # never taken for this project's mix
+
+
+def test_an_export_folder_outside_the_project_is_kept_on_this_computer_not_in_the_project(
+    open_api: FrontendApi,
+    dialogs: FakeDialogs,
+    daw_programs: FakeDawPrograms,
+    song_project: SongProject,
+    settings_file: AppSettingsFile,
+    tmp_path: Path,
+) -> None:
+    bounces = tmp_path / "Bounces"
+    bounces.mkdir()
+    dialogs.next_folder = bounces
+    open_api.choose_export_folder(False)
+
+    state = json.loads((song_project.folder / ".dawlogue" / "state.json").read_text("utf-8"))
+    assert state["mix_export_folder"] is None  # not written into the history at all
+    open_api._session.shut_down()  # this window lets go of it
+    again = FrontendApi(AppSession(settings_file), dialogs, daw_programs, FakePreviewServer())
+    again.open_project(str(song_project.folder))
+    assert again.get_export_folder()["folder"] == str(bounces.resolve())  # this computer knows
+    again._session.shut_down()
+    elsewhere = AppSettingsFile(tmp_path / "another computer" / "settings.json")
+    other = FrontendApi(AppSession(elsewhere), dialogs, daw_programs, FakePreviewServer())
+    other.open_project(str(song_project.folder))
+    assert other.get_export_folder()["folder"] == "Exports"  # another computer: the default
+
+
+def test_choosing_a_folder_inside_the_project_forgets_the_one_outside_it(
+    open_api: FrontendApi, dialogs: FakeDialogs, song_project: SongProject, tmp_path: Path
+) -> None:
+    dialogs.next_folder = tmp_path / "Bounces"
+    dialogs.next_folder.mkdir()
+    open_api.choose_export_folder(False)
+    dialogs.next_folder = song_project.folder / "Mixes"
+    dialogs.next_folder.mkdir()
+    folder = open_api.choose_export_folder(False)
+    assert folder is not None
+    assert (folder["folder"], folder["isInProject"]) == (str(Path("Mixes")), True)
+    assert open_api.use_default_export_folder()["folder"] == "Exports"
+
+
+def choose_outside_export_folder(
+    api: FrontendApi, dialogs: FakeDialogs, song_project: SongProject, tmp_path: Path
+) -> Path:
+    bounces = tmp_path / "Bounces"
+    bounces.mkdir()
+    dialogs.next_folder = bounces
+    api.open_project(str(song_project.folder))
+    api.choose_export_folder(False)
+    api._session.shut_down()  # this window lets go of the project
+    return bounces
+
+
+def test_another_project_at_the_same_path_never_inherits_the_outside_export_folder(
+    api: FrontendApi,
+    dialogs: FakeDialogs,
+    daw_programs: FakeDawPrograms,
+    settings_file: AppSettingsFile,
+    song_project: SongProject,
+    tmp_path: Path,
+) -> None:
+    bounces = choose_outside_export_folder(api, dialogs, song_project, tmp_path)
+    song_project.folder.rename(song_project.folder.with_name("The first Song Project"))
+    SongProject(song_project.folder.parent).open_repository()  # another project, the same path
+    replacement = FrontendApi(AppSession(settings_file), dialogs, daw_programs, FakePreviewServer())
+    replacement.open_project(str(song_project.folder))
+
+    assert replacement.get_export_folder()["folder"] == "Exports"  # not the first one's folder
+    write_file(bounces / "Song.wav", b"RIFF the first project's mix")
+    replacement.keep_new_export(None)
+    assert replacement.keep_new_export(None) is None  # never taken for the replacement's mix
+
+
+def test_the_same_project_keeps_its_outside_export_folder_when_moved_away_and_back(
+    api: FrontendApi,
+    dialogs: FakeDialogs,
+    daw_programs: FakeDawPrograms,
+    settings_file: AppSettingsFile,
+    song_project: SongProject,
+    tmp_path: Path,
+) -> None:
+    bounces = choose_outside_export_folder(api, dialogs, song_project, tmp_path)
+    moved = song_project.folder.rename(song_project.folder.with_name("Elsewhere"))
+    moved.rename(song_project.folder)  # its own history folder, back where it was
+    again = FrontendApi(AppSession(settings_file), dialogs, daw_programs, FakePreviewServer())
+    again.open_project(str(song_project.folder))
+    assert again.get_export_folder()["folder"] == str(bounces.resolve())
+
+
+def test_the_outside_export_folder_is_kept_on_drives_without_folder_identities_too(
+    api: FrontendApi,
+    dialogs: FakeDialogs,
+    song_project: SongProject,
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """FAT, exFAT, some network drives: the choice is bound to the history's own name, which
+    every drive keeps, not to the folder's identity."""
+    monkeypatch.setattr("dawlogue.services.app_session.folder_identity", lambda _folder: None)
+    bounces = choose_outside_export_folder(api, dialogs, song_project, tmp_path)
+    api.open_project(str(song_project.folder))
+    assert api.get_export_folder()["folder"] == str(bounces.resolve())

@@ -157,7 +157,7 @@ Export the mix from Live (File › Export Audio/Video) into the project's **Expo
 
 The export folder is never part of a version: a mix there doesn't count as a change, isn't stored with your saves, and Restore and Discard never touch it.
 
-Each project can have its own: **Project › Export folder…** shows where this project's mixes go, and **Choose folder…** picks another one, inside the project (`Mixes\Final`, say) or anywhere else (`D:\Bounces`). The choice is kept with the project, so it moves along with the folder. Tick **Use the same for my other projects** to make it your default too; **Use the default** puts a project back. With a folder outside the project, a mix is attached by itself only when Live's title shows a set of the project open here; otherwise DAWlogue asks.
+Each project can have its own: **Project › Export folder…** shows where this project's mixes go, and **Choose folder…** picks another one, inside the project (`Mixes\Final`, say) or anywhere else (`D:\Bounces`). A folder inside the project is kept with the project, so it moves along with it and goes with a copy you share. One outside it is a place on your computer, so only your computer remembers it: on another computer, or after you move the project, it follows the default again until you choose. Tick **Use the same for my other projects** to make it your default too; **Use the default** puts a project back. With a folder outside the project, a mix is attached by itself only when Live's title shows a set of the project open here; otherwise DAWlogue asks.
 
 Exported somewhere else in the project folder? It is still noticed and attached, but there it is part of the project: the next save includes it. The first time, the message says so.
 

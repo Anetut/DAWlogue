@@ -1,4 +1,5 @@
 import json
+import sys
 from pathlib import Path
 
 import pytest
@@ -78,3 +79,31 @@ def test_a_state_file_of_the_wrong_shape_is_damaged(tmp_path: Path, state: objec
     write_file(tmp_path / "state.json", json.dumps(state))
     with pytest.raises(HistoryStoreError):
         RepositoryStateFile(tmp_path / "state.json").load()
+
+
+@pytest.mark.parametrize(
+    ("outside", "is_outside_here"),
+    [
+        # A drive is a place outside the project on Windows only; elsewhere "C:" is just a name,
+        # a folder inside the project.
+        pytest.param("C:/", sys.platform == "win32", id="a whole drive"),
+        pytest.param("D:/Bounces", sys.platform == "win32", id="a folder on another computer"),
+        pytest.param("/Users/someone/Music", True, id="a home folder"),
+    ],
+)
+def test_an_export_folder_outside_the_project_is_never_taken_from_its_history(
+    tmp_path: Path, outside: str, is_outside_here: bool
+) -> None:
+    write_file(
+        tmp_path / "state.json",
+        json.dumps(
+            {
+                "schema_version": 1,
+                "head_snapshot_id": None,
+                "branch_names": {},
+                "mix_export_folder": outside,
+            }
+        ),
+    )
+    loaded = RepositoryStateFile(tmp_path / "state.json").load().export_folder
+    assert loaded == (None if is_outside_here else outside)

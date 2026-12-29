@@ -1,6 +1,7 @@
-"""Where a project's mixes are exported: its own choice (kept in its history state, so it travels
-with the project) or else the user's default; `Exports` inside each project unless changed. The
-export folder inside a project is left out of its history; one outside is only watched."""
+"""Where a project's mixes are exported: its own choice or else the user's default; `Exports`
+inside each project unless changed. A folder inside the project is kept in its history state (it
+travels with the project) and left out of its history; one outside is a place on this computer,
+kept in this computer's settings (AppSession), and only watched."""
 
 from dataclasses import dataclass
 from pathlib import Path
@@ -33,7 +34,7 @@ def taken_folder_names(daw: DawFormat) -> frozenset[str]:
 def export_folder_choice(
     repository: ProjectRepository, preferences: UserPreferences
 ) -> ExportFolderChoice:
-    own = repository.state.export_folder
+    own = repository.outside_export_folder or repository.state.export_folder
     kept = own or preferences.default_export_folder
     if is_inside_project(kept) and _is_taken(kept, repository.daw):
         kept = DEFAULT_EXPORT_FOLDER  # a default that can't be one in this DAW's projects

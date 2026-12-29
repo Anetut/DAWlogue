@@ -80,16 +80,16 @@ class ExportCalls(FrontendApiBase):
         if for_other_projects_too:
             preferences = self._session.preferences()
             self._session.set_preferences(replace(preferences, default_export_folder=kept))
-            repository.set_export_folder(None)
+            self._session.set_project_export_folder(None)
         else:
-            repository.set_export_folder(kept)
+            self._session.set_project_export_folder(kept)
         self._export_folder_changed()
         return self._export_folder_payload()
 
     @exclusive_frontend_call
     def use_default_export_folder(self) -> ExportFolderPayload:
         """The open project follows the default again."""
-        self._session.repository.set_export_folder(None)
+        self._session.set_project_export_folder(None)
         self._export_folder_changed()
         return self._export_folder_payload()
 

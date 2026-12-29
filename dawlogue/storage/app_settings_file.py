@@ -12,7 +12,7 @@ from dawlogue.constants import (
     MAXIMUM_KNOWN_PROJECTS,
     MAXIMUM_RECENT_PROJECTS,
 )
-from dawlogue.core.export_folder_rules import is_well_formed
+from dawlogue.core.export_folder_rules import is_inside_project, is_well_formed
 from dawlogue.core.models.user_preferences import (
     UNSAVED_CHANGES_MINUTES_LEAST,
     UNSAVED_CHANGES_MINUTES_MOST,
@@ -30,6 +30,9 @@ _PREFERENCES_KEY = "preferences"  # UserPreferences, its field names as keys
 _BACKGROUND_NOTICE_SHOWN_KEY = "background_notice_shown"  # "still running in the tray", once
 # "Export into the export folder to keep mixes out of your versions", once
 _EXPORT_FOLDER_TIP_SHOWN_KEY = "export_folder_tip_shown"
+# A project's export folder outside it, by project folder: a place on this computer, so kept here,
+# not in the project's history (which travels with it, and could name any folder).
+_OUTSIDE_EXPORT_FOLDERS_KEY = "outside_export_folders"
 
 
 def default_app_settings_path() -> Path:
@@ -132,6 +135,30 @@ class AppSettingsFile:
     def remember_export_folder_tip_shown(self) -> None:
         self._update({_EXPORT_FOLDER_TIP_SHOWN_KEY: True})
 
+    def load_outside_export_folder(self, project_folder: Path, history_id: str) -> str | None:
+        """Only for the history it was chosen for (RepositoryState.history_id): another project
+        put at the same path (a copy of another one, a restored backup) has another history and
+        gets none, or the folder would be watched for that project's mixes."""
+        stored = self._load().get(_OUTSIDE_EXPORT_FOLDERS_KEY)
+        entry = stored.get(_folder_key(project_folder)) if isinstance(stored, dict) else None
+        if not isinstance(entry, dict) or entry.get("history_id") != history_id:
+            return None
+        folder = entry.get("folder")
+        if not isinstance(folder, str) or not is_well_formed(folder) or is_inside_project(folder):
+            return None
+        return folder
+
+    def remember_outside_export_folder(
+        self, project_folder: Path, folder: str | None, history_id: str
+    ) -> None:
+        """None forgets it: the project follows its own folder inside it, or the default."""
+        stored = self._load().get(_OUTSIDE_EXPORT_FOLDERS_KEY)
+        folders = dict(stored) if isinstance(stored, dict) else {}
+        folders.pop(_folder_key(project_folder), None)
+        if folder is not None:
+            folders[_folder_key(project_folder)] = {"folder": folder, "history_id": history_id}
+        self._update({_OUTSIDE_EXPORT_FOLDERS_KEY: folders})
+
     def has_shown_background_notice(self) -> bool:
         return self._load().get(_BACKGROUND_NOTICE_SHOWN_KEY) is True
 
@@ -163,6 +190,11 @@ class AppSettingsFile:
 def _is_same_folder(first: Path, second: Path) -> bool:
     """On Windows, paths ignore case and slash direction: C:/Music/Song is c:\\music\\song."""
     return os.path.normcase(os.path.normpath(first)) == os.path.normcase(os.path.normpath(second))
+
+
+def _folder_key(folder: Path) -> str:
+    """The same key however the folder is spelled (on Windows: case, slash direction)."""
+    return os.path.normcase(os.path.normpath(folder))
 
 
 def _bool_or(value: object, default: bool) -> bool:

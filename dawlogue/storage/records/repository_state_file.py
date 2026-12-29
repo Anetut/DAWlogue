@@ -3,7 +3,7 @@
 from pathlib import Path
 
 from dawlogue.constants import HISTORY_SCHEMA_VERSION
-from dawlogue.core.export_folder_rules import is_well_formed
+from dawlogue.core.export_folder_rules import is_inside_project, is_well_formed
 from dawlogue.core.models.repository_state import RepositoryState
 from dawlogue.errors import HistoryStoreError
 from dawlogue.storage.files.json_files import read_json_file, write_json_atomically
@@ -18,7 +18,7 @@ class RepositoryStateFile:
 
     "daw_id", "continues_at", "mix_export_folder" and "history_id" came later than the other
     keys, so they are optional when reading: older histories load. An export folder that doesn't
-    fit is left out.
+    fit, or lies outside the project, is left out.
     (Early histories had an "export_folder" key that meant something else: never read.)
     """
 
@@ -60,4 +60,8 @@ class RepositoryStateFile:
 
 
 def _export_folder(value: object) -> str | None:
-    return value if isinstance(value, str) and is_well_formed(value) else None
+    """Only one inside the project: a history travels with its project, and one outside it (any
+    folder on any computer) is this computer's to say (app_settings_file.py)."""
+    if isinstance(value, str) and is_well_formed(value) and is_inside_project(value):
+        return value
+    return None

@@ -58,6 +58,8 @@ class ProjectRepository:
         # Folders in the project that are no part of the song (the export folder; paths inside
         # it, POSIX style): never scanned, never compared, never written by Restore or Discard.
         self.left_out_folders: frozenset[str] = frozenset()
+        # This project's export folder outside it, from this computer's settings (AppSession).
+        self.outside_export_folder: str | None = None
         if self._state.daw_id != self.daw.daw_id:
             self._save_state(self._state.with_daw_id(self.daw.daw_id))
         if self._state.history_id is None:  # a new history, or one from before the name
@@ -74,6 +76,13 @@ class ProjectRepository:
                 texts().project.no_set_in_folder(describe_supported_sets(), project_folder.name)
             )
         return cls(project_folder, HistoryStore.open_or_create(project_folder), clock)
+
+    @property
+    def history_id(self) -> str:
+        """This history's name (RepositoryState.history_id); every open history has one."""
+        history_id = self._state.history_id
+        assert history_id is not None  # given in __init__ when missing
+        return history_id
 
     @property
     def state(self) -> RepositoryState:

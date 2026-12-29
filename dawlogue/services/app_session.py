@@ -3,6 +3,7 @@
 from dataclasses import dataclass
 from pathlib import Path
 
+from dawlogue.core.export_folder_rules import is_inside_project
 from dawlogue.core.models.user_preferences import UserPreferences
 from dawlogue.errors import (
     DawlogueError,
@@ -55,6 +56,9 @@ class AppSession:
         """Raises ProjectInUseError when another DAWlogue window has it open; the project open
         until then stays open."""
         repository = ProjectRepository.open(project_folder)  # first: is it a project at all?
+        repository.outside_export_folder = self._settings_file.load_outside_export_folder(
+            repository.project_folder, repository.history_id
+        )
         leave_out_export_folder(repository, self.preferences())
         if self._repository and self._repository.project_folder == repository.project_folder:
             self._release_lock()  # reopening the same project: this window holds its lock
@@ -116,6 +120,17 @@ class AppSession:
         self._settings_file.remember_preferences(preferences)
         if self._repository is not None:
             leave_out_export_folder(self._repository, preferences)
+
+    def set_project_export_folder(self, kept: str | None) -> None:
+        """The open project's own export folder (export_folder_rules.py); None: the default. One
+        inside the project goes in its history, one outside in this computer's settings."""
+        repository = self.repository
+        outside = kept if kept is not None and not is_inside_project(kept) else None
+        self._settings_file.remember_outside_export_folder(
+            repository.project_folder, outside, repository.history_id
+        )
+        repository.outside_export_folder = outside
+        repository.set_export_folder(None if outside else kept)
 
     def takes_export_folder_tip(self) -> bool:
         """True the first time only: the tip to export into the export folder, once."""
