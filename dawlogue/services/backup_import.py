@@ -4,7 +4,9 @@ folder) into saves, oldest first, before the starting point: the history doesn't
 Such a copy holds only the set. Each save made from one is the project as it is when imported,
 with that set put back under its own name; samples and other files are as they are now. Left
 out: a copy saved again with nothing changed since the one before it (as automatic saves do),
-and one that can't be read or stored (it would restore a broken set, and say nothing).
+and one that can't be read or stored (it would restore a broken set, and say nothing). All of
+them are left out when they would fill the drive: the history then starts with the starting
+point alone.
 """
 
 import logging
@@ -17,7 +19,9 @@ from dawlogue.core.models.change_summary import ChangeSummary
 from dawlogue.core.models.file_manifest import FileManifest
 from dawlogue.core.models.snapshot import Snapshot
 from dawlogue.core.models.snapshot_kind import SnapshotKind
+from dawlogue.errors import NotEnoughSpaceError
 from dawlogue.services.change_description import describe_snapshot_changes
+from dawlogue.services.disk_space import check_room
 from dawlogue.services.project.project_repository import ProjectRepository
 from dawlogue.services.set_summaries import read_set_summary
 from dawlogue.services.snapshot_service import store_working_files
@@ -34,6 +38,11 @@ def import_backup_sets(repository: ProjectRepository) -> list[Snapshot]:
     if not backups:
         return []
     current = store_working_files(repository, repository.scan_working_files())
+    try:
+        check_room(repository.store.root, sum(backup_size(backup) for backup in backups))
+    except NotEnoughSpaceError as error:
+        _logger.warning("Left out Live's backups of %s: %s", repository.project_folder, error)
+        return []
     imported: list[Snapshot] = []
     for backup in backups:
         previous = imported[-1] if imported else None
@@ -42,6 +51,14 @@ def import_backup_sets(repository: ProjectRepository) -> list[Snapshot]:
             repository.add_snapshot(snapshot)
             imported.append(snapshot)
     return imported
+
+
+def backup_size(backup: BackupSet) -> int:
+    """Its size, 0 when it can't be read (then it is left out, so it copies nothing)."""
+    try:
+        return backup.path.stat().st_size
+    except OSError:
+        return 0
 
 
 def _save_from(

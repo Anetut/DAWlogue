@@ -6,6 +6,9 @@ import { TestPayloads } from "../testing/test-payloads";
 import { ProjectActions } from "./project-actions";
 import { ProjectStore } from "./project.store";
 import { TaskQueue } from "../shared/task-queue/task-queue";
+import { BigFirstCopyDialogService } from "../dialogs/big-first-copy/big-first-copy-dialog.service";
+
+const GB = 1024 ** 3;
 
 // Python is not running in tests: every backend call is a mock the test controls.
 function createBackendMock() {
@@ -156,7 +159,11 @@ describe("ProjectActions", () => {
 
   it("says that the first open sets up the history, and that it started", async () => {
     backend.chooseProjectFolder.mockResolvedValue("D:\\Music\\Beat Project");
-    backend.getNewProject.mockResolvedValue({ sizeBytes: 3 * 1024 * 1024, backupCount: 0 });
+    backend.getNewProject.mockResolvedValue({
+      sizeBytes: 3 * 1024 * 1024,
+      backupCount: 0,
+      freeBytes: 100 * GB,
+    });
     const messagesWhileOpening: (string | null)[] = [];
     const start = TestPayloads.snapshot({ label: "Starting point", kind: "starting_point" });
     backend.openProject.mockImplementation(() => {
@@ -176,7 +183,11 @@ describe("ProjectActions", () => {
 
   it("says it reads Live's backups on a first open, and how many became saves", async () => {
     backend.chooseProjectFolder.mockResolvedValue("D:\\Music\\Beat Project");
-    backend.getNewProject.mockResolvedValue({ sizeBytes: 3 * 1024 * 1024, backupCount: 3 });
+    backend.getNewProject.mockResolvedValue({
+      sizeBytes: 3 * 1024 * 1024,
+      backupCount: 3,
+      freeBytes: 100 * GB,
+    });
     const messagesWhileOpening: (string | null)[] = [];
     const imported = (id: string) =>
       TestPayloads.snapshot({ id, label: "", kind: "save", importedFrom: `Beat [${id}].als` });
@@ -197,6 +208,59 @@ describe("ProjectActions", () => {
       "History started with the project as it is now (3.0 MB), after 2 older saves from " +
         "Ableton's Backup folder. Every save in Ableton is kept from here on.",
     );
+  });
+
+  describe("a big first copy", () => {
+    let bigFirstCopy: BigFirstCopyDialogService;
+
+    beforeEach(() => {
+      bigFirstCopy = TestBed.inject(BigFirstCopyDialogService);
+      backend.chooseProjectFolder.mockResolvedValue("D:/Music");
+      backend.getNewProject.mockResolvedValue({
+        sizeBytes: 40 * GB,
+        backupCount: 0,
+        freeBytes: 90 * GB,
+      });
+      backend.openProject.mockResolvedValue(TestPayloads.project({ name: "Music" }));
+      backend.getRecentProjects.mockResolvedValue([]);
+      store.setProject(TestPayloads.project({ name: "Current" }));
+    });
+
+    it("is asked about before anything is copied, then opened", async () => {
+      const opening = actions.openProject();
+      await vi.waitFor(() => expect(bigFirstCopy.state()).not.toBeNull());
+      expect(bigFirstCopy.state()?.projectName).toBe("Music");
+      expect(backend.openProject).not.toHaveBeenCalled();
+      bigFirstCopy.confirm();
+      await opening;
+      expect(backend.openProject).toHaveBeenCalledWith("D:/Music");
+      expect(store.project()?.name).toBe("Music");
+    });
+
+    it("opens nothing when it is not wanted: the open project stays", async () => {
+      const opening = actions.openProject();
+      await vi.waitFor(() => expect(bigFirstCopy.state()).not.toBeNull());
+      bigFirstCopy.cancel();
+      await opening;
+      expect(backend.openProject).not.toHaveBeenCalled();
+      expect(store.project()?.name).toBe("Current");
+      expect(store.loadingMessage()).toBeNull();
+      expect(shownToasts()).toEqual([]);
+    });
+
+    it("is asked about when the last project reopens on launch, and no means the welcome screen", async () => {
+      store.clearProject();
+      backend.getAppInfo.mockResolvedValue({ name: "DAWlogue", version: "1.0.0" });
+      backend.getRecentProjects.mockResolvedValue([
+        TestPayloads.recentProject({ isAvailable: true }),
+      ]);
+      const starting = actions.start();
+      await vi.waitFor(() => expect(bigFirstCopy.state()).not.toBeNull());
+      bigFirstCopy.cancel();
+      await starting;
+      expect(backend.reopenLastProject).not.toHaveBeenCalled();
+      expect(store.project()).toBeNull();
+    });
   });
 
   it("warns about versions that could not be read when a project opens", async () => {

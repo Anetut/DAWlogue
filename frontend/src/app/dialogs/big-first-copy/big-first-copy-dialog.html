@@ -1,0 +1,14 @@
+<app-modal-dialog
+  [title]="title()"
+  [confirmLabel]="confirmLabel()"
+  (confirmed)="confirmed.emit()"
+  (cancelled)="cancelled.emit()"
+>
+  <p class="what-happens">
+    Opening <strong>{{ state().projectName }}</strong> for the first time copies all of it into its
+    history: {{ size() }}, on the same drive, which has {{ freeSize() }} free.
+  </p>
+  <p class="way-out">
+    If this is not the project you meant, like a whole music folder, cancel: nothing is copied.
+  </p>
+</app-modal-dialog>

@@ -3,6 +3,9 @@ export interface ProjectTexts {
   opening(projectName: string): string; // "Opening Song…", while a project opens
   projectFallbackName: string; // when the name is not known yet
   settingUpHistory(projectName: string, size: string, backupCount: number): string; // first open
+  // Asked before a big first copy.
+  bigFirstCopyTitle(size: string): string;
+  copyAndOpen(size: string): string; // its button
   historyStarted(
     size: string,
     dawShortName: string,

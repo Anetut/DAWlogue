@@ -53,6 +53,10 @@ class ProjectFolderGoneError(DawlogueError):
     app would take the project for empty and write a new, almost empty history in its place."""
 
 
+class NotEnoughSpaceError(DawlogueError):
+    """A copy would leave the drive (almost) full: nothing was copied (services/disk_space.py)."""
+
+
 class UnreadableFolderError(DawlogueError):
     """A folder of the project can't be listed: what it holds is unknown, so no version, restore
     or discard goes ahead (a version would silently lack its files)."""

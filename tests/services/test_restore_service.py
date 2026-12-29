@@ -4,10 +4,10 @@ from pathlib import Path
 
 import pytest
 
-from dawlogue.constants import HISTORY_STORE_FOLDER_NAME
+from dawlogue.constants import HISTORY_STORE_FOLDER_NAME, SPACE_LEFT_FREE_BYTES
 from dawlogue.core.models.file_manifest import FileManifest
 from dawlogue.core.models.snapshot_kind import SnapshotKind
-from dawlogue.errors import RestoreError, UnreadableFolderError
+from dawlogue.errors import NotEnoughSpaceError, RestoreError, UnreadableFolderError
 from dawlogue.services.project.project_repository import ProjectRepository
 from dawlogue.services.restore_service import restore_as_copy, restore_into_working_project
 from dawlogue.services.snapshot_service import create_snapshot
@@ -333,3 +333,25 @@ def test_a_missing_file_of_an_inner_projects_history_is_not_reported_missing(
 
     assert restored.missing_files == ()
     assert copied.missing_files == ()
+
+
+def test_a_restore_that_would_fill_the_drive_changes_nothing(
+    song_project: SongProject,
+    repository: ProjectRepository,
+    two_versions: str,
+    failing_disk: FailingDisk,
+) -> None:
+    before = read_folder(song_project.folder, skip=HISTORY_STORE_FOLDER_NAME)
+    failing_disk.free_space(SPACE_LEFT_FREE_BYTES)
+    with pytest.raises(NotEnoughSpaceError):
+        restore_into_working_project(repository, two_versions)
+    assert read_folder(song_project.folder, skip=HISTORY_STORE_FOLDER_NAME) == before
+
+
+def test_a_copy_that_would_fill_its_drive_is_not_made(
+    repository: ProjectRepository, two_versions: str, failing_disk: FailingDisk, tmp_path: Path
+) -> None:
+    failing_disk.free_space(SPACE_LEFT_FREE_BYTES)
+    with pytest.raises(NotEnoughSpaceError):
+        restore_as_copy(repository, two_versions, tmp_path / "Copy")
+    assert not (tmp_path / "Copy").exists()

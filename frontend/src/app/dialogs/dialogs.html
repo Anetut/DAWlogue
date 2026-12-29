@@ -1,3 +1,11 @@
+@if (bigFirstCopyDialog.state(); as bigFirstCopyState) {
+  <app-big-first-copy-dialog
+    [state]="bigFirstCopyState"
+    (confirmed)="bigFirstCopyDialog.confirm()"
+    (cancelled)="bigFirstCopyDialog.cancel()"
+  />
+}
+
 @if (unsavedChangesDialog.state(); as changesState) {
   <app-unsaved-changes-dialog
     [state]="changesState"

@@ -1,6 +1,11 @@
+import errno
+import shutil
+from pathlib import Path
+
 import pytest
 
-from dawlogue.errors import PreviewError, SnapshotNotFoundError
+from dawlogue.constants import SPACE_LEFT_FREE_BYTES
+from dawlogue.errors import NotEnoughSpaceError, PreviewError, SnapshotNotFoundError
 from dawlogue.services.preview_service import (
     attach_preview,
     get_preview_file,
@@ -9,7 +14,8 @@ from dawlogue.services.preview_service import (
 )
 from dawlogue.services.project.project_repository import ProjectRepository
 from dawlogue.services.snapshot_service import create_snapshot
-from tests.builders.files import write_file
+from tests.builders.failing_disk import FailingDisk
+from tests.builders.files import read_folder, write_file
 from tests.builders.projects import SongProject
 
 
@@ -99,6 +105,25 @@ def test_an_unwritable_target_is_a_readable_error(
         save_preview_copy(repository, snapshot.snapshot_id, song_project.root / "no" / "copy.wav")
 
 
+def test_a_failed_save_leaves_no_half_file_and_the_replaced_one_as_it_was(
+    song_project: SongProject, repository: ProjectRepository, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    snapshot = create_snapshot(repository, "v1.0", "").snapshot
+    attach_preview(
+        repository, snapshot.snapshot_id, write_file(song_project.root / "a.wav", b"mix")
+    )
+    target = write_file(song_project.root / "out" / "copy.wav", b"the mix sent last week")
+
+    def copy_half_then_fill_the_drive(_source: Path, half_written: Path) -> None:
+        half_written.write_bytes(b"m")
+        raise OSError(errno.ENOSPC, "No space left on device")
+
+    monkeypatch.setattr(shutil, "copyfile", copy_half_then_fill_the_drive)
+    with pytest.raises(PreviewError, match="No space"):
+        save_preview_copy(repository, snapshot.snapshot_id, target)
+    assert read_folder(target.parent) == {"copy.wav": b"the mix sent last week"}
+
+
 def test_removes_the_preview_but_keeps_the_version(
     song_project: SongProject, repository: ProjectRepository
 ) -> None:
@@ -116,3 +141,14 @@ def test_removing_a_missing_preview_is_refused(repository: ProjectRepository) ->
     snapshot = create_snapshot(repository, "v1.0", "").snapshot
     with pytest.raises(PreviewError):
         remove_preview(repository, snapshot.snapshot_id)
+
+
+def test_a_mix_that_would_fill_the_drive_is_not_attached(
+    repository: ProjectRepository, tmp_path: Path, failing_disk: FailingDisk
+) -> None:
+    snapshot = create_snapshot(repository, "v1.0", "").snapshot
+    mix = write_file(tmp_path / "mix.wav", b"RIFF a mix")
+    failing_disk.free_space(SPACE_LEFT_FREE_BYTES)
+    with pytest.raises(NotEnoughSpaceError):
+        attach_preview(repository, snapshot.snapshot_id, mix)
+    assert repository.get_snapshot(snapshot.snapshot_id).preview is None

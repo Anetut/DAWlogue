@@ -272,6 +272,8 @@ Live keeps new recordings and consolidated clips locked until the set is closed.
 
 ## If something goes wrong
 
+DAWlogue never fills a drive: before it copies anything into the history or your project folder (the project and Live's backups the first time, a version's new files, going back to a version, a copy, a mix) it checks there is room, and always leaves 1 GB free, so Live can still save your set. If there isn't, it copies nothing and says how much it needs; make room, or move the project to a drive with more space. A first copy of 10 GB or more is asked about first, with the room on the drive: if you opened a whole music folder by mistake, cancel and nothing is copied. Saving a mix somewhere you choose is like Save As in any program: it isn't held to the 1 GB, but a save that fails leaves no half-written file, and a file you chose to replace stays as it was.
+
 If you move or rename the project folder while it is open in DAWlogue, or its drive is disconnected, DAWlogue keeps and changes nothing until you open the project again from where it is now (or plug the drive back in); the header says so. The same goes when another folder takes its place while it is open, or its hidden `.dawlogue` folder is replaced: a copy you put there, or one put back from a backup or by a sync service. Open the project again and DAWlogue works with what is there now. (On some external drives, formatted as FAT or exFAT, and some network drives, DAWlogue notices another project taking its place, but not a copy of this same project: there, close the project before you swap its folder.)
 
 Copying a project together with its `.dawlogue` folder is fine: the copy opens with the same history and goes on from there, separately from the original.

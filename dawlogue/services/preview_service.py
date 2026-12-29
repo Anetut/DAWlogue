@@ -7,7 +7,9 @@ from pathlib import Path
 from dawlogue.constants import PREVIEW_AUDIO_SUFFIXES
 from dawlogue.core.models.snapshot import PreviewAttachment, Snapshot
 from dawlogue.errors import PreviewError
+from dawlogue.services.disk_space import check_room
 from dawlogue.services.project.project_repository import ProjectRepository
+from dawlogue.storage.files.atomic_write import create_temporary_sibling
 from dawlogue.texts import texts
 
 
@@ -18,6 +20,7 @@ def attach_preview(repository: ProjectRepository, snapshot_id: str, audio_file: 
         raise PreviewError(texts().previews.not_playable(audio_file.name))
     if not audio_file.is_file():
         raise PreviewError(texts().previews.audio_file_gone(audio_file.name))
+    check_room(repository.store.root, audio_file.stat().st_size)
     entry = repository.store.blobs.store_file(audio_file)
     updated = dataclasses.replace(
         snapshot, preview=PreviewAttachment(blob_hash=entry.blob_hash, file_name=audio_file.name)
@@ -45,9 +48,16 @@ def get_preview_file(repository: ProjectRepository, snapshot_id: str) -> tuple[P
 
 
 def save_preview_copy(repository: ProjectRepository, snapshot_id: str, target: Path) -> None:
-    """Write the stored preview to `target`, e.g. to send the mix to someone."""
+    """Write the stored preview to `target`, e.g. to send the mix to someone. Written next to it
+    first, then swapped in: a failed copy (a full drive) leaves no half file, and a file the
+    user chose to replace stays as it was."""
     stored_path, _file_name = get_preview_file(repository, snapshot_id)
     try:
-        shutil.copyfile(stored_path, target)
+        temporary_path = create_temporary_sibling(target)  # fails for a folder that is gone
+        try:
+            shutil.copyfile(stored_path, temporary_path)
+            temporary_path.replace(target)
+        finally:
+            temporary_path.unlink(missing_ok=True)
     except OSError as error:
         raise PreviewError(texts().previews.save_failed(str(target), error.strerror)) from error

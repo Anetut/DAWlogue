@@ -1,0 +1,9 @@
+// The dialog body spaces its parts evenly; paragraphs add no margins of their own.
+.what-happens,
+.way-out {
+  margin: 0;
+}
+
+.way-out {
+  color: var(--color-text-muted);
+}

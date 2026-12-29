@@ -5,12 +5,14 @@ import { AppBackendService } from "../backend/app/app-backend.service";
 import { ProjectBackendService } from "../backend/project/project-backend.service";
 import { HistoryBackendService } from "../backend/history/history-backend.service";
 import type { NewProjectPayload } from "../backend/project/models/new-project-payload";
+import { BigFirstCopyDialogService } from "../dialogs/big-first-copy/big-first-copy-dialog.service";
 import type { ProjectPayload } from "../backend/project/models/project-payload";
 import type { WorkingStatusPayload } from "../backend/project/models/working-status-payload";
 import { ToastService } from "../shared/toasts/toast.service";
 import type { NoteEdit } from "../snapshot-details/models/note-edit";
 import { ErrorUtils } from "../shared/utils/error.utils";
 import { FormatUtils } from "../shared/utils/format.utils";
+import type { OpeningPlan } from "./models/opening-plan";
 import { ProjectStore } from "./project.store";
 import { TaskQueue } from "../shared/task-queue/task-queue";
 import { Texts } from "../shared/texts/texts";
@@ -27,6 +29,7 @@ export class ProjectActions {
   private readonly store = inject(ProjectStore);
   private readonly toasts = inject(ToastService);
   private readonly queue = inject(TaskQueue);
+  private readonly bigFirstCopy = inject(BigFirstCopyDialogService);
 
   /** On launch: show the app version and reopen the project from last time. */
   async start(): Promise<void> {
@@ -41,9 +44,10 @@ export class ProjectActions {
         this.store.setRecentProjects(recentProjects);
         const lastProject = recentProjects[0];
         if (!lastProject?.isAvailable) return; // nothing to reopen: the welcome screen
-        const newProject = await this.announceOpening(lastProject.folder, lastProject.name);
+        const plan = await this.announceOpening(lastProject.folder, lastProject.name);
+        if (!plan) return; // a big first copy, not wanted: the welcome screen
         const project = await this.projectBackend.reopenLastProject(); // null when it was closed
-        if (project) this.showOpenedProject(project, newProject);
+        if (project) this.showOpenedProject(project, plan.newProject);
         this.store.setRecentProjects(await this.projectBackend.getRecentProjects());
       });
     } finally {
@@ -58,8 +62,9 @@ export class ProjectActions {
       await this.run(Texts.current.activity.gettingReady, async () => {
         const folder = await this.projectBackend.chooseProjectFolder();
         if (!folder) return; // the folder choice was cancelled
-        const newProject = await this.announceOpening(folder, FormatUtils.folderName(folder));
-        this.showOpenedProject(await this.projectBackend.openProject(folder), newProject);
+        const plan = await this.announceOpening(folder, FormatUtils.folderName(folder));
+        if (!plan) return; // a big first copy, not wanted
+        this.showOpenedProject(await this.projectBackend.openProject(folder), plan.newProject);
         this.store.setRecentProjects(await this.projectBackend.getRecentProjects());
       });
     } finally {
@@ -122,8 +127,12 @@ export class ProjectActions {
         Texts.current.activity.openingProject(name ?? Texts.current.project.projectFallbackName),
         async () => {
           const projectName = name ?? Texts.current.project.projectFallbackName;
-          const newProject = await this.announceOpening(folder, projectName);
-          this.showOpenedProject(await this.projectBackend.openRecentProject(folder), newProject);
+          const plan = await this.announceOpening(folder, projectName);
+          if (!plan) return; // a big first copy, not wanted: the open project stays
+          this.showOpenedProject(
+            await this.projectBackend.openRecentProject(folder),
+            plan.newProject,
+          );
           this.store.setRecentProjects(await this.projectBackend.getRecentProjects());
         },
       );
@@ -271,17 +280,19 @@ export class ProjectActions {
 
   /**
    * "Opening Song…", or, the first time, that opening sets up the history, copies the project and
-   * reads Live's backups: that can take a while for a big one. Null for a project with a history.
+   * reads Live's backups: that can take a while for a big one, which is asked about first (null:
+   * the user said no, and nothing is opened).
    */
-  private async announceOpening(folder: string, name: string): Promise<NewProjectPayload | null> {
+  private async announceOpening(folder: string, name: string): Promise<OpeningPlan | null> {
     const texts = Texts.current.project;
     this.store.setLoadingMessage(texts.opening(name));
     const newProject = await this.projectBackend.getNewProject(folder).catch(() => null);
     if (newProject !== null) {
+      if (!(await this.bigFirstCopy.ask(name, newProject))) return null;
       const size = FormatUtils.formatBytes(newProject.sizeBytes);
       this.store.setLoadingMessage(texts.settingUpHistory(name, size, newProject.backupCount));
     }
-    return newProject;
+    return { newProject };
   }
 
   /** Show a project that was just opened, and say if some of its versions could not be read. */

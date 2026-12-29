@@ -1,10 +1,19 @@
+import hashlib
+import os
 import sys
+import time
 from pathlib import Path
 
 import pytest
 
+from dawlogue.constants import SPACE_LEFT_FREE_BYTES
 from dawlogue.daws.ableton.ableton_live import AbletonLive
-from dawlogue.errors import InvalidVersionLabelError, NotADawProjectError, UnreadableFolderError
+from dawlogue.errors import (
+    InvalidVersionLabelError,
+    NotADawProjectError,
+    NotEnoughSpaceError,
+    UnreadableFolderError,
+)
 from dawlogue.services.project.project_repository import ProjectRepository
 from dawlogue.services.project.project_scanner import scan_project_files
 from dawlogue.services.snapshot_service import (
@@ -219,3 +228,27 @@ def test_no_version_is_made_while_a_folder_cannot_be_read(
     with pytest.raises(UnreadableFolderError, match="Samples/Locked"):
         create_snapshot(repository, "v1.0", "")
     assert repository.history_graph().snapshots_newest_first == []
+
+
+def test_no_version_is_saved_when_its_new_files_would_fill_the_drive(
+    song_project: SongProject, repository: ProjectRepository, failing_disk: FailingDisk
+) -> None:
+    create_snapshot(repository, "v1.0", "")
+    take = write_file(song_project.folder / "Samples" / "take.wav", b"a long recording")
+    failing_disk.free_space(SPACE_LEFT_FREE_BYTES + 3)  # less than the take
+    with pytest.raises(NotEnoughSpaceError):
+        create_snapshot(repository, "v1.1", "")
+    assert [s.label for s in repository.history_graph().snapshots_newest_first][:1] == ["v1.0"]
+    assert not repository.store.blobs.has_blob(hashlib.sha256(take.read_bytes()).hexdigest())
+
+
+def test_a_version_with_nothing_new_to_copy_is_saved_on_an_almost_full_drive(
+    song_project: SongProject, repository: ProjectRepository, failing_disk: FailingDisk
+) -> None:
+    an_hour_ago = time.time() - 3600  # files saved a moment ago aren't remembered yet
+    for path in song_project.folder.rglob("*"):
+        if path.is_file():
+            os.utime(path, (an_hour_ago, an_hour_ago))
+    create_snapshot(repository, "v1.0", "")
+    failing_disk.free_space(0)
+    assert create_snapshot(repository, "v1.1", "a name for the same music").snapshot.label == "v1.1"

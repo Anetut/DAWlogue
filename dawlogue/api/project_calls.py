@@ -24,6 +24,7 @@ from dawlogue.services.daw_sets import (
     existing_set_path,
     working_set_path,
 )
+from dawlogue.services.disk_space import free_space
 from dawlogue.services.export_folder import export_folder_of
 from dawlogue.services.project.project_repository import ProjectRepository
 from dawlogue.services.starting_point import describe_new_project, start_history
@@ -92,11 +93,16 @@ class ProjectCalls(FrontendApiBase):
     @exclusive_frontend_call
     def get_new_project(self, folder: str) -> NewProjectPayload | None:
         """What opening the folder starts a new history with (the size it copies, the DAW's older
-        copies of its sets that become saves); None when it has a history already."""
+        copies of its sets that become saves, the room on its drive); None when it has a history
+        already."""
         new_project = describe_new_project(Path(folder))
         if new_project is None:
             return None
-        return {"sizeBytes": new_project.size_bytes, "backupCount": new_project.backup_count}
+        return {
+            "sizeBytes": new_project.size_bytes,
+            "backupCount": new_project.backup_count,
+            "freeBytes": free_space(Path(folder)),
+        }
 
     @exclusive_frontend_call
     def choose_project_folder(self) -> str | None:

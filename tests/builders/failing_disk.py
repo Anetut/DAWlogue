@@ -27,6 +27,16 @@ class FailingDisk:
 
         self._monkeypatch.setattr(shutil, "copyfile", copy_unless_failing)
 
+    def free_space(self, free_bytes: int) -> None:
+        """Every drive says it has this much free (services/disk_space.py asks before copying)."""
+
+        def usage(_path: Any) -> shutil._ntuple_diskusage:
+            return shutil._ntuple_diskusage(
+                total=10 * free_bytes, used=9 * free_bytes, free=free_bytes
+            )
+
+        self._monkeypatch.setattr("dawlogue.services.disk_space.disk_usage", usage)
+
     def fail_listing(self, folder: Path, error: type[OSError] = PermissionError) -> None:
         """Listing `folder` fails, as for a folder the user's account may not open."""
         real_scandir = os.scandir

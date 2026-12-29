@@ -11,7 +11,7 @@ import pytest
 from dawlogue import __version__
 from dawlogue.api.frontend_api import FrontendApi
 from dawlogue.api.payloads import PreferencesChanges, ProjectPayload
-from dawlogue.constants import PROBLEM_REPORT_EMAIL
+from dawlogue.constants import PROBLEM_REPORT_EMAIL, SPACE_LEFT_FREE_BYTES
 from dawlogue.core.daw import DawFormat
 from dawlogue.core.models.desktop_windows import DesktopWindows
 from dawlogue.core.models.user_preferences import UserPreferences
@@ -21,6 +21,7 @@ from dawlogue.errors import (
     HistoryFromNewerAppError,
     InvalidVersionLabelError,
     NotADawProjectError,
+    NotEnoughSpaceError,
     ProjectFolderGoneError,
     ProjectNotOpenError,
     SnapshotNotFoundError,
@@ -1315,11 +1316,13 @@ def test_moves_unused_audio_to_the_recycle_bin(
 
 
 def test_opening_a_project_for_the_first_time_starts_its_history(
-    api: FrontendApi, song_project: SongProject
+    api: FrontendApi, song_project: SongProject, failing_disk: FailingDisk
 ) -> None:
+    failing_disk.free_space(SPACE_LEFT_FREE_BYTES * 20)
     assert api.get_new_project(str(song_project.folder)) == {
         "sizeBytes": len(b"kick") + len(song_project.read_file("Song.als")),
         "backupCount": 0,
+        "freeBytes": SPACE_LEFT_FREE_BYTES * 20,
     }
     project = api.open_project(str(song_project.folder))
     [start] = project["snapshots"]
@@ -1920,3 +1923,12 @@ def test_the_outside_export_folder_is_kept_on_drives_without_folder_identities_t
     bounces = choose_outside_export_folder(api, dialogs, song_project, tmp_path)
     api.open_project(str(song_project.folder))
     assert api.get_export_folder()["folder"] == str(bounces.resolve())
+
+
+def test_a_project_too_big_for_its_drive_is_not_opened_and_nothing_is_made(
+    api: FrontendApi, song_project: SongProject, failing_disk: FailingDisk
+) -> None:
+    failing_disk.free_space(SPACE_LEFT_FREE_BYTES)  # not a byte to spare
+    with pytest.raises(NotEnoughSpaceError, match="Nothing was copied"):
+        api.open_project(str(song_project.folder))
+    assert not (song_project.folder / ".dawlogue").exists()

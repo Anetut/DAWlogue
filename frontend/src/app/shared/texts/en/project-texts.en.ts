@@ -12,6 +12,8 @@ export const PROJECT_TEXTS_EN: ProjectTexts = {
           other: " and reading # older saves from Live's Backup folder…",
         })
       : "…"),
+  bigFirstCopyTitle: (size) => `Copy ${size} into a history?`,
+  copyAndOpen: (size) => `Copy ${size} and open`,
   historyStarted: (size, dawShortName, keepsEverySave, importedCount) =>
     `History started with the project as it is now (${size})` +
     (importedCount > 0

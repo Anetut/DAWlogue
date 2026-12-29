@@ -1,5 +1,7 @@
 import { ChangeDetectionStrategy, Component, computed, inject } from "@angular/core";
 
+import { BigFirstCopyDialog } from "./big-first-copy/big-first-copy-dialog";
+import { BigFirstCopyDialogService } from "./big-first-copy/big-first-copy-dialog.service";
 import { CleanupDialog } from "./cleanup/cleanup-dialog";
 import { CleanupDialogService } from "./cleanup/cleanup-dialog.service";
 import { CopyDialog } from "./copy/copy-dialog";
@@ -52,6 +54,7 @@ import { Texts } from "../shared/texts/texts";
 @Component({
   selector: "app-dialogs",
   imports: [
+    BigFirstCopyDialog,
     CleanupDialog,
     CopyDialog,
     DeleteHistoryDialog,
@@ -78,6 +81,7 @@ import { Texts } from "../shared/texts/texts";
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class Dialogs {
+  protected readonly bigFirstCopyDialog = inject(BigFirstCopyDialogService);
   protected readonly snapshotDialog = inject(SnapshotDialogService);
   protected readonly documentDialog = inject(DocumentDialogService);
   protected readonly unsavedChangesDialog = inject(UnsavedChangesDialogService);

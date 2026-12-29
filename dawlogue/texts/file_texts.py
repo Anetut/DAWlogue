@@ -12,6 +12,14 @@ class FileTexts:
     def file_unreadable(self, file_name: str, error: object) -> str:
         return f"Could not read '{file_name}': {error}"
 
+    def not_enough_room(self, needed: str, free: str, left_free: str) -> str:
+        return (
+            f"There isn't enough free space on this drive: keeping this needs {needed}, and the "
+            f"drive has {free} free (DAWlogue always leaves {left_free}, so Live can still save "
+            "your set). Nothing was copied. Make room, or move the project to a drive with more "
+            "space."
+        )
+
     def stored_file_missing(self, short_hash: str) -> str:
         return f"Stored file {short_hash}… is missing from the history."
 

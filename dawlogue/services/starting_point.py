@@ -13,7 +13,8 @@ from pathlib import Path
 from dawlogue.constants import HISTORY_STORE_FOLDER_NAME
 from dawlogue.core.models.snapshot import Snapshot
 from dawlogue.daws.registry import find_daw_for_folder
-from dawlogue.services.backup_import import import_backup_sets
+from dawlogue.errors import NotEnoughSpaceError
+from dawlogue.services.backup_import import backup_size, import_backup_sets
 from dawlogue.services.project.project_repository import ProjectRepository
 from dawlogue.services.project.project_scanner import scan_project_files
 from dawlogue.services.snapshot_service import create_starting_point
@@ -23,7 +24,7 @@ _logger = logging.getLogger("dawlogue.services.starting_point")
 
 @dataclass(frozen=True, slots=True)
 class NewProject:
-    size_bytes: int  # what opening it copies into the new history
+    size_bytes: int  # what opening it copies into the new history, the DAW's older copies too
     backup_count: int  # older copies of its sets the DAW kept, which become saves
 
 
@@ -36,7 +37,8 @@ def describe_new_project(folder: Path) -> NewProject | None:
     if daw is None:
         return None
     size = sum(file.status.size_bytes for file in scan_project_files(folder, daw))
-    return NewProject(size, len(daw.find_backup_sets(folder)))
+    backups = daw.find_backup_sets(folder)
+    return NewProject(size + sum(backup_size(backup) for backup in backups), len(backups))
 
 
 def start_history(repository: ProjectRepository) -> Snapshot | None:
@@ -50,4 +52,7 @@ def start_history(repository: ProjectRepository) -> Snapshot | None:
         return create_starting_point(repository).snapshot
     except OSError:
         _logger.exception("Could not store the starting point of %s", repository.project_folder)
+        return None
+    except NotEnoughSpaceError as error:  # the drive filled up since opening checked it
+        _logger.warning("No starting point for %s: %s", repository.project_folder, error)
         return None

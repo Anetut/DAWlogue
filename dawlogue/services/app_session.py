@@ -12,8 +12,10 @@ from dawlogue.errors import (
     ProjectInUseError,
     ProjectNotOpenError,
 )
+from dawlogue.services.disk_space import check_room
 from dawlogue.services.export_folder import leave_out_export_folder
 from dawlogue.services.project.project_repository import ProjectRepository
+from dawlogue.services.starting_point import describe_new_project
 from dawlogue.storage.app_settings_file import AppSettingsFile, default_app_settings_path
 from dawlogue.storage.files.folder_identity import FolderIdentity, folder_identity
 from dawlogue.storage.files.project_lock import ProjectLock
@@ -55,6 +57,9 @@ class AppSession:
     def open_project(self, project_folder: Path) -> ProjectRepository:
         """Raises ProjectInUseError when another DAWlogue window has it open; the project open
         until then stays open."""
+        new_project = describe_new_project(project_folder)  # None: it has a history already
+        if new_project is not None:  # its first copy must fit before anything is made
+            check_room(project_folder, new_project.size_bytes)
         repository = ProjectRepository.open(project_folder)  # first: is it a project at all?
         repository.outside_export_folder = self._settings_file.load_outside_export_folder(
             repository.project_folder, repository.history_id

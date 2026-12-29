@@ -14,6 +14,7 @@ from dawlogue.services.change_description import (
     describe_changes_since_head,
     describe_snapshot_changes,
 )
+from dawlogue.services.disk_space import check_room
 from dawlogue.services.external_samples import find_external_samples
 from dawlogue.services.project.project_repository import ProjectRepository
 from dawlogue.services.project.project_scanner import ScannedFile
@@ -88,10 +89,21 @@ def store_working_files(
     """Copy files into the blob store, skipping any whose content is already stored. A file
     another program holds open is pending: its content is stored once it can be read."""
     cache, blobs = repository.store.hash_cache, repository.store.blobs
+    known = {
+        file.relative_path: cache.lookup(file.relative_path, file.status) for file in scanned_files
+    }
+    to_copy = [
+        file
+        for file in scanned_files
+        if (entry := known[file.relative_path]) is None or not blobs.has_blob(entry.blob_hash)
+    ]
+    # At most this much: a file whose content is stored already (a copy, a file put back) adds
+    # nothing, but that is only known once it is read.
+    check_room(repository.store.root, sum(file.status.size_bytes for file in to_copy))
     entries = {}
     pending = {}
     for file in scanned_files:
-        entry = cache.lookup(file.relative_path, file.status)
+        entry = known[file.relative_path]
         if entry is None or not blobs.has_blob(entry.blob_hash):
             try:
                 entry = blobs.store_file(file.absolute_path)

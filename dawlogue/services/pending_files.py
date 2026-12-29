@@ -15,6 +15,7 @@ from collections.abc import Iterable
 from dawlogue.core.history_record_rules import is_in_a_history_folder
 from dawlogue.core.models.file_manifest import FileEntry
 from dawlogue.errors import FileInUseError
+from dawlogue.services.disk_space import check_room
 from dawlogue.services.project.project_repository import ProjectRepository
 from dawlogue.storage.blobs.file_hash_cache import FileStatus
 
@@ -48,6 +49,11 @@ def _waiting_for(pending: Iterable[str]) -> list[str]:
 
 def _store_readable_files(repository: ProjectRepository, paths: set[str]) -> dict[str, FileEntry]:
     blobs, cache = repository.store.blobs, repository.store.hash_cache
+    readable = [path for path in paths if (repository.project_folder / path).is_file()]
+    check_room(
+        repository.store.root,
+        sum((repository.project_folder / path).stat().st_size for path in readable),
+    )
     stored: dict[str, FileEntry] = {}
     for path in sorted(paths):
         absolute = repository.project_folder / path

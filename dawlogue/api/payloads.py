@@ -20,6 +20,7 @@ class NewProjectPayload(TypedDict):
 
     sizeBytes: int  # copied into the new history
     backupCount: int  # older copies of its sets the DAW kept, which become saves
+    freeBytes: int  # free on its drive now: the window asks before a big first copy
 
 
 class LayoutPayload(TypedDict):

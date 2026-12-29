@@ -13,6 +13,7 @@ from dawlogue.core.models.file_manifest import FileEntry, FileManifest
 from dawlogue.core.models.snapshot import Snapshot
 from dawlogue.core.models.snapshot_kind import SnapshotKind
 from dawlogue.errors import RestoreError
+from dawlogue.services.disk_space import check_room
 from dawlogue.services.pending_files import fill_in_pending_files
 from dawlogue.services.project.project_paths import check_paths_stay_inside
 from dawlogue.services.project.project_repository import ProjectRepository
@@ -81,7 +82,9 @@ def restore_as_copy(
     target = repository.get_snapshot(snapshot_id)
     if destination_folder.exists() and any(destination_folder.iterdir()):
         raise RestoreError(texts().restore.folder_not_empty(str(destination_folder)))
-    check_paths_stay_inside(destination_folder, _without_other_histories(target.manifest))
+    copied = _without_other_histories(target.manifest)
+    check_paths_stay_inside(destination_folder, copied)
+    check_room(destination_folder, sum(entry.size_bytes for entry in copied.values()))
     blobs = repository.store.blobs
     try:
         with StagedFileChanges(destination_folder) as changes:
@@ -179,10 +182,13 @@ def _change_files(
     """Remove what the target lacks and write what differs, all together (see module doc)."""
     folder = repository.project_folder
     removed = _paths_to_remove(working, target)
+    differing = _blobs_that_differ(working, target)
+    # Each new file is copied in full before the old one goes (staged_changes.py).
+    check_room(folder, sum(target.entries[path].size_bytes for path, _hash in differing))
     with StagedFileChanges(folder) as changes:
         for relative_path in removed:
             changes.remove(relative_path)
-        for relative_path, blob_hash in _blobs_that_differ(working, target):
+        for relative_path, blob_hash in differing:
             changes.write_copy(repository.store.blobs.existing_blob_path(blob_hash), relative_path)
         changes.apply()
     for relative_path in removed:
