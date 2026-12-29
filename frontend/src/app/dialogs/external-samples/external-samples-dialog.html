@@ -7,8 +7,8 @@
   (cancelled)="closed.emit()"
 >
   <p>
-    Your set uses these files from outside the project folder. Snapshots cannot save them: a
-    restored or copied version only sounds right while they stay where they are.
+    Your set uses these files from outside the project folder. Versions cannot keep them: a restored
+    or copied version only sounds right while they stay where they are.
   </p>
   @if (missingCount() > 0) {
     <p class="warning">
@@ -31,7 +31,7 @@
     <ol>
       <li>In Live, choose <strong>File › Collect All and Save</strong>.</li>
       <li>Live copies them into the project's <code>Samples/Imported</code> folder.</li>
-      <li>Save a snapshot: from then on, snapshots include them.</li>
+      <li>Save a version: from then on, versions and saves include them.</li>
     </ol>
   </div>
 </app-modal-dialog>

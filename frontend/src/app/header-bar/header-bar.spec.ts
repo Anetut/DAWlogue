@@ -54,7 +54,7 @@ describe("HeaderBar", () => {
     expect(chip?.querySelector(".until-1")?.textContent).toBe("3 samples outside the project");
     expect(chip?.querySelector(".from-1")?.textContent).toBe("3 outside");
     expect(chip?.querySelector("span.from-6")?.textContent).toBe("3");
-    expect(chip?.getAttribute("title")).toMatch(/^3 samples outside the project: snapshots/);
+    expect(chip?.getAttribute("title")).toMatch(/^3 samples outside the project: versions/);
     expect(chip?.querySelector("app-icon")?.getAttribute("data-icon")).toBe("warning");
     chip?.click();
     expect(viewed).toHaveBeenCalledOnce();
@@ -100,7 +100,7 @@ describe("HeaderBar", () => {
       status: TestPayloads.status({ headSnapshotId: null }),
     });
     const header = await renderHeader(project);
-    expect(header.querySelector(".status-badge .until-4")?.textContent).toBe("No snapshots yet");
+    expect(header.querySelector(".status-badge .until-4")?.textContent).toBe("No versions yet");
   });
 
   it("shows only the app name and the open button without a project", async () => {
@@ -174,9 +174,9 @@ describe("HeaderBar", () => {
       ".save-snapshot",
     );
     // The words step down with the header's width (CSS); the name stays for screen readers.
-    expect(button?.querySelector(".until-5")?.textContent).toBe("Save snapshot");
+    expect(button?.querySelector(".until-5")?.textContent).toBe("Save version");
     expect(button?.querySelector(".from-5")?.textContent).toBe("Save");
-    expect(button?.getAttribute("aria-label")).toBe("Save snapshot");
+    expect(button?.getAttribute("aria-label")).toBe("Save version");
     button?.click();
     expect(created).toHaveBeenCalledOnce();
   });

@@ -110,7 +110,7 @@ describe("SnapshotDetails", () => {
     fixture.componentRef.setInput("snapshot", TestPayloads.snapshot({ externalSampleCount: 2 }));
     await fixture.whenStable();
     const facts = (fixture.nativeElement as HTMLElement).querySelector(".facts")?.textContent;
-    expect(facts).toContain("Outside the project2 samples, not in the snapshot");
+    expect(facts).toContain("Outside the project2 samples, not kept with it");
   });
 
   it("does not offer to restore the unchanged version you are on", async () => {

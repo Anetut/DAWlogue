@@ -15,7 +15,7 @@ class PreviewTexts:
     def audio_file_gone(self, file_name: str) -> str:
         return f"The audio file '{file_name}' no longer exists."
 
-    no_preview = "This snapshot has no audio preview."
+    no_preview = "This version has no audio preview."
 
     def save_failed(self, target: str, reason: str | None) -> str:
         return f"Could not save the audio file to '{target}': {reason}"

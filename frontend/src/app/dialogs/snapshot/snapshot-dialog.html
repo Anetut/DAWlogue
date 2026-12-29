@@ -1,5 +1,5 @@
 <app-modal-dialog
-  title="Save snapshot"
+  title="Save version"
   [confirmLabel]="confirmLabel()"
   [isBusy]="state().isSaving"
   [busyLabel]="state().isUpdate ? 'Updating…' : 'Saving…'"
@@ -9,8 +9,8 @@
   (cancelled)="cancelled.emit()"
 >
   <p class="hint">
-    Save your set in {{ state().dawShortName }} ({{ saveShortcut }}) first — the snapshot copies
-    what is on disk.
+    Save your set in {{ state().dawShortName }} ({{ saveShortcut }}) first — the version copies what
+    is on disk.
   </p>
 
   @if (state().isModified || isOnSave()) {

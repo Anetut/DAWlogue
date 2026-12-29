@@ -9,7 +9,7 @@ export const DETAILS_TEXTS_EN: DetailsTexts = {
   files: (fileCount, totalSize) => `${fileCount}, ${totalSize}`,
   setTerm: "Set",
   outsideTerm: "Outside the project",
-  outside: (sampleCount) => `${sampleCount}, not in the snapshot`,
+  outside: (sampleCount) => `${sampleCount}, not kept with it`,
   savedWithTerm: "Saved with",
   replacePreview: "Replace audio file…",
   downloadPreview: "Download preview…",

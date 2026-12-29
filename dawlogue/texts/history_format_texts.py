@@ -15,10 +15,10 @@ class HistoryFormatTexts:
     def state_file_damaged(self, error: object) -> str:
         return f"The history state file is damaged: {error!r}"
 
-    snapshot_record_not_an_object = "A snapshot record is damaged: not a JSON object"
+    snapshot_record_not_an_object = "A version record is damaged: not a JSON object"
 
     def snapshot_record_damaged(self, error: object) -> str:
-        return f"A snapshot record is damaged: {error!r}"
+        return f"A version record is damaged: {error!r}"
 
     def history_folder_is_a_link(self, folder: str) -> str:
         return (
@@ -28,4 +28,4 @@ class HistoryFormatTexts:
         )
 
     def record_under_another_name(self, file_name: str) -> str:
-        return f"The snapshot record {file_name} holds another version's id"
+        return f"The version record {file_name} holds another version's id"

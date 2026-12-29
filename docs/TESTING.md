@@ -83,7 +83,7 @@ Expect: the header says "Modified on disk since …" within a few seconds; **Vie
 1. In Live, only click around (select, scroll, solo, move the playhead) and save.
 2. In Live, undo back to the previous version and save.
 
-Expect: (1) the header says "saved again, nothing tracked changed". (2) the Save snapshot dialog says "Sounds like v1.x again".
+Expect: (1) the header says "saved again, nothing tracked changed". (2) the Save version dialog says "Sounds like v1.x again".
 
 ### 5. Restore and branch (R6, R7, R8)
 
@@ -176,7 +176,7 @@ Expect: each dialog shows the space it frees; kept versions reattach and their c
 4. Turn on **Start when you log in**, check the system's startup list (Windows: Task Manager › Startup apps), then turn it off there and reopen Settings.
 5. Turn off **Keep running when the window is closed** with **Start when you log in** on, then close the window.
 6. Restart the app.
-7. Close Settings with the **×**, with Esc, and with a click outside it. Then open **Save snapshot**, type a note and click outside it; close it with the **×**.
+7. Close Settings with the **×**, with Esc, and with a click outside it. Then open **Save version**, type a note and click outside it; close it with the **×**.
 
 Expect: Settings shows the same switches with or without a project (without one, it says "your music program"); with saves off, a save in Live adds nothing; with following off, DAWlogue stays put; the login switch matches the system's list both ways; with keeping running off, a note says closing still quits, and closing the window ends DAWlogue (the tray icon goes too); everything is as you left it after the restart. The Project menu holds no preferences.
 

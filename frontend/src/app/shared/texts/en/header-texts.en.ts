@@ -52,7 +52,7 @@ export const HEADER_TEXTS_EN: HeaderTexts = {
     hint: "Email what went wrong, with the logs and screenshots",
   },
   appVersion: (appName, version) => `${appName} ${version}`,
-  noSnapshotsYet: "No snapshots yet",
+  noSnapshotsYet: "No versions yet",
   nothingChangedSince: (name) => `On ${name} · nothing changed on disk`,
   latestSave: "the latest save",
   aSave: "a save",

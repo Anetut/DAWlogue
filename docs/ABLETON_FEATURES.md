@@ -1,6 +1,6 @@
 # What the change summary understands
 
-Every snapshot saves your **whole project**, so restoring always brings back everything, whether or not it is listed here. This page is only about what the change summary can **describe in words**, like "Tempo 120 → 124 BPM". Anything not described still shows up as "Files: 1 modified".
+Every version and save keeps your **whole project**, so restoring always brings back everything, whether or not it is listed here. This page is only about what the change summary can **describe in words**, like "Tempo 120 → 124 BPM". Anything not described still shows up as "Files: 1 modified".
 
 Tested with sets from Live 10.1 and Live 12.4.
 

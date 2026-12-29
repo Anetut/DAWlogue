@@ -37,7 +37,7 @@ describe("RestoreDialog", () => {
 
   it("says changes that are not in a snapshot are saved first", async () => {
     const { page } = await renderDialog({ isModified: true });
-    expect(text(page)).toContain("changes that are not in a snapshot yet");
+    expect(text(page)).toContain("changes that are not kept yet");
   });
 
   it("warns about a running Ableton before and after restoring", async () => {
@@ -63,7 +63,7 @@ describe("RestoreDialog", () => {
     const opened = vi.fn();
     dialog.openInDaw.subscribe(opened);
     expect(page.querySelector(".title")?.textContent).toBe("Restored v1.0");
-    expect(text(page)).toContain("not in a snapshot yet are saved as v1.2.");
+    expect(text(page)).toContain("not kept yet are saved as v1.2.");
     expect(page.querySelector(".warning")).toBeNull();
     expect(page.querySelector("button[type=submit]")?.textContent).toContain("Open in Ableton");
     submit(page);

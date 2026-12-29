@@ -88,7 +88,7 @@ describe("SnapshotDialog", () => {
     });
     expect(page.querySelector("button[type=submit]")?.textContent.trim()).toBe("Saving…");
     expect(page.querySelector(".busy-message")?.textContent).toContain(
-      "The first snapshot copies the whole project",
+      "The first version copies the whole project",
     );
   });
 

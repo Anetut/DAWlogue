@@ -48,14 +48,14 @@ describe("UnusedAudioDialogService", () => {
     ]);
     expect(dialog.state()).toBeNull();
     expect(shownToasts()).toEqual([
-      "Moved 1 file (2.0 MB) to the Recycle Bin. Save a snapshot to keep the tidied project as a version.",
+      "Moved 1 file (2.0 MB) to the Recycle Bin. Save a version to keep the tidied project.",
     ]);
   });
 
   it("only closes when the files can't be moved now", async () => {
     backend.getUnusedAudio.mockResolvedValue({
       ...unused,
-      blockedReason: "Save a snapshot first.",
+      blockedReason: "Save a version first.",
     });
     await dialog.open();
     await dialog.confirm();

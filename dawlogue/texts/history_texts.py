@@ -3,7 +3,7 @@
 
 class HistoryTexts:
     def snapshot_not_found(self, snapshot_id: str) -> str:
-        return f"Snapshot {snapshot_id} does not exist."
+        return f"Version {snapshot_id} does not exist."
 
     # Branches without a name of their own.
     main_branch_name = "main"
@@ -74,6 +74,6 @@ class HistoryTexts:
     )
 
     def kept_before_restoring_note(self, restored_name: str) -> str:
-        """The note of the save (or automatic version) kept before restoring over changes not in
-        a snapshot yet."""
-        return f"Kept before restoring {restored_name}: changes not in a snapshot yet"
+        """The note of the save (or automatic version) kept before restoring over changes not
+        kept yet."""
+        return f"Kept before restoring {restored_name}: changes not kept yet"

@@ -10,7 +10,7 @@
   >
     <p>The project folder now contains {{ state().label }}.</p>
     @if (outcome.safetyText; as safetyText) {
-      <p>The changes that were not in a snapshot yet are {{ safetyText }}.</p>
+      <p>The changes that were not kept yet are {{ safetyText }}.</p>
     }
     @if (state().isDawRunning) {
       <p class="warning">
@@ -32,15 +32,15 @@
     <p>The project folder will be replaced with {{ state().label }}.</p>
     @if (state().isModified) {
       <p>
-        The project folder has changes that are not in a snapshot yet.
+        The project folder has changes that are not kept yet.
         {{
           state().keepsSaves
             ? "They are kept as a save first, so they are not lost."
-            : "They are saved as an automatic snapshot first, so they are not lost."
+            : "They are saved as an automatic version first, so they are not lost."
         }}
       </p>
     } @else {
-      <p>Everything in the project folder is already in a snapshot, so nothing is lost.</p>
+      <p>Everything in the project folder is already kept, so nothing is lost.</p>
     }
     @if (state().isDawRunning) {
       <div class="steps">
@@ -52,7 +52,7 @@
           </li>
           <li>
             Click <strong>Restore</strong>: what you saved goes into
-            {{ state().keepsSaves ? "a save" : "an automatic snapshot" }}.
+            {{ state().keepsSaves ? "a save" : "an automatic version" }}.
           </li>
           <li>
             Open the restored set from here and choose <strong>Don't Save</strong> in

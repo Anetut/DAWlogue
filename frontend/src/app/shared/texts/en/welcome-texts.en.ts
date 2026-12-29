@@ -21,7 +21,7 @@ export const WELCOME_TEXTS_EN: WelcomeTexts = {
     {
       title: "Name a moment, go back any time",
       description: () =>
-        "Save snapshot turns a moment into v1.0, v1.1… Restore any version, or try an idea on a " +
+        "Save version turns a moment into v1.0, v1.1… Restore any version, or try an idea on a " +
         "branch: what you had is kept first.",
     },
   ],

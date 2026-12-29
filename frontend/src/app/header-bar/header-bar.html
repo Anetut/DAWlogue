@@ -92,7 +92,7 @@
       type="button"
       class="external-samples"
       [title]="
-        samples.text + ': snapshots cannot save these files. Click to see them and how to fix it.'
+        samples.text + ': versions cannot keep these files. Click to see them and how to fix it.'
       "
       (click)="viewExternalSamples.emit()"
     >
@@ -116,13 +116,13 @@
       <app-icon name="external-link" />
       <span class="until-3">Open in {{ project.daw.shortName }}</span>
     </button>
-    <!-- The one primary action keeps words longest: "Save snapshot", then "Save", then only
+    <!-- The one primary action keeps words longest: "Save version", then "Save", then only
          its icon, still filled orange so it stays the one to look for. -->
     <button
       type="button"
       class="button button--primary save-snapshot"
-      [title]="'Save snapshot (' + saveShortcut + ')'"
-      [attr.aria-label]="isPreparingSnapshot() ? 'Checking changes…' : 'Save snapshot'"
+      [title]="'Save version (' + saveShortcut + ')'"
+      [attr.aria-label]="isPreparingSnapshot() ? 'Checking changes…' : 'Save version'"
       [disabled]="isPreparingSnapshot()"
       [attr.aria-busy]="isPreparingSnapshot()"
       (click)="createSnapshot.emit()"
@@ -133,7 +133,7 @@
         <span class="from-5 until-7">Checking…</span>
       } @else {
         <app-icon name="save" />
-        <span class="until-5">Save snapshot</span>
+        <span class="until-5">Save version</span>
         <span class="from-5 until-7">Save</span>
       }
     </button>

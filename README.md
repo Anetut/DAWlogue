@@ -12,7 +12,7 @@
 | **Reminds you to save** | Unsaved changes in Live for too long? A reminder, or, if you like, DAWlogue saves for you when you pause (Windows, experimental). |
 | **Finds your projects** | Every project you opened is remembered, and a search of any folder finds the others: ones with a history, and Live projects that could start one. |
 | **Starts with your song's past** | The first time you open a project, the older sets Live kept in its Backup folder become the start of its history. |
-| **Names versions** | Click **Save snapshot** to turn a moment into v1.0, v1.1… with a note. |
+| **Names versions** | Click **Save version** to turn a moment into v1.0, v1.1… with a note. |
 | **Says what changed** | Tempo, tracks, devices, notes, mixer, automation, samples: in words, for every save and version. |
 | **Goes back safely** | Restore any version; what you had is kept first, so nothing is lost. Or discard what changed since the version you're on (it goes to the Recycle Bin). A new idea after going back becomes its own branch. |
 | **Plays versions back** | Export a mix from Live into the project's Exports folder and it is attached to the version it belongs to, by itself, without cluttering your versions. Listen to any version later. |

@@ -10,11 +10,11 @@ DAWlogue keeps every version of your Ableton songs, so you can try ideas without
 |---|---|
 | Open your project folder, once | Starts the song's history with the project as it is: the **Starting point** |
 | Save your set in Live (Ctrl+S) | Keeps that save by itself, a few seconds later |
-| Click **Save snapshot** | Turns this moment into a named version: v1.0, v1.1… |
+| Click **Save version** | Turns this moment into a named version: v1.0, v1.1… |
 | Click **Restore this version…** | Puts your project folder back exactly as that version was |
 | Change something after going back | Starts a new branch, so the line you came from stays as it was |
 
-One rule to remember: DAWlogue sees only what Live has saved to disk. Save your set in Live (Ctrl+S, ⌘S on a Mac) before you take a snapshot or go back to a version.
+One rule to remember: DAWlogue sees only what Live has saved to disk. Save your set in Live (Ctrl+S, ⌘S on a Mac) before you save a version or go back to one.
 
 ## What you see in the history
 
@@ -25,7 +25,7 @@ The history is a tree, newest at the top. The line on the left connects each ver
 | **Starting point** (diamond) | Your project exactly as it was when DAWlogue first opened it | By itself, once |
 | **Save** (small dot, a time like 8:20 PM) | One save in Live | By itself, each time you save in Live |
 | **Saves in a row** (a stack of saves, "3 saves since v1.0") | Several saves one after another, folded into one row so the versions stand out; click to open | By itself |
-| **Version** (big dot, a name like v1.0) | A moment you named, with a note if you like | **Save snapshot**, or **Name it as a version…** on a save |
+| **Version** (big dot, a name like v1.0) | A moment you named, with a note if you like | **Save version**, or **Name it as a version…** on a save |
 | **Automatic version** (tagged ⚡ automatic) | Work not kept yet, saved just before you went back to an older version | By itself, only when **Keep every save** is off |
 
 **You are here** marks the version or save your project folder matches right now. The header next to the project name says whether anything changed since: **On v1.1 · nothing changed on disk**, or **Modified on disk since v1.1** with a button to see what. DAWlogue checks when you come back to its window and every 15 seconds.
@@ -100,14 +100,14 @@ When it can't save, you get the reminder instead, if **Remind me** is on too. Tu
 ## 3. Save a version
 
 1. Save your set in Live.
-2. Click **Save snapshot** (or press Ctrl+S, ⌘S on a Mac, in DAWlogue).
+2. Click **Save version** (or press Ctrl+S, ⌘S on a Mac, in DAWlogue).
 3. Read what changed since your current version. The next name is filled in (v1.2 after v1.1): keep it or type your own, add a note, and save.
 
-![The Save snapshot dialog: what changed, the suggested name and a note](images/snapshot-dialog.png)
+![The Save version dialog: what changed, the suggested name and a note](images/snapshot-dialog.png)
 
 - If you undid your way back to an earlier version, the dialog says so ("Sounds like v1.0 again").
 - To put small fixes into the version you are on instead of making a new one, choose **Update v1.1 with these changes**. The version keeps its name, note and audio preview. **Undo update** in its details gives it its old files back.
-- On the save you are on, **Save snapshot** turns that save itself into the version.
+- On the save you are on, **Save version** turns that save itself into the version.
 
 ## 4. Go back to a version
 
@@ -243,7 +243,7 @@ When **Follow the project open in Ableton** is on and you open another song in L
 
 ## The Project menu
 
-It sits next to **Save snapshot**. In a narrow window it shrinks to **⋮** (point at it and it says "Project actions").
+It sits next to **Save version**. In a narrow window it shrinks to **⋮** (point at it and it says "Project actions").
 
 | Item | What it does |
 |---|---|
@@ -262,7 +262,7 @@ It sits next to **Save snapshot**. In a narrow window it shrinks to **⋮** (poi
 
 | Keys (Mac) | What they do |
 |---|---|
-| Ctrl+S (⌘S) | **Save snapshot** |
+| Ctrl+S (⌘S) | **Save version** |
 | Ctrl+Enter (⌘Return) | Save the note you are writing |
 | Esc | Close a dialog, or leave Select mode |
 

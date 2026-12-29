@@ -68,8 +68,8 @@ def test_waits_until_everything_is_in_a_snapshot(
     write_file(live_project.folder / "Samples" / "new.wav", b"RIFF new")
     unused = find_unused_audio(repository)
     assert unused.blocked_reason is not None
-    assert "Save a snapshot first" in unused.blocked_reason
-    with pytest.raises(DawlogueError, match="Save a snapshot first"):
+    assert "Save a version first" in unused.blocked_reason
+    with pytest.raises(DawlogueError, match="Save a version first"):
         move_unused_audio_to_trash(repository, [LEFTOVER], FakeTrash().move)
 
 
