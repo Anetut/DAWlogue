@@ -34,6 +34,7 @@ export class SnapshotDialog {
   readonly state = input.required<SnapshotDialogState>();
   readonly save = output<SnapshotDraft>();
   readonly updateChange = output<boolean>(); // true: update the current version instead
+  readonly checkAgain = output(); // read the project folder again, after saving in the DAW
   readonly cancelled = output();
 
   protected readonly maximumLabelLength = SnapshotDialog.MAXIMUM_LABEL_LENGTH;
@@ -44,6 +45,15 @@ export class SnapshotDialog {
   });
   /** On a save: saving a version names that save. */
   protected readonly isOnSave = computed(() => this.state().head?.kind === "save");
+  /** Nothing changed since the version it is on: a new one would be the same. Most likely the
+   * set wasn't saved in the DAW yet, so the dialog says so, offers to check again, and saving
+   * is still possible on purpose (the project, unchanged, under another name). */
+  protected readonly isNothingNew = computed(
+    () => this.headLabel() !== null && !this.state().isModified,
+  );
+  protected readonly nothingNewText = computed(() =>
+    Texts.current.snapshotDialog.nothingNew(this.headLabel() ?? "", this.state().dawShortName),
+  );
   protected readonly changesHeading = computed(() => {
     const comparedLabel = this.state().comparedLabel;
     const texts = Texts.current.snapshotDialog;
@@ -61,11 +71,19 @@ export class SnapshotDialog {
   protected readonly canChooseUpdate = computed(
     () => this.headLabel() !== null && this.state().isModified,
   );
-  protected readonly confirmLabel = computed(() =>
-    this.state().isUpdate
-      ? Texts.current.snapshotDialog.updateVersion(this.headLabel() ?? "")
-      : Texts.current.snapshotDialog.saveSnapshot,
+  protected readonly confirmLabel = computed(() => {
+    const texts = Texts.current.snapshotDialog;
+    if (this.state().isUpdate) return texts.updateVersion(this.headLabel() ?? "");
+    return this.isNothingNew() ? texts.saveAnyway : texts.saveSnapshot;
+  });
+  protected readonly checkAgainLabel = computed(() =>
+    this.isNothingNew() ? Texts.current.snapshotDialog.checkAgain : null,
   );
+  protected readonly busyLabel = computed(() => {
+    const state = this.state();
+    if (state.isChecking) return "Checking…";
+    return state.isUpdate ? "Updating…" : "Saving…";
+  });
 
   /** Later snapshots copy only new files and are quick; the first copies the whole project. */
   protected readonly busyMessage = computed(() =>

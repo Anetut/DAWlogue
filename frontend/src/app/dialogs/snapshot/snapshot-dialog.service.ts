@@ -54,12 +54,29 @@ export class SnapshotDialogService {
         dawShortName: project.daw.shortName,
         isUpdate: false,
         isSaving: false,
+        isChecking: false,
         errorMessage: null,
       });
     } catch (error) {
       this.toasts.show(ErrorUtils.messageOf(error), "error");
     } finally {
       this.preparingState.set(false);
+    }
+  }
+
+  /** Read the project folder again, as when the dialog opened: the set may have been saved in
+   * the DAW since. The name typed so far stays. */
+  async checkAgain(): Promise<void> {
+    const state = this.state();
+    if (!state || state.isSaving || state.isChecking) return;
+    this.dialog.update({ isChecking: true, errorMessage: null });
+    try {
+      const pending = await this.queue.run(Texts.current.activity.lookingAtChanges, () =>
+        this.historyBackend.prepareSnapshot(),
+      );
+      this.dialog.update({ ...pending, isChecking: false });
+    } catch (error) {
+      this.dialog.update({ isChecking: false, errorMessage: ErrorUtils.messageOf(error) });
     }
   }
 

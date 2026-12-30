@@ -108,6 +108,7 @@ When it can't save, you get the reminder instead, if **Remind me** is on too. Tu
 - If you undid your way back to an earlier version, the dialog says so ("Matches v1.0 again"): the set and the samples it plays are the same, though the settings inside plugins can't be compared.
 - To put small fixes into the version you are on instead of making a new one, choose **Update v1.1 with these changes**. The version keeps its name, note and audio preview. **Undo update** in its details gives it its old files back.
 - On the save you are on, **Save version** turns that save itself into the version.
+- If nothing changed on disk since the version you are on, the dialog says so: usually the set isn't saved in Live yet. Save it there and click **Check again**. To save the project, unchanged, as a new version on purpose, click **Save anyway**.
 
 ## 4. Go back to a version
 

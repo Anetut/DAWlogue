@@ -67,8 +67,28 @@ describe("SnapshotDialogService", () => {
       unusedAudioBytes: 0,
       isUpdate: false,
       isSaving: false,
+      isChecking: false,
       errorMessage: null,
     });
+  });
+
+  it("checks again: the set saved in the DAW since shows, the dialog stays open", async () => {
+    backend.prepareSnapshot.mockResolvedValueOnce({
+      suggestedLabel: "v1.1",
+      isModified: false,
+      changeSummary: [],
+      matchingVersion: null,
+      updateBlockedReason: null,
+      unusedAudioBytes: 0,
+    });
+    await dialog.open();
+    expect(dialog.state()?.isModified).toBe(false);
+    await dialog.checkAgain(); // the default answer: the tempo changed
+    expect(dialog.state()?.isModified).toBe(true);
+    expect(dialog.state()?.changeSummary).toEqual([
+      TestPayloads.changeGroup("general", "", ["Tempo 120 → 124 BPM"]),
+    ]);
+    expect(dialog.state()?.isChecking).toBe(false);
   });
 
   it("does not open without a project", async () => {

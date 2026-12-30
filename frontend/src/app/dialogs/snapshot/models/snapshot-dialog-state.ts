@@ -15,5 +15,6 @@ export interface SnapshotDialogState {
   unusedAudioBytes: number; // audio no set uses: mentioned once it is a lot
   isUpdate: boolean; // update the current version instead of saving a new one
   isSaving: boolean;
+  isChecking: boolean; // reading the project folder again ("Check again")
   errorMessage: string | null; // why the last save failed, shown inside the dialog
 }

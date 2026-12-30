@@ -1,5 +1,9 @@
 /** Texts of saving a snapshot and of viewing what changed before saving. */
 export interface SnapshotDialogTexts {
+  // Nothing changed since the version the project is on: most likely, the set wasn't saved.
+  nothingNew(versionLabel: string, dawShortName: string): string;
+  checkAgain: string;
+  saveAnyway: string;
   saveSnapshot: string; // the dialog's button
   updateVersion(versionLabel: string): string; // the button when updating the current version
   changesSince(versionLabel: string): string;

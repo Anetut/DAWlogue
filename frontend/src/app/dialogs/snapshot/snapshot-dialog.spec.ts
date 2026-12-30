@@ -18,6 +18,7 @@ const OPEN_STATE: SnapshotDialogState = {
   unusedAudioBytes: 0,
   isUpdate: false,
   isSaving: false,
+  isChecking: false,
   errorMessage: null,
 };
 
@@ -144,7 +145,28 @@ describe("SnapshotDialog", () => {
     });
     expect(page.querySelector("app-change-list")).toBeNull();
     expect(page.querySelector(".warning")?.textContent.trim()).toBe(
-      "Nothing changed on disk since v1.0.",
+      "Nothing changed on disk since v1.0. If you changed something in Ableton, save it there, " +
+        "then check again. Or save the project, unchanged, as a new version under another name.",
     );
+    const buttons = [...page.querySelectorAll(".actions button")].map((b) => b.textContent.trim());
+    expect(buttons).toEqual(["Check again", "Cancel", "Save anyway"]);
+  });
+
+  it("asks to check again, and says so while it does", async () => {
+    const { dialog, page } = await renderDialog({ isModified: false });
+    const checked = vi.fn();
+    dialog.checkAgain.subscribe(checked);
+    page.querySelector<HTMLElement>(".secondary")?.click();
+    expect(checked).toHaveBeenCalledOnce();
+    const checking = await renderDialog({ isModified: false, isChecking: true });
+    expect(checking.page.querySelector("button[type=submit]")?.textContent.trim()).toBe(
+      "Checking…",
+    );
+  });
+
+  it("offers no check again, and saves as usual, when something changed", async () => {
+    const { page } = await renderDialog();
+    expect(page.querySelector(".secondary")).toBeNull();
+    expect(page.querySelector("button[type=submit]")?.textContent.trim()).toBe("Save version");
   });
 });

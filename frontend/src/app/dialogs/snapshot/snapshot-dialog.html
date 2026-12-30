@@ -1,11 +1,13 @@
 <app-modal-dialog
   title="Save version"
   [confirmLabel]="confirmLabel()"
-  [isBusy]="state().isSaving"
-  [busyLabel]="state().isUpdate ? 'Updating…' : 'Saving…'"
+  [isBusy]="state().isSaving || state().isChecking"
+  [busyLabel]="busyLabel()"
+  [secondaryLabel]="checkAgainLabel()"
   [busyMessage]="busyMessage()"
   [errorMessage]="state().errorMessage"
   (confirmed)="saveDraft()"
+  (secondary)="checkAgain.emit()"
   (cancelled)="cancelled.emit()"
 >
   <p class="hint">
@@ -22,7 +24,7 @@
     }
     <app-change-list [heading]="changesHeading()" [groups]="state().changeSummary" />
   } @else {
-    <p class="warning">Nothing changed on disk since {{ headLabel() }}.</p>
+    <p class="warning">{{ nothingNewText() }}</p>
   }
 
   @if (unusedAudioHint(); as hint) {

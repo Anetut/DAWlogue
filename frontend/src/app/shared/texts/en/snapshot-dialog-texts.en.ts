@@ -2,6 +2,12 @@ import type { SnapshotDialogTexts } from "../models/snapshot-dialog-texts";
 import { TextUtils } from "../utils/text.utils";
 
 export const SNAPSHOT_DIALOG_TEXTS_EN: SnapshotDialogTexts = {
+  nothingNew: (versionLabel, dawShortName) =>
+    `Nothing changed on disk since ${versionLabel}. If you changed something in ` +
+    `${dawShortName}, save it there, then check again. Or save the project, unchanged, as a new ` +
+    "version under another name.",
+  checkAgain: "Check again",
+  saveAnyway: "Save anyway",
   saveSnapshot: "Save version",
   updateVersion: (versionLabel) => `Update ${versionLabel}`,
   changesSince: (versionLabel) => `Changes since ${versionLabel}`,

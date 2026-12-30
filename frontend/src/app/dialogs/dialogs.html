@@ -41,6 +41,7 @@
     [state]="dialogState"
     (save)="snapshotDialog.save($event)"
     (updateChange)="snapshotDialog.chooseUpdate($event)"
+    (checkAgain)="snapshotDialog.checkAgain()"
     (cancelled)="snapshotDialog.cancel()"
   />
 }
