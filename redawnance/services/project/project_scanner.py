@@ -7,6 +7,11 @@ A path too long to read (on Windows, without long paths turned on, over 260 char
 the scan too (PathTooLongError): Windows then says the folder or file is not there, which must
 not pass for one deleted meanwhile.
 
+A file deleted between being listed and being read (the DAW makes and removes temporary files,
+such as Live's Samples/Recorded/AbletonTmp-*, while it works) is left out: it isn't part of the
+project anymore. Only when it is really gone (is_gone): a "not found" for a file that is still
+there is some other trouble, and stops the scan as before.
+
 A link (a symlink, or a junction on Windows) is left out, file or folder: what it points to lies
 outside the project, and a history, which travels with the folder, must never carry a copy of
 it. The link itself stays in the folder untouched, as a file outside the project would.
@@ -65,7 +70,9 @@ def scan_project_files(
                 if not is_excluded and relative_path.casefold() not in left_out:
                     folders_to_scan.append(Path(entry.path))
             elif entry.is_file() and _is_snapshot_worthy_file(entry.name, daw):
-                scanned_files.append(_scan_file(project_folder, Path(entry.path)))
+                scanned = _scan_file_still_there(project_folder, Path(entry.path))
+                if scanned is not None:
+                    scanned_files.append(scanned)
     return sorted(scanned_files, key=lambda scanned_file: scanned_file.relative_path)
 
 
@@ -77,7 +84,9 @@ def scan_set_files(
     found: dict[str, ScannedFile] = {}
     for entry in _entries_of(project_folder, project_folder):
         if not _is_link(entry) and entry.is_file() and _is_set_file(entry.name, daw):
-            found[entry.name] = _scan_file(project_folder, Path(entry.path))
+            scanned = _scan_file_still_there(project_folder, Path(entry.path))
+            if scanned is not None:
+                found[entry.name] = scanned
     for relative_path in known_relative_paths:
         if (
             relative_path in found
@@ -160,6 +169,22 @@ def _is_snapshot_worthy_file(file_name: str, daw: DawFormat) -> bool:
 
 def _relative(project_folder: Path, path: Path) -> str:
     return path.relative_to(project_folder).as_posix()
+
+
+def is_gone(path: Path) -> bool:
+    """Deleted since it was listed: a "not found" for it means it isn't part of the project now.
+    Not followed: a link that points nowhere is still there."""
+    return not os.path.lexists(path)
+
+
+def _scan_file_still_there(project_folder: Path, absolute_path: Path) -> ScannedFile | None:
+    """None for a file deleted since it was listed."""
+    try:
+        return _scan_file(project_folder, absolute_path)
+    except FileNotFoundError:
+        if is_gone(absolute_path):
+            return None
+        raise
 
 
 def _scan_file(project_folder: Path, absolute_path: Path) -> ScannedFile:

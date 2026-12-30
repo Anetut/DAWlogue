@@ -1,8 +1,10 @@
+import errno
 import hashlib
 import os
 import sys
 import time
 from pathlib import Path
+from typing import Any
 
 import pytest
 
@@ -23,6 +25,9 @@ from redawnance.services.snapshot_service import (
     create_snapshot,
     suggest_next_label,
 )
+from redawnance.services.working_status import get_working_status
+from redawnance.storage.blobs.blob_store import BlobStore
+from redawnance.storage.blobs.file_hash_cache import FileHashCache, FileStatus
 from redawnance.storage.files.long_paths import long_paths_turned_off
 from tests.builders.als_files import make_als_xml, make_sample_clip_xml, make_track_xml
 from tests.builders.failing_disk import FailingDisk
@@ -323,3 +328,73 @@ def test_a_folder_below_the_limit_that_is_not_there_was_deleted_meanwhile(
     failing_disk.fail_listing(deep, FileNotFoundError)
     snapshot = create_snapshot(repository, "v1.0", "").snapshot
     assert "Samples/Vendor Pack/Kicks/kick.wav" not in snapshot.manifest
+
+
+def vanishing_on(monkeypatch: pytest.MonkeyPatch, cls: type, method: str, name: str) -> None:
+    """`name` is deleted right as `cls.method` gets to it, as Live removes a temporary file."""
+    real = getattr(cls, method)
+
+    def delete_then_go_on(self: object, *args: Any) -> Any:
+        path = next(arg for arg in args if isinstance(arg, Path))
+        if path.name == name:
+            path.unlink()
+            raise FileNotFoundError(errno.ENOENT, "The system cannot find the file specified")
+        return real(self, *args)
+
+    monkeypatch.setattr(cls, method, delete_then_go_on)
+
+
+def a_temporary_file_of_live(song_project: SongProject) -> None:
+    write_file(song_project.folder / "Samples" / "Recorded" / "AbletonTmp-0000", b"temporary")
+
+
+def test_a_file_the_daw_deletes_while_it_is_listed_is_left_out_and_the_version_is_saved(
+    song_project: SongProject, repository: ProjectRepository, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """As in the log: listed, then gone before its size and date were read."""
+    a_temporary_file_of_live(song_project)
+    real_of = FileStatus.of
+
+    def of_or_vanish(path: Path) -> FileStatus:
+        if path.name == "AbletonTmp-0000":
+            path.unlink()
+            raise FileNotFoundError(errno.ENOENT, "The system cannot find the file specified")
+        return real_of(path)
+
+    monkeypatch.setattr(FileStatus, "of", of_or_vanish)
+    snapshot = create_snapshot(repository, "v1.0", "").snapshot
+    assert "Samples/Recorded/AbletonTmp-0000" not in snapshot.manifest
+    assert "Song.als" in snapshot.manifest
+
+
+def test_a_file_the_daw_deletes_while_it_is_copied_is_left_out_and_the_version_is_saved(
+    song_project: SongProject, repository: ProjectRepository, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    a_temporary_file_of_live(song_project)
+    vanishing_on(monkeypatch, BlobStore, "store_file", "AbletonTmp-0000")
+    snapshot = create_snapshot(repository, "v1.0", "").snapshot
+    assert "Samples/Recorded/AbletonTmp-0000" not in snapshot.manifest
+    assert "Song.als" in snapshot.manifest
+
+
+def test_the_status_check_leaves_out_a_file_deleted_while_it_is_read(
+    song_project: SongProject, repository: ProjectRepository, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    create_snapshot(repository, "v1.0", "")
+    write_file(song_project.folder / "Samples" / "Recorded" / "AbletonTmp-0001", b"temporary")
+    vanishing_on(monkeypatch, FileHashCache, "hash_file", "AbletonTmp-0001")
+    assert get_working_status(repository).is_modified is False  # nothing is new after all
+
+
+def test_a_not_found_for_a_file_that_is_still_there_still_stops(
+    song_project: SongProject, repository: ProjectRepository, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """Some other trouble (the history's own folder, say): never a file silently left out."""
+    write_file(song_project.folder / "Samples" / "take.wav", b"take")
+
+    def not_found_but_there(self: BlobStore, source: Path) -> None:
+        raise FileNotFoundError(errno.ENOENT, "The system cannot find the path specified")
+
+    monkeypatch.setattr(BlobStore, "store_file", not_found_but_there)
+    with pytest.raises(FileNotFoundError):
+        create_snapshot(repository, "v1.0", "")

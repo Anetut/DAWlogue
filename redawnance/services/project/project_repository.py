@@ -29,6 +29,7 @@ from redawnance.errors import (
 )
 from redawnance.services.project.project_scanner import (
     ScannedFile,
+    is_gone,
     scan_project_files,
     scan_set_files,
 )
@@ -265,6 +266,9 @@ class ProjectRepository:
                 )
             except FileInUseError:
                 pending[file.relative_path] = file.status.size_bytes
+            except FileNotFoundError:
+                if not is_gone(file.absolute_path):
+                    raise  # deleted since the scan: not part of the project now
         cache.keep_only(set(entries))
         cache.save()
         return FileManifest(entries, pending)

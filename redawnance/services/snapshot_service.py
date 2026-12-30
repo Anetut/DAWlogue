@@ -17,7 +17,7 @@ from redawnance.services.change_description import (
 from redawnance.services.disk_space import check_room
 from redawnance.services.external_samples import find_external_samples
 from redawnance.services.project.project_repository import ProjectRepository
-from redawnance.services.project.project_scanner import ScannedFile
+from redawnance.services.project.project_scanner import ScannedFile, is_gone
 from redawnance.services.project.working_project import WorkingProject
 from redawnance.texts import texts
 
@@ -110,6 +110,10 @@ def store_working_files(
             except FileInUseError:
                 pending[file.relative_path] = file.status.size_bytes
                 continue
+            except FileNotFoundError:
+                if is_gone(file.absolute_path):
+                    continue  # deleted since the scan (a DAW's temporary file): not kept
+                raise
             cache.remember(file.relative_path, file.status, entry)
         entries[file.relative_path] = entry
     cache.save()
