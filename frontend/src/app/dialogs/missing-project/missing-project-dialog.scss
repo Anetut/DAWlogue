@@ -1,0 +1,21 @@
+p {
+  margin: 0;
+}
+
+.reason {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--spacing-small);
+  overflow-wrap: anywhere;
+}
+
+.reason-icon {
+  flex-shrink: 0;
+  margin-top: 3px;
+  color: var(--color-warning);
+}
+
+.hint {
+  color: var(--color-text-muted);
+  font-size: var(--font-size-small);
+}

@@ -48,7 +48,7 @@ The first time you start ReDAWnance, it shows how it works in three steps:
 
 A project inside another project's folder (say `Ideas\Bassline Project` in your album's folder) keeps its own history. The outer project's versions hold its files but never its history, and going back to an older version of the outer project leaves the inner project's history as it is.
 
-To switch projects, click the project name at the top left. It lists the open project first, then the last 10 you opened, and **Open project folder…** for a new one. The **×** next to a project only takes it off the list: the folder and its history stay as they are.
+To switch projects, click the project name at the top left. It lists the open project first, then the last 10 you opened, and **Open project folder…** for a new one. The **×** next to a project only takes it off the list: the folder and its history stay as they are. A project whose folder isn't there anymore (moved, renamed, deleted, or on a drive that isn't plugged in) shows **Not found**. Pick it and ReDAWnance asks what to do: **Relink…** to the folder it is in now (it only takes the folder that holds this same project's history, and that folder takes its place on the list), **Remove from list**, or **Cancel**. The project you had open stays open meanwhile.
 
 ### Find your projects
 

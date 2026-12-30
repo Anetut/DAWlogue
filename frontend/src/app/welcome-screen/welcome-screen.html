@@ -69,7 +69,7 @@
             <button
               type="button"
               class="recent-project"
-              [disabled]="!project.isAvailable"
+              [class.recent-project--missing]="!project.isAvailable"
               [title]="project.folder"
               (click)="openRecentProject.emit(project.folder)"
             >

@@ -6,6 +6,7 @@ import { ProjectBackendService } from "../backend/project/project-backend.servic
 import { HistoryBackendService } from "../backend/history/history-backend.service";
 import type { NewProjectPayload } from "../backend/project/models/new-project-payload";
 import { BigFirstCopyDialogService } from "../dialogs/big-first-copy/big-first-copy-dialog.service";
+import { MissingProjectDialogService } from "../dialogs/missing-project/missing-project-dialog.service";
 import type { ProjectPayload } from "../backend/project/models/project-payload";
 import type { WorkingStatusPayload } from "../backend/project/models/working-status-payload";
 import { ToastService } from "../shared/toasts/toast.service";
@@ -30,6 +31,7 @@ export class ProjectActions {
   private readonly toasts = inject(ToastService);
   private readonly queue = inject(TaskQueue);
   private readonly bigFirstCopy = inject(BigFirstCopyDialogService);
+  private readonly missingProject = inject(MissingProjectDialogService);
 
   /** On launch: show the app version and reopen the project from last time. */
   async start(): Promise<void> {
@@ -146,27 +148,68 @@ export class ProjectActions {
     });
   }
 
-  /** Switch to a project from the recent list, or one the DAW opened (`knownName`). */
+  /** Switch to a project from the recent list, or one the DAW opened (`knownName`). One that
+   * isn't in its folder anymore asks what to do instead, whether the list knew it already
+   * ("Not found") or it vanished since. */
   async openRecentProject(folder: string, knownName?: string): Promise<void> {
-    const name =
-      knownName ?? this.store.recentProjects().find((project) => project.folder === folder)?.name;
-    this.store.setLoadingMessage(
-      Texts.current.project.opening(name ?? Texts.current.project.projectFallbackName),
-    );
+    const listed = this.store.recentProjects().find((project) => project.folder === folder);
+    const name = knownName ?? listed?.name ?? Texts.current.project.projectFallbackName;
+    if (listed?.isAvailable === false) {
+      await this.askAboutMissing(folder, name);
+      return;
+    }
+    const opening = { isMissing: false }; // set inside the task, asked once it is done
+    this.store.setLoadingMessage(Texts.current.project.opening(name));
     try {
-      await this.run(
-        Texts.current.activity.openingProject(name ?? Texts.current.project.projectFallbackName),
-        async () => {
-          const projectName = name ?? Texts.current.project.projectFallbackName;
-          const plan = await this.announceOpening(folder, projectName);
-          if (!plan) return; // a big first copy, not wanted: the open project stays
+      await this.run(Texts.current.activity.openingProject(name), async () => {
+        const plan = await this.announceOpening(folder, name);
+        if (!plan) return; // a big first copy, not wanted: the open project stays
+        try {
           await this.openAndShow(
             () => this.projectBackend.openRecentProject(folder),
             plan.newProject,
           );
-          this.store.setRecentProjects(await this.projectBackend.getRecentProjects());
-        },
-      );
+        } catch (error) {
+          if (!ErrorUtils.isRecentProjectGone(error)) throw error;
+          opening.isMissing = true; // the answer runs tasks of its own: not inside this one
+          return;
+        }
+        this.store.setRecentProjects(await this.projectBackend.getRecentProjects());
+      });
+    } finally {
+      this.store.setLoadingMessage(null);
+    }
+    if (opening.isMissing) await this.askAboutMissing(folder, name);
+  }
+
+  /** The project open until now stays open behind the question, whatever the answer. */
+  private async askAboutMissing(folder: string, name: string): Promise<void> {
+    const answer = await this.missingProject.ask({
+      projectName: name,
+      folder,
+    });
+    if (answer === "relink") await this.relocateRecentProject(folder);
+    else if (answer === "remove") {
+      await this.removeRecentProject(folder);
+      this.toasts.show(Texts.current.project.removedFromList(name), "success");
+    }
+  }
+
+  /** Pick where a recent project is now: it opens there and takes the old entry's place
+   * (Python takes only a folder with its history, when it knows it). */
+  private async relocateRecentProject(oldFolder: string): Promise<void> {
+    try {
+      await this.run(Texts.current.activity.gettingReady, async () => {
+        const folder = await this.projectBackend.chooseProjectFolder();
+        if (!folder) return; // the folder choice was cancelled
+        const plan = await this.announceOpening(folder, FormatUtils.folderName(folder));
+        if (!plan) return; // a big first copy, not wanted
+        await this.openAndShow(
+          () => this.projectBackend.relocateRecentProject(oldFolder, folder),
+          plan.newProject,
+        );
+        this.store.setRecentProjects(await this.projectBackend.getRecentProjects());
+      });
     } finally {
       this.store.setLoadingMessage(null);
     }

@@ -14,7 +14,7 @@ describe("ProjectSwitcherUtils", () => {
         id: "C:/Beat",
         label: "Beat",
         detail: "C:/Beat",
-        isDisabled: false,
+        isMuted: false,
         removeLabel: "Remove Beat from this list",
         hasDividerBefore: true,
       },
@@ -22,7 +22,7 @@ describe("ProjectSwitcherUtils", () => {
         id: "D:/Old",
         label: "Old",
         detail: "Not found: D:/Old",
-        isDisabled: true,
+        isMuted: true, // greyed out, but picking it asks what to do
         removeLabel: "Remove Old from this list",
         hasDividerBefore: false,
       },

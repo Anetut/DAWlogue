@@ -36,6 +36,12 @@ export const PROJECT_TEXTS_EN: ProjectTexts = {
     `${projectName} is off the project list. Nothing on disk was changed.`,
   comesBackByItself:
     "If its drive is only disconnected, plug it back in: the project carries on by itself.",
+  missingTitle: (projectName) => `${projectName} isn't there anymore`,
+  missingReason: (folder) =>
+    `It's no longer at ${folder}. It may have been moved, renamed or deleted, or its drive isn't connected.`,
+  missingRelinkHint:
+    "Moved it? Click Relink… and choose the folder it is in now: it opens there, with its history.",
+  missingHint: "If its drive is only disconnected, plug it back in and pick the project again.",
   followedDaw: (dawShortName, projectName) =>
     `${dawShortName} opened ${projectName}: ReDAWnance is on it now.`,
   notFound: (folder) => `Not found: ${folder}`,

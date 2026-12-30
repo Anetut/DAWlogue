@@ -84,6 +84,11 @@
     opacity: 0.5;
     cursor: default;
   }
+
+  // Greyed out like a disabled item, its hover kept: picking it still does something.
+  &--muted > * {
+    opacity: 0.5;
+  }
 }
 
 // An icon on the left, the label next to it: a grid, so a detail line sits under the label.

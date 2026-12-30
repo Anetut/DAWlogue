@@ -1,0 +1,15 @@
+<app-modal-dialog
+  [title]="title()"
+  [confirmLabel]="texts.relink"
+  [secondaryLabel]="texts.removeFromListLabel"
+  (confirmed)="relink.emit()"
+  (cancelled)="cancelled.emit()"
+  (secondary)="remove.emit()"
+>
+  <p class="reason">
+    <app-icon class="reason-icon" name="warning" />
+    <span>{{ reason() }}</span>
+  </p>
+  <p class="relink-hint">{{ texts.missingRelinkHint }}</p>
+  <p class="hint">{{ texts.missingHint }}</p>
+</app-modal-dialog>

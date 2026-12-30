@@ -338,13 +338,13 @@
   text-align: left;
   cursor: pointer;
 
-  &:hover:not(:disabled) {
+  &:hover {
     background: var(--color-surface-hover);
   }
 
-  &:disabled {
+  // Greyed out, but still a button: picking it asks what to do (dialogs/missing-project/).
+  &--missing > * {
     opacity: 0.5;
-    cursor: default;
   }
 }
 

@@ -22,7 +22,7 @@ export class ProjectSwitcherUtils {
         detail: project.isAvailable
           ? project.folder
           : Texts.current.project.notFound(project.folder),
-        isDisabled: !project.isAvailable,
+        isMuted: !project.isAvailable, // greyed out, but picking it asks what to do
         removeLabel: Texts.current.project.removeFromList(project.name),
         hasDividerBefore: index === 0 && currentProject !== undefined,
       }));

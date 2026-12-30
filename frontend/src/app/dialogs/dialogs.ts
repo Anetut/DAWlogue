@@ -28,6 +28,8 @@ import { StatusProblemDialogService } from "./status-problem/status-problem-dial
 import { DocumentDialogService } from "./document/document-dialog.service";
 import { NameSaveDialog } from "./name-save/name-save-dialog";
 import { NameSaveDialogService } from "./name-save/name-save-dialog.service";
+import { MissingProjectDialog } from "./missing-project/missing-project-dialog";
+import { MissingProjectDialogService } from "./missing-project/missing-project-dialog.service";
 import { ProblemReportDialog } from "./problem-report/problem-report-dialog";
 import { ProblemReportDialogService } from "./problem-report/problem-report-dialog.service";
 import { RecentProblemsDialog } from "./recent-problems/recent-problems-dialog";
@@ -69,6 +71,7 @@ import { Texts } from "../shared/texts/texts";
     FilesInUseDialog,
     StatusProblemDialog,
     FindProjectsDialog,
+    MissingProjectDialog,
     NameSaveDialog,
     ExternalSamplesDialog,
     ProblemReportDialog,
@@ -86,6 +89,7 @@ import { Texts } from "../shared/texts/texts";
 })
 export class Dialogs {
   protected readonly bigFirstCopyDialog = inject(BigFirstCopyDialogService);
+  protected readonly missingProjectDialog = inject(MissingProjectDialogService);
   protected readonly snapshotDialog = inject(SnapshotDialogService);
   protected readonly documentDialog = inject(DocumentDialogService);
   protected readonly unsavedChangesDialog = inject(UnsavedChangesDialogService);

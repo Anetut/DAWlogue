@@ -90,6 +90,18 @@ describe("MenuButton", () => {
     expect(items()).toHaveLength(0);
   });
 
+  it("greys out a muted item but still lets it be chosen", async () => {
+    const { items, open, chosen } = await renderMenu([
+      { id: "D:/Old", label: "Old", detail: "Not found: D:/Old", isMuted: true },
+    ]);
+    await open();
+    const old = items()[0];
+    expect(old?.classList).toContain("menu-item--muted");
+    expect(old?.disabled).toBe(false);
+    old?.click();
+    expect(chosen).toHaveBeenCalledWith("D:/Old");
+  });
+
   it("skips disabled items and shows details and dividers", async () => {
     const { page, items, open, press } = await renderMenu([
       { id: "gone", label: "Old Song", detail: "D:/Old Song", isDisabled: true },

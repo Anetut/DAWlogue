@@ -129,6 +129,14 @@ class ProjectCalls(FrontendApiBase):
         return self._show_opened(previous)
 
     @exclusive_frontend_call
+    def relocate_recent_project(self, old_folder: str, new_folder: str) -> ProjectPayload:
+        """A recent project gone from its folder, opened where it is now (see
+        AppSession.relocate_recent_project)."""
+        previous = self._session.open_project_folder
+        self._session.relocate_recent_project(Path(old_folder), Path(new_folder))
+        return self._show_opened(previous)
+
+    @exclusive_frontend_call
     def relink_project(self, folder: str) -> ProjectPayload:
         """The open project, gone from its folder, opened where it is now (see
         AppSession.relink_project)."""

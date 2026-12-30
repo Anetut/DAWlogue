@@ -8,6 +8,7 @@ import { ProjectActions } from "./project-actions";
 import { ProjectStore } from "./project.store";
 import { TaskQueue } from "../shared/task-queue/task-queue";
 import { BigFirstCopyDialogService } from "../dialogs/big-first-copy/big-first-copy-dialog.service";
+import { MissingProjectDialogService } from "../dialogs/missing-project/missing-project-dialog.service";
 
 const GB = 1024 ** 3;
 
@@ -36,6 +37,7 @@ function createBackendMock() {
     showProjectFolder: vi.fn(),
     removePreview: vi.fn(),
     relinkProject: vi.fn(),
+    relocateRecentProject: vi.fn(),
     makeMainBranch: vi.fn(),
     undoVersionUpdate: vi.fn(),
   };
@@ -461,6 +463,99 @@ describe("ProjectActions", () => {
       await actions.openRecentProject("C:/Beat Project");
       expect(store.project()?.name).toBe("Song Project");
       expect(shownToasts()).toEqual(["'Beat Project' is no longer in C:/"]);
+    });
+
+    describe("a recent project that isn't in its folder anymore", () => {
+      const gone = () =>
+        new BackendError("'Beat Project' is no longer in C:/Music.", "RecentProjectGoneError");
+
+      function answerWith(answer: "relink" | "remove" | "cancel") {
+        return vi
+          .spyOn(TestBed.inject(MissingProjectDialogService), "ask")
+          .mockResolvedValue(answer);
+      }
+
+      beforeEach(() => {
+        store.setProject(TestPayloads.project({ name: "Song Project", folder: "C:/Song" }));
+        backend.getProject.mockResolvedValue(
+          TestPayloads.project({ name: "Song Project", folder: "C:/Song" }),
+        );
+        backend.getRecentProjects.mockResolvedValue([]);
+      });
+
+      it("asks what to do when it vanished since the list was shown, not an error", async () => {
+        backend.openRecentProject.mockRejectedValue(gone());
+        const ask = answerWith("cancel");
+        await actions.openRecentProject("C:/Music/Beat Project", "Beat Project");
+        expect(ask).toHaveBeenCalledWith({
+          projectName: "Beat Project",
+          folder: "C:/Music/Beat Project",
+        });
+        expect(shownToasts()).toEqual([]);
+        expect(store.project()?.name).toBe("Song Project"); // it stayed open
+        expect(backend.removeRecentProject).not.toHaveBeenCalled();
+      });
+
+      it("asks at once when the list already says it is not found", async () => {
+        store.setRecentProjects([
+          TestPayloads.recentProject({
+            name: "Beat Project",
+            folder: "C:/Music/Beat Project",
+            isAvailable: false,
+          }),
+        ]);
+        const ask = answerWith("cancel");
+        await actions.openRecentProject("C:/Music/Beat Project");
+        expect(backend.openRecentProject).not.toHaveBeenCalled();
+        expect(ask).toHaveBeenCalledWith(expect.objectContaining({ projectName: "Beat Project" }));
+      });
+
+      it("takes it off the list when asked to, and says nothing on disk changed", async () => {
+        backend.openRecentProject.mockRejectedValue(gone());
+        backend.removeRecentProject.mockResolvedValue([]);
+        answerWith("remove");
+        await actions.openRecentProject("C:/Music/Beat Project", "Beat Project");
+        expect(backend.removeRecentProject).toHaveBeenCalledWith("C:/Music/Beat Project");
+        expect(shownToasts()).toEqual([
+          "Beat Project is off the project list. Nothing on disk was changed.",
+        ]);
+      });
+
+      it("opens it where it is now when relinked, in place of where it was", async () => {
+        backend.openRecentProject.mockRejectedValue(gone());
+        backend.chooseProjectFolder.mockResolvedValue("D:/Beat Project");
+        backend.relocateRecentProject.mockResolvedValue(
+          TestPayloads.project({ name: "Beat Project", folder: "D:/Beat Project" }),
+        );
+        answerWith("relink");
+        await actions.openRecentProject("C:/Music/Beat Project", "Beat Project");
+        expect(backend.relocateRecentProject).toHaveBeenCalledWith(
+          "C:/Music/Beat Project",
+          "D:/Beat Project",
+        );
+        expect(store.project()?.name).toBe("Beat Project");
+      });
+
+      it("changes nothing when the folder choice is cancelled", async () => {
+        backend.openRecentProject.mockRejectedValue(gone());
+        backend.chooseProjectFolder.mockResolvedValue(null);
+        answerWith("relink");
+        await actions.openRecentProject("C:/Music/Beat Project", "Beat Project");
+        expect(backend.relocateRecentProject).not.toHaveBeenCalled();
+        expect(store.project()?.name).toBe("Song Project");
+      });
+
+      it("says why when the folder chosen holds another project", async () => {
+        backend.openRecentProject.mockRejectedValue(gone());
+        backend.chooseProjectFolder.mockResolvedValue("D:/Other");
+        backend.relocateRecentProject.mockRejectedValue(
+          new BackendError("'Other' isn't 'Beat Project'.", "NotTheSameProjectError"),
+        );
+        answerWith("relink");
+        await actions.openRecentProject("C:/Music/Beat Project", "Beat Project");
+        expect(shownToasts()).toEqual(["'Other' isn't 'Beat Project'."]);
+        expect(store.project()?.name).toBe("Song Project");
+      });
     });
 
     it("removes a project from the list", async () => {

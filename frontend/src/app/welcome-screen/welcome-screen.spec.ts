@@ -23,7 +23,7 @@ describe("WelcomeScreen", () => {
     expect(page.querySelector(".recent-title")).toBeNull();
   });
 
-  it("opens a recent project, and greys out one that cannot be found", async () => {
+  it("opens a recent project, and marks one that cannot be found, still to pick", async () => {
     const { welcome, page } = await renderWelcome([
       TestPayloads.recentProject(),
       TestPayloads.recentProject({ name: "Old", folder: "D:/Old", isAvailable: false }),
@@ -31,12 +31,14 @@ describe("WelcomeScreen", () => {
     const opened = vi.fn();
     welcome.openRecentProject.subscribe(opened);
     const buttons = [...page.querySelectorAll<HTMLButtonElement>(".recent-project")];
-    expect(buttons[1]?.disabled).toBe(true);
+    expect(buttons[1]?.classList).toContain("recent-project--missing");
     expect(buttons[1]?.querySelector(".recent-folder")?.textContent.trim()).toBe(
       "Not found: D:/Old",
     );
     buttons[0]?.click();
     expect(opened).toHaveBeenCalledWith("C:/Music/Song Project");
+    buttons[1]?.click(); // asks what to do with it (ProjectActions.openRecentProject)
+    expect(opened).toHaveBeenLastCalledWith("D:/Old");
   });
 
   it("explains ReDAWnance in three steps under a picture", async () => {

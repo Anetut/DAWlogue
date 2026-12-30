@@ -25,6 +25,11 @@ export interface ProjectTexts {
   removeFromListHint: string;
   removedFromList(projectName: string): string;
   comesBackByItself: string;
+  // A project picked from the recent list isn't in its folder (dialogs/missing-project/).
+  missingTitle(projectName: string): string;
+  missingReason(folder: string): string;
+  missingRelinkHint: string;
+  missingHint: string;
   // The project switcher.
   notFound(folder: string): string;
   removeFromList(projectName: string): string;

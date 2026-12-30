@@ -33,6 +33,9 @@ _EXPORT_FOLDER_TIP_SHOWN_KEY = "export_folder_tip_shown"
 # A project's export folder outside it, by project folder: a place on this computer, so kept here,
 # not in the project's history (which travels with it, and could name any folder).
 _OUTSIDE_EXPORT_FOLDERS_KEY = "outside_export_folders"
+# Each known project's history id (RepositoryState.history_id), by project folder: once it moved
+# away, only a folder with this same history is taken for it.
+_HISTORY_IDS_KEY = "history_ids"
 
 
 def default_app_settings_path() -> Path:
@@ -84,6 +87,33 @@ class AppSettingsFile:
         self._update(
             {_RECENT_PROJECT_FOLDERS_KEY: _as_strings(self._recent_folders_except(folder))}
         )
+
+    def forget_moved_project_folder(self, folder: Path) -> None:
+        """The project is no longer there (it was found elsewhere): off both lists."""
+        self._update(
+            {
+                _RECENT_PROJECT_FOLDERS_KEY: _as_strings(self._recent_folders_except(folder)),
+                _KNOWN_PROJECT_FOLDERS_KEY: [str(f) for f in self._known_folders_except(folder)],
+            }
+        )
+
+    def load_history_id(self, project_folder: Path) -> str | None:
+        """The history id the project in `project_folder` had when last opened; None if unknown."""
+        stored = self._load().get(_HISTORY_IDS_KEY)
+        history_id = stored.get(_folder_key(project_folder)) if isinstance(stored, dict) else None
+        return history_id if isinstance(history_id, str) else None
+
+    def remember_history_id(self, project_folder: Path, history_id: str) -> None:
+        """Kept only for the projects ever opened (load_known_project_folders)."""
+        stored = self._load().get(_HISTORY_IDS_KEY)
+        known = {_folder_key(folder) for folder in self.load_known_project_folders()}
+        history_ids = {
+            key: value
+            for key, value in (stored.items() if isinstance(stored, dict) else [])
+            if key in known
+        }
+        history_ids[_folder_key(project_folder)] = history_id
+        self._update({_HISTORY_IDS_KEY: history_ids})
 
     def remember_project_closed(self) -> None:
         """The next start shows the welcome screen instead of reopening the last project."""

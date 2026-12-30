@@ -6,6 +6,15 @@
   />
 }
 
+@if (missingProjectDialog.state(); as missingState) {
+  <app-missing-project-dialog
+    [state]="missingState"
+    (relink)="missingProjectDialog.relink()"
+    (remove)="missingProjectDialog.remove()"
+    (cancelled)="missingProjectDialog.cancel()"
+  />
+}
+
 @if (unsavedChangesDialog.state(); as changesState) {
   <app-unsaved-changes-dialog
     [state]="changesState"

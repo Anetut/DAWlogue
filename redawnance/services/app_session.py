@@ -1,5 +1,6 @@
 """Which project the app currently has open, and the recent ones; remembered across launches."""
 
+import os
 from dataclasses import dataclass
 from pathlib import Path
 
@@ -9,11 +10,11 @@ from redawnance.core.folder_names import display_name
 from redawnance.core.models.user_preferences import UserPreferences
 from redawnance.errors import (
     HistoryFolderGoneError,
-    NotADawProjectError,
     NotTheSameProjectError,
     ProjectFolderGoneError,
     ProjectInUseError,
     ProjectNotOpenError,
+    RecentProjectGoneError,
     RedawnanceError,
 )
 from redawnance.services.disk_space import check_room
@@ -86,16 +87,39 @@ class AppSession:
             repository.state.history_id,
         )
         self._settings_file.remember_project_folder(project_folder)
+        self._settings_file.remember_history_id(project_folder, repository.history_id)
         return repository
 
     def open_recent_project(self, project_folder: Path) -> ProjectRepository:
+        """Raises RecentProjectGoneError when its folder is gone: the window asks what to do."""
         if not project_folder.is_dir():
-            raise NotADawProjectError(
+            raise RecentProjectGoneError(
                 texts().project.folder_gone(
                     display_name(project_folder), str(project_folder.parent)
                 )
             )
         return self.open_project(project_folder)
+
+    def relocate_recent_project(self, old_folder: Path, new_folder: Path) -> ProjectRepository:
+        """A recent project gone from `old_folder` (moved, renamed, or its drive back under
+        another letter), opened at `new_folder`, which takes its place in the lists. When its
+        history id is known (each open remembers it), only a folder with that same history is
+        taken; the project open until then stays open otherwise."""
+        expected = self._settings_file.load_history_id(old_folder)
+        if expected is not None and _history_id_in(new_folder) != expected:
+            raise NotTheSameProjectError(
+                texts().project.not_the_same_project(
+                    display_name(new_folder), display_name(old_folder)
+                )
+            )
+        repository = self.open_project(new_folder)
+        self._carry_export_folder(
+            repository,
+            self._settings_file.load_outside_export_folder(old_folder, repository.history_id),
+        )
+        if not _is_same_path(old_folder, repository.project_folder):
+            self._settings_file.forget_moved_project_folder(old_folder)
+        return repository
 
     def relink_project(self, new_folder: Path) -> ProjectRepository:
         """The open project, gone from where it was opened (moved, renamed, or its drive back
@@ -112,16 +136,21 @@ class AppSession:
                 )
             )
         repository = self.open_project(new_folder)
-        if old.outside_export_folder and repository.outside_export_folder is None:
-            # This computer's export folder for it goes along (kept by folder and history id).
-            self._settings_file.remember_outside_export_folder(
-                repository.project_folder, old.outside_export_folder, repository.history_id
-            )
-            repository.outside_export_folder = old.outside_export_folder
-            leave_out_export_folder(repository, self.preferences())
-        if old.project_folder != repository.project_folder:
-            self._settings_file.forget_project_folder(old.project_folder)
+        self._carry_export_folder(repository, old.outside_export_folder)
+        if not _is_same_path(old.project_folder, repository.project_folder):
+            self._settings_file.forget_moved_project_folder(old.project_folder)
         return repository
+
+    def _carry_export_folder(self, repository: ProjectRepository, outside: str | None) -> None:
+        """This computer's export folder for a project found in a new place goes along (kept by
+        folder and history id)."""
+        if outside is None or repository.outside_export_folder is not None:
+            return
+        self._settings_file.remember_outside_export_folder(
+            repository.project_folder, outside, repository.history_id
+        )
+        repository.outside_export_folder = outside
+        leave_out_export_folder(repository, self.preferences())
 
     def close_project(self) -> None:
         """Back to no open project; the next start does not reopen it either."""
@@ -258,6 +287,11 @@ def _check_still_there(repository: ProjectRepository, opened_as: OpenedAs) -> No
     )
     if any(was is not None and is_now != was for was, is_now in pairs):
         raise ProjectFolderGoneError(texts().project.project_folder_replaced(display_name(folder)))
+
+
+def _is_same_path(first: Path, second: Path) -> bool:
+    """On Windows, paths ignore case and slash direction: C:/Music/Song is c:/music/song too."""
+    return os.path.normcase(os.path.normpath(first)) == os.path.normcase(os.path.normpath(second))
 
 
 def _history_id_in(project_folder: Path) -> str | None:

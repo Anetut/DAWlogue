@@ -62,6 +62,11 @@ class NotTheSameProjectError(RedawnanceError):
     """A folder chosen to relink the open project to holds another history, or none."""
 
 
+class RecentProjectGoneError(RedawnanceError):
+    """A project picked from the recent list is no longer in its folder (moved, renamed, deleted,
+    its drive disconnected): the window asks what to do with it."""
+
+
 class NotEnoughSpaceError(RedawnanceError):
     """A copy would leave the drive (almost) full: nothing was copied (services/disk_space.py)."""
 

@@ -7,6 +7,7 @@ export class ErrorUtils {
   private static readonly PROJECT_FOLDER_GONE = "ProjectFolderGoneError";
   private static readonly HISTORY_FOLDER_GONE = "HistoryFolderGoneError";
   private static readonly PROJECT_NOT_OPEN = "ProjectNotOpenError";
+  private static readonly RECENT_PROJECT_GONE = "RecentProjectGoneError";
 
   /** Python's error class, e.g. "ProjectFolderGoneError"; null for an error of the page. */
   static kindOf(error: unknown): string | null {
@@ -16,6 +17,11 @@ export class ErrorUtils {
   /** Python has no project open (the welcome screen). */
   static isNoProjectOpen(error: unknown): boolean {
     return ErrorUtils.kindOf(error) === ErrorUtils.PROJECT_NOT_OPEN;
+  }
+
+  /** A project picked from the recent list is no longer in its folder: ask what to do. */
+  static isRecentProjectGone(error: unknown): boolean {
+    return ErrorUtils.kindOf(error) === ErrorUtils.RECENT_PROJECT_GONE;
   }
 
   /** The open project's folder is no longer where it was opened: there is nothing to show. */

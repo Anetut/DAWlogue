@@ -21,11 +21,11 @@ from redawnance.errors import (
     HistoryFolderGoneError,
     HistoryFromNewerAppError,
     InvalidVersionLabelError,
-    NotADawProjectError,
     NotEnoughSpaceError,
     NotTheSameProjectError,
     ProjectFolderGoneError,
     ProjectNotOpenError,
+    RecentProjectGoneError,
     RedawnanceError,
     SnapshotNotFoundError,
     UnreadableFolderError,
@@ -834,9 +834,65 @@ def test_a_moved_recent_project_is_marked_and_explained(
     shutil.rmtree(second_project)
     beat = next(p for p in open_api.get_recent_projects() if p["name"] == "Beat Project")
     assert not beat["isAvailable"]
-    with pytest.raises(NotADawProjectError, match="no longer in"):
+    with pytest.raises(RecentProjectGoneError, match="no longer in"):
         open_api.open_recent_project(beat["folder"])
     assert open_api.get_project()["name"] == "Song Project"  # still open
+
+
+def own_project(tmp_path: Path, name: str) -> Path:
+    """A project with a history of its own (not a copy of the song project's)."""
+    project = SongProject(tmp_path / name)
+    project.open_repository()
+    moved_name = project.folder.with_name(f"{name} Project")
+    project.folder.rename(moved_name)
+    return moved_name
+
+
+def recent_names_and_folders(api: FrontendApi) -> list[tuple[str, str]]:
+    return [(p["name"], p["folder"]) for p in api.get_recent_projects()]
+
+
+def test_a_recent_project_that_moved_opens_where_it_is_now_in_its_place_on_the_list(
+    open_api: FrontendApi, tmp_path: Path
+) -> None:
+    beat = own_project(tmp_path, "Beat")
+    open_api.open_project(str(beat))
+    open_api.open_recent_project(str(tmp_path / "Song Project"))  # back to the song
+    moved = beat.rename(beat.with_name("Beat Project (moved)"))
+    project = open_api.relocate_recent_project(str(beat), str(moved))
+    assert project["folder"] == str(moved)
+    folders = [folder for _, folder in recent_names_and_folders(open_api)]
+    assert str(moved) in folders
+    assert str(beat) not in folders
+    known = [p.folder for p in open_api._session.known_projects()]
+    assert beat not in known  # Find projects doesn't list where it was either
+
+
+@pytest.mark.parametrize("has_history", [True, False], ids=["another project", "no history"])
+def test_a_moved_recent_project_is_found_only_in_a_folder_with_its_history(
+    open_api: FrontendApi, tmp_path: Path, has_history: bool
+) -> None:
+    beat = own_project(tmp_path, "Beat")
+    open_api.open_project(str(beat))
+    open_api.open_recent_project(str(tmp_path / "Song Project"))
+    shutil.rmtree(beat)
+    other = SongProject(tmp_path / "Other")
+    if has_history:
+        other.open_repository()
+    with pytest.raises(NotTheSameProjectError, match="isn't 'Beat Project'"):
+        open_api.relocate_recent_project(str(beat), str(other.folder))
+    assert (other.folder / ".redawnance").exists() is has_history  # no history started in it
+    assert open_api.get_project()["name"] == "Song Project"  # still open
+    assert str(beat) in [folder for _, folder in recent_names_and_folders(open_api)]
+
+
+def test_a_moved_recent_project_with_no_history_id_known_opens_wherever_it_is_found(
+    api: FrontendApi, tmp_path: Path
+) -> None:
+    """Settings written before history ids were kept: any project folder is taken."""
+    found = SongProject(tmp_path / "Found")
+    project = api.relocate_recent_project(str(tmp_path / "Gone Project"), str(found.folder))
+    assert project["name"] == "Song Project"
 
 
 def test_removing_a_recent_project_leaves_it_on_disk(
