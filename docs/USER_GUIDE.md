@@ -280,7 +280,7 @@ If the project folder disappears while it is open in DAWlogue (its drive is disc
 
 Copying a project together with its `.dawlogue` folder is fine: the copy opens with the same history and goes on from there, separately from the original.
 
-If DAWlogue can't read a folder in your project, it keeps and changes nothing until it can: a version without that folder's files would look complete but wasn't. The header then says **⚠ Can't check for changes** in place of where the project stands; click it to see which folder and why, and **Show the project in Explorer** to fix it there. Give your account access to the folder (or move it out of the project): the note goes away by itself once DAWlogue can check again.
+If DAWlogue can't read a folder in your project, it keeps and changes nothing until it can: a version without that folder's files would look complete but wasn't. The header then says **⚠ Can't check for changes** in place of where the project stands; click it to see which folder and why, and **Show the project in Explorer** to fix it there. Give your account access to the folder (or move it out of the project): the note goes away by itself once DAWlogue can check again. Once DAWlogue can read the project again, it keeps the latest save you made in Live.
 
 DAWlogue writes what it does to a log file. Choose **? › Open log folder** to find it. Which version of DAWlogue you have is the last line of the **?** menu.
 

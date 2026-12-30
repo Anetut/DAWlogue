@@ -9,6 +9,7 @@ p {
   border-radius: var(--radius-small);
   background: color-mix(in srgb, var(--color-warning) 10%, transparent);
   overflow-wrap: anywhere;
+  white-space: pre-line; // Python puts each way to fix it on a line of its own
   user-select: text;
 }
 

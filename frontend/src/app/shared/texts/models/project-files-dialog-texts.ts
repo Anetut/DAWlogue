@@ -14,6 +14,7 @@ export interface ProjectFilesDialogTexts {
   /** What it means, after Python's reason. */
   statusProblemConsequence(dawShortName: string): string;
   /** Once a check worked again while the dialog is open. */
+  statusProblemSolvedTitle: string; // the panel's title once a check works again, while it is open
   statusProblemSolved: string;
   showProjectFolderIn(fileManagerName: string): string;
 }

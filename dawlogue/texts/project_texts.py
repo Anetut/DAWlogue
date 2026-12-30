@@ -41,8 +41,11 @@ class ProjectTexts:
     def folder_unreadable(self, folder: str, reason: str | None) -> str:
         return (
             f"DAWlogue can't read the folder '{folder}' in this project ({reason}), so it can't "
-            "tell which files are in it. Nothing was kept or changed. Give your account access "
-            "to the folder, or move it out of the project, and try again."
+            "tell which files are in it, and keeps and changes nothing until it can."
+            + _ways(
+                "Give your account access to the folder.",
+                "Move the folder out of the project.",
+            )
         )
 
     project_folder_itself = "the project folder itself"  # in folder_unreadable
@@ -50,16 +53,20 @@ class ProjectTexts:
     def path_too_long(self, path: str, long_paths_turned_off: bool) -> str:
         return (
             f"The path to '{path}' in this project is longer than this computer can read (on "
-            "Windows, 260 characters), so DAWlogue can't tell what's in it. Nothing was kept or "
-            "changed. Shorten some folder or file names on the way to it, or move the project "
-            "folder closer to the top of the drive"
-            + (
-                ', or turn on long paths in Windows (the setting "Enable Win32 long paths", which '
-                "needs an administrator)"
-                if long_paths_turned_off
-                else ""
+            "Windows, 260 characters), so DAWlogue can't tell what's in it, and keeps and changes "
+            "nothing until it can."
+            + _ways(
+                "Shorten some folder or file names on the way to it.",
+                "Move the project folder closer to the top of the drive.",
+                *(
+                    [
+                        'Turn on long paths in Windows (the setting "Enable Win32 long paths", '
+                        "which needs an administrator)."
+                    ]
+                    if long_paths_turned_off
+                    else []
+                ),
             )
-            + ", and try again."
         )
 
     def not_a_project_file(self, file_name: str) -> str:
@@ -115,3 +122,9 @@ class ProjectTexts:
             f"'{project_name}' is already open in another DAWlogue window. Close it there, or "
             "switch to that window."
         )
+
+
+def _ways(*ways: str) -> str:
+    """Ways to fix something, after an empty line, each on a line of its own (the window keeps
+    the line breaks)."""
+    return "\n\nTo fix it, do one of these:" + "".join(f"\n• {way}" for way in ways)

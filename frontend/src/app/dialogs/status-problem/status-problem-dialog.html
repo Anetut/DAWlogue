@@ -1,5 +1,5 @@
 <app-modal-dialog
-  [title]="texts.statusProblemTitle"
+  [title]="problem() ? texts.statusProblemTitle : texts.statusProblemSolvedTitle"
   kind="panel"
   [confirmLabel]="null"
   [cancelLabel]="null"

@@ -228,8 +228,15 @@ def test_no_version_is_made_while_a_folder_cannot_be_read(
 ) -> None:
     write_file(song_project.folder / "Samples" / "Locked" / "take.wav", b"take")
     failing_disk.fail_listing(song_project.folder / "Samples" / "Locked")
-    with pytest.raises(UnreadableFolderError, match="Samples/Locked"):
+    # Also the status panel's reason, where DAWlogue checks again by itself: no "try again".
+    with pytest.raises(UnreadableFolderError, match="Samples/Locked") as refused:
         create_snapshot(repository, "v1.0", "")
+    assert "keeps and changes nothing until it can" in str(refused.value)
+    assert "try again" not in str(refused.value)
+    assert str(refused.value).endswith(  # each way to fix it on a line of its own
+        "until it can.\n\nTo fix it, do one of these:\n• Give your account access to the folder."
+        "\n• Move the folder out of the project."
+    )
     assert repository.history_graph().snapshots_newest_first == []
 
 

@@ -18,9 +18,11 @@ export const PROJECT_FILES_DIALOG_TEXTS_EN: ProjectFilesDialogTexts = {
   allSamplesInside: "Every sample is inside the project folder now.",
   statusProblemTitle: "DAWlogue can't check this project right now",
   statusProblemConsequence: (dawShortName) =>
-    "Until it can, the header can't tell what changed, and saves you make in " +
-    `${dawShortName} may not be kept as versions. DAWlogue keeps trying by itself: this goes ` +
-    "away as soon as a check works.",
-  statusProblemSolved: "Checking works again: the header shows where the project stands.",
+    "Until it can, the header can't tell what changed. Once DAWlogue can read the project " +
+    `again, it keeps the latest save you made in ${dawShortName}. It checks again by itself ` +
+    "every few seconds: once the cause is fixed, this goes away with nothing more to do.",
+  statusProblemSolvedTitle: "DAWlogue can check this project again",
+  statusProblemSolved:
+    "The header shows where the project stands again, and a save made meanwhile is kept by itself.",
   showProjectFolderIn: (fileManagerName) => `Show the project in ${fileManagerName}`,
 };
