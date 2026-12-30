@@ -291,6 +291,8 @@ describe("ProjectActions", () => {
       store.setProject(TestPayloads.project());
       backend.chooseProjectFolder.mockResolvedValue("D:/Other");
       backend.relinkProject.mockRejectedValue(new Error("'Other' isn't 'Song Project'."));
+      backend.getProject.mockResolvedValue(TestPayloads.project());
+      backend.getRecentProjects.mockResolvedValue([]);
       await actions.relinkProject();
       expect(shownToasts()).toEqual(["'Other' isn't 'Song Project'."]);
     });
@@ -416,9 +418,46 @@ describe("ProjectActions", () => {
       expect(store.recentProjects()).toEqual([beat]);
     });
 
+    it("shows what Python has open after an open failed halfway: the project from before", async () => {
+      store.setProject(TestPayloads.project({ name: "Song Project", folder: "C:/Song" }));
+      backend.openRecentProject.mockRejectedValue(new Error("Something went wrong: I/O error"));
+      backend.getProject.mockResolvedValue(
+        TestPayloads.project({ name: "Song Project", folder: "C:/Song" }),
+      );
+      backend.getRecentProjects.mockResolvedValue([]);
+      await actions.openRecentProject("C:/Beat");
+      expect(backend.getProject).toHaveBeenCalledOnce();
+      expect(store.project()?.name).toBe("Song Project");
+      expect(shownToasts()).toEqual(["Something went wrong: I/O error"]);
+    });
+
+    it("shows the welcome screen when Python has no project open after a failed open", async () => {
+      store.setProject(TestPayloads.project({ name: "Song Project" }));
+      backend.openRecentProject.mockRejectedValue(new Error("Something went wrong"));
+      backend.getProject.mockRejectedValue(
+        new BackendError("Open a project folder first.", "ProjectNotOpenError"),
+      );
+      backend.getRecentProjects.mockResolvedValue([]);
+      await actions.openRecentProject("C:/Beat");
+      expect(store.project()).toBeNull();
+    });
+
+    it("keeps the window as it is when asking what is open fails for another reason", async () => {
+      store.setProject(TestPayloads.project({ name: "Song Project" }));
+      backend.openRecentProject.mockRejectedValue(new Error("Something went wrong"));
+      backend.getProject.mockRejectedValue(
+        new BackendError("The project folder isn't there anymore.", "ProjectFolderGoneError"),
+      );
+      backend.getRecentProjects.mockResolvedValue([]);
+      await actions.openRecentProject("C:/Beat");
+      expect(store.project()?.name).toBe("Song Project");
+    });
+
     it("keeps the current project when the other one cannot be opened", async () => {
       store.setProject(TestPayloads.project({ name: "Song Project" }));
       backend.openRecentProject.mockRejectedValue(new Error("'Beat Project' is no longer in C:/"));
+      backend.getProject.mockResolvedValue(TestPayloads.project({ name: "Song Project" }));
+      backend.getRecentProjects.mockResolvedValue([]);
       await actions.openRecentProject("C:/Beat Project");
       expect(store.project()?.name).toBe("Song Project");
       expect(shownToasts()).toEqual(["'Beat Project' is no longer in C:/"]);

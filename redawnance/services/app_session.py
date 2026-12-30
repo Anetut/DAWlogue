@@ -59,6 +59,11 @@ class AppSession:
     def has_open_project(self) -> bool:
         return self._repository is not None
 
+    @property
+    def open_project_folder(self) -> Path | None:
+        """Where the open project was opened from, without checking it is still there."""
+        return self._repository.project_folder if self._repository is not None else None
+
     def open_project(self, project_folder: Path) -> ProjectRepository:
         """Raises ProjectInUseError when another ReDAWnance window has it open; the project open
         until then stays open."""

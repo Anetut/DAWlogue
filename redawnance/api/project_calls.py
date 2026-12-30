@@ -85,11 +85,9 @@ class ProjectCalls(FrontendApiBase):
 
     @exclusive_frontend_call
     def reopen_last_project(self) -> ProjectPayload | None:
-        repository = self._session.reopen_last_project()
-        if repository is None:
+        if self._session.reopen_last_project() is None:
             return None
-        self._start_watching(repository)
-        return self._project_payload()
+        return self._show_opened(previous=None)
 
     @exclusive_frontend_call
     def get_new_project(self, folder: str) -> NewProjectPayload | None:
@@ -115,8 +113,9 @@ class ProjectCalls(FrontendApiBase):
     @exclusive_frontend_call
     def open_project(self, folder: str) -> ProjectPayload:
         """Opening a project for the first time starts its history (starting_point.py)."""
-        self._start_watching(self._session.open_project(Path(folder)))
-        return self._project_payload()
+        previous = self._session.open_project_folder
+        self._session.open_project(Path(folder))
+        return self._show_opened(previous)
 
     @exclusive_frontend_call
     def get_recent_projects(self) -> list[RecentProjectPayload]:
@@ -125,15 +124,16 @@ class ProjectCalls(FrontendApiBase):
 
     @exclusive_frontend_call
     def open_recent_project(self, folder: str) -> ProjectPayload:
-        self._start_watching(self._session.open_recent_project(Path(folder)))
-        return self._project_payload()
+        previous = self._session.open_project_folder
+        self._session.open_recent_project(Path(folder))
+        return self._show_opened(previous)
 
     @exclusive_frontend_call
     def relink_project(self, folder: str) -> ProjectPayload:
         """The open project, gone from its folder, opened where it is now (see
         AppSession.relink_project)."""
-        self._start_watching(self._session.relink_project(Path(folder)))
-        return self._project_payload()
+        self._session.relink_project(Path(folder))
+        return self._show_opened(previous=None)  # where it was is gone: nothing to go back to
 
     @exclusive_frontend_call
     def close_project(self) -> list[RecentProjectPayload]:
@@ -189,6 +189,29 @@ class ProjectCalls(FrontendApiBase):
     def open_set_in_daw(self, set_path: str) -> None:
         """Open a set the app wrote itself, such as a copy, in the project's DAW."""
         self._daw_programs.open_set(existing_set_path(self._session.repository, set_path))
+
+    def _show_opened(self, previous: Path | None) -> ProjectPayload:
+        """The project just switched to, started and watched, as the window shows it. Should that
+        fail, the session goes back to the project open before (`previous`), or to none, so it
+        never stays on a project the window didn't get: the window asks which one is open."""
+        try:
+            self._start_watching(self._session.repository)
+            return self._project_payload()
+        except Exception:
+            self._go_back_to(previous)
+            raise
+
+    def _go_back_to(self, previous: Path | None) -> None:
+        opened = self._session.open_project_folder
+        try:
+            if previous is None or previous == opened:
+                self._session.close_project()
+            else:
+                self._session.open_project(previous)
+                self._start_watching(self._session.repository)
+        except Exception:
+            _frontend_logger.exception("Could not go back to %s after a failed open", previous)
+            self._session.close_project()
 
     def _start_watching(self, repository: ProjectRepository) -> None:
         """A project just opened: its history starts if it has none, and from now on each save in

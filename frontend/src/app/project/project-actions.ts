@@ -64,7 +64,7 @@ export class ProjectActions {
         if (!folder) return; // the folder choice was cancelled
         const plan = await this.announceOpening(folder, FormatUtils.folderName(folder));
         if (!plan) return; // a big first copy, not wanted
-        this.showOpenedProject(await this.projectBackend.openProject(folder), plan.newProject);
+        await this.openAndShow(() => this.projectBackend.openProject(folder), plan.newProject);
         this.store.setRecentProjects(await this.projectBackend.getRecentProjects());
       });
     } finally {
@@ -78,7 +78,7 @@ export class ProjectActions {
     await this.run(Texts.current.activity.gettingReady, async () => {
       const folder = await this.projectBackend.chooseProjectFolder();
       if (!folder) return; // the folder choice was cancelled
-      this.showOpenedProject(await this.projectBackend.relinkProject(folder));
+      await this.openAndShow(() => this.projectBackend.relinkProject(folder));
       this.store.setRecentProjects(await this.projectBackend.getRecentProjects());
     });
   }
@@ -160,8 +160,8 @@ export class ProjectActions {
           const projectName = name ?? Texts.current.project.projectFallbackName;
           const plan = await this.announceOpening(folder, projectName);
           if (!plan) return; // a big first copy, not wanted: the open project stays
-          this.showOpenedProject(
-            await this.projectBackend.openRecentProject(folder),
+          await this.openAndShow(
+            () => this.projectBackend.openRecentProject(folder),
             plan.newProject,
           );
           this.store.setRecentProjects(await this.projectBackend.getRecentProjects());
@@ -324,6 +324,39 @@ export class ProjectActions {
       this.store.setLoadingMessage(texts.settingUpHistory(name, size, newProject.backupCount));
     }
     return { newProject };
+  }
+
+  /**
+   * Open a project through Python and show it. Should that fail, Python is back on the project
+   * open before, or on none (project_calls._show_opened): the window shows what Python has open
+   * now, so the two never disagree, then the failure is reported.
+   */
+  private async openAndShow(
+    open: () => Promise<ProjectPayload>,
+    newProject: NewProjectPayload | null = null,
+  ): Promise<void> {
+    let project: ProjectPayload;
+    try {
+      project = await open();
+    } catch (error) {
+      await this.showWhatIsOpen();
+      throw error;
+    }
+    this.showOpenedProject(project, newProject);
+  }
+
+  private async showWhatIsOpen(): Promise<void> {
+    try {
+      const project = await this.projectBackend.getProject();
+      if (project.folder !== this.store.project()?.folder) this.store.setProject(project);
+    } catch (error) {
+      // None open: the welcome screen. Any other failure (the open project's own folder gone,
+      // say) leaves the window as it is: the status checks say what is wrong with it.
+      if (ErrorUtils.isNoProjectOpen(error)) this.store.clearProject();
+    }
+    this.store.setRecentProjects(
+      await this.projectBackend.getRecentProjects().catch(() => this.store.recentProjects()),
+    );
   }
 
   /** Show a project that was just opened, and say if some of its versions could not be read. */

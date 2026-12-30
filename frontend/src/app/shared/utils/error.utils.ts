@@ -6,10 +6,16 @@ export class ErrorUtils {
   // open, or only its history folder is gone (the project folder is still there).
   private static readonly PROJECT_FOLDER_GONE = "ProjectFolderGoneError";
   private static readonly HISTORY_FOLDER_GONE = "HistoryFolderGoneError";
+  private static readonly PROJECT_NOT_OPEN = "ProjectNotOpenError";
 
   /** Python's error class, e.g. "ProjectFolderGoneError"; null for an error of the page. */
   static kindOf(error: unknown): string | null {
     return error instanceof BackendError ? error.kind : null;
+  }
+
+  /** Python has no project open (the welcome screen). */
+  static isNoProjectOpen(error: unknown): boolean {
+    return ErrorUtils.kindOf(error) === ErrorUtils.PROJECT_NOT_OPEN;
   }
 
   /** The open project's folder is no longer where it was opened: there is nothing to show. */

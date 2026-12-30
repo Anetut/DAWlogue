@@ -1,3 +1,4 @@
+import errno
 import json
 import logging
 import shutil
@@ -34,7 +35,9 @@ from redawnance.services.daw_follow import DawFollower
 from redawnance.services.project.project_repository import ProjectRepository
 from redawnance.services.set_read_ahead import SetReadAhead
 from redawnance.services.snapshot_service import create_snapshot
+from redawnance.services.starting_point import start_history
 from redawnance.storage.app_settings_file import AppSettingsFile
+from redawnance.storage.files.project_lock import ProjectLock
 from tests.builders.als_files import make_als_xml, make_sample_clip_xml, make_track_xml, write_als
 from tests.builders.failing_disk import FailingDisk
 from tests.builders.files import write_file
@@ -1967,3 +1970,36 @@ def test_relinking_to_a_folder_with_another_history_or_none_opens_nothing(
     assert (other.folder / ".redawnance").exists() is has_history  # no history started in it
     with pytest.raises(ProjectFolderGoneError):  # still the project that moved away
         open_api.get_working_status()
+
+
+def fail_watching(monkeypatch: pytest.MonkeyPatch, folder: Path) -> None:
+    """Starting to watch `folder`'s project fails, after the session switched to it."""
+
+    def start_or_fail(repository: ProjectRepository) -> object:
+        if repository.project_folder == folder:
+            raise OSError(errno.EIO, "Input/output error")
+        return start_history(repository)
+
+    monkeypatch.setattr("redawnance.api.project_calls.start_history", start_or_fail)
+
+
+def test_an_open_that_fails_halfway_goes_back_to_the_project_open_before(
+    open_api: FrontendApi, second_project: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    fail_watching(monkeypatch, second_project)
+    with pytest.raises(RedawnanceError, match="Input/output"):
+        open_api.open_recent_project(str(second_project))
+    assert open_api.get_project()["name"] == "Song Project"  # what the window still shows
+    assert open_api.get_working_status()["isModified"] is False  # and it is watched again
+    # The project that failed is not held: another window could open it.
+    ProjectLock.acquire(second_project / ".redawnance").release()
+
+
+def test_an_open_that_fails_halfway_with_nothing_to_go_back_to_leaves_none_open(
+    api: FrontendApi, song_project: SongProject, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    fail_watching(monkeypatch, song_project.folder)
+    with pytest.raises(RedawnanceError):
+        api.open_project(str(song_project.folder))
+    with pytest.raises(ProjectNotOpenError):  # the welcome screen, as the window shows it
+        api.get_project()
