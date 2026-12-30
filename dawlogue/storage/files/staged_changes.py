@@ -14,6 +14,7 @@ from types import TracebackType
 
 from dawlogue.constants import PARTIAL_FILE_SUFFIX, REPLACED_FILE_SUFFIX
 from dawlogue.storage.files.atomic_write import create_temporary_sibling
+from dawlogue.storage.files.file_swap import replace_file
 
 _logger = logging.getLogger(__name__)
 
@@ -114,9 +115,9 @@ class StagedFileChanges:
 def _swap_in(change: _Change) -> None:
     if change.target.exists():
         change.replaced = create_temporary_sibling(change.target, REPLACED_FILE_SUFFIX)
-        change.target.replace(change.replaced)
+        replace_file(change.target, change.replaced)
     if change.staged is not None:
-        change.staged.replace(change.target)
+        replace_file(change.staged, change.target)
         change.is_swapped_in = True
 
 
@@ -129,7 +130,7 @@ def _undo(changes: list[_Change]) -> bool:
                 change.target.unlink()
                 change.is_swapped_in = False
             if change.replaced is not None:
-                change.replaced.replace(change.target)
+                replace_file(change.replaced, change.target)
                 change.replaced = None
         except OSError:
             is_complete = False

@@ -14,6 +14,7 @@ import shutil
 from pathlib import Path
 
 from dawlogue.constants import PARTIAL_FILE_SUFFIX, REPLACED_FILE_SUFFIX
+from dawlogue.storage.files.file_swap import replace_file
 
 _RANDOM_PART_BYTES = 4  # 8 hex characters
 # Enough to tell whose leftover it is; with the rest, far below the 255 a file name may have (in
@@ -30,7 +31,7 @@ def write_bytes_atomically(target: Path, content: bytes) -> None:
     temporary_path = create_temporary_sibling(target)
     try:
         temporary_path.write_bytes(content)
-        temporary_path.replace(target)
+        replace_file(temporary_path, target)
     finally:
         temporary_path.unlink(missing_ok=True)
 
@@ -40,7 +41,7 @@ def copy_file_atomically(source: Path, target: Path) -> None:
     temporary_path = create_temporary_sibling(target)
     try:
         shutil.copyfile(source, temporary_path)
-        temporary_path.replace(target)
+        replace_file(temporary_path, target)
     finally:
         temporary_path.unlink(missing_ok=True)
 

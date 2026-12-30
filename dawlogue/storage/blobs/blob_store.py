@@ -15,6 +15,7 @@ from dawlogue.core.models.file_manifest import FileEntry
 from dawlogue.errors import HistoryStoreError
 from dawlogue.storage.blobs.file_hashing import hash_file
 from dawlogue.storage.files.atomic_write import copy_file_atomically
+from dawlogue.storage.files.file_swap import replace_file
 from dawlogue.storage.files.links import is_link
 from dawlogue.texts import texts
 
@@ -121,7 +122,7 @@ class BlobStore:
         if _is_real_file(final_path):
             return
         final_path.parent.mkdir(parents=True, exist_ok=True)
-        incoming_path.replace(final_path)
+        replace_file(incoming_path, final_path)
 
     def _refuse_link(self, folder: Path) -> None:
         if is_link(folder):

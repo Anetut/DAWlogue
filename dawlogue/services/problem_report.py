@@ -22,6 +22,7 @@ from dawlogue.constants import (
 )
 from dawlogue.core.home_folder_redaction import HomeFolderRedaction
 from dawlogue.errors import DawlogueError
+from dawlogue.storage.files.file_swap import replace_file
 from dawlogue.texts import texts
 
 _DETAILS_FILE_NAME = "details.txt"
@@ -90,7 +91,7 @@ def create_problem_report(
             archive.writestr(f"{_LOGS_FOLDER_IN_ZIP}/{log_file.name}", redaction.redact(text))
         for number, screenshot in enumerate(screenshots, start=1):
             archive.write(screenshot, f"{_SCREENSHOTS_FOLDER_IN_ZIP}/{number}-{screenshot.name}")
-    unfinished_path.replace(report_path)
+    replace_file(unfinished_path, report_path)
     return PreparedReport(report_path, report_path.stat().st_size)
 
 

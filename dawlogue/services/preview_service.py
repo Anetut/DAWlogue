@@ -10,6 +10,7 @@ from dawlogue.errors import PreviewError
 from dawlogue.services.disk_space import check_room
 from dawlogue.services.project.project_repository import ProjectRepository
 from dawlogue.storage.files.atomic_write import create_temporary_sibling
+from dawlogue.storage.files.file_swap import replace_file
 from dawlogue.texts import texts
 
 
@@ -56,7 +57,7 @@ def save_preview_copy(repository: ProjectRepository, snapshot_id: str, target: P
         temporary_path = create_temporary_sibling(target)  # fails for a folder that is gone
         try:
             shutil.copyfile(stored_path, temporary_path)
-            temporary_path.replace(target)
+            replace_file(temporary_path, target)
         finally:
             temporary_path.unlink(missing_ok=True)
     except OSError as error:
