@@ -34,3 +34,10 @@ body {
   outline: 2px solid var(--color-accent);
   outline-offset: 2px;
 }
+
+// A dialog spaces its parts evenly (the body of app-modal-dialog: a gap between them). A
+// paragraph's own margin would come on top of that gap, so in a dialog whose styles don't reset
+// it, paragraphs stood twice as far apart (Delete version, Clean up, Restore…).
+app-modal-dialog .body > p {
+  margin: 0;
+}
