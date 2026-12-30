@@ -1,0 +1,55 @@
+<app-modal-dialog
+  [title]="texts.title"
+  kind="panel"
+  [confirmLabel]="closeLabel"
+  [cancelLabel]="null"
+  [secondaryLabel]="texts.reportProblem"
+  [isWide]="true"
+  (confirmed)="closed.emit()"
+  (cancelled)="closed.emit()"
+  (secondary)="report.emit(null)"
+>
+  @if (problems().length > 0) {
+    <p>{{ texts.intro }}</p>
+    <ul class="problems">
+      @for (problem of problems(); track problem.id) {
+        <li class="problem">
+          <app-icon class="problem-icon" name="warning" />
+          <time class="problem-time" [attr.datetime]="problem.happenedAt">{{
+            timeOf(problem)
+          }}</time>
+          <span class="problem-message">{{ problem.message }}</span>
+          <span class="problem-actions">
+            <button
+              type="button"
+              class="link-button copy-problem"
+              [title]="texts.copyHint"
+              (click)="copyProblem.emit(problem)"
+            >
+              {{ texts.copy }}
+            </button>
+            <button
+              type="button"
+              class="link-button report-problem"
+              [title]="texts.reportThisHint"
+              (click)="report.emit(problem)"
+            >
+              {{ texts.reportThis }}
+            </button>
+          </span>
+        </li>
+      }
+    </ul>
+  } @else {
+    <p class="no-problems" role="status">
+      <app-icon name="check" />
+      {{ texts.noProblems }}
+    </p>
+  }
+  <p class="older">
+    {{ texts.olderInLog }}&ngsp;
+    <button type="button" class="link-button open-log-folder" (click)="openLogFolder.emit()">
+      {{ texts.openLogFolder }}
+    </button>
+  </p>
+</app-modal-dialog>

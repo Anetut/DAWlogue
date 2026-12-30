@@ -96,6 +96,7 @@ flowchart LR
 | `ProjectActions` and dialog services | `project/`, `dialogs/<name>/` | What a click does: ask Python, put the answer in the store or the dialog's state, show a toast. |
 | `TaskQueue` | `shared/task-queue/` | Runs user actions one at a time, in order (Python handles one call at a time anyway), names the running one in the header, and says what a new action waits for. Background work (status checks) runs only when nothing else does. |
 | Backend services | `backend/<area>/` | One per area of the Python API, each with its payload models. `PythonBridge` is the only code that touches pywebview, so tests fake everything with `TestBackends.provide(fake)`. |
+| Toasts and recent problems | `shared/toasts/`, `shared/recent-problems/` | Short messages in the corner. An error stays until closed (the same one already showing isn't stacked again) and goes in `RecentProblemsService`, the last 20 of the session in memory, listed by Help › Recent problems (`dialogs/recent-problems/`) to copy or report. |
 | Texts | `shared/texts/` | Every text the page writes in code: an interface per area in `models/`, the English wording in `en/`. |
 
 ## Background work

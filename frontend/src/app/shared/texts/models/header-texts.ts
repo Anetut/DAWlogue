@@ -17,6 +17,8 @@ export interface HeaderTexts {
   // The Help menu.
   userGuide: MenuItemTexts;
   licenseAndPrivacy: MenuItemTexts;
+  recentProblems: MenuItemTexts;
+  recentProblemsCount(count: number): string; // its label while there are some
   logFolder: MenuItemTexts;
   reportProblem: MenuItemTexts;
   appVersion(appName: string, version: string): string; // the last line of the Help menu

@@ -11,6 +11,7 @@ import type { HistoryTexts } from "./history-texts";
 import type { ProblemReportTexts } from "./problem-report-texts";
 import type { ProjectFilesDialogTexts } from "./project-files-dialog-texts";
 import type { ProjectTexts } from "./project-texts";
+import type { RecentProblemsTexts } from "./recent-problems-texts";
 import type { RestoreDialogTexts } from "./restore-dialog-texts";
 import type { SettingsTexts } from "./settings-texts";
 import type { SnapshotDialogTexts } from "./snapshot-dialog-texts";
@@ -28,6 +29,7 @@ export interface AppTexts {
   cleanupDialog: CleanupDialogTexts;
   projectFilesDialog: ProjectFilesDialogTexts;
   problemReport: ProblemReportTexts;
+  recentProblems: RecentProblemsTexts;
   settings: SettingsTexts;
   activity: ActivityTexts;
   welcome: WelcomeTexts;

@@ -283,6 +283,8 @@ Copying a project together with its `.redawnance` folder is fine: the copy opens
 
 If ReDAWnance can't read a folder in your project, it keeps and changes nothing until it can: a version without that folder's files would look complete but wasn't. The header then says **⚠ Can't check for changes** in place of where the project stands; click it to see which folder and why, and **Show the project in Explorer** to fix it there. Give your account access to the folder (or move it out of the project): the note goes away by itself once ReDAWnance can check again. Once ReDAWnance can read the project again, it keeps the latest save you made in Live.
 
+A message about something that went wrong stays in the corner until you close it. Missed one, or closed it too soon? Choose **? › Recent problems**: the problems since you started ReDAWnance, newest first, each with its time, to **Copy** or **Report this…** (the report starts with the message written in).
+
 ReDAWnance writes what it does to a log file. Choose **? › Open log folder** to find it. Which version of ReDAWnance you have is the last line of the **?** menu.
 
 | System | Log folder |

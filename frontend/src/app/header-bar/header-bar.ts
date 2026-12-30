@@ -48,6 +48,7 @@ export class HeaderBar {
   private static readonly NAMED_FILES_IN_USE = 3;
   private static readonly CLOSE_PROJECT_ITEM_ID = "close-project";
   private static readonly DELETE_HISTORY_ITEM_ID = "delete-history";
+  private static readonly RECENT_PROBLEMS_ITEM_ID = "recent-problems";
   private static readonly LOG_FOLDER_ITEM_ID = "log-folder";
   private static readonly USER_GUIDE_ITEM_ID = "user-guide";
   private static readonly LICENSE_ITEM_ID = "license";
@@ -66,6 +67,8 @@ export class HeaderBar {
   readonly activity = input<string | null>(null);
   /** Why the status can't be checked (ProjectStore.statusProblem); shown in its place. */
   readonly statusProblem = input<string | null>(null);
+  /** How many errors were shown this session (RecentProblemsService). */
+  readonly recentProblemCount = input(0);
   readonly openProject = output();
   readonly openRecentProject = output<string>(); // the project folder
   readonly removeRecentProject = output<string>(); // the project folder
@@ -108,6 +111,7 @@ export class HeaderBar {
   readonly deleteSaves = output();
   readonly deleteProjectHistory = output();
   readonly closeProject = output();
+  readonly viewRecentProblems = output();
   readonly openLogFolder = output();
   readonly openUserGuide = output();
   readonly openLicenseAndPrivacy = output();
@@ -167,10 +171,15 @@ export class HeaderBar {
       icon: "license",
     },
     {
+      id: HeaderBar.RECENT_PROBLEMS_ITEM_ID,
+      ...Texts.current.header.recentProblems,
+      icon: "warning",
+      hasDividerBefore: true,
+    },
+    {
       id: HeaderBar.LOG_FOLDER_ITEM_ID,
       ...Texts.current.header.logFolder,
       icon: "log-folder",
-      hasDividerBefore: true,
     },
     {
       id: HeaderBar.REPORT_PROBLEM_ITEM_ID,
@@ -179,17 +188,24 @@ export class HeaderBar {
     },
   ];
 
-  /** The Help menu, with the app's version as its last line: where people look for it. */
+  /** The Help menu, with the app's version as its last line: where people look for it. Recent
+   * problems says how many there are, once there are some. */
   protected readonly helpItems = computed((): MenuItem[] => {
+    const count = this.recentProblemCount();
+    const items = HeaderBar.HELP_ITEMS.map((item) =>
+      item.id === HeaderBar.RECENT_PROBLEMS_ITEM_ID && count > 0
+        ? { ...item, label: Texts.current.header.recentProblemsCount(count) }
+        : item,
+    );
     const info = this.appInfo();
-    if (!info) return HeaderBar.HELP_ITEMS;
+    if (!info) return items;
     const version: MenuItem = {
       id: HeaderBar.VERSION_ITEM_ID,
       label: Texts.current.header.appVersion(info.name, info.version),
       isDisabled: true,
       hasDividerBefore: true,
     };
-    return [...HeaderBar.HELP_ITEMS, version];
+    return [...items, version];
   });
   /** The Project menu: what you do with the open project, ending with closing and deleting.
    * Preferences, the same for every project, are in Settings instead. */
@@ -318,6 +334,7 @@ export class HeaderBar {
     else if (itemId === HeaderBar.DELETE_SAVES_ITEM_ID) this.deleteSaves.emit();
     else if (itemId === HeaderBar.CLOSE_PROJECT_ITEM_ID) this.closeProject.emit();
     else if (itemId === HeaderBar.DELETE_HISTORY_ITEM_ID) this.deleteProjectHistory.emit();
+    else if (itemId === HeaderBar.RECENT_PROBLEMS_ITEM_ID) this.viewRecentProblems.emit();
     else if (itemId === HeaderBar.LOG_FOLDER_ITEM_ID) this.openLogFolder.emit();
     else if (itemId === HeaderBar.USER_GUIDE_ITEM_ID) this.openUserGuide.emit();
     else if (itemId === HeaderBar.LICENSE_ITEM_ID) this.openLicenseAndPrivacy.emit();

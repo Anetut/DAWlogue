@@ -43,6 +43,11 @@ export const HEADER_TEXTS_EN: HeaderTexts = {
     label: "License and privacy",
     hint: "What you may do with the app, and what it stores",
   },
+  recentProblems: {
+    label: "Recent problems",
+    hint: "What went wrong since the app started, to read again, copy or report",
+  },
+  recentProblemsCount: (count) => `Recent problems (${count})`,
   logFolder: {
     label: "Open log folder",
     hint: "What the app did, to look at when something went wrong",

@@ -1,5 +1,6 @@
 import { TestBed } from "@angular/core/testing";
 
+import { RecentProblemsService } from "../recent-problems/recent-problems.service";
 import { ToastService } from "./toast.service";
 
 describe("ToastService", () => {
@@ -19,12 +20,27 @@ describe("ToastService", () => {
     expect(toasts.toasts()).toEqual([]);
   });
 
-  it("keeps errors on screen longer than success messages", () => {
+  it("keeps an error on screen until it is closed", () => {
     const toasts = TestBed.inject(ToastService);
     toasts.show("Saved", "success");
     toasts.show("Something went wrong", "error");
-    vi.advanceTimersByTime(4000);
+    vi.advanceTimersByTime(60_000);
     expect(toasts.toasts().map((toast) => toast.kind)).toEqual(["error"]);
+    toasts.dismiss(toasts.toasts()[0]?.id ?? -1);
+    expect(toasts.toasts()).toEqual([]);
+  });
+
+  it("keeps every error shown in the recent problems, also one already on screen", () => {
+    const toasts = TestBed.inject(ToastService);
+    toasts.show("Could not save", "error");
+    toasts.show("Could not save", "error");
+    toasts.show("Saved", "success");
+    expect(toasts.toasts().map((toast) => toast.message)).toEqual(["Could not save", "Saved"]);
+    const problems = TestBed.inject(RecentProblemsService).problems();
+    expect(problems.map((problem) => problem.message)).toEqual([
+      "Could not save",
+      "Could not save",
+    ]);
   });
 
   it("keeps a toast with a button long enough to reach for it", () => {

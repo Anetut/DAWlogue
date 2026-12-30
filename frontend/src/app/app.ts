@@ -26,6 +26,8 @@ import { FindProjectsDialogService } from "./dialogs/find-projects/find-projects
 import { DocumentDialogService } from "./dialogs/document/document-dialog.service";
 import { AppDocumentsUtils } from "./dialogs/document/utils/app-documents.utils";
 import { ProblemReportDialogService } from "./dialogs/problem-report/problem-report-dialog.service";
+import { RecentProblemsDialogService } from "./dialogs/recent-problems/recent-problems-dialog.service";
+import { RecentProblemsService } from "./shared/recent-problems/recent-problems.service";
 import { RenameBranchDialogService } from "./dialogs/rename-branch/rename-branch-dialog.service";
 import { RestoreDialogService } from "./dialogs/restore/restore-dialog.service";
 import { SnapshotDialogService } from "./dialogs/snapshot/snapshot-dialog.service";
@@ -98,6 +100,8 @@ export class App {
   protected readonly previewPlayback = inject(PreviewPlaybackService);
   protected readonly documentDialog = inject(DocumentDialogService);
   protected readonly problemReportDialog = inject(ProblemReportDialogService);
+  protected readonly recentProblemsDialog = inject(RecentProblemsDialogService);
+  protected readonly recentProblems = inject(RecentProblemsService);
   protected readonly deleteMode = inject(DeleteModeService);
   protected readonly queue = inject(TaskQueue);
   protected readonly fileManagerFallbackName = Texts.current.header.fileManagerFallbackName;

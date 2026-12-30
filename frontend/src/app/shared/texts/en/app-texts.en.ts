@@ -12,6 +12,7 @@ import { HISTORY_TEXTS_EN } from "./history-texts.en";
 import { PROBLEM_REPORT_TEXTS_EN } from "./problem-report-texts.en";
 import { PROJECT_FILES_DIALOG_TEXTS_EN } from "./project-files-dialog-texts.en";
 import { PROJECT_TEXTS_EN } from "./project-texts.en";
+import { RECENT_PROBLEMS_TEXTS_EN } from "./recent-problems-texts.en";
 import { RESTORE_DIALOG_TEXTS_EN } from "./restore-dialog-texts.en";
 import { SETTINGS_TEXTS_EN } from "./settings-texts.en";
 import { SNAPSHOT_DIALOG_TEXTS_EN } from "./snapshot-dialog-texts.en";
@@ -29,6 +30,7 @@ export const APP_TEXTS_EN: AppTexts = {
   cleanupDialog: CLEANUP_DIALOG_TEXTS_EN,
   projectFilesDialog: PROJECT_FILES_DIALOG_TEXTS_EN,
   problemReport: PROBLEM_REPORT_TEXTS_EN,
+  recentProblems: RECENT_PROBLEMS_TEXTS_EN,
   settings: SETTINGS_TEXTS_EN,
   activity: ACTIVITY_TEXTS_EN,
   welcome: WELCOME_TEXTS_EN,

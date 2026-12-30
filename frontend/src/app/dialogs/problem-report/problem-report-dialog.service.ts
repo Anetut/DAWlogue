@@ -23,13 +23,14 @@ export class ProblemReportDialogService {
 
   readonly state = this.dialog.state;
 
-  async open(): Promise<void> {
+  /** `description`: filled in already, as when reporting one of the recent problems. */
+  async open(description = ""): Promise<void> {
     if (this.dialog.isOpen) return;
     this.dialog.open({
       step: "describe",
       emailAddress: null,
       setup: null,
-      description: "",
+      description,
       screenshotPaths: [],
       isWorking: false,
       errorMessage: null,

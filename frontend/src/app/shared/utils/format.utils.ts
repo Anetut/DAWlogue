@@ -25,6 +25,11 @@ export class FormatUtils {
     return new Date(isoDate).toLocaleDateString(undefined, { dateStyle: "medium" });
   }
 
+  /** The time of day only, like "14:32", in the user's own format. */
+  static formatTime(isoDate: string): string {
+    return new Date(isoDate).toLocaleTimeString(undefined, { timeStyle: "short" });
+  }
+
   static formatDateTime(isoDate: string): string {
     return new Date(isoDate).toLocaleString(undefined, { dateStyle: "medium", timeStyle: "short" });
   }

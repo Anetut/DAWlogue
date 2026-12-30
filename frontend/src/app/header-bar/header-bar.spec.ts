@@ -496,17 +496,34 @@ describe("HeaderBar", () => {
     expect(items.map((item) => item.querySelector(".menu-item-label")?.textContent)).toEqual([
       "How to use ReDAWnance",
       "License and privacy",
+      "Recent problems",
       "Open log folder",
       "Report a problem…",
     ]);
     // Each item is an icon and a short title; what it does shows only on hover.
-    expect(items[3]?.querySelector("app-icon")?.getAttribute("data-icon")).toBe("report-problem");
-    expect(items[3]?.title).toBe("Email what went wrong, with the logs and screenshots");
-    expect(items[3]?.querySelector(".menu-item-detail")).toBeNull();
-    items[2]?.click();
-    expect(opened).toHaveBeenCalledOnce();
+    expect(items[4]?.querySelector("app-icon")?.getAttribute("data-icon")).toBe("report-problem");
+    expect(items[4]?.title).toBe("Email what went wrong, with the logs and screenshots");
+    expect(items[4]?.querySelector(".menu-item-detail")).toBeNull();
     items[3]?.click();
+    expect(opened).toHaveBeenCalledOnce();
+    items[4]?.click();
     expect(reported).toHaveBeenCalledOnce();
+  });
+
+  it("says in the Help menu how many problems came up, and opens their list", async () => {
+    const fixture = TestBed.createComponent(HeaderBar);
+    fixture.componentRef.setInput("recentProblemCount", 3);
+    const viewed = vi.fn();
+    fixture.componentInstance.viewRecentProblems.subscribe(viewed);
+    await fixture.whenStable();
+    const header = fixture.nativeElement as HTMLElement;
+    header.querySelector<HTMLElement>(".help-menu .trigger")?.click();
+    await fixture.whenStable();
+    const items = [...header.querySelectorAll<HTMLElement>(".help-menu .menu-item")];
+    const recent = items.find((item) => item.textContent.includes("Recent problems"));
+    expect(recent?.querySelector(".menu-item-label")?.textContent).toBe("Recent problems (3)");
+    recent?.click();
+    expect(viewed).toHaveBeenCalledOnce();
   });
 
   describe("when the status can't be checked", () => {

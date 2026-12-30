@@ -30,6 +30,9 @@ import { NameSaveDialog } from "./name-save/name-save-dialog";
 import { NameSaveDialogService } from "./name-save/name-save-dialog.service";
 import { ProblemReportDialog } from "./problem-report/problem-report-dialog";
 import { ProblemReportDialogService } from "./problem-report/problem-report-dialog.service";
+import { RecentProblemsDialog } from "./recent-problems/recent-problems-dialog";
+import { RecentProblemsDialogService } from "./recent-problems/recent-problems-dialog.service";
+import { RecentProblemsService } from "../shared/recent-problems/recent-problems.service";
 import { RenameBranchDialog } from "./rename-branch/rename-branch-dialog";
 import { RenameBranchDialogService } from "./rename-branch/rename-branch-dialog.service";
 import { RestoreDialog } from "./restore/restore-dialog";
@@ -69,6 +72,7 @@ import { Texts } from "../shared/texts/texts";
     NameSaveDialog,
     ExternalSamplesDialog,
     ProblemReportDialog,
+    RecentProblemsDialog,
     RenameBranchDialog,
     RestoreDialog,
     SettingsDialog,
@@ -96,6 +100,8 @@ export class Dialogs {
   protected readonly unusedAudioDialog = inject(UnusedAudioDialogService);
   protected readonly deleteVersionDialog = inject(DeleteVersionDialogService);
   protected readonly problemReportDialog = inject(ProblemReportDialogService);
+  protected readonly recentProblemsDialog = inject(RecentProblemsDialogService);
+  protected readonly recentProblems = inject(RecentProblemsService);
   protected readonly deleteMode = inject(DeleteModeService);
   protected readonly tidyUpDialog = inject(TidyUpDialogService);
   protected readonly nameSaveDialog = inject(NameSaveDialogService);

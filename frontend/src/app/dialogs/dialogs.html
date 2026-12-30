@@ -135,6 +135,16 @@
   />
 }
 
+@if (recentProblemsDialog.isOpen()) {
+  <app-recent-problems-dialog
+    [problems]="recentProblems.problems()"
+    (copyProblem)="recentProblemsDialog.copy($event)"
+    (report)="recentProblemsDialog.report($event)"
+    (openLogFolder)="recentProblemsDialog.openLogFolder()"
+    (closed)="recentProblemsDialog.close()"
+  />
+}
+
 @if (problemReportDialog.state(); as reportState) {
   <app-problem-report-dialog
     [state]="reportState"
