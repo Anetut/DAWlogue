@@ -6,6 +6,7 @@ import pytest
 from redawnance.errors import ProjectInUseError
 from redawnance.services.app_session import AppSession
 from redawnance.storage.app_settings_file import AppSettingsFile
+from tests.builders.files import link_folder
 from tests.builders.projects import SongProject
 
 
@@ -57,6 +58,31 @@ def test_the_same_window_can_reopen_its_own_project(
     session.open_project(song_project.folder)
     assert session.has_open_project
     session.shut_down()
+
+
+def test_the_same_window_can_reopen_its_own_project_under_another_path(
+    tmp_path: Path, song_project: SongProject
+) -> None:
+    other_path = link_folder(song_project.root / "Link to Song", song_project.folder)
+    session = new_session(tmp_path)
+    session.open_project(song_project.folder)
+    session.open_project(other_path)  # the same folder, as X: from subst would be
+    assert session.repository.project_folder == other_path
+    second = new_session(tmp_path)
+    with pytest.raises(ProjectInUseError):  # the window still holds it, under the new path
+        second.open_project(song_project.folder)
+    session.shut_down()
+
+
+def test_another_window_cannot_open_it_under_another_path(
+    tmp_path: Path, song_project: SongProject
+) -> None:
+    other_path = link_folder(song_project.root / "Link to Song", song_project.folder)
+    first, second = new_session(tmp_path), new_session(tmp_path)
+    first.open_project(song_project.folder)
+    with pytest.raises(ProjectInUseError):
+        second.open_project(other_path)
+    first.shut_down()
 
 
 def test_a_failed_open_keeps_the_project_that_was_open(

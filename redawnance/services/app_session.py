@@ -75,7 +75,7 @@ class AppSession:
             repository.project_folder, repository.history_id
         )
         leave_out_export_folder(repository, self.preferences())
-        if self._repository and self._repository.project_folder == repository.project_folder:
+        if self._is_open_here(repository):
             self._release_lock()  # reopening the same project: this window holds its lock
         lock = ProjectLock.acquire(repository.store.root)
         self._release_lock()
@@ -188,6 +188,16 @@ class AppSession:
 
     def remember_background_notice_shown(self) -> None:
         self._settings_file.remember_background_notice_shown()
+
+    def _is_open_here(self, repository: ProjectRepository) -> bool:
+        """Whether `repository` is the project this window has open, under its own path or
+        another one to the same folder (a drive letter from subst, a folder link, other case)."""
+        if self._repository is None:
+            return False
+        if self._repository.project_folder == repository.project_folder:
+            return True
+        opened = self._opened_as.history_folder  # the lock lives in the history folder
+        return opened is not None and opened == folder_identity(repository.store.root)
 
     def _release_lock(self) -> None:
         if self._lock:
