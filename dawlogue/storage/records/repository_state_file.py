@@ -40,6 +40,7 @@ class RepositoryStateFile:
                 continues_at=text_map(data.get("continues_at", {})),
                 export_folder=_export_folder(data.get("mix_export_folder")),
                 history_id=optional_text(data.get("history_id")),
+                is_start_finished=data.get("start_finished") is True,
             )
         except (KeyError, TypeError, ValueError, AttributeError) as error:
             raise HistoryStoreError(texts().history_format.state_file_damaged(error)) from error
@@ -55,6 +56,7 @@ class RepositoryStateFile:
                 "continues_at": dict(state.continues_at),
                 "mix_export_folder": state.export_folder,
                 "history_id": state.history_id,
+                "start_finished": state.is_start_finished,
             },
         )
 

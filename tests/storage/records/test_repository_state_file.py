@@ -22,6 +22,7 @@ def test_state_survives_save_and_load(tmp_path: Path) -> None:
         .with_daw_id("ableton-live")
         .with_branch_layout(continues_at={"a": "x"}, branch_names={"x": "album"})
         .with_history_id("3fa9c01b5e7d2a46")
+        .with_start_finished()
     )
     state_file.save(state)
     assert state_file.load() == state

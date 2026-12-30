@@ -25,6 +25,10 @@ class RepositoryState:
     # (a copy, a restored backup) has another, even where the file system gives the new folder
     # the old one's identity (Linux reuses a deleted folder's inode). None until then.
     history_id: str | None = None
+    # The history's start got to its end: written with "you are here" moving onto the starting
+    # point, in the same write, so a start cut short between its starting point's record and this
+    # file is told apart from any later move of "you are here" (starting_point.py).
+    is_start_finished: bool = False
 
     def __post_init__(self) -> None:
         object.__setattr__(self, "branch_names", MappingProxyType(dict(self.branch_names)))
@@ -35,6 +39,9 @@ class RepositoryState:
 
     def with_export_folder(self, export_folder: str | None) -> "RepositoryState":
         return dataclasses.replace(self, export_folder=export_folder)
+
+    def with_start_finished(self) -> "RepositoryState":
+        return dataclasses.replace(self, is_start_finished=True)
 
     def with_history_id(self, history_id: str) -> "RepositoryState":
         return dataclasses.replace(self, history_id=history_id)

@@ -1,12 +1,20 @@
+import dataclasses
+import errno
+
 import pytest
 
 from dawlogue.constants import SPACE_LEFT_FREE_BYTES
+from dawlogue.core.models.repository_state import RepositoryState
 from dawlogue.core.models.snapshot_kind import SnapshotKind
 from dawlogue.daws.ableton.ableton_live import AbletonLive
+from dawlogue.services.backup_import import import_backup_sets
 from dawlogue.services.project.project_repository import ProjectRepository
 from dawlogue.services.project.project_scanner import scan_project_files
 from dawlogue.services.restore_service import restore_into_working_project
+from dawlogue.services.snapshot_service import create_snapshot
 from dawlogue.services.starting_point import describe_new_project, start_history
+from dawlogue.storage.records.repository_state_file import RepositoryStateFile
+from dawlogue.storage.records.snapshot_records import SnapshotRecords
 from tests.builders.als_files import make_als_xml, make_track_xml, write_als
 from tests.builders.failing_disk import FailingDisk
 from tests.builders.files import read_folder, write_file
@@ -110,3 +118,231 @@ def test_backups_that_would_fill_the_drive_are_left_out_and_the_history_still_st
     assert [s.kind for s in repository.history_graph().snapshots_newest_first] == [
         SnapshotKind.STARTING_POINT
     ]
+
+
+@pytest.mark.usefixtures("backups")
+def test_a_start_that_fails_halfway_leaves_no_half_history_and_starts_again_next_time(
+    song_project: SongProject, repository: ProjectRepository, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """As it once went: the second backup's save was written, then state.json couldn't be."""
+    real_save = RepositoryStateFile.save
+    saves = iter(range(100))
+
+    def save_failing_the_second_time(
+        state_file: RepositoryStateFile, state: RepositoryState
+    ) -> None:
+        if next(saves) == 1:
+            raise PermissionError(errno.EACCES, "Access is denied")
+        real_save(state_file, state)
+
+    monkeypatch.setattr(RepositoryStateFile, "save", save_failing_the_second_time)
+    assert start_history(repository) is None
+    assert repository.history_graph().is_empty
+    assert repository.head_snapshot() is None
+    assert list((song_project.folder / ".dawlogue" / "snapshots").glob("*.json")) == []
+
+    monkeypatch.undo()
+    reopened = song_project.open_repository()  # the next open, which starts it afresh
+    start_history(reopened)
+    start, newer, older = reopened.history_graph().snapshots_newest_first
+    assert [start.kind, newer.kind, older.kind] == [
+        SnapshotKind.STARTING_POINT,
+        SnapshotKind.SAVE,
+        SnapshotKind.SAVE,
+    ]
+    # One line: the starting point follows the newer save, as on a start that never failed.
+    assert (start.parent_id, newer.parent_id) == (newer.snapshot_id, older.snapshot_id)
+
+
+def fail_the_second_state_write(monkeypatch: pytest.MonkeyPatch, which: int = 1) -> None:
+    """The second write of state.json fails (`which`: another, counted from 0)."""
+    real_save = RepositoryStateFile.save
+    saves = iter(range(100))
+
+    def save_or_fail(state_file: RepositoryStateFile, state: RepositoryState) -> None:
+        if next(saves) == which:
+            raise PermissionError(errno.EACCES, "Access is denied")
+        real_save(state_file, state)
+
+    monkeypatch.setattr(RepositoryStateFile, "save", save_or_fail)
+
+
+def snapshot_records(song_project: SongProject) -> list[str]:
+    return sorted(path.name for path in (song_project.folder / ".dawlogue" / "snapshots").glob("*"))
+
+
+def assert_started_afresh(song_project: SongProject) -> ProjectRepository:
+    """Open again: the backups as saves, then the starting point, in one line, no leftovers."""
+    reopened = song_project.open_repository()
+    start_history(reopened)
+    start, newer, older = reopened.history_graph().snapshots_newest_first
+    assert [start.kind, newer.kind, older.kind] == [
+        SnapshotKind.STARTING_POINT,
+        SnapshotKind.SAVE,
+        SnapshotKind.SAVE,
+    ]
+    assert (start.parent_id, newer.parent_id) == (newer.snapshot_id, older.snapshot_id)
+    assert reopened.head_snapshot() == start
+    assert not (song_project.folder / ".dawlogue" / "starting").exists()
+    return reopened
+
+
+@pytest.mark.usefixtures("backups")
+def test_a_start_whose_undo_fails_too_opens_empty_and_the_next_open_finishes_it(
+    song_project: SongProject, repository: ProjectRepository, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    fail_the_second_state_write(monkeypatch)
+
+    def delete_fails(records: SnapshotRecords, snapshot_id: str) -> None:
+        raise PermissionError(errno.EACCES, "Access is denied")  # another program holds it
+
+    monkeypatch.setattr(SnapshotRecords, "delete", delete_fails)
+    assert start_history(repository) is None
+    assert repository.history_graph().is_empty  # this session goes on with an empty history
+    assert repository.head_snapshot() is None
+    assert len(snapshot_records(song_project)) == 2  # left behind on disk…
+    assert (song_project.folder / ".dawlogue" / "starting").exists()  # …and said so
+    monkeypatch.undo()
+    assert_started_afresh(song_project)
+
+
+@pytest.mark.usefixtures("backups")
+def test_a_start_cut_short_by_a_crash_is_started_afresh_on_the_next_open(
+    song_project: SongProject, repository: ProjectRepository
+) -> None:
+    (song_project.folder / ".dawlogue" / "starting").write_bytes(b"")
+    import_backup_sets(repository)  # then the app stopped: no starting point
+    assert len(snapshot_records(song_project)) == 2
+    assert_started_afresh(song_project)
+
+
+@pytest.mark.usefixtures("backups")
+def test_a_finished_start_whose_marker_stayed_is_left_as_it_is(
+    song_project: SongProject, repository: ProjectRepository
+) -> None:
+    start_history(repository)
+    create_snapshot(repository, "v1.0", "")
+    records_before = snapshot_records(song_project)
+    (song_project.folder / ".dawlogue" / "starting").write_bytes(b"")  # couldn't be removed then
+    reopened = song_project.open_repository()
+    start_history(reopened)
+    assert snapshot_records(song_project) == records_before
+    assert reopened.head_snapshot() is not None
+    assert reopened.head_snapshot().label == "v1.0"  # type: ignore[union-attr]
+    assert not (song_project.folder / ".dawlogue" / "starting").exists()
+
+
+@pytest.mark.usefixtures("backups")
+def test_a_start_that_got_its_starting_point_but_not_you_are_here_is_put_on_it(
+    song_project: SongProject, repository: ProjectRepository
+) -> None:
+    start = start_history(repository)
+    assert start is not None
+    state_file = repository.store.state_file
+    # A project without backups: "you are here" was on nothing when the start stopped.
+    state_file.save(
+        dataclasses.replace(state_file.load(), head_snapshot_id=None, is_start_finished=False)
+    )
+    (song_project.folder / ".dawlogue" / "starting").write_bytes(b"")
+    reopened = song_project.open_repository()
+    start_history(reopened)
+    assert reopened.head_snapshot() == start
+    assert len(reopened.history_graph().snapshots_newest_first) == 3  # nothing removed
+
+
+@pytest.mark.usefixtures("backups")
+def test_a_start_stopped_before_you_are_here_moved_on_from_the_last_backup_is_put_on_it(
+    song_project: SongProject, repository: ProjectRepository
+) -> None:
+    """The starting point's record is written, then state.json: the app stopped in between."""
+    start = start_history(repository)
+    assert start is not None
+    assert start.parent_id is not None
+    state_file = repository.store.state_file
+    # state.json as it was before that write: on the last backup, the start not finished.
+    state_file.save(
+        dataclasses.replace(
+            state_file.load(), head_snapshot_id=start.parent_id, is_start_finished=False
+        )
+    )
+    (song_project.folder / ".dawlogue" / "starting").write_bytes(b"")
+    reopened = song_project.open_repository()
+    assert reopened.head_snapshot() is not None
+    assert reopened.head_snapshot() != start
+    start_history(reopened)
+    assert reopened.head_snapshot() == start
+    assert len(reopened.history_graph().snapshots_newest_first) == 3  # nothing removed
+    assert not (song_project.folder / ".dawlogue" / "starting").exists()
+
+
+@pytest.mark.usefixtures("backups")
+def test_you_are_here_on_a_backup_by_the_users_choice_stays_there(
+    song_project: SongProject, repository: ProjectRepository
+) -> None:
+    """A version made after the start, then a restore of the last backup: the user put it there."""
+    start = start_history(repository)
+    assert start is not None
+    assert start.parent_id is not None
+    create_snapshot(repository, "v1.0", "")
+    restore_into_working_project(repository, start.parent_id, keeps_saves=True)
+    head_before = repository.head_snapshot()
+    (song_project.folder / ".dawlogue" / "starting").write_bytes(b"")  # couldn't be removed then
+    reopened = song_project.open_repository()
+    start_history(reopened)
+    assert reopened.head_snapshot() == head_before
+
+
+@pytest.mark.usefixtures("backups")
+def test_a_restore_of_the_backup_right_before_the_starting_point_stays_where_the_user_put_it(
+    song_project: SongProject, repository: ProjectRepository
+) -> None:
+    """ "You are here" exactly where a start cut short leaves it, the starting point the newest:
+    the start finished, so it is the user's restore, and it stays."""
+    start = start_history(repository)
+    assert start is not None
+    assert start.parent_id is not None
+    restore_into_working_project(repository, start.parent_id, keeps_saves=True)
+    assert repository.head_snapshot() is not None
+    assert repository.head_snapshot().snapshot_id == start.parent_id  # type: ignore[union-attr]
+    newest_first = repository.history_graph().snapshots_newest_first
+    assert newest_first[0] == start  # nothing newer than it
+    (song_project.folder / ".dawlogue" / "starting").write_bytes(b"")  # couldn't be removed then
+    reopened = song_project.open_repository()
+    start_history(reopened)
+    assert reopened.head_snapshot() is not None
+    assert reopened.head_snapshot().snapshot_id == start.parent_id  # type: ignore[union-attr]
+    assert not (song_project.folder / ".dawlogue" / "starting").exists()
+
+
+def test_a_finished_start_is_said_in_the_same_write_as_you_are_here(
+    repository: ProjectRepository,
+) -> None:
+    assert not repository.store.state_file.load().is_start_finished
+    start = start_history(repository)
+    assert start is not None
+    on_disk = repository.store.state_file.load()
+    assert (on_disk.head_snapshot_id, on_disk.is_start_finished) == (start.snapshot_id, True)
+
+
+@pytest.mark.usefixtures("backups")
+def test_work_saved_after_a_start_whose_undo_failed_stays_and_only_the_leftovers_go(
+    song_project: SongProject, repository: ProjectRepository, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """The starting point's record written, then "you are here" couldn't move onto it, and the
+    undo couldn't remove the records: the session went on, empty, and the user saved v1.0."""
+    fail_the_second_state_write(monkeypatch, which=2)  # after the two backups: the starting point
+
+    def delete_fails(records: SnapshotRecords, snapshot_id: str) -> None:
+        raise PermissionError(errno.EACCES, "Access is denied")
+
+    monkeypatch.setattr(SnapshotRecords, "delete", delete_fails)
+    assert start_history(repository) is None
+    assert len(snapshot_records(song_project)) == 3  # two backups and the starting point, left
+    monkeypatch.undo()
+    v10 = create_snapshot(repository, "v1.0", "").snapshot  # the user goes on
+    reopened = song_project.open_repository()
+    start_history(reopened)
+    assert reopened.history_graph().snapshots_newest_first == [v10]
+    assert reopened.head_snapshot() == v10
+    assert snapshot_records(song_project) == [f"{v10.snapshot_id}.json"]
+    assert not (song_project.folder / ".dawlogue" / "starting").exists()

@@ -13,6 +13,7 @@ from dawlogue.core.history_record_rules import is_in_a_history_folder
 from dawlogue.core.models.file_manifest import FileEntry, FileManifest
 from dawlogue.core.models.repository_state import RepositoryState
 from dawlogue.core.models.snapshot import Snapshot
+from dawlogue.core.models.snapshot_kind import SnapshotKind
 from dawlogue.daws.registry import (
     describe_supported_sets,
     find_daw_by_id,
@@ -107,10 +108,19 @@ class ProjectRepository:
             raise SnapshotNotFoundError(f"Snapshot {snapshot_id} does not exist.") from None
 
     def add_snapshot(self, snapshot: Snapshot) -> None:
-        """Persist a new snapshot and make it the head."""
+        """Persist a new snapshot and make it the head. A starting point also finishes the
+        history's start, in the same write of state.json (RepositoryState.is_start_finished)."""
         self.store.snapshot_records.save(snapshot)
         self._snapshots_by_id[snapshot.snapshot_id] = snapshot
-        self.set_head(snapshot.snapshot_id)
+        state = self._state.with_head(snapshot.snapshot_id)
+        if snapshot.kind is SnapshotKind.STARTING_POINT:
+            state = state.with_start_finished()
+        self._save_state(state)
+
+    def finish_start(self, starting_point_id: str) -> None:
+        """A start cut short right after its starting point's record: "you are here" onto it,
+        and the start finished, as add_snapshot would have done (starting_point.py)."""
+        self._save_state(self._state.with_head(starting_point_id).with_start_finished())
 
     def update_snapshot_metadata(self, snapshot: Snapshot) -> None:
         """Save changed metadata (note, preview) of an existing snapshot; content can't change."""
@@ -160,6 +170,33 @@ class ProjectRepository:
             state = state.with_branch_name_moved(snapshot_id, branch_now_starts_at)
         if state != self._state:
             self._save_state(state)
+
+    def forget_history_start(self, state_before: RepositoryState) -> None:
+        """Back to the empty history a start found (starting_point.py), at once in memory: the
+        project opens on it even when the disk can't follow. On disk the state as it was goes
+        first, then every record: should one stay behind, nothing points to it (and the next open
+        removes it). The stored files stay, unused, for Clean up to remove."""
+        started = list(self._snapshots_by_id)
+        self._snapshots_by_id.clear()
+        self._state = state_before
+        self.store.state_file.save(state_before)
+        for snapshot_id in started:
+            self.store.snapshot_records.delete(snapshot_id)
+
+    def forget_start_leftovers(self) -> None:
+        """Remove what only a history's start makes, its starting point and the saves made from
+        the DAW's backups, and "you are here" if it was on one: the leftovers of a start that was
+        cut short (starting_point.py). Every other snapshot stays, the user's."""
+        leftovers = [
+            snapshot.snapshot_id
+            for snapshot in self._snapshots_by_id.values()
+            if is_made_by_start(snapshot)
+        ]
+        if self._state.head_snapshot_id in leftovers:
+            self._save_state(dataclasses.replace(self._state, head_snapshot_id=None))
+        for snapshot_id in leftovers:
+            self.store.snapshot_records.delete(snapshot_id)
+            del self._snapshots_by_id[snapshot_id]
 
     def set_head(self, snapshot_id: str) -> None:
         self._save_state(self._state.with_head(snapshot_id))
@@ -235,6 +272,14 @@ class ProjectRepository:
     def _save_state(self, state: RepositoryState) -> None:
         self.store.state_file.save(state)
         self._state = state
+
+
+def is_made_by_start(snapshot: Snapshot) -> bool:
+    """Only a history's start makes these: its starting point, and saves from the DAW's
+    backups."""
+    if snapshot.kind is SnapshotKind.STARTING_POINT:
+        return True
+    return snapshot.kind is SnapshotKind.SAVE and snapshot.imported_from is not None
 
 
 def _choose_daw(

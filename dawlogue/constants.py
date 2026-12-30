@@ -10,6 +10,7 @@ INCOMING_FOLDER_NAME = "incoming"  # in objects/: a copy on its way in, until it
 REPOSITORY_STATE_FILE_NAME = "state.json"
 HASH_CACHE_FILE_NAME = "hash-cache.json"
 PROJECT_LOCK_FILE_NAME = "open.lock"  # held while a DAWlogue window has the project open
+HISTORY_START_MARKER_FILE_NAME = "starting"  # there while a history starts (starting_point.py)
 APP_SETTINGS_FILE_NAME = "settings.json"
 LOG_FOLDER_NAME = "logs"  # next to settings.json
 LOG_FILE_NAME = "dawlogue.log"
