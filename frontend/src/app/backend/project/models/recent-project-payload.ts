@@ -1,4 +1,4 @@
-/** A recently opened project. Mirrors RecentProjectPayload in dawlogue/api/payloads.py. */
+/** A recently opened project. Mirrors RecentProjectPayload in redawnance/api/payloads.py. */
 export interface RecentProjectPayload {
   name: string;
   folder: string;

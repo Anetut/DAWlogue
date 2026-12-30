@@ -6,12 +6,12 @@ from pathlib import Path
 
 import pytest
 
-from dawlogue.desktop.preview_media_server import (
+from redawnance.desktop.preview_media_server import (
     PreviewMediaServer,
     _parse_range,
     _stream_file_range,
 )
-from dawlogue.errors import PreviewError
+from redawnance.errors import PreviewError
 
 PREVIEW_CONTENT = b"0123456789"
 

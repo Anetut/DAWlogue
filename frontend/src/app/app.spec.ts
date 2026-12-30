@@ -8,7 +8,7 @@ import { ProjectStore } from "./project/project.store";
 
 function provideBackend(project: ProjectPayload | null) {
   return TestBackends.provide({
-    getAppInfo: () => Promise.resolve({ name: "DAWlogue", version: "1.0.0" }),
+    getAppInfo: () => Promise.resolve({ name: "ReDAWnance", version: "1.0.0" }),
     getLayout: () => Promise.resolve({ isDetailsPanelCollapsed: false }),
     getPreferences: () => Promise.resolve({ keepsEverySave: true }),
     getNewProject: () => Promise.resolve(null),
@@ -86,7 +86,7 @@ describe("App", () => {
     let finishOpening: (project: ProjectPayload) => void = () => undefined;
     TestBed.configureTestingModule({
       providers: TestBackends.provide({
-        getAppInfo: () => Promise.resolve({ name: "DAWlogue", version: "1.0.0" }),
+        getAppInfo: () => Promise.resolve({ name: "ReDAWnance", version: "1.0.0" }),
         getLayout: () => Promise.resolve({ isDetailsPanelCollapsed: false }),
         getPreferences: () => Promise.resolve({ keepsEverySave: true }),
         getNewProject: () => Promise.resolve(null),

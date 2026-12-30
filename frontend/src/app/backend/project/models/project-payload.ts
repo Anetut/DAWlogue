@@ -3,7 +3,7 @@ import type { DawPayload } from "./daw-payload";
 import type { SnapshotPayload } from "../../history/models/snapshot-payload";
 import type { WorkingStatusPayload } from "./working-status-payload";
 
-/** An open project and its whole history. Mirrors ProjectPayload in dawlogue/api/payloads.py. */
+/** An open project and its whole history. Mirrors ProjectPayload in redawnance/api/payloads.py. */
 export interface ProjectPayload {
   name: string;
   folder: string;

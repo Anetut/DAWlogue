@@ -4,9 +4,9 @@ from pathlib import Path
 
 import pytest
 
-from dawlogue.constants import MAXIMUM_RECENT_PROJECTS
-from dawlogue.core.models.user_preferences import UserPreferences
-from dawlogue.storage.app_settings_file import AppSettingsFile
+from redawnance.constants import MAXIMUM_RECENT_PROJECTS
+from redawnance.core.models.user_preferences import UserPreferences
+from redawnance.storage.app_settings_file import AppSettingsFile
 from tests.builders.files import write_file
 
 

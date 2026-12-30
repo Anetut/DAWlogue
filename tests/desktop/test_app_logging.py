@@ -6,8 +6,8 @@ from pathlib import Path
 
 import pytest
 
-from dawlogue.constants import LOG_FILE_NAME
-from dawlogue.desktop.app_logging import configure_logging, log_startup
+from redawnance.constants import LOG_FILE_NAME
+from redawnance.desktop.app_logging import configure_logging, log_startup
 
 
 @pytest.fixture
@@ -27,13 +27,13 @@ def _read(log_file: Path) -> str:
 
 
 def test_messages_go_to_the_log_file(log_file: Path) -> None:
-    logging.getLogger("dawlogue.test").info("snapshot v1.0 saved")
-    assert "INFO    MainThread dawlogue.test: snapshot v1.0 saved" in _read(log_file)
+    logging.getLogger("redawnance.test").info("snapshot v1.0 saved")
+    assert "INFO    MainThread redawnance.test: snapshot v1.0 saved" in _read(log_file)
 
 
 def test_startup_says_which_version_runs_where(log_file: Path) -> None:
     log_startup()
-    assert "DAWlogue" in _read(log_file)
+    assert "ReDAWnance" in _read(log_file)
     assert "Python" in _read(log_file)
 
 
@@ -53,7 +53,7 @@ def test_pywebview_does_not_repeat_errors_the_api_already_logged(log_file: Path)
     pywebview_logger = logging.getLogger("pywebview")
     expected_error = (
         "Traceback (most recent call last):\n  File x\n"
-        "dawlogue.errors.InvalidVersionLabelError: A version named 'v1.0' already exists.\n"
+        "redawnance.errors.InvalidVersionLabelError: A version named 'v1.0' already exists.\n"
     )
     pywebview_logger.error(expected_error)
     pywebview_logger.error("Traceback (most recent call last):\n  File y\nOSError: disk full\n")
@@ -82,7 +82,7 @@ def test_the_home_folder_is_written_as_a_tilde_also_in_tracebacks(tmp_path: Path
     handler = configure_logging(tmp_path / "logs", home_folder=home)
     try:
         song = home / "Music" / "Song Project"
-        logger = logging.getLogger("dawlogue.test")
+        logger = logging.getLogger("redawnance.test")
         logger.info("open_project(folder=%r)", str(song))
         try:
             raise FileNotFoundError(2, "No such file", str(song / "Song.als"))

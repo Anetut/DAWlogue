@@ -13,7 +13,7 @@ describe("ProblemReportDialogService", () => {
     writeProblemEmail: vi.fn(),
   };
   const report: PreparedReportPayload = {
-    fileName: "DAWlogue-report-2026-12-08-143005.zip",
+    fileName: "ReDAWnance-report-2026-12-08-143005.zip",
     sizeBytes: 2048,
     isTooBigForEmail: false,
   };
@@ -23,7 +23,7 @@ describe("ProblemReportDialogService", () => {
     vi.resetAllMocks();
     backend.getProblemReportInfo.mockResolvedValue({
       emailAddress: "reports@example.com",
-      setup: "DAWlogue 0.31.0",
+      setup: "ReDAWnance 0.31.0",
     });
     TestBed.configureTestingModule({ providers: [...TestBackends.provide(backend)] });
     dialog = TestBed.inject(ProblemReportDialogService);
@@ -34,7 +34,7 @@ describe("ProblemReportDialogService", () => {
     expect(dialog.state()).toMatchObject({
       step: "describe",
       emailAddress: "reports@example.com",
-      setup: "DAWlogue 0.31.0",
+      setup: "ReDAWnance 0.31.0",
       description: "",
       screenshotPaths: [],
       preparedReport: null,

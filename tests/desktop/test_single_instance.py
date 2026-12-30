@@ -1,7 +1,7 @@
 import threading
 from pathlib import Path
 
-from dawlogue.desktop.single_instance import SingleInstance
+from redawnance.desktop.single_instance import SingleInstance
 
 
 def test_only_the_first_one_runs_and_the_next_one_brings_its_window_back(tmp_path: Path) -> None:

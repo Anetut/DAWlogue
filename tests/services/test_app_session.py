@@ -3,9 +3,9 @@ from pathlib import Path
 
 import pytest
 
-from dawlogue.errors import ProjectInUseError
-from dawlogue.services.app_session import AppSession
-from dawlogue.storage.app_settings_file import AppSettingsFile
+from redawnance.errors import ProjectInUseError
+from redawnance.services.app_session import AppSession
+from redawnance.storage.app_settings_file import AppSettingsFile
 from tests.builders.projects import SongProject
 
 

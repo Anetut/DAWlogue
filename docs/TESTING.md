@@ -21,7 +21,7 @@ pip install -r requirements.txt
 cd frontend && npm install && npm run build
 ```
 
-Start the app with `python -m dawlogue`. Shortcuts are written for Windows and Linux; on a Mac use ⌘ instead of Ctrl.
+Start the app with `python -m redawnance`. Shortcuts are written for Windows and Linux; on a Mac use ⌘ instead of Ctrl.
 
 ## Requirements
 
@@ -58,7 +58,7 @@ What the app must do. Each flow below says which ones it checks.
 3. Open a second project from the project name at the top left › **Open project folder…**, then switch back through the list. Click **×** next to one.
 4. **Project › Close project**, then restart the app.
 5. Fold the details panel with the round arrow beside the version's name (also with a long list of changes, so the panel scrolls), restart, open it again from the arrow at the top of the strip.
-6. **? › How to use DAWlogue**: scroll to the end, close with **Close** and with Esc. The same with **? › License and privacy**.
+6. **? › How to use ReDAWnance**: scroll to the end, close with **Close** and with Esc. The same with **? › License and privacy**.
 
 Expect: while opening, the window says how many older saves it reads from Live's Backup folder; they appear under the **Starting point** as a run of saves tagged **Live backup**, oldest at the bottom, with Live's dates, and each one's details say only its set comes from then; restoring one brings its set back; after the restart the same project opens; **×** only takes it off the list. After closing, the app starts on the welcome screen, the picture and steps on the left and the recent projects with **Open project folder…** on the right (recent projects first in a narrow window). The panel stays folded after the restart. The guide shows the same text and pictures as docs/USER_GUIDE.md, with its tables; diagrams are left out.
 
@@ -178,17 +178,17 @@ Expect: each dialog shows the space it frees; kept versions reattach and their c
 6. Restart the app.
 7. Close Settings with the **×**, with Esc, and with a click outside it. Then open **Save version**, type a note and click outside it; close it with the **×**.
 
-Expect: Settings shows the same switches with or without a project (without one, it says "your music program"); with saves off, a save in Live adds nothing; with following off, DAWlogue stays put; the login switch matches the system's list both ways; with keeping running off, a note says closing still quits, and closing the window ends DAWlogue (the tray icon goes too); everything is as you left it after the restart. The Project menu holds no preferences.
+Expect: Settings shows the same switches with or without a project (without one, it says "your music program"); with saves off, a save in Live adds nothing; with following off, ReDAWnance stays put; the login switch matches the system's list both ways; with keeping running off, a note says closing still quits, and closing the window ends ReDAWnance (the tray icon goes too); everything is as you left it after the restart. The Project menu holds no preferences.
 
 ### 12. Running in the background (R15)
 
 1. Close the window.
 2. Save in Live; then click the tray icon.
-3. Close the window again and start DAWlogue a second time (Start menu, or `python -m dawlogue`).
-4. Right-click the tray icon › **Quit DAWlogue**.
+3. Close the window again and start ReDAWnance a second time (Start menu, or `python -m redawnance`).
+4. Right-click the tray icon › **Quit ReDAWnance**.
 5. With **Start when you log in** on, sign out and in again.
 
-Expect: the first close shows a notice once ("DAWlogue is still running"); the save appears when the window comes back; the second start brings back the same window instead of a new one; Quit ends it; after signing in DAWlogue runs in the tray without showing its window. On Linux, closing quits.
+Expect: the first close shows a notice once ("ReDAWnance is still running"); the save appears when the window comes back; the second start brings back the same window instead of a new one; Quit ends it; after signing in ReDAWnance runs in the tray without showing its window. On Linux, closing quits.
 
 ### 13a. Find projects (R1)
 
@@ -200,23 +200,23 @@ Expect: before a search, every project opened before is listed, missing ones mar
 
 ### 13. Follow the project open in Live
 
-1. Open a project in DAWlogue. In Live, open another song that DAWlogue already keeps.
-2. In Live, open a song DAWlogue doesn't keep yet.
-3. Open a dialog in DAWlogue, then open another song in Live.
+1. Open a project in ReDAWnance. In Live, open another song that ReDAWnance already keeps.
+2. In Live, open a song ReDAWnance doesn't keep yet.
+3. Open a dialog in ReDAWnance, then open another song in Live.
 
-Expect: (1) DAWlogue switches by itself; (2) and (3) a bar under the header offers **Switch to it** or **Start its history**, and **×** stays.
+Expect: (1) ReDAWnance switches by itself; (2) and (3) a bar under the header offers **Switch to it** or **Start its history**, and **×** stays.
 
 ### 14. Unsaved changes in Live (R19, Windows)
 
 1. In Settings, with **Remind me** on, set **After** to 5 min: drag the fader (the field follows), then type 75 and press Enter, then type 5. Reopen Settings. In Live, change something and don't save; work in another program.
 2. Save in Live. Change something again, then turn on **Save for me when I pause** and stay in Live, without touching keyboard or mouse after 5 minutes.
 3. Change something again; after 5 minutes keep playing with the mouse in Live for a minute.
-4. Change something in a new, never-saved set (**File › New Live Set**), and in a set of a project DAWlogue doesn't have open.
+4. Change something in a new, never-saved set (**File › New Live Set**), and in a set of a project ReDAWnance doesn't have open.
 5. With **Save for me when I pause**, start recording in Live past the 5 minutes.
 6. Turn **Remind me** off, keep **Save for me when I pause** on, change something and switch to another program for 10 minutes; then come back to Live and pause.
 7. Turn both off.
 
-Expect: (1) a notification from the tray after 5 minutes, naming the set and saying DAWlogue keeps every save; again 5 minutes later while still unsaved. (2) Saving stops the reminders; with **Save for me**, the `*` in Live's title goes away by itself a few seconds after you pause, and the save appears in the history. (3) no save while you work; after a minute without a pause, a reminder. (4) only reminders, never a save. (5) Live says it can't save while recording; the recording goes on. (6) no notification at all; the save happens a few seconds after you pause in Live. (7) nothing at all, and **After** is hidden. Typing 75 shows 60; the value stays after reopening.
+Expect: (1) a notification from the tray after 5 minutes, naming the set and saying ReDAWnance keeps every save; again 5 minutes later while still unsaved. (2) Saving stops the reminders; with **Save for me**, the `*` in Live's title goes away by itself a few seconds after you pause, and the save appears in the history. (3) no save while you work; after a minute without a pause, a reminder. (4) only reminders, never a save. (5) Live says it can't save while recording; the recording goes on. (6) no notification at all; the save happens a few seconds after you pause in Live. (7) nothing at all, and **After** is hidden. Typing 75 shows 60; the value stays after reopening.
 
 ## Edge cases worth trying
 
@@ -254,19 +254,19 @@ source .venv/bin/activate
 pip install -r requirements.txt -r requirements-dev.txt
 cd frontend && npm install && npm run build && cd ..
 pytest
-python -m dawlogue
+python -m redawnance
 ```
 
 `pytest` should pass, with the Windows-only tests skipped.
 
-**Instead of saving in Live**, copy an older set from the project's `Backup` folder over the main set (`Backup/Song [2026-12-01 101010].als` → `Song.als`). To DAWlogue that looks exactly like a save in Live.
+**Instead of saving in Live**, copy an older set from the project's `Backup` folder over the main set (`Backup/Song [2026-12-01 101010].als` → `Song.als`). To ReDAWnance that looks exactly like a save in Live.
 
 Check on Linux in particular:
 
 - Flows 1 to 6 and 8 to 11 work as on Windows, with the backup trick in place of Live.
-- Closing the window quits (there is no tray on Linux yet); **Start when you log in** writes `~/.config/autostart/dawlogue.desktop`.
+- Closing the window quits (there is no tray on Linux yet); **Start when you log in** writes `~/.config/autostart/redawnance.desktop`.
 - **Open in Ableton** either says no program opens Ableton sets, or opens the set in the program for compressed files. Nothing else breaks.
-- **? › Open log folder** opens `~/.config/DAWlogue/logs`; `.dawlogue/` is hidden in the file manager (Ctrl+H shows it).
+- **? › Open log folder** opens `~/.config/ReDAWnance/logs`; `.redawnance/` is hidden in the file manager (Ctrl+H shows it).
 - Audio previews play (WAV, MP3, FLAC).
 - A project made on Windows lists its outside samples as missing (their `C:/...` paths don't exist on Linux).
 

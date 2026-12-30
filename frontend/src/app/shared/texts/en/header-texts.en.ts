@@ -38,7 +38,7 @@ export const HEADER_TEXTS_EN: HeaderTexts = {
   },
   settings: { label: "Settings", hint: "Your preferences, the same for every project" },
   musicProgramFallbackName: "your music program",
-  userGuide: { label: "How to use DAWlogue", hint: "The user guide, step by step" },
+  userGuide: { label: "How to use ReDAWnance", hint: "The user guide, step by step" },
   licenseAndPrivacy: {
     label: "License and privacy",
     hint: "What you may do with the app, and what it stores",

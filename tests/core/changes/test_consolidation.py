@@ -1,6 +1,6 @@
-from dawlogue.core.changes.clips import describe_clip_changes
-from dawlogue.core.models.project_summary import ClipSummary
-from dawlogue.core.note_set_fingerprint import fingerprint_note_set
+from redawnance.core.changes.clips import describe_clip_changes
+from redawnance.core.models.project_summary import ClipSummary
+from redawnance.core.note_set_fingerprint import fingerprint_note_set
 from tests.builders.summaries import make_track
 
 CONSOLIDATED_SAMPLE = "Samples/Processed/Consolidate/Vox [2026-12-05 101500].wav"

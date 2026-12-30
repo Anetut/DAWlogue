@@ -1,9 +1,9 @@
 from collections.abc import Mapping
 
-from dawlogue.core.history_graph import HistoryGraph
-from dawlogue.core.main_branch import PREVIOUS_MAIN_NAME, plan_main_branch
-from dawlogue.core.models.repository_state import RepositoryState
-from dawlogue.core.models.snapshot import Snapshot
+from redawnance.core.history_graph import HistoryGraph
+from redawnance.core.main_branch import PREVIOUS_MAIN_NAME, plan_main_branch
+from redawnance.core.models.repository_state import RepositoryState
+from redawnance.core.models.snapshot import Snapshot
 from tests.builders.snapshots import make_snapshot
 
 # a ← b ← c on main; d ← e branch from b; f branch from d (a branch of the branch).

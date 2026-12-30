@@ -7,7 +7,7 @@ describe("ProblemReportDialog", () => {
   const state: ProblemReportDialogState = {
     step: "describe",
     emailAddress: "reports@example.com",
-    setup: "DAWlogue 0.31.0\nSystem: Windows-11",
+    setup: "ReDAWnance 0.31.0\nSystem: Windows-11",
     description: "",
     screenshotPaths: ["C:\\Users\\me\\Pictures\\broken tree.png"],
     isWorking: false,
@@ -54,14 +54,14 @@ describe("ProblemReportDialog", () => {
       ...state,
       step: "send",
       preparedReport: {
-        fileName: "DAWlogue-report.zip",
+        fileName: "ReDAWnance-report.zip",
         sizeBytes: 30 * 1024 * 1024,
         isTooBigForEmail: true,
       },
     });
     const written = vi.fn();
     fixture.componentInstance.writeEmail.subscribe(written);
-    expect(page.querySelector(".file-name")?.textContent).toBe("DAWlogue-report.zip");
+    expect(page.querySelector(".file-name")?.textContent).toBe("ReDAWnance-report.zip");
     expect(page.querySelector(".warning")).not.toBeNull();
     expect(page.textContent).toContain("reports@example.com");
     page.querySelector<HTMLElement>(".write-gmail")?.click();

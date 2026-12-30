@@ -8,7 +8,7 @@ import { KeyboardUtils } from "../shared/utils/keyboard.utils";
 import type { WelcomeStep } from "./models/welcome-step";
 
 /**
- * Shown when no project is open: what DAWlogue is for, in three steps under a picture of a song's
+ * Shown when no project is open: what ReDAWnance is for, in three steps under a picture of a song's
  * history, and how to open a project. With recent projects, they sit beside it, to get back in.
  */
 @Component({

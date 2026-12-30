@@ -37,7 +37,7 @@ export const PROJECT_TEXTS_EN: ProjectTexts = {
   comesBackByItself:
     "If its drive is only disconnected, plug it back in: the project carries on by itself.",
   followedDaw: (dawShortName, projectName) =>
-    `${dawShortName} opened ${projectName}: DAWlogue is on it now.`,
+    `${dawShortName} opened ${projectName}: ReDAWnance is on it now.`,
   notFound: (folder) => `Not found: ${folder}`,
   removeFromList: (projectName) => `Remove ${projectName} from this list`,
   openProjectFolder: "Open project folder…",
@@ -65,6 +65,6 @@ export const PROJECT_TEXTS_EN: ProjectTexts = {
     TextUtils.plural(count, {
       one: `# version of ${projectName} could not be read and is hidden`,
       other: `# versions of ${projectName} could not be read and are hidden`,
-    }) + `: ${fileNames.join(", ")}. The files were left untouched in .dawlogue/snapshots.`,
+    }) + `: ${fileNames.join(", ")}. The files were left untouched in .redawnance/snapshots.`,
   branchRenamed: (branchName) => `Branch renamed to ${branchName}`,
 };

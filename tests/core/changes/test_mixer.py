@@ -1,5 +1,5 @@
-from dawlogue.core.changes.mixer import describe_mixer_changes
-from dawlogue.core.models.project_summary import MixerSummary
+from redawnance.core.changes.mixer import describe_mixer_changes
+from redawnance.core.models.project_summary import MixerSummary
 from tests.builders.summaries import make_track
 
 HALF_GAIN = 0.501187  # -6.0 dB

@@ -3,9 +3,9 @@ from pathlib import Path
 
 import pytest
 
-from dawlogue.core.models.project_summary import ProjectSummary
-from dawlogue.daws.ableton.ableton_live import AbletonLive
-from dawlogue.services.set_summaries import (
+from redawnance.core.models.project_summary import ProjectSummary
+from redawnance.daws.ableton.ableton_live import AbletonLive
+from redawnance.services.set_summaries import (
     forget_all_set_summaries,
     forget_set_summary,
     is_set_summary_remembered,

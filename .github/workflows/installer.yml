@@ -41,6 +41,6 @@ jobs:
       - name: Build the installer
         run: python -m tools.build_app
         env:
-          DAWLOGUE_BUILD_PYTHON: ${{ steps.python.outputs.python-path }}
+          REDAWNANCE_BUILD_PYTHON: ${{ steps.python.outputs.python-path }}
       - name: Install it, start the app once, uninstall it
         run: python -m tools.check_installer

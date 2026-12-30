@@ -1,8 +1,8 @@
-from dawlogue.services.delete_service import delete_version
-from dawlogue.services.main_branch_service import make_main_branch
-from dawlogue.services.project.project_repository import ProjectRepository
-from dawlogue.services.restore_service import restore_into_working_project
-from dawlogue.services.snapshot_service import create_snapshot
+from redawnance.services.delete_service import delete_version
+from redawnance.services.main_branch_service import make_main_branch
+from redawnance.services.project.project_repository import ProjectRepository
+from redawnance.services.restore_service import restore_into_working_project
+from redawnance.services.snapshot_service import create_snapshot
 from tests.builders.projects import SongProject
 
 

@@ -4,9 +4,9 @@ from typing import Any
 
 import pytest
 
-from dawlogue.storage.files import file_swap
-from dawlogue.storage.files.atomic_write import write_bytes_atomically
-from dawlogue.storage.files.file_swap import replace_file
+from redawnance.storage.files import file_swap
+from redawnance.storage.files.atomic_write import write_bytes_atomically
+from redawnance.storage.files.file_swap import replace_file
 from tests.builders.files import write_file
 
 

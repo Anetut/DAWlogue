@@ -3,11 +3,11 @@ from pathlib import Path
 
 import pytest
 
-from dawlogue.errors import DawlogueError
-from dawlogue.services.app_session import AppSession
-from dawlogue.services.history_removal import delete_project_history, plan_history_removal
-from dawlogue.services.snapshot_service import create_snapshot
-from dawlogue.storage.app_settings_file import AppSettingsFile
+from redawnance.errors import RedawnanceError
+from redawnance.services.app_session import AppSession
+from redawnance.services.history_removal import delete_project_history, plan_history_removal
+from redawnance.services.snapshot_service import create_snapshot
+from redawnance.storage.app_settings_file import AppSettingsFile
 from tests.builders.projects import SongProject
 
 
@@ -21,7 +21,7 @@ class FakeTrash:
 
     def move(self, path: Path) -> None:
         if self.fails:
-            raise DawlogueError("Nothing was deleted: it could not be moved.")
+            raise RedawnanceError("Nothing was deleted: it could not be moved.")
         self.trashed.append(path)
         shutil.move(path, self.folder / path.name)
 
@@ -53,9 +53,9 @@ def test_moves_only_the_history_to_the_trash_and_closes(
 ) -> None:
     project_files = sorted(path.name for path in song_project.folder.iterdir())
     assert delete_project_history(session, trash.move) == "Song Project"
-    assert trash.trashed == [song_project.folder / ".dawlogue"]
+    assert trash.trashed == [song_project.folder / ".redawnance"]
     assert sorted(path.name for path in song_project.folder.iterdir()) == [
-        name for name in project_files if name != ".dawlogue"
+        name for name in project_files if name != ".redawnance"
     ]
     assert not session.has_open_project
     assert session.recent_projects() == []
@@ -74,7 +74,7 @@ def test_when_the_trash_fails_nothing_changes(
     session: AppSession, song_project: SongProject, trash: FakeTrash
 ) -> None:
     trash.fails = True
-    with pytest.raises(DawlogueError, match="Nothing was deleted"):
+    with pytest.raises(RedawnanceError, match="Nothing was deleted"):
         delete_project_history(session, trash.move)
     assert session.has_open_project  # opened again, as before
     assert [

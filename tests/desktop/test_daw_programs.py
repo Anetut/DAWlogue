@@ -3,8 +3,8 @@ from typing import Any
 
 import pytest
 
-from dawlogue.daws.ableton.ableton_live import AbletonLive
-from dawlogue.desktop.daw_programs import SystemDawPrograms
+from redawnance.daws.ableton.ableton_live import AbletonLive
+from redawnance.desktop.daw_programs import SystemDawPrograms
 
 
 def test_when_the_process_list_fails_the_daw_counts_as_not_running(

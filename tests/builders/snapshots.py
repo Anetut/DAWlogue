@@ -2,10 +2,10 @@
 
 from datetime import UTC, datetime, timedelta
 
-from dawlogue.core.models.change_summary import ChangeSummary
-from dawlogue.core.models.file_manifest import FileManifest
-from dawlogue.core.models.snapshot import Snapshot
-from dawlogue.core.models.snapshot_kind import SnapshotKind
+from redawnance.core.models.change_summary import ChangeSummary
+from redawnance.core.models.file_manifest import FileManifest
+from redawnance.core.models.snapshot import Snapshot
+from redawnance.core.models.snapshot_kind import SnapshotKind
 
 BASE_TIME = datetime(2026, 1, 1, 12, 0, tzinfo=UTC)
 

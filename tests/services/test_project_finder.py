@@ -2,10 +2,10 @@ from pathlib import Path
 
 import pytest
 
-from dawlogue.constants import HISTORY_STORE_FOLDER_NAME
-from dawlogue.daws.ableton.ableton_live import AbletonLive
-from dawlogue.services import project_finder
-from dawlogue.services.project_finder import find_projects
+from redawnance.constants import HISTORY_STORE_FOLDER_NAME
+from redawnance.daws.ableton.ableton_live import AbletonLive
+from redawnance.services import project_finder
+from redawnance.services.project_finder import find_projects
 from tests.builders.files import write_file
 
 DAWS = (AbletonLive(),)

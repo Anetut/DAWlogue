@@ -1,7 +1,7 @@
 import xml.etree.ElementTree as ElementTree
 
-from dawlogue.core.models.project_summary import ClipSummary
-from dawlogue.daws.ableton.als.parts.clips import summarize_arrangement_clips
+from redawnance.core.models.project_summary import ClipSummary
+from redawnance.daws.ableton.als.parts.clips import summarize_arrangement_clips
 from tests.builders.als_files import (
     make_arrangement_audio_clip_xml,
     make_midi_clip_xml,

@@ -7,7 +7,7 @@ import type { QueuedAction } from "./models/queued-action";
 
 /**
  * Everything the window asks Python to do goes through here, one at a time, as Python itself
- * handles its calls one at a time (dawlogue/api/frontend_call.py):
+ * handles its calls one at a time (redawnance/api/frontend_call.py):
  * - `run`: what the user started (save, restore, delete, a dialog's plan…), in the order started.
  *   It has a name, shown in the header while it runs; an action that has to wait says what for.
  * - `whenIdle`: background work (the status check, showing a kept save). It runs only when no

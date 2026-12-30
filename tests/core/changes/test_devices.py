@@ -1,5 +1,5 @@
-from dawlogue.core.changes.devices import describe_device_changes
-from dawlogue.core.models.project_summary import DeviceSummary
+from redawnance.core.changes.devices import describe_device_changes
+from redawnance.core.models.project_summary import DeviceSummary
 from tests.builders.summaries import make_track
 
 

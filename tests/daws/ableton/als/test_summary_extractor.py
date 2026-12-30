@@ -1,7 +1,7 @@
 import xml.etree.ElementTree as ElementTree
 
-from dawlogue.core.models.project_summary import ProjectSummary
-from dawlogue.daws.ableton.als.summary_extractor import extract_project_summary
+from redawnance.core.models.project_summary import ProjectSummary
+from redawnance.daws.ableton.als.summary_extractor import extract_project_summary
 from tests.builders.als_files import (
     make_als_xml,
     make_native_device_xml,

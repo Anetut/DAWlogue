@@ -1,9 +1,9 @@
 import pytest
 
-from dawlogue.core.models.snapshot_kind import SnapshotKind
-from dawlogue.errors import HistoryStoreError, InvalidVersionLabelError
-from dawlogue.services.project.project_repository import ProjectRepository
-from dawlogue.services.snapshot_service import (
+from redawnance.core.models.snapshot_kind import SnapshotKind
+from redawnance.errors import HistoryStoreError, InvalidVersionLabelError
+from redawnance.services.project.project_repository import ProjectRepository
+from redawnance.services.snapshot_service import (
     create_save,
     create_snapshot,
     name_save_as_version,

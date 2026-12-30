@@ -2,8 +2,8 @@ import xml.etree.ElementTree as ElementTree
 
 import pytest
 
-from dawlogue.core.models.project_summary import TrackKind, TrackSummary
-from dawlogue.daws.ableton.als.parts.tracks import summarize_tracks
+from redawnance.core.models.project_summary import TrackKind, TrackSummary
+from redawnance.daws.ableton.als.parts.tracks import summarize_tracks
 from tests.builders.als_files import (
     make_als_xml,
     make_automation_envelope_xml,

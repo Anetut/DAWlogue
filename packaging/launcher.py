@@ -1,5 +1,6 @@
-"""What the packaged app runs. PyInstaller needs a script file; `python -m dawlogue` is not one."""
+"""What the packaged app runs. PyInstaller needs a script file; `python -m redawnance` is
+not one."""
 
-from dawlogue.__main__ import main
+from redawnance.__main__ import main
 
 main()

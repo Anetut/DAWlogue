@@ -3,7 +3,7 @@
 export interface PreferencesPayload {
   keepsEverySave: boolean; // a save is kept each time the set is saved in the DAW
   followsDaw: boolean; // the window follows the project open in the DAW
-  startsAtLogin: boolean | null; // DAWlogue starts when the user logs in; null: not offered here
+  startsAtLogin: boolean | null; // ReDAWnance starts when the user logs in; null: not offered here
   keepsRunningWhenClosed: boolean | null; // closing leaves it in the tray; null: no tray here
   attachesExports: boolean; // a mix exported into the project is attached to its version
   defaultExportFolder: string; // where mixes go in projects without a choice of their own

@@ -2,7 +2,7 @@ import { BackendError } from "../../backend/backend-error";
 
 /** Errors as the text shown to the user. */
 export class ErrorUtils {
-  // Python's errors (dawlogue/errors.py): the project folder moved away or was replaced while
+  // Python's errors (redawnance/errors.py): the project folder moved away or was replaced while
   // open, or only its history folder is gone (the project folder is still there).
   private static readonly PROJECT_FOLDER_GONE = "ProjectFolderGoneError";
   private static readonly HISTORY_FOLDER_GONE = "HistoryFolderGoneError";

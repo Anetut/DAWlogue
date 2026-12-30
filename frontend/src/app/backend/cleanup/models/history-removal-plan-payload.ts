@@ -1,6 +1,6 @@
 /**
  * What "Delete project history" would throw away. Mirrors HistoryRemovalPlanPayload in
- * dawlogue/api/payloads.py.
+ * redawnance/api/payloads.py.
  */
 export interface HistoryRemovalPlanPayload {
   projectName: string; // typed by the user to confirm

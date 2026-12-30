@@ -1,7 +1,7 @@
 import pytest
 
-from dawlogue.core.version_label import suggest_next_version_label, validate_version_label
-from dawlogue.errors import InvalidVersionLabelError
+from redawnance.core.version_label import suggest_next_version_label, validate_version_label
+from redawnance.errors import InvalidVersionLabelError
 
 
 @pytest.mark.parametrize(

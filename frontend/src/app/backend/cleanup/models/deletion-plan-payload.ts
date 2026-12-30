@@ -1,7 +1,7 @@
 import type { SnapshotKind } from "../../history/models/snapshot-kind";
 import type { SnapshotNamePayload } from "../../history/models/snapshot-name-payload";
 
-/** What deleting a version would do. Mirrors DeletionPlanPayload in dawlogue/api/payloads.py. */
+/** What deleting a version would do. Mirrors DeletionPlanPayload in redawnance/api/payloads.py. */
 export interface DeletionPlanPayload {
   label: string; // empty for a save
   kind: SnapshotKind; // of the snapshot to delete

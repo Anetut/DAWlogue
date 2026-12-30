@@ -6,20 +6,20 @@ from pathlib import Path
 
 import pytest
 
-from dawlogue.constants import HISTORY_STORE_FOLDER_NAME
-from dawlogue.core.models.backup_set import BackupSet
-from dawlogue.core.models.daw_window import DawWindow
-from dawlogue.core.models.project_summary import ProjectSummary
-from dawlogue.daws import registry
-from dawlogue.errors import (
+from redawnance.constants import HISTORY_STORE_FOLDER_NAME
+from redawnance.core.models.backup_set import BackupSet
+from redawnance.core.models.daw_window import DawWindow
+from redawnance.core.models.project_summary import ProjectSummary
+from redawnance.daws import registry
+from redawnance.errors import (
     HistoryStoreError,
     NotADawProjectError,
     ProjectFolderGoneError,
     UnreadableFolderError,
 )
-from dawlogue.services.project.project_repository import ProjectRepository
-from dawlogue.services.restore_service import restore_into_working_project
-from dawlogue.services.snapshot_service import create_snapshot
+from redawnance.services.project.project_repository import ProjectRepository
+from redawnance.services.restore_service import restore_into_working_project
+from redawnance.services.snapshot_service import create_snapshot
 from tests.builders.failing_disk import FailingDisk
 from tests.builders.files import link_file_or_skip, link_folder, write_file
 from tests.builders.projects import SongProject
@@ -85,7 +85,7 @@ def test_a_history_from_before_daws_were_recorded_gets_its_daw_filled_in(
     song_project: SongProject,
 ) -> None:
     song_project.open_repository()
-    rewrite_state(song_project, daw_id=None)  # as DAWlogue 0.31.1 and older wrote it
+    rewrite_state(song_project, daw_id=None)  # as ReDAWnance 0.31.1 and older wrote it
     assert song_project.open_repository().daw.daw_id == "ableton-live"
     assert json.loads(state_file(song_project).read_text(encoding="utf-8"))["daw_id"] == (
         "ableton-live"
@@ -119,7 +119,7 @@ def test_a_history_copied_next_to_another_daws_project_is_refused(
     song_project: SongProject, other_daw: OtherDaw
 ) -> None:
     song_project.open_repository()
-    rewrite_state(song_project, daw_id=other_daw.daw_id)  # .dawlogue copied from an Other project
+    rewrite_state(song_project, daw_id=other_daw.daw_id)  # .redawnance copied from an Other project
     with pytest.raises(
         HistoryStoreError,
         match=r"is for Other DAW, but the folder holds Ableton Live sets \(\.als\)",
@@ -264,25 +264,25 @@ def test_the_history_of_a_project_inside_this_one_is_left_out_of_the_scan(
     song_project: SongProject,
 ) -> None:
     write_file(song_project.folder / "Ideas" / "Song Project" / "Song.als", b"inner set")
-    write_file(song_project.folder / "Ideas" / "Song Project" / ".dawlogue" / "state.json", "{}")
-    write_file(song_project.folder / "Old" / ".DAWLOGUE" / "state.json", "{}")  # another case
+    write_file(song_project.folder / "Ideas" / "Song Project" / ".redawnance" / "state.json", "{}")
+    write_file(song_project.folder / "Old" / ".REDAWNANCE" / "state.json", "{}")  # another case
     scanned = [file.relative_path for file in song_project.open_repository().scan_working_files()]
     assert "Ideas/Song Project/Song.als" in scanned  # its files are this project's too
-    assert not any(".dawlogue" in path.casefold() for path in scanned)
+    assert not any(".redawnance" in path.casefold() for path in scanned)
 
 
 def test_a_known_set_inside_an_inner_projects_history_is_not_scanned(
     song_project: SongProject,
 ) -> None:
     repository = song_project.open_repository()
-    write_file(song_project.folder / "Ideas" / "P" / ".dawlogue" / "Old.als", b"not a set")
-    scanned = repository.scan_set_files(["Ideas/P/.dawlogue/Old.als"])
+    write_file(song_project.folder / "Ideas" / "P" / ".redawnance" / "Old.als", b"not a set")
+    scanned = repository.scan_set_files(["Ideas/P/.redawnance/Old.als"])
     assert [file.relative_path for file in scanned] == ["Song.als"]
 
 
 @pytest.mark.skipif(sys.platform == "win32", reason="Windows allows no backslash in a file name")
 def test_a_file_whose_name_has_backslashes_is_kept_and_restored(song_project: SongProject) -> None:
-    name = "x" + "\\" + ".dawlogue" + "\\" + "y.wav"  # one file on macOS and Linux
+    name = "x" + "\\" + ".redawnance" + "\\" + "y.wav"  # one file on macOS and Linux
     take = write_file(song_project.folder / "Samples" / name, b"take")
     repository = song_project.open_repository()
     version = create_snapshot(repository, "v1.0", "").snapshot

@@ -7,7 +7,7 @@
   },
   "newProjectRoot": "projects",
   "projects": {
-    "dawlogue-frontend": {
+    "redawnance-frontend": {
       "projectType": "application",
       "schematics": {
         "@schematics/angular:component": {
@@ -24,7 +24,7 @@
             "browser": "src/main.ts",
             "tsConfig": "tsconfig.app.json",
             "outputPath": {
-              "base": "../dawlogue/web",
+              "base": "../redawnance/web",
               "browser": ""
             },
             "styles": ["src/styles.scss"],
@@ -70,10 +70,10 @@
           },
           "configurations": {
             "production": {
-              "buildTarget": "dawlogue-frontend:build:production"
+              "buildTarget": "redawnance-frontend:build:production"
             },
             "development": {
-              "buildTarget": "dawlogue-frontend:build:development"
+              "buildTarget": "redawnance-frontend:build:development"
             }
           },
           "defaultConfiguration": "development"

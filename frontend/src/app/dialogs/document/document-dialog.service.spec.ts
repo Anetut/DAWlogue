@@ -5,8 +5,8 @@ import { DocumentDialogService } from "./document-dialog.service";
 describe("DocumentDialogService", () => {
   it("leaves out a single file's own title, which the dialog already shows", () => {
     const service = TestBed.inject(DocumentDialogService);
-    service.open({ title: "How to use DAWlogue", markdownFiles: ["# User guide\n\nHello."] });
-    expect(service.state()?.title).toBe("How to use DAWlogue");
+    service.open({ title: "How to use ReDAWnance", markdownFiles: ["# User guide\n\nHello."] });
+    expect(service.state()?.title).toBe("How to use ReDAWnance");
     expect(service.state()?.blocks.map((block) => block.kind)).toEqual(["paragraph"]);
   });
 

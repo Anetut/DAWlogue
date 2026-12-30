@@ -2,7 +2,7 @@ import sys
 
 import pytest
 
-from dawlogue.core.history_record_rules import (
+from redawnance.core.history_record_rules import (
     is_blob_hash,
     is_in_a_history_folder,
     is_plain_file_name,
@@ -33,8 +33,8 @@ def test_a_path_inside_the_project_is_accepted(path: str) -> None:
         pytest.param("/etc/passwd", id="absolute POSIX"),
         pytest.param("Samples//kick.wav", id="empty part"),
         pytest.param("./Song.als", id="current folder"),
-        pytest.param(".dawlogue/state.json", id="the history store"),
-        pytest.param(".DAWLOGUE/state.json", id="the history store in another case"),
+        pytest.param(".redawnance/state.json", id="the history store"),
+        pytest.param(".REDAWNANCE/state.json", id="the history store in another case"),
     ],
 )
 def test_a_path_leading_out_of_the_project_or_into_the_history_is_refused(path: str) -> None:
@@ -80,10 +80,10 @@ def test_a_plain_file_name_has_no_folder_part(name: str, is_plain: bool) -> None
 @pytest.mark.parametrize(
     ("path", "is_in_one"),
     [
-        pytest.param("Ideas/Song Project/.dawlogue/state.json", True, id="a nested project's"),
-        pytest.param("A/B/C/.DAWLOGUE/objects/ab/cd", True, id="deeper, another case"),
+        pytest.param("Ideas/Song Project/.redawnance/state.json", True, id="a nested project's"),
+        pytest.param("A/B/C/.REDAWNANCE/objects/ab/cd", True, id="deeper, another case"),
         pytest.param("Ideas/Song Project/Song.als", False, id="a nested project's set"),
-        pytest.param("Samples/.dawlogue notes.txt", False, id="only a name that starts the same"),
+        pytest.param("Samples/.redawnance notes.txt", False, id="only a name that starts the same"),
     ],
 )
 def test_a_path_in_a_history_folder_is_found_at_any_depth(path: str, is_in_one: bool) -> None:
@@ -94,13 +94,13 @@ def test_a_backslash_separates_folders_only_where_the_system_says_so() -> None:
     # On Windows a history folder behind backslashes is found; on macOS and Linux a backslash is
     # a letter of the file name, and such a file is the song's like any other.
     is_windows = sys.platform == "win32"
-    assert is_in_a_history_folder(r"Ideas\Song Project\.dawlogue\state.json") is is_windows
-    assert is_in_a_history_folder(r"Ideas/Song Project\.DAWLOGUE\objects/ab/cd") is is_windows
-    assert is_in_a_history_folder(r"Ideas/Song Project/.dawlogue/state.json")  # always
+    assert is_in_a_history_folder(r"Ideas\Song Project\.redawnance\state.json") is is_windows
+    assert is_in_a_history_folder(r"Ideas/Song Project\.REDAWNANCE\objects/ab/cd") is is_windows
+    assert is_in_a_history_folder(r"Ideas/Song Project/.redawnance/state.json")  # always
 
 
 def test_on_windows_a_path_with_backslashes_is_refused_since_the_app_writes_slashes() -> None:
     # On Windows they separate folders that the path rules (which read "/") wouldn't see.
-    inner_history = r"Ideas\Song Project\.dawlogue\state.json"
+    inner_history = r"Ideas\Song Project\.redawnance\state.json"
     assert is_project_file_path(inner_history) is (sys.platform != "win32")
     assert is_project_file_path(r"Samples\kick.wav") is (sys.platform != "win32")

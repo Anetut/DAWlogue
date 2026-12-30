@@ -1,9 +1,9 @@
 from dataclasses import replace
 
-from dawlogue.core.models.file_manifest import FileEntry, FileManifest
-from dawlogue.core.models.project_summary import ProjectSummary
-from dawlogue.core.models.snapshot import Snapshot
-from dawlogue.core.version_matcher import find_matching_version
+from redawnance.core.models.file_manifest import FileEntry, FileManifest
+from redawnance.core.models.project_summary import ProjectSummary
+from redawnance.core.models.snapshot import Snapshot
+from redawnance.core.version_matcher import find_matching_version
 from tests.builders.snapshots import make_snapshot
 from tests.builders.summaries import make_project_summary
 

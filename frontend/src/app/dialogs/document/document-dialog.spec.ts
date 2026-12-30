@@ -6,7 +6,7 @@ import { MarkdownUtils } from "./utils/markdown.utils";
 describe("DocumentDialog", () => {
   async function renderDocument(markdown: string) {
     const fixture = TestBed.createComponent(DocumentDialog);
-    fixture.componentRef.setInput("title", "How to use DAWlogue");
+    fixture.componentRef.setInput("title", "How to use ReDAWnance");
     fixture.componentRef.setInput("blocks", MarkdownUtils.parse(markdown));
     await fixture.whenStable();
     return { fixture, page: fixture.nativeElement as HTMLElement };
@@ -16,7 +16,7 @@ describe("DocumentDialog", () => {
     const { page } = await renderDocument(
       "## Step by step\n1. Click **Save snapshot**.\n2. Open `Song.als`.",
     );
-    expect(page.querySelector(".title")?.textContent).toBe("How to use DAWlogue");
+    expect(page.querySelector(".title")?.textContent).toBe("How to use ReDAWnance");
     expect(page.querySelector("h4")?.textContent).toBe("Step by step");
     expect(page.querySelectorAll("ol li")).toHaveLength(2);
     expect(page.querySelector("li strong")?.textContent).toBe("Save snapshot");

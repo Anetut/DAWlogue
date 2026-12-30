@@ -3,8 +3,8 @@ from pathlib import Path
 
 import pytest
 
-from dawlogue.daws.ableton.als.als_reader import parse_als_bytes, read_als_file
-from dawlogue.errors import InvalidSetError
+from redawnance.daws.ableton.als.als_reader import parse_als_bytes, read_als_file
+from redawnance.errors import InvalidSetError
 from tests.builders.als_files import make_als_xml, write_als
 
 

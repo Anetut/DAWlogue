@@ -1,5 +1,5 @@
-from dawlogue.core.changes.locators import describe_locator_changes
-from dawlogue.core.models.project_summary import LocatorSummary
+from redawnance.core.changes.locators import describe_locator_changes
+from redawnance.core.models.project_summary import LocatorSummary
 from tests.builders.summaries import make_project_summary
 
 

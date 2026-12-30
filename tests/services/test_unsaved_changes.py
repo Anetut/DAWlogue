@@ -1,9 +1,9 @@
 from pathlib import Path
 
-from dawlogue.core.models.snapshot_kind import SnapshotKind
-from dawlogue.services.project.project_repository import ProjectRepository
-from dawlogue.services.snapshot_service import create_save, create_snapshot
-from dawlogue.services.unsaved_changes import describe_unsaved_changes
+from redawnance.core.models.snapshot_kind import SnapshotKind
+from redawnance.services.project.project_repository import ProjectRepository
+from redawnance.services.snapshot_service import create_save, create_snapshot
+from redawnance.services.unsaved_changes import describe_unsaved_changes
 from tests.builders.files import write_file
 from tests.builders.old_versions import INNER_HISTORY_FILE, add_version_with_inner_history
 from tests.builders.projects import SongProject

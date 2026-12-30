@@ -3,24 +3,24 @@ from typing import Any
 
 import pytest
 
-from dawlogue.desktop.background_save_checks import (
+from redawnance.desktop.background_save_checks import (
     BackgroundSaveChecks,
     export_found_event_script,
     project_opened_event_script,
 )
-from dawlogue.errors import DawlogueError
+from redawnance.errors import RedawnanceError
 
 
 class Checks:
     """What the checks are told: each result in turn, an error raised as such."""
 
-    def __init__(self, *results: bool | DawlogueError) -> None:
+    def __init__(self, *results: bool | RedawnanceError) -> None:
         self._results = list(results)
         self.notified = 0
 
     def keep_new_save(self) -> bool:
         result = self._results.pop(0)
-        if isinstance(result, DawlogueError):
+        if isinstance(result, RedawnanceError):
             raise result
         return result
 
@@ -37,7 +37,7 @@ def test_the_window_is_told_only_when_a_save_was_kept() -> None:
 
 
 def test_a_lasting_problem_is_logged_once(caplog: pytest.LogCaptureFixture) -> None:
-    unplugged = DawlogueError("The project folder is gone.")
+    unplugged = RedawnanceError("The project folder is gone.")
     checks = Checks(unplugged, unplugged, False, unplugged)
     background = BackgroundSaveChecks(checks.keep_new_save, checks.notify)
     with caplog.at_level(logging.WARNING):
@@ -80,7 +80,7 @@ def test_a_project_opened_in_the_daw_is_passed_on_to_the_window() -> None:
 def test_the_event_script_carries_the_project_as_json() -> None:
     script = project_opened_event_script({"name": 'Beat "Project"'})
     assert script == (
-        "window.dispatchEvent(new CustomEvent('dawlogue-project-opened-in-daw', "
+        "window.dispatchEvent(new CustomEvent('redawnance-project-opened-in-daw', "
         '{detail: {"name": "Beat \\"Project\\""}}))'
     )
 
@@ -100,5 +100,5 @@ def test_the_window_is_told_about_an_export_with_what_to_say() -> None:
 
 def test_the_export_event_carries_the_notice() -> None:
     script = export_found_event_script({"kind": "askUnsaved", "relativePath": "It's.wav"})
-    assert script.startswith("window.dispatchEvent(new CustomEvent('dawlogue-export-found'")
+    assert script.startswith("window.dispatchEvent(new CustomEvent('redawnance-export-found'")
     assert '"relativePath": "It\'s.wav"' in script

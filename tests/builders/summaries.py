@@ -3,7 +3,7 @@
 from dataclasses import replace
 from typing import Any
 
-from dawlogue.core.models.project_summary import (
+from redawnance.core.models.project_summary import (
     LocatorSummary,
     ProjectSummary,
     TrackKind,

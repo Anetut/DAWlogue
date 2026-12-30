@@ -1,7 +1,7 @@
 import type { ProjectPayload } from "../../project/models/project-payload";
 import type { SnapshotNamePayload } from "./snapshot-name-payload";
 
-/** Answer to "restore a version". Mirrors RestoredPayload in dawlogue/api/payloads.py. */
+/** Answer to "restore a version". Mirrors RestoredPayload in redawnance/api/payloads.py. */
 export interface RestoredPayload {
   restoredLabel: string;
   // Changes not in a snapshot yet, kept right before restoring: a save or an automatic version.

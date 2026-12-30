@@ -2,7 +2,7 @@ from pathlib import PurePosixPath, PureWindowsPath
 
 import pytest
 
-from dawlogue.core.folder_names import display_name
+from redawnance.core.folder_names import display_name
 
 
 @pytest.mark.parametrize(

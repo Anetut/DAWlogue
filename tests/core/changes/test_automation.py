@@ -1,5 +1,5 @@
-from dawlogue.core.changes.automation import describe_automation_changes
-from dawlogue.core.models.project_summary import AutomationSummary
+from redawnance.core.changes.automation import describe_automation_changes
+from redawnance.core.models.project_summary import AutomationSummary
 from tests.builders.summaries import make_track
 
 

@@ -4,11 +4,11 @@ one (before those were left out), which histories made then still hold."""
 from dataclasses import replace
 from datetime import timedelta
 
-from dawlogue.core.models.file_manifest import FileEntry, FileManifest
-from dawlogue.core.models.snapshot import Snapshot
-from dawlogue.services.project.project_repository import ProjectRepository
+from redawnance.core.models.file_manifest import FileEntry, FileManifest
+from redawnance.core.models.snapshot import Snapshot
+from redawnance.services.project.project_repository import ProjectRepository
 
-INNER_HISTORY_FILE = "Ideas/Song Project/.dawlogue/state.json"
+INNER_HISTORY_FILE = "Ideas/Song Project/.redawnance/state.json"
 
 
 def add_version_with_inner_history(

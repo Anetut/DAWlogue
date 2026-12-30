@@ -2,9 +2,9 @@
 
 import pytest
 
-from dawlogue.core.change_summarizer import describe_musical_changes
-from dawlogue.core.models.project_summary import ProjectSummary, TrackKind, TrackSummary
-from dawlogue.daws.ableton.ableton_live import AbletonLive
+from redawnance.core.change_summarizer import describe_musical_changes
+from redawnance.core.models.project_summary import ProjectSummary, TrackKind, TrackSummary
+from redawnance.daws.ableton.ableton_live import AbletonLive
 from tests.builders.live_12_project import SAVES, save_path
 
 

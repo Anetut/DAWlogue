@@ -5,7 +5,7 @@ import type { PreferencesPayload } from "./models/preferences-payload";
 
 /**
  * The Python calls about the app itself: its version, the window layout, preferences and the log
- * (dawlogue/api/frontend_api_base.py, project_calls.py), as pywebview exposes them.
+ * (redawnance/api/frontend_api_base.py, project_calls.py), as pywebview exposes them.
  */
 export interface AppPythonApi {
   get_app_info(): Promise<AppInfo>;

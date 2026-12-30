@@ -1,4 +1,4 @@
-from dawlogue.core.note_set_fingerprint import (
+from redawnance.core.note_set_fingerprint import (
     combine_note_set_fingerprints,
     fingerprint_note_set,
 )

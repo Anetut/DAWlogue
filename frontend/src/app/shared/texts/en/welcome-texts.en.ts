@@ -3,7 +3,7 @@ import type { WelcomeTexts } from "../models/welcome-texts";
 export const WELCOME_TEXTS_EN: WelcomeTexts = {
   title: "Every version of your song, kept",
   intro:
-    "DAWlogue keeps the history of your Ableton projects, so you can try any idea and always go " +
+    "ReDAWnance keeps the history of your Ableton projects, so you can try any idea and always go " +
     "back. Everything stays on this computer.",
   steps: [
     {
@@ -15,7 +15,7 @@ export const WELCOME_TEXTS_EN: WelcomeTexts = {
     {
       title: "Save in Live as usual",
       description: (saveShortcut) =>
-        `Each time you press ${saveShortcut}, DAWlogue keeps that save by itself. Changes you ` +
+        `Each time you press ${saveShortcut}, ReDAWnance keeps that save by itself. Changes you ` +
         "haven't saved in Live aren't on disk yet, so it can't see them.",
     },
     {

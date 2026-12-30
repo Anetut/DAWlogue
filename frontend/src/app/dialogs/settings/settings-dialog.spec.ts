@@ -81,7 +81,7 @@ describe("SettingsDialog", () => {
     const remindOnly = await renderSettings(preferences);
     expect(remindOnly.page.textContent).toContain("keeps unsaved changes only in memory");
     const both = await renderSettings({ ...preferences, savesUnsavedChanges: true });
-    expect(both.page.textContent).toContain("Only when DAWlogue can't save for you");
+    expect(both.page.textContent).toContain("Only when ReDAWnance can't save for you");
   });
 
   it("shows the minutes on the fader and in the field", async () => {
@@ -182,7 +182,7 @@ describe("SettingsDialog", () => {
     expect(asked).toHaveBeenCalledOnce();
   });
 
-  it("says closing still quits when DAWlogue starts at login but doesn't keep running", async () => {
+  it("says closing still quits when ReDAWnance starts at login but doesn't keep running", async () => {
     const { page } = await renderSettings({
       ...preferences,
       startsAtLogin: true,

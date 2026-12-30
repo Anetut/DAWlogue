@@ -35,7 +35,7 @@ class FailingDisk:
                 total=10 * free_bytes, used=9 * free_bytes, free=free_bytes
             )
 
-        self._monkeypatch.setattr("dawlogue.services.disk_space.disk_usage", usage)
+        self._monkeypatch.setattr("redawnance.services.disk_space.disk_usage", usage)
 
     def fail_listing(self, folder: Path, error: type[OSError] = PermissionError) -> None:
         """Listing `folder` fails, as for a folder the user's account may not open."""

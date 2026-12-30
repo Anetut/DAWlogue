@@ -5,12 +5,12 @@ from pathlib import Path
 
 import pytest
 
-from dawlogue.core.models.desktop_windows import DesktopWindows
-from dawlogue.desktop.desktop_windows import SaveShortcut
-from dawlogue.desktop.unsaved_set_reminders import UnsavedSetReminders
-from dawlogue.services.app_session import AppSession
-from dawlogue.services.unsaved_set_check import UnsavedSetCheck
-from dawlogue.storage.app_settings_file import AppSettingsFile
+from redawnance.core.models.desktop_windows import DesktopWindows
+from redawnance.desktop.desktop_windows import SaveShortcut
+from redawnance.desktop.unsaved_set_reminders import UnsavedSetReminders
+from redawnance.services.app_session import AppSession
+from redawnance.services.unsaved_set_check import UnsavedSetCheck
+from redawnance.storage.app_settings_file import AppSettingsFile
 from tests.builders.projects import SongProject
 
 LIVE_UNSAVED = "Song* - Ableton Live 12 Suite"

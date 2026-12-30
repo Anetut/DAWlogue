@@ -4,14 +4,14 @@ from pathlib import Path
 
 import pytest
 
-from dawlogue.constants import HISTORY_STORE_FOLDER_NAME, SPACE_LEFT_FREE_BYTES
-from dawlogue.core.models.file_manifest import FileManifest
-from dawlogue.core.models.snapshot_kind import SnapshotKind
-from dawlogue.errors import NotEnoughSpaceError, RestoreError, UnreadableFolderError
-from dawlogue.services.project.project_repository import ProjectRepository
-from dawlogue.services.restore_service import restore_as_copy, restore_into_working_project
-from dawlogue.services.snapshot_service import create_snapshot
-from dawlogue.services.working_status import get_working_status
+from redawnance.constants import HISTORY_STORE_FOLDER_NAME, SPACE_LEFT_FREE_BYTES
+from redawnance.core.models.file_manifest import FileManifest
+from redawnance.core.models.snapshot_kind import SnapshotKind
+from redawnance.errors import NotEnoughSpaceError, RestoreError, UnreadableFolderError
+from redawnance.services.project.project_repository import ProjectRepository
+from redawnance.services.restore_service import restore_as_copy, restore_into_working_project
+from redawnance.services.snapshot_service import create_snapshot
+from redawnance.services.working_status import get_working_status
 from tests.builders.failing_disk import FailingDisk, putting_back_to, swapping_in_to
 from tests.builders.files import link_file_or_skip, link_folder, read_folder, write_file
 from tests.builders.old_versions import INNER_HISTORY_FILE, add_version_with_inner_history
@@ -289,7 +289,7 @@ def test_restoring_never_touches_the_history_of_a_project_inside_this_one(
 
     restore_into_working_project(repository, first.snapshot_id)
 
-    assert not any(".dawlogue" in path for path in second.manifest)
+    assert not any(".redawnance" in path for path in second.manifest)
     assert read_folder(inner.folder / HISTORY_STORE_FOLDER_NAME) == inner_history
 
 
@@ -298,7 +298,7 @@ def test_a_version_kept_before_with_a_nested_history_in_it_neither_restores_nor_
 ) -> None:
     """Histories made before nested histories were left out hold their files as the song's."""
     first = create_snapshot(repository, "v1.0", "").snapshot
-    nested = "Ideas/Song Project/.dawlogue/state.json"
+    nested = "Ideas/Song Project/.redawnance/state.json"
     entry = repository.store.blobs.store_file(write_file(tmp_path / "old state.json", "old"))
     old_style = replace(
         first,

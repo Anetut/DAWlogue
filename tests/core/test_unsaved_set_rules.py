@@ -1,10 +1,10 @@
 import pytest
 
-from dawlogue.core.models.daw_window import DawWindow
-from dawlogue.core.models.unsaved_set_sighting import UnsavedSetSighting
-from dawlogue.core.models.unsaved_set_watch import UnsavedSetNudge, UnsavedSetWatch
-from dawlogue.core.models.unsaved_set_wishes import UnsavedSetWishes
-from dawlogue.core.unsaved_set_rules import (
+from redawnance.core.models.daw_window import DawWindow
+from redawnance.core.models.unsaved_set_sighting import UnsavedSetSighting
+from redawnance.core.models.unsaved_set_watch import UnsavedSetNudge, UnsavedSetWatch
+from redawnance.core.models.unsaved_set_wishes import UnsavedSetWishes
+from redawnance.core.unsaved_set_rules import (
     PAUSE_BEFORE_SAVING_SECONDS,
     WAIT_FOR_PAUSE_SECONDS,
     decide_unsaved_set_nudge,
@@ -138,6 +138,6 @@ def test_saving_only_saves_as_soon_as_the_user_comes_back_to_the_daw() -> None:
 
 
 def test_a_save_attempt_that_left_the_changes_unsaved_is_tried_again_an_interval_later() -> None:
-    """Live refuses to save while it records: the `*` stays, and DAWlogue tries again later."""
+    """Live refuses to save while it records: the `*` stays, and ReDAWnance tries again later."""
     looks = [(seconds, sighting()) for seconds in (0.0, 900.0, 905.0, 1799.0, 1800.0)]
     assert run(looks, SAVE) == [(900.0, UnsavedSetNudge.SAVE), (1800.0, UnsavedSetNudge.SAVE)]

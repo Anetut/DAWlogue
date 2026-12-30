@@ -1,6 +1,6 @@
 import pytest
 
-from dawlogue.core.size_format import describe_size
+from redawnance.core.size_format import describe_size
 
 
 @pytest.mark.parametrize(

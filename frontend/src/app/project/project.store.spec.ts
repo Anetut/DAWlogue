@@ -36,7 +36,7 @@ describe("ProjectStore", () => {
 
   describe("statusProblem", () => {
     const reason =
-      "DAWlogue can't read the folder 'Samples/Locked' in this project (Access is denied).";
+      "ReDAWnance can't read the folder 'Samples/Locked' in this project (Access is denied).";
 
     it("waits for a second failed check in a row: one can be a hiccup", () => {
       store.setProject(TestPayloads.project());

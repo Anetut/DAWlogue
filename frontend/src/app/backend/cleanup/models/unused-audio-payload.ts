@@ -1,6 +1,6 @@
 import type { UnusedFilePayload } from "./unused-file-payload";
 
-/** Audio no set in the project uses. Mirrors UnusedAudioPayload in dawlogue/api/payloads.py. */
+/** Audio no set in the project uses. Mirrors UnusedAudioPayload in redawnance/api/payloads.py. */
 export interface UnusedAudioPayload {
   files: UnusedFilePayload[]; // sorted by path
   totalBytes: number;

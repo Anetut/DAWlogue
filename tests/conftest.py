@@ -4,7 +4,7 @@ from pathlib import Path
 
 import pytest
 
-from dawlogue.services.project.project_repository import ProjectRepository
+from redawnance.services.project.project_repository import ProjectRepository
 from tests.builders.failing_disk import FailingDisk
 from tests.builders.held_files import HeldFiles
 from tests.builders.projects import SongProject

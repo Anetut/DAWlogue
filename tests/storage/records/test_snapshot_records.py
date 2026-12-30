@@ -5,9 +5,9 @@ from pathlib import Path
 
 import pytest
 
-from dawlogue.core.models.change_summary import ChangeGroup, ChangeGroupKind, ChangeSummary
-from dawlogue.core.models.file_manifest import FileEntry, FileManifest
-from dawlogue.core.models.project_summary import (
+from redawnance.core.models.change_summary import ChangeGroup, ChangeGroupKind, ChangeSummary
+from redawnance.core.models.file_manifest import FileEntry, FileManifest
+from redawnance.core.models.project_summary import (
     AutomationSummary,
     ClipSummary,
     DeviceSummary,
@@ -17,15 +17,15 @@ from dawlogue.core.models.project_summary import (
     TrackKind,
     TrackSummary,
 )
-from dawlogue.core.models.snapshot import PreviewAttachment, Snapshot, SnapshotContent
-from dawlogue.core.models.snapshot_kind import SnapshotKind
-from dawlogue.errors import HistoryFromNewerAppError
-from dawlogue.storage.records.project_summary_serialization import (
+from redawnance.core.models.snapshot import PreviewAttachment, Snapshot, SnapshotContent
+from redawnance.core.models.snapshot_kind import SnapshotKind
+from redawnance.errors import HistoryFromNewerAppError
+from redawnance.storage.records.project_summary_serialization import (
     project_summary_from_json,
     project_summary_to_json,
 )
-from dawlogue.storage.records.snapshot_records import SnapshotRecords
-from dawlogue.storage.records.snapshot_serialization import snapshot_from_json, snapshot_to_json
+from redawnance.storage.records.snapshot_records import SnapshotRecords
+from redawnance.storage.records.snapshot_serialization import snapshot_from_json, snapshot_to_json
 from tests.builders.files import fake_blob_hash, write_file
 
 

@@ -4,11 +4,11 @@ from pathlib import Path
 
 import pytest
 
-from dawlogue.core.models.snapshot import Snapshot
-from dawlogue.services.project.project_repository import ProjectRepository
-from dawlogue.services.restore_service import restore_into_working_project
-from dawlogue.services.snapshot_service import create_snapshot
-from dawlogue.services.working_status import get_working_status
+from redawnance.core.models.snapshot import Snapshot
+from redawnance.services.project.project_repository import ProjectRepository
+from redawnance.services.restore_service import restore_into_working_project
+from redawnance.services.snapshot_service import create_snapshot
+from redawnance.services.working_status import get_working_status
 from tests.builders.live_12_project import SAVES, Live12Project, save_path
 from tests.builders.projects import make_ticking_clock
 

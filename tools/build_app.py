@@ -5,12 +5,12 @@
 1. Makes a clean build environment (build/venv) from python.org's Python, with only the app's
    own packages and PyInstaller: the app then ships nothing from the development environment.
 2. Builds the frontend and regenerates THIRD_PARTY_NOTICES.md from that build environment.
-3. Packages everything with PyInstaller (packaging/dawlogue.spec) into dist/DAWlogue/ and adds
+3. Packages everything with PyInstaller (packaging/redawnance.spec) into dist/ReDAWnance/ and adds
    the license, privacy and notice files.
-4. On Windows, makes the installer dist/DAWlogue-<version>-Setup.exe with Inno Setup
-   (packaging/dawlogue.iss), which also installs Microsoft Edge WebView2 where it is missing.
+4. On Windows, makes the installer dist/ReDAWnance-<version>-Setup.exe with Inno Setup
+   (packaging/redawnance.iss), which also installs Microsoft Edge WebView2 where it is missing.
 
-Signing: set DAWLOGUE_SIGN_COMMAND to a signing command with $f for the file, for example
+Signing: set REDAWNANCE_SIGN_COMMAND to a signing command with $f for the file, for example
 `signtool sign /fd SHA256 /a /tr http://timestamp.digicert.com /td SHA256 $f`, and both the app
 and its installer are signed. Without it they are not, and Windows warns before the first start.
 """
@@ -28,9 +28,9 @@ FRONTEND_FOLDER = REPOSITORY_ROOT / "frontend"
 BUILD_FOLDER = REPOSITORY_ROOT / "build"
 BUILD_ENVIRONMENT = BUILD_FOLDER / "venv"
 DIST_FOLDER = REPOSITORY_ROOT / "dist"
-APP_FOLDER = DIST_FOLDER / "DAWlogue"
-SPEC_FILE = REPOSITORY_ROOT / "packaging" / "dawlogue.spec"
-INSTALLER_SCRIPT = REPOSITORY_ROOT / "packaging" / "dawlogue.iss"
+APP_FOLDER = DIST_FOLDER / "ReDAWnance"
+SPEC_FILE = REPOSITORY_ROOT / "packaging" / "redawnance.spec"
+INSTALLER_SCRIPT = REPOSITORY_ROOT / "packaging" / "redawnance.iss"
 DOCUMENTS_SHIPPED_WITH_APP = ("LICENSE", "EULA.md", "PRIVACY.md", "THIRD_PARTY_NOTICES.md")
 # Microsoft's small WebView2 installer; it downloads the runtime when it runs.
 WEBVIEW2_INSTALLER_URL = "https://go.microsoft.com/fwlink/p/?LinkId=2124703"
@@ -55,8 +55,8 @@ def main() -> None:
 
 
 def find_base_python() -> Path:
-    """python.org's Python 3.13 (or DAWLOGUE_BUILD_PYTHON); never Anaconda's."""
-    configured = os.environ.get("DAWLOGUE_BUILD_PYTHON")
+    """python.org's Python 3.13 (or REDAWNANCE_BUILD_PYTHON); never Anaconda's."""
+    configured = os.environ.get("REDAWNANCE_BUILD_PYTHON")
     if configured:
         python = Path(configured)
     elif sys.platform == "win32":
@@ -69,7 +69,7 @@ def find_base_python() -> Path:
         sys.exit(
             f"No Python for building at {python}. Install Python 3.13 from python.org "
             "(Windows: winget install Python.Python.3.13 --scope user), "
-            "or set DAWLOGUE_BUILD_PYTHON."
+            "or set REDAWNANCE_BUILD_PYTHON."
         )
     base_prefix = _output([str(python), "-c", "import sys; print(sys.base_prefix)"])
     if (Path(base_prefix) / "conda-meta").exists():
@@ -120,9 +120,9 @@ def package_app(build_python: Path) -> None:
     )
     for name in DOCUMENTS_SHIPPED_WITH_APP:
         shutil.copy2(REPOSITORY_ROOT / name, APP_FOLDER / name)
-    sign_command = os.environ.get("DAWLOGUE_SIGN_COMMAND")
+    sign_command = os.environ.get("REDAWNANCE_SIGN_COMMAND")
     if sign_command:
-        _run_shell(sign_command.replace("$f", f'"{APP_FOLDER / "DAWlogue.exe"}"'))
+        _run_shell(sign_command.replace("$f", f'"{APP_FOLDER / "ReDAWnance.exe"}"'))
 
 
 def make_windows_installer(version: str) -> Path:
@@ -140,18 +140,18 @@ def make_windows_installer(version: str) -> Path:
         f"/DAppFolder={APP_FOLDER}",
         f"/DWebView2Installer={WEBVIEW2_INSTALLER}",
     ]
-    sign_command = os.environ.get("DAWLOGUE_SIGN_COMMAND")
+    sign_command = os.environ.get("REDAWNANCE_SIGN_COMMAND")
     if sign_command:
-        command += ["/DSignCommand", f"/Sdawlogue={sign_command}"]
+        command += ["/DSignCommand", f"/Sredawnance={sign_command}"]
     _run([*command, str(INSTALLER_SCRIPT)])
-    return DIST_FOLDER / f"DAWlogue-{version}-Setup.exe"
+    return DIST_FOLDER / f"ReDAWnance-{version}-Setup.exe"
 
 
 def app_version() -> str:
-    text = (REPOSITORY_ROOT / "dawlogue" / "__init__.py").read_text(encoding="utf-8")
+    text = (REPOSITORY_ROOT / "redawnance" / "__init__.py").read_text(encoding="utf-8")
     match = re.search(r'__version__ = "([^"]+)"', text)
     if match is None:
-        sys.exit("No __version__ in dawlogue/__init__.py")
+        sys.exit("No __version__ in redawnance/__init__.py")
     return match.group(1)
 
 

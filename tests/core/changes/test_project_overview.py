@@ -1,9 +1,9 @@
 from dataclasses import replace
 from typing import Any
 
-from dawlogue.core.changes.project_overview import describe_project
-from dawlogue.core.models.change_summary import ChangeGroupKind
-from dawlogue.core.models.project_summary import DeviceSummary, LocatorSummary, TrackKind
+from redawnance.core.changes.project_overview import describe_project
+from redawnance.core.models.change_summary import ChangeGroupKind
+from redawnance.core.models.project_summary import DeviceSummary, LocatorSummary, TrackKind
 from tests.builders.summaries import make_project_summary, make_track
 
 

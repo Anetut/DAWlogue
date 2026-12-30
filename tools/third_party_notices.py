@@ -5,7 +5,7 @@ license texts, as those licenses require.
 
 Run it on each system before packaging the app there: the window needs different packages on
 Windows (pythonnet), macOS (pyobjc) and Linux. The frontend's notices are written by the Angular
-build itself, to dawlogue/web/3rdpartylicenses.txt.
+build itself, to redawnance/web/3rdpartylicenses.txt.
 """
 
 import re
@@ -79,7 +79,7 @@ def render(notices: list[PackageNotice], platform: str) -> str:
     lines = [
         "# Third-party notices",
         "",
-        "DAWlogue includes these open-source components. Each is licensed under its own terms, "
+        "ReDAWnance includes these open-source components. Each is licensed under its own terms, "
         "shown below. The app window's components (Angular and others) are listed in "
         "`3rdpartylicenses.txt`, which the frontend build writes next to the app's files.",
         "",

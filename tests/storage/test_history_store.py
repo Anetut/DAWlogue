@@ -3,8 +3,8 @@ from pathlib import Path
 
 import pytest
 
-from dawlogue.errors import HistoryStoreError
-from dawlogue.storage.history_store import HistoryStore
+from redawnance.errors import HistoryStoreError
+from redawnance.storage.history_store import HistoryStore
 from tests.builders.files import link_folder, read_folder, write_file
 
 _FILE_ATTRIBUTE_HIDDEN = 0x2
@@ -12,7 +12,7 @@ _FILE_ATTRIBUTE_HIDDEN = 0x2
 
 def test_history_folder_is_created_inside_project(tmp_path: Path) -> None:
     HistoryStore.open_or_create(tmp_path)
-    assert (tmp_path / ".dawlogue").is_dir()
+    assert (tmp_path / ".redawnance").is_dir()
 
 
 def test_opening_again_reuses_the_existing_history(tmp_path: Path) -> None:
@@ -27,17 +27,17 @@ def test_history_folder_is_hidden_in_explorer(tmp_path: Path) -> None:
     if sys.platform == "win32":  # tells mypy that windll exists here
         import ctypes
 
-        attributes = ctypes.windll.kernel32.GetFileAttributesW(str(tmp_path / ".dawlogue"))
+        attributes = ctypes.windll.kernel32.GetFileAttributesW(str(tmp_path / ".redawnance"))
         assert attributes & _FILE_ATTRIBUTE_HIDDEN
 
 
 @pytest.mark.parametrize(
     "linked",
     [
-        pytest.param(".dawlogue", id="the history folder"),
-        pytest.param(".dawlogue/objects", id="the stored files"),
-        pytest.param(".dawlogue/objects/incoming", id="copies on their way in"),
-        pytest.param(".dawlogue/snapshots", id="the records"),
+        pytest.param(".redawnance", id="the history folder"),
+        pytest.param(".redawnance/objects", id="the stored files"),
+        pytest.param(".redawnance/objects/incoming", id="copies on their way in"),
+        pytest.param(".redawnance/snapshots", id="the records"),
     ],
 )
 def test_a_history_with_a_linked_folder_is_not_opened_and_nothing_is_written(

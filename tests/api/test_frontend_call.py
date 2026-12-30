@@ -1,7 +1,7 @@
 import inspect
 
-from dawlogue.api.frontend_api import FrontendApi
-from dawlogue.api.frontend_call import LOGGED_ARGUMENTS, UNLOGGED_ARGUMENTS
+from redawnance.api.frontend_api import FrontendApi
+from redawnance.api.frontend_call import LOGGED_ARGUMENTS, UNLOGGED_ARGUMENTS
 
 
 def test_every_argument_of_the_api_is_either_logged_or_deliberately_not() -> None:

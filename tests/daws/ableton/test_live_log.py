@@ -1,7 +1,7 @@
 import os
 from pathlib import Path
 
-from dawlogue.daws.ableton.live_log import live_log_paths, sets_opened_in_log
+from redawnance.daws.ableton.live_log import live_log_paths, sets_opened_in_log
 
 # As Live 12.4 writes them on Windows (from a real Log.txt).
 LOG = "\n".join(

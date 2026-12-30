@@ -6,10 +6,10 @@ from pathlib import Path
 
 import pytest
 
-from dawlogue.desktop.login_start import MINIMIZED_ARGUMENT, SystemLoginStart, own_start_command
+from redawnance.desktop.login_start import MINIMIZED_ARGUMENT, SystemLoginStart, own_start_command
 
-COMMAND = ["C:/Program Files/DAWlogue/DAWlogue.exe", MINIMIZED_ARGUMENT]
-TEST_RUN_KEY = r"Software\DAWlogueTests\Run"  # never the real Run key
+COMMAND = ["C:/Program Files/ReDAWnance/ReDAWnance.exe", MINIMIZED_ARGUMENT]
+TEST_RUN_KEY = r"Software\ReDAWnanceTests\Run"  # never the real Run key
 
 
 def test_starts_minimized_with_the_same_program_that_runs_now() -> None:
@@ -22,7 +22,7 @@ def test_on_a_mac_a_launch_agent_starts_it_at_login(tmp_path: Path) -> None:
     login_start = SystemLoginStart(COMMAND, "darwin", tmp_path)
     assert not login_start.is_enabled()
     login_start.set_enabled(True)
-    agent_file = tmp_path / "Library" / "LaunchAgents" / "app.dawlogue.plist"
+    agent_file = tmp_path / "Library" / "LaunchAgents" / "app.redawnance.plist"
     agent = plistlib.loads(agent_file.read_bytes())
     assert (agent["ProgramArguments"], agent["RunAtLoad"]) == (COMMAND, True)
     assert login_start.is_enabled()
@@ -34,8 +34,8 @@ def test_on_a_mac_a_launch_agent_starts_it_at_login(tmp_path: Path) -> None:
 def test_on_linux_an_autostart_entry_starts_it_at_login(tmp_path: Path) -> None:
     login_start = SystemLoginStart(COMMAND, "linux", tmp_path)
     login_start.set_enabled(True)
-    entry = (tmp_path / ".config" / "autostart" / "dawlogue.desktop").read_text(encoding="utf-8")
-    assert 'Exec="C:/Program Files/DAWlogue/DAWlogue.exe" --minimized' in entry
+    entry = (tmp_path / ".config" / "autostart" / "redawnance.desktop").read_text(encoding="utf-8")
+    assert 'Exec="C:/Program Files/ReDAWnance/ReDAWnance.exe" --minimized' in entry
     assert login_start.is_enabled()
 
 
@@ -49,7 +49,7 @@ if sys.platform == "win32":
     import winreg
 
     def _remove_test_keys() -> None:
-        for key in (TEST_RUN_KEY, r"Software\DAWlogueTests"):
+        for key in (TEST_RUN_KEY, r"Software\ReDAWnanceTests"):
             with contextlib.suppress(FileNotFoundError):
                 winreg.DeleteKey(winreg.HKEY_CURRENT_USER, key)
 
@@ -65,8 +65,8 @@ if sys.platform == "win32":
         assert not login_start.is_enabled()
         login_start.set_enabled(True)
         with winreg.OpenKey(winreg.HKEY_CURRENT_USER, test_run_key) as key:
-            value, _ = winreg.QueryValueEx(key, "DAWlogue")
-        assert value == '"C:/Program Files/DAWlogue/DAWlogue.exe" --minimized'
+            value, _ = winreg.QueryValueEx(key, "ReDAWnance")
+        assert value == '"C:/Program Files/ReDAWnance/ReDAWnance.exe" --minimized'
         assert login_start.is_enabled()
         login_start.set_enabled(False)
         assert not login_start.is_enabled()

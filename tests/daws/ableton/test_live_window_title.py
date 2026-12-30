@@ -1,7 +1,7 @@
 import pytest
 
-from dawlogue.core.models.daw_window import DawWindow
-from dawlogue.daws.ableton.live_window_title import read_live_window_title
+from redawnance.core.models.daw_window import DawWindow
+from redawnance.daws.ableton.live_window_title import read_live_window_title
 
 
 @pytest.mark.parametrize(

@@ -2,9 +2,9 @@ from pathlib import Path
 
 import pytest
 
-from dawlogue.core.daw import DawFormat
-from dawlogue.core.models.daw_window import DawWindow
-from dawlogue.daws.ableton.ableton_live import AbletonLive
+from redawnance.core.daw import DawFormat
+from redawnance.core.models.daw_window import DawWindow
+from redawnance.daws.ableton.ableton_live import AbletonLive
 from tests.builders.als_files import make_als_xml, write_als
 
 

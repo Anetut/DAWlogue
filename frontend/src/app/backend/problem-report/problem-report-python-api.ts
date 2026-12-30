@@ -4,7 +4,7 @@ import type { ProblemReportInfoPayload } from "./models/problem-report-info-payl
 
 /**
  * The Python calls about reporting a problem: the report zip and the email
- * (dawlogue/api/problem_report_calls.py), as pywebview exposes them.
+ * (redawnance/api/problem_report_calls.py), as pywebview exposes them.
  */
 export interface ProblemReportPythonApi {
   get_problem_report_info(): Promise<ProblemReportInfoPayload>;

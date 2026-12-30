@@ -5,7 +5,7 @@ from pathlib import Path
 
 import pytest
 
-from dawlogue.storage.files.staged_changes import ChangesPartlyAppliedError, StagedFileChanges
+from redawnance.storage.files.staged_changes import ChangesPartlyAppliedError, StagedFileChanges
 from tests.builders.failing_disk import FailingDisk, putting_back_to, swapping_in_to
 from tests.builders.files import read_folder, write_file
 

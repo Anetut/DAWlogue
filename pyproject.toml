@@ -1,6 +1,6 @@
 [project]
-name = "dawlogue"
-dynamic = ["version"]  # read from dawlogue/__init__.py, the single source
+name = "redawnance"
+dynamic = ["version"]  # read from redawnance/__init__.py, the single source
 description = "Local version control for Ableton Live projects: snapshots, history tree, rollback."
 readme = "README.md"
 license = "LicenseRef-Proprietary"
@@ -9,10 +9,10 @@ requires-python = ">=3.13"
 dependencies = ["pywebview>=6.2,<7"]
 
 [tool.setuptools.dynamic]
-version = { attr = "dawlogue.__version__" }
+version = { attr = "redawnance.__version__" }
 
 [tool.setuptools.packages.find]
-include = ["dawlogue*"]  # tests/ and frontend/ are not part of the installed app
+include = ["redawnance*"]  # tests/ and frontend/ are not part of the installed app
 
 [tool.ruff]
 line-length = 100
@@ -53,7 +53,7 @@ filterwarnings = ["error"]  # a warning in the tests is treated as a failure
 
 [tool.mypy]
 python_version = "3.13"
-files = ["dawlogue", "tools", "tests"]
+files = ["redawnance", "tools", "tests"]
 strict = true
 warn_unreachable = true
 enable_error_code = [

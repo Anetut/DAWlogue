@@ -2,9 +2,9 @@ from pathlib import Path
 
 import pytest
 
-from dawlogue.constants import SPACE_LEFT_FREE_BYTES
-from dawlogue.errors import NotEnoughSpaceError
-from dawlogue.services.disk_space import check_room
+from redawnance.constants import SPACE_LEFT_FREE_BYTES
+from redawnance.errors import NotEnoughSpaceError
+from redawnance.services.disk_space import check_room
 from tests.builders.failing_disk import FailingDisk
 
 GB = 1024**3

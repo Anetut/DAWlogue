@@ -19,16 +19,16 @@ async function renderDialog(problem: string | null): Promise<{
 describe("StatusProblemDialog", () => {
   it("gives the reason, what it means, and the folder to fix it in", async () => {
     const { page, shown } = await renderDialog(
-      "DAWlogue can't read the folder 'Samples/Locked' in this project (Access is denied).",
+      "ReDAWnance can't read the folder 'Samples/Locked' in this project (Access is denied).",
     );
     expect(page.querySelector(".title")?.textContent).toBe(
-      "DAWlogue can't check this project right now",
+      "ReDAWnance can't check this project right now",
     );
     expect(page.querySelector(".reason")?.textContent).toBe(
-      "DAWlogue can't read the folder 'Samples/Locked' in this project (Access is denied).",
+      "ReDAWnance can't read the folder 'Samples/Locked' in this project (Access is denied).",
     );
     expect(page.textContent).toContain(
-      "Once DAWlogue can read the project again, it keeps the latest save you made in Ableton.",
+      "Once ReDAWnance can read the project again, it keeps the latest save you made in Ableton.",
     );
     expect(page.textContent).toContain("once the cause is fixed, this goes away");
     expect(page.textContent).not.toContain("try again");
@@ -41,7 +41,9 @@ describe("StatusProblemDialog", () => {
   it("says so once a check works again while it is open", async () => {
     const { page } = await renderDialog(null);
     expect(page.querySelector(".reason")).toBeNull();
-    expect(page.querySelector(".title")?.textContent).toBe("DAWlogue can check this project again");
+    expect(page.querySelector(".title")?.textContent).toBe(
+      "ReDAWnance can check this project again",
+    );
     expect(page.querySelector(".solved")?.textContent).toContain(
       "shows where the project stands again",
     );

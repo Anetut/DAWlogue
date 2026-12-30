@@ -1,6 +1,6 @@
 import pytest
 
-from dawlogue.core.home_folder_redaction import HomeFolderRedaction
+from redawnance.core.home_folder_redaction import HomeFolderRedaction
 
 WINDOWS_HOME = r"C:\Users\ann"
 

@@ -6,24 +6,24 @@ from pathlib import Path
 
 import pytest
 
-from dawlogue.constants import SPACE_LEFT_FREE_BYTES
-from dawlogue.daws.ableton.ableton_live import AbletonLive
-from dawlogue.errors import (
+from redawnance.constants import SPACE_LEFT_FREE_BYTES
+from redawnance.daws.ableton.ableton_live import AbletonLive
+from redawnance.errors import (
     InvalidVersionLabelError,
     NotADawProjectError,
     NotEnoughSpaceError,
     PathTooLongError,
     UnreadableFolderError,
 )
-from dawlogue.services.project import project_scanner
-from dawlogue.services.project.project_repository import ProjectRepository
-from dawlogue.services.project.project_scanner import scan_project_files
-from dawlogue.services.snapshot_service import (
+from redawnance.services.project import project_scanner
+from redawnance.services.project.project_repository import ProjectRepository
+from redawnance.services.project.project_scanner import scan_project_files
+from redawnance.services.snapshot_service import (
     create_save,
     create_snapshot,
     suggest_next_label,
 )
-from dawlogue.storage.files.long_paths import long_paths_turned_off
+from redawnance.storage.files.long_paths import long_paths_turned_off
 from tests.builders.als_files import make_als_xml, make_sample_clip_xml, make_track_xml
 from tests.builders.failing_disk import FailingDisk
 from tests.builders.files import PAST_EVERY_PATH_LIMIT, write_far_inside, write_file
@@ -228,7 +228,7 @@ def test_no_version_is_made_while_a_folder_cannot_be_read(
 ) -> None:
     write_file(song_project.folder / "Samples" / "Locked" / "take.wav", b"take")
     failing_disk.fail_listing(song_project.folder / "Samples" / "Locked")
-    # Also the status panel's reason, where DAWlogue checks again by itself: no "try again".
+    # Also the status panel's reason, where ReDAWnance checks again by itself: no "try again".
     with pytest.raises(UnreadableFolderError, match="Samples/Locked") as refused:
         create_snapshot(repository, "v1.0", "")
     assert "keeps and changes nothing until it can" in str(refused.value)

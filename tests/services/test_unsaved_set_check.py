@@ -4,12 +4,12 @@ from pathlib import Path
 
 import pytest
 
-from dawlogue.core.models.desktop_windows import DesktopWindows
-from dawlogue.core.models.unsaved_set_watch import UnsavedSetNudge
-from dawlogue.core.unsaved_set_rules import PAUSE_BEFORE_SAVING_SECONDS
-from dawlogue.services.app_session import AppSession
-from dawlogue.services.unsaved_set_check import UnsavedSetCheck, UnsavedSetNotice
-from dawlogue.storage.app_settings_file import AppSettingsFile
+from redawnance.core.models.desktop_windows import DesktopWindows
+from redawnance.core.models.unsaved_set_watch import UnsavedSetNudge
+from redawnance.core.unsaved_set_rules import PAUSE_BEFORE_SAVING_SECONDS
+from redawnance.services.app_session import AppSession
+from redawnance.services.unsaved_set_check import UnsavedSetCheck, UnsavedSetNotice
+from redawnance.storage.app_settings_file import AppSettingsFile
 from tests.builders.projects import SongProject
 
 FIFTEEN_MINUTES = 900.0
@@ -53,7 +53,7 @@ def test_a_reminder_names_the_set_and_says_every_save_is_kept(session: AppSessio
     assert notice.title == "Unsaved changes in Ableton Live"
     assert notice.message == (
         "“Song” has had unsaved changes for 15 minutes. "
-        "Save with Ctrl+S: DAWlogue keeps every save, so you can always go back."
+        "Save with Ctrl+S: ReDAWnance keeps every save, so you can always go back."
     )
 
 

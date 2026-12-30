@@ -10,7 +10,7 @@ import type { UnsavedChangesPayload } from "./models/unsaved-changes-payload";
 
 /**
  * The Python calls about the history: saving and updating versions, restoring, notes, branches,
- * previews (dawlogue/api/history_calls.py), as pywebview exposes them.
+ * previews (redawnance/api/history_calls.py), as pywebview exposes them.
  */
 export interface HistoryPythonApi {
   get_unsaved_changes(): Promise<UnsavedChangesPayload>;
@@ -28,10 +28,10 @@ export interface HistoryPythonApi {
   choose_preview(snapshot_id: string): Promise<ProjectPayload | null>;
   download_preview(snapshot_id: string): Promise<string | null>;
   remove_preview(snapshot_id: string): Promise<ProjectPayload>;
-  // dawlogue/api/discard_calls.py
+  // redawnance/api/discard_calls.py
   get_discard_plan(): Promise<DiscardPlanPayload>;
   discard_changes(new_files_to_remove: string[]): Promise<DiscardedPayload>;
-  // dawlogue/api/export_calls.py
+  // redawnance/api/export_calls.py
   attach_export(snapshot_id: string, export_path: string): Promise<ProjectPayload>;
   get_export_folder(): Promise<ExportFolderPayload>;
   choose_export_folder(for_other_projects_too: boolean): Promise<ExportFolderPayload | null>;

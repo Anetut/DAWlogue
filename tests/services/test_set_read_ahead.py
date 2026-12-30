@@ -3,17 +3,17 @@ from pathlib import Path
 
 import pytest
 
-from dawlogue.core.models.file_manifest import FileEntry
-from dawlogue.core.models.project_summary import ProjectSummary
-from dawlogue.daws.ableton.ableton_live import AbletonLive
-from dawlogue.errors import FileInUseError
-from dawlogue.services import set_read_ahead
-from dawlogue.services.project.project_repository import ProjectRepository
-from dawlogue.services.set_read_ahead import SetReadAhead
-from dawlogue.services.set_summaries import forget_all_set_summaries, is_set_summary_remembered
-from dawlogue.services.starting_point import start_history
-from dawlogue.services.working_status import get_working_status
-from dawlogue.storage.blobs.file_hashing import hash_file
+from redawnance.core.models.file_manifest import FileEntry
+from redawnance.core.models.project_summary import ProjectSummary
+from redawnance.daws.ableton.ableton_live import AbletonLive
+from redawnance.errors import FileInUseError
+from redawnance.services import set_read_ahead
+from redawnance.services.project.project_repository import ProjectRepository
+from redawnance.services.set_read_ahead import SetReadAhead
+from redawnance.services.set_summaries import forget_all_set_summaries, is_set_summary_remembered
+from redawnance.services.starting_point import start_history
+from redawnance.services.working_status import get_working_status
+from redawnance.storage.blobs.file_hashing import hash_file
 from tests.builders.projects import MAIN_SET_NAME, SongProject
 
 

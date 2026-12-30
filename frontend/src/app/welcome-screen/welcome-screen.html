@@ -1,5 +1,5 @@
 <section class="welcome" [class.welcome--with-recents]="hasRecentProjects()">
-  <!-- What DAWlogue is for: always there, also for someone who has used it for a while. -->
+  <!-- What ReDAWnance is for: always there, also for someone who has used it for a while. -->
   <div class="about">
     <h1>{{ texts.title }}</h1>
     <p class="intro">{{ texts.intro }}</p>
@@ -59,7 +59,7 @@
     }
   </div>
 
-  <!-- Someone who has used DAWlogue gets straight back to work, beside the explanation. -->
+  <!-- Someone who has used ReDAWnance gets straight back to work, beside the explanation. -->
   @if (hasRecentProjects()) {
     <aside class="start" [attr.aria-label]="texts.recentTitle">
       <h2 class="recent-title">{{ texts.recentTitle }}</h2>

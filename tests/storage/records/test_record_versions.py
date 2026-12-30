@@ -1,7 +1,7 @@
 import pytest
 
-from dawlogue.errors import HistoryFromNewerAppError, HistoryStoreError
-from dawlogue.storage.records.record_versions import JsonObject, upgrade_to_current
+from redawnance.errors import HistoryFromNewerAppError, HistoryStoreError
+from redawnance.storage.records.record_versions import JsonObject, upgrade_to_current
 
 
 def _rename_title_to_label(data: JsonObject) -> JsonObject:

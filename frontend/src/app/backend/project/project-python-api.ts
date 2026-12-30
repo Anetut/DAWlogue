@@ -6,7 +6,7 @@ import type { WorkingStatusPayload } from "./models/working-status-payload";
 
 /**
  * The Python calls about the open project: opening and switching, its folder, its status and its
- * DAW (dawlogue/api/project_calls.py), as pywebview exposes them.
+ * DAW (redawnance/api/project_calls.py), as pywebview exposes them.
  */
 export interface ProjectPythonApi {
   show_project_folder(): Promise<null>;

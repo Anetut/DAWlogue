@@ -2,7 +2,7 @@
 
 import xml.etree.ElementTree as ElementTree
 
-from dawlogue.daws.ableton.als.parts.samples import (
+from redawnance.daws.ableton.als.parts.samples import (
     find_external_sample_paths,
     find_rendered_sample_paths,
     find_sample_paths,

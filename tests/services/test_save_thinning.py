@@ -3,9 +3,9 @@ from datetime import datetime, timedelta
 
 import pytest
 
-from dawlogue.services.project.project_repository import ProjectRepository
-from dawlogue.services.save_thinning import plan_thinning
-from dawlogue.services.snapshot_service import create_save, create_snapshot
+from redawnance.services.project.project_repository import ProjectRepository
+from redawnance.services.save_thinning import plan_thinning
+from redawnance.services.snapshot_service import create_save, create_snapshot
 from tests.builders.projects import SongProject
 from tests.builders.snapshots import BASE_TIME
 

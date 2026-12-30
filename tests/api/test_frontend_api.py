@@ -8,16 +8,15 @@ from urllib.parse import unquote
 
 import pytest
 
-from dawlogue import __version__
-from dawlogue.api.frontend_api import FrontendApi
-from dawlogue.api.payloads import PreferencesChanges, ProjectPayload
-from dawlogue.constants import PROBLEM_REPORT_EMAIL, SPACE_LEFT_FREE_BYTES
-from dawlogue.core.daw import DawFormat
-from dawlogue.core.models.desktop_windows import DesktopWindows
-from dawlogue.core.models.user_preferences import UserPreferences
-from dawlogue.daws.ableton.ableton_live import AbletonLive
-from dawlogue.errors import (
-    DawlogueError,
+from redawnance import __version__
+from redawnance.api.frontend_api import FrontendApi
+from redawnance.api.payloads import PreferencesChanges, ProjectPayload
+from redawnance.constants import PROBLEM_REPORT_EMAIL, SPACE_LEFT_FREE_BYTES
+from redawnance.core.daw import DawFormat
+from redawnance.core.models.desktop_windows import DesktopWindows
+from redawnance.core.models.user_preferences import UserPreferences
+from redawnance.daws.ableton.ableton_live import AbletonLive
+from redawnance.errors import (
     HistoryFolderGoneError,
     HistoryFromNewerAppError,
     InvalidVersionLabelError,
@@ -26,15 +25,16 @@ from dawlogue.errors import (
     NotTheSameProjectError,
     ProjectFolderGoneError,
     ProjectNotOpenError,
+    RedawnanceError,
     SnapshotNotFoundError,
     UnreadableFolderError,
 )
-from dawlogue.services.app_session import AppSession
-from dawlogue.services.daw_follow import DawFollower
-from dawlogue.services.project.project_repository import ProjectRepository
-from dawlogue.services.set_read_ahead import SetReadAhead
-from dawlogue.services.snapshot_service import create_snapshot
-from dawlogue.storage.app_settings_file import AppSettingsFile
+from redawnance.services.app_session import AppSession
+from redawnance.services.daw_follow import DawFollower
+from redawnance.services.project.project_repository import ProjectRepository
+from redawnance.services.set_read_ahead import SetReadAhead
+from redawnance.services.snapshot_service import create_snapshot
+from redawnance.storage.app_settings_file import AppSettingsFile
 from tests.builders.als_files import make_als_xml, make_sample_clip_xml, make_track_xml, write_als
 from tests.builders.failing_disk import FailingDisk
 from tests.builders.files import write_file
@@ -240,7 +240,7 @@ def test_closing_the_project_keeps_it_in_the_recent_list_and_on_disk(
 ) -> None:
     recent = open_api.close_project()
     assert [(project["name"], project["isOpen"]) for project in recent] == [("Song Project", False)]
-    assert (song_project.folder / ".dawlogue").is_dir()
+    assert (song_project.folder / ".redawnance").is_dir()
     with pytest.raises(ProjectNotOpenError):
         open_api.get_project()
 
@@ -274,7 +274,7 @@ def test_unexpected_errors_become_friendly_errors(
     open_api: FrontendApi, caplog: pytest.LogCaptureFixture
 ) -> None:
     open_api._session.repository.history_graph = None  # type: ignore[method-assign,assignment]
-    with caplog.at_level(logging.ERROR, logger="dawlogue.api"), pytest.raises(DawlogueError):
+    with caplog.at_level(logging.ERROR, logger="redawnance.api"), pytest.raises(RedawnanceError):
         open_api.get_project()
     assert "get_project(): unexpected error" in caplog.text
 
@@ -446,7 +446,7 @@ def test_starting_at_login_is_offered_where_the_system_allows_it(
     assert login_start.enabled
     login_start.is_available = False
     assert api.get_preferences()["startsAtLogin"] is None
-    with pytest.raises(DawlogueError, match="not available on this system"):
+    with pytest.raises(RedawnanceError, match="not available on this system"):
         api.update_preferences({"startsAtLogin": True})
 
 
@@ -522,7 +522,7 @@ def test_what_to_do_about_unsaved_changes_in_the_daw_can_be_chosen(
 def test_unsaved_changes_choices_the_window_does_not_offer_are_refused(
     api: FrontendApi, session: AppSession, changes: PreferencesChanges
 ) -> None:
-    with pytest.raises(DawlogueError, match="minutes"):  # a bug, logged with its traceback
+    with pytest.raises(RedawnanceError, match="minutes"):  # a bug, logged with its traceback
         api.update_preferences(changes)
     assert session.preferences() == UserPreferences()
 
@@ -623,10 +623,10 @@ def test_opening_before_any_snapshot_is_a_readable_error(
     def disk_full(*_: object) -> None:
         raise OSError(28, "No space left on device")
 
-    monkeypatch.setattr("dawlogue.services.starting_point.create_starting_point", disk_full)
+    monkeypatch.setattr("redawnance.services.starting_point.create_starting_point", disk_full)
     project = api.open_project(str(song_project.folder))  # opens without a starting point
     assert project["snapshots"] == []
-    with pytest.raises(DawlogueError, match="no saved set"):
+    with pytest.raises(RedawnanceError, match="no saved set"):
         api.open_working_set()
 
 
@@ -690,7 +690,7 @@ def test_opens_a_copied_set_in_ableton(
 
 def test_only_existing_sets_are_opened(open_api: FrontendApi, tmp_path: Path) -> None:
     (tmp_path / "notes.txt").write_text("x")
-    with pytest.raises(DawlogueError, match=r"not an existing set \(\.als\)"):
+    with pytest.raises(RedawnanceError, match=r"not an existing set \(\.als\)"):
         open_api.open_set_in_daw(str(tmp_path / "notes.txt"))
 
 
@@ -842,7 +842,7 @@ def test_removing_a_recent_project_leaves_it_on_disk(
     open_api.open_project(str(second_project))
     recent = open_api.remove_recent_project(str(song_project.folder))
     assert [project["name"] for project in recent] == ["Beat Project"]
-    assert (song_project.folder / ".dawlogue").is_dir()
+    assert (song_project.folder / ".redawnance").is_dir()
     assert open_api.get_project()["name"] == "Beat Project"
 
 
@@ -862,7 +862,7 @@ def test_a_damaged_version_is_hidden_and_reported(
     open_api.create_snapshot("v1.0", "")
     song_project.save_set(tempo=124, track_names=["Drums"])
     second = open_api.create_snapshot("v1.1", "")["snapshotId"]
-    (song_project.folder / ".dawlogue" / "snapshots" / f"{second}.json").write_text("{")
+    (song_project.folder / ".redawnance" / "snapshots" / f"{second}.json").write_text("{")
     open_api._session.shut_down()  # the app quits
     reopened = FrontendApi(
         AppSession(settings_file), FakeDialogs(), FakeDawPrograms(), FakePreviewServer()
@@ -876,7 +876,7 @@ def test_history_from_a_newer_app_is_not_opened(
     open_api: FrontendApi, dialogs: FakeDialogs, song_project: SongProject
 ) -> None:
     open_api.create_snapshot("v1.0", "")
-    state_path = song_project.folder / ".dawlogue" / "state.json"
+    state_path = song_project.folder / ".redawnance" / "state.json"
     state = json.loads(state_path.read_text(encoding="utf-8"))
     state_path.write_text(json.dumps({**state, "schema_version": 99}), encoding="utf-8")
     with pytest.raises(HistoryFromNewerAppError, match="Update the app"):
@@ -1005,7 +1005,7 @@ def test_a_project_opened_in_live_is_reported_once_unless_it_is_open_here(
 def test_each_call_is_logged_and_failures_say_why(
     open_api: FrontendApi, caplog: pytest.LogCaptureFixture
 ) -> None:
-    with caplog.at_level(logging.INFO, logger="dawlogue.api"):
+    with caplog.at_level(logging.INFO, logger="redawnance.api"):
         open_api.create_snapshot("v1.0", "first idea")
         with pytest.raises(InvalidVersionLabelError):
             open_api.create_snapshot("v1.0", "")
@@ -1027,18 +1027,18 @@ def test_window_titles_stay_out_of_the_log_when_a_call_with_them_fails(
     open_api: FrontendApi, caplog: pytest.LogCaptureFixture, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     def fail(*_arguments: object) -> None:
-        raise DawlogueError("the folder is gone")
+        raise RedawnanceError("the folder is gone")
 
     monkeypatch.setattr(open_api._export_watcher, "find_export", fail)
     windows = DesktopWindows(("Bank statement - Browser",), "Bank statement - Browser", 0.0)
-    with caplog.at_level(logging.INFO, logger="dawlogue.api"), pytest.raises(DawlogueError):
+    with caplog.at_level(logging.INFO, logger="redawnance.api"), pytest.raises(RedawnanceError):
         open_api.keep_new_export(windows)
     assert "keep_new_export(windows=<DesktopWindows>) failed: the folder is gone" in caplog.text
     assert "Bank statement" not in caplog.text
 
 
 def test_frontend_errors_are_logged(api: FrontendApi, caplog: pytest.LogCaptureFixture) -> None:
-    with caplog.at_level(logging.ERROR, logger="dawlogue.frontend"):
+    with caplog.at_level(logging.ERROR, logger="redawnance.frontend"):
         api.log_frontend_error("TypeError: x is undefined", "at HistoryTree")
     assert caplog.records[0].getMessage() == "TypeError: x is undefined\nat HistoryTree"
 
@@ -1082,7 +1082,7 @@ def reporting_api(
     """The API with a log folder, a shell and a Downloads folder for problem reports."""
     log_folder = tmp_path / "logs"
     log_folder.mkdir()
-    (log_folder / "dawlogue.log").write_text("started", encoding="utf-8")
+    (log_folder / "redawnance.log").write_text("started", encoding="utf-8")
     return FrontendApi(
         session,
         dialogs,
@@ -1097,7 +1097,7 @@ def reporting_api(
 def test_problem_report_info_names_the_address_and_the_version(reporting_api: FrontendApi) -> None:
     info = reporting_api.get_problem_report_info()
     assert info["emailAddress"] == PROBLEM_REPORT_EMAIL
-    assert info["setup"].startswith(f"DAWlogue {__version__}")
+    assert info["setup"].startswith(f"ReDAWnance {__version__}")
 
 
 def test_chosen_screenshots_are_returned_as_paths(
@@ -1127,7 +1127,7 @@ def test_preparing_a_report_saves_it_and_shows_it_without_opening_an_email(
 def test_what_a_problem_report_says_stays_out_of_the_log(
     reporting_api: FrontendApi, caplog: pytest.LogCaptureFixture
 ) -> None:
-    with caplog.at_level(logging.INFO, logger="dawlogue.api"):
+    with caplog.at_level(logging.INFO, logger="redawnance.api"):
         reporting_api.prepare_problem_report("My unreleased track froze", [])
         reporting_api.write_problem_email("gmail", "My unreleased track froze", None)
     assert "prepare_problem_report(description=<25 characters>, screenshot_paths=[])" in (
@@ -1139,9 +1139,9 @@ def test_what_a_problem_report_says_stays_out_of_the_log(
 def test_the_email_opens_in_gmail_and_asks_for_the_report_file(
     reporting_api: FrontendApi, shell: FakeShell
 ) -> None:
-    assert reporting_api.write_problem_email("gmail", "It froze", "DAWlogue-report.zip")
+    assert reporting_api.write_problem_email("gmail", "It froze", "ReDAWnance-report.zip")
     assert shell.links[0].startswith("https://mail.google.com/")
-    assert "Please attach DAWlogue-report.zip" in unquote(shell.links[0])
+    assert "Please attach ReDAWnance-report.zip" in unquote(shell.links[0])
 
 
 def test_a_plain_email_has_no_report_file(
@@ -1155,13 +1155,13 @@ def test_a_plain_email_has_no_report_file(
 
 
 def test_an_unknown_email_service_is_refused(reporting_api: FrontendApi, shell: FakeShell) -> None:
-    with pytest.raises(DawlogueError, match="carrier pigeon"):
+    with pytest.raises(RedawnanceError, match="carrier pigeon"):
         reporting_api.write_problem_email("carrier pigeon", "", None)
     assert shell.links == []
 
 
 def test_problem_reports_need_the_desktop_tools(api: FrontendApi) -> None:
-    with pytest.raises(DawlogueError, match="not available"):
+    with pytest.raises(RedawnanceError, match="not available"):
         api.write_problem_email("gmail", "", None)
 
 
@@ -1202,7 +1202,7 @@ def test_only_existing_files_of_the_project_are_shown(
 ) -> None:
     (song_project.folder.parent / "outside.wav").write_bytes(b"x")
     reporting_api.open_project(str(song_project.folder))
-    with pytest.raises(DawlogueError, match="not in the project folder"):
+    with pytest.raises(RedawnanceError, match="not in the project folder"):
         reporting_api.show_project_file(relative_path)
     assert shell.shown_files == []
 
@@ -1220,7 +1220,7 @@ def test_deletes_the_project_history_and_goes_back_to_the_start(
     plan = reporting_api.get_history_removal_plan()
     assert (plan["projectName"], plan["versionCount"]) == ("Song Project", 2)  # + start
     assert reporting_api.delete_project_history() == []
-    assert shell.trashed == [song_project.folder / ".dawlogue"]
+    assert shell.trashed == [song_project.folder / ".redawnance"]
     assert (song_project.folder / "Song.als").is_file()
     with pytest.raises(ProjectNotOpenError):
         reporting_api.get_project()
@@ -1347,7 +1347,7 @@ def test_a_set_saved_while_the_app_was_closed_is_not_kept_as_a_save_on_opening(
     open_api: FrontendApi, song_project: SongProject
 ) -> None:
     open_api.close_project()
-    song_project.save_set(tempo=96, track_names=["Drums"])  # saved in Live, DAWlogue closed
+    song_project.save_set(tempo=96, track_names=["Drums"])  # saved in Live, ReDAWnance closed
     open_api.open_recent_project(str(song_project.folder))
     assert [open_api.keep_new_save() for _ in range(3)] == [False, False, False]
     assert open_api.get_working_status()["isModified"]
@@ -1434,7 +1434,7 @@ def test_searches_a_folder_for_projects_in_the_background(
 
 
 def test_a_folder_that_is_gone_cannot_be_searched(api: FrontendApi, tmp_path: Path) -> None:
-    with pytest.raises(DawlogueError, match="isn't there anymore"):
+    with pytest.raises(RedawnanceError, match="isn't there anymore"):
         api.start_project_search(str(tmp_path / "gone"))
 
 
@@ -1476,7 +1476,7 @@ def test_only_a_file_in_the_project_folder_can_be_attached_as_an_export(
     head_id = open_api.get_working_status()["headSnapshotId"]
     assert head_id is not None
     write_file(tmp_path / "elsewhere.wav", b"RIFF")
-    with pytest.raises(DawlogueError):
+    with pytest.raises(RedawnanceError):
         open_api.attach_export(head_id, str(tmp_path / "elsewhere.wav"))
 
 
@@ -1602,7 +1602,7 @@ def test_a_folder_that_can_not_hold_the_mixes_is_refused(
     open_api: FrontendApi, dialogs: FakeDialogs, song_project: SongProject, chosen: str
 ) -> None:
     dialogs.next_folder = song_project.folder / chosen
-    with pytest.raises(DawlogueError, match="can't be the export folder"):
+    with pytest.raises(RedawnanceError, match="can't be the export folder"):
         open_api.choose_export_folder(False)
     assert open_api.get_export_folder()["folder"] == "Exports"
 
@@ -1706,7 +1706,7 @@ def test_a_project_folder_that_moved_away_is_never_taken_for_an_empty_project(
             call()
 
     assert not song_project.folder.exists()  # the old place wasn't brought back
-    assert len(list((moved / ".dawlogue" / "snapshots").glob("*.json"))) == 2  # untouched
+    assert len(list((moved / ".redawnance" / "snapshots").glob("*.json"))) == 2  # untouched
     open_api.close_project()  # the way out still works
 
 
@@ -1724,11 +1724,11 @@ def test_a_history_folder_removed_while_open_is_never_made_again(
     open_api: FrontendApi, song_project: SongProject
 ) -> None:
     open_api._session.shut_down()
-    shutil.rmtree(song_project.folder / ".dawlogue")
+    shutil.rmtree(song_project.folder / ".redawnance")
     # Its own kind, a ProjectFolderGoneError still: the window can still show the project folder.
     with pytest.raises(HistoryFolderGoneError, match="history folder"):
         open_api.create_snapshot("v1.0", "")
-    assert not (song_project.folder / ".dawlogue").exists()
+    assert not (song_project.folder / ".redawnance").exists()
 
 
 def test_a_project_folder_that_moved_away_is_logged_once_without_a_traceback(
@@ -1750,11 +1750,11 @@ def test_another_project_put_where_the_open_one_was_is_never_taken_for_it(
     move_away(song_project, open_api)
     other = SongProject(song_project.folder.parent)  # a copy or backup, at the very same path
     create_snapshot(other.open_repository(), "Other v1.0", "")
-    records = song_project.folder / ".dawlogue" / "snapshots"
+    records = song_project.folder / ".redawnance" / "snapshots"
     before = sorted(path.name for path in records.glob("*.json"))
 
     for call in (open_api.get_working_status, lambda: open_api.create_snapshot("v1.1", "")):
-        with pytest.raises(ProjectFolderGoneError, match="isn't the one DAWlogue opened"):
+        with pytest.raises(ProjectFolderGoneError, match="isn't the one ReDAWnance opened"):
             call()
 
     assert sorted(path.name for path in records.glob("*.json")) == before  # its history as it was
@@ -1766,13 +1766,13 @@ def test_a_history_copied_into_an_open_copy_is_taken_on_once_the_copy_is_opened_
     original = song_project.open_repository()
     create_snapshot(original, "v1.0", "")
     copy = tmp_path / "Copy" / "Song Project"
-    shutil.copytree(song_project.folder, copy, ignore=shutil.ignore_patterns(".dawlogue"))
+    shutil.copytree(song_project.folder, copy, ignore=shutil.ignore_patterns(".redawnance"))
     api.open_project(str(copy))  # the copy starts a history of its own
     api._session.shut_down()  # (on Windows the lock file would stop the copying below)
-    shutil.rmtree(copy / ".dawlogue")
-    shutil.copytree(song_project.folder / ".dawlogue", copy / ".dawlogue")
+    shutil.rmtree(copy / ".redawnance")
+    shutil.copytree(song_project.folder / ".redawnance", copy / ".redawnance")
 
-    with pytest.raises(ProjectFolderGoneError, match="isn't the one DAWlogue opened"):
+    with pytest.raises(ProjectFolderGoneError, match="isn't the one ReDAWnance opened"):
         api.get_working_status()  # never mixed with the history the window had
     api.open_project(str(copy))
     assert "v1.0" in [snapshot["label"] for snapshot in api.get_project()["snapshots"]]
@@ -1782,7 +1782,7 @@ def test_where_the_drive_gives_folders_no_identity_a_moved_folder_is_still_notic
     api: FrontendApi, song_project: SongProject, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     """FAT, exFAT, some network drives: only whether the folder is there can be told."""
-    monkeypatch.setattr("dawlogue.services.app_session.folder_identity", lambda _folder: None)
+    monkeypatch.setattr("redawnance.services.app_session.folder_identity", lambda _folder: None)
     api.open_project(str(song_project.folder))
     move_away(song_project, api)
     with pytest.raises(ProjectFolderGoneError, match=r"isn't at .* anymore"):
@@ -1797,16 +1797,16 @@ def test_a_history_put_in_place_is_noticed_even_where_its_folder_gets_the_old_id
 ) -> None:
     """Linux gives a folder made right after one was deleted the deleted one's inode: then
     only the history's own name tells the two apart."""
-    monkeypatch.setattr("dawlogue.services.app_session.folder_identity", lambda _folder: (1, 1))
+    monkeypatch.setattr("redawnance.services.app_session.folder_identity", lambda _folder: (1, 1))
     open_api.close_project()
     open_api.open_project(str(song_project.folder))  # opened as (1, 1), like every folder now
     other = SongProject(tmp_path / "Other")
     other.open_repository()
     open_api._session.shut_down()
-    shutil.rmtree(song_project.folder / ".dawlogue")
-    shutil.copytree(other.folder / ".dawlogue", song_project.folder / ".dawlogue")
+    shutil.rmtree(song_project.folder / ".redawnance")
+    shutil.copytree(other.folder / ".redawnance", song_project.folder / ".redawnance")
 
-    with pytest.raises(ProjectFolderGoneError, match="isn't the one DAWlogue opened"):
+    with pytest.raises(ProjectFolderGoneError, match="isn't the one ReDAWnance opened"):
         open_api.get_working_status()
 
 
@@ -1838,7 +1838,7 @@ def test_an_export_folder_outside_the_project_is_kept_on_this_computer_not_in_th
     dialogs.next_folder = bounces
     open_api.choose_export_folder(False)
 
-    state = json.loads((song_project.folder / ".dawlogue" / "state.json").read_text("utf-8"))
+    state = json.loads((song_project.folder / ".redawnance" / "state.json").read_text("utf-8"))
     assert state["mix_export_folder"] is None  # not written into the history at all
     open_api._session.shut_down()  # this window lets go of it
     again = FrontendApi(AppSession(settings_file), dialogs, daw_programs, FakePreviewServer())
@@ -1922,7 +1922,7 @@ def test_the_outside_export_folder_is_kept_on_drives_without_folder_identities_t
 ) -> None:
     """FAT, exFAT, some network drives: the choice is bound to the history's own name, which
     every drive keeps, not to the folder's identity."""
-    monkeypatch.setattr("dawlogue.services.app_session.folder_identity", lambda _folder: None)
+    monkeypatch.setattr("redawnance.services.app_session.folder_identity", lambda _folder: None)
     bounces = choose_outside_export_folder(api, dialogs, song_project, tmp_path)
     api.open_project(str(song_project.folder))
     assert api.get_export_folder()["folder"] == str(bounces.resolve())
@@ -1934,7 +1934,7 @@ def test_a_project_too_big_for_its_drive_is_not_opened_and_nothing_is_made(
     failing_disk.free_space(SPACE_LEFT_FREE_BYTES)  # not a byte to spare
     with pytest.raises(NotEnoughSpaceError, match="Nothing was copied"):
         api.open_project(str(song_project.folder))
-    assert not (song_project.folder / ".dawlogue").exists()
+    assert not (song_project.folder / ".redawnance").exists()
 
 
 def test_a_moved_project_is_relinked_to_where_it_is_now(
@@ -1964,6 +1964,6 @@ def test_relinking_to_a_folder_with_another_history_or_none_opens_nothing(
         other.open_repository()  # a history of its own
     with pytest.raises(NotTheSameProjectError, match="isn't 'Song Project'"):
         open_api.relink_project(str(other.folder))
-    assert (other.folder / ".dawlogue").exists() is has_history  # no history started in it
+    assert (other.folder / ".redawnance").exists() is has_history  # no history started in it
     with pytest.raises(ProjectFolderGoneError):  # still the project that moved away
         open_api.get_working_status()

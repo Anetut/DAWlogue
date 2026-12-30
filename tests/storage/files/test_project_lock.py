@@ -4,15 +4,15 @@ from pathlib import Path
 
 import pytest
 
-from dawlogue.errors import ProjectInUseError
-from dawlogue.storage.files.project_lock import ProjectLock
+from redawnance.errors import ProjectInUseError
+from redawnance.storage.files.project_lock import ProjectLock
 
 REPOSITORY_ROOT = Path(__file__).resolve().parents[3]
 
 
 def test_a_held_project_cannot_be_locked_again(tmp_path: Path) -> None:
     lock = ProjectLock.acquire(tmp_path)
-    with pytest.raises(ProjectInUseError, match="already open in another DAWlogue window"):
+    with pytest.raises(ProjectInUseError, match="already open in another ReDAWnance window"):
         ProjectLock.acquire(tmp_path)
     lock.release()
 
@@ -25,13 +25,13 @@ def test_after_release_the_project_can_be_locked_again(tmp_path: Path) -> None:
 
 
 def test_another_running_app_keeps_the_project_until_it_quits(tmp_path: Path) -> None:
-    """A real second process, like a second DAWlogue window, holds the lock."""
+    """A real second process, like a second ReDAWnance window, holds the lock."""
     holder = subprocess.Popen(
         [
             sys.executable,
             "-c",
             "import sys; from pathlib import Path;"
-            "from dawlogue.storage.files.project_lock import ProjectLock;"
+            "from redawnance.storage.files.project_lock import ProjectLock;"
             f"lock = ProjectLock.acquire(Path(r'{tmp_path}'));"
             "print('locked', flush=True); sys.stdin.read()",
         ],

@@ -5,8 +5,8 @@ from pathlib import Path
 
 import pytest
 
-from dawlogue.errors import FileInUseError
-from dawlogue.storage.blobs.file_hashing import READ_CHUNK_SIZE_BYTES, hash_file
+from redawnance.errors import FileInUseError
+from redawnance.storage.blobs.file_hashing import READ_CHUNK_SIZE_BYTES, hash_file
 from tests.builders.files import write_file
 
 # Bigger than one read chunk, so the chunked loop is really exercised.

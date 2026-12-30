@@ -2,7 +2,7 @@ import struct
 
 import pytest
 
-from dawlogue.desktop.window_icon import window_icon_path
+from redawnance.desktop.window_icon import window_icon_path
 
 PNG_SIGNATURE = b"\x89PNG\r\n\x1a\n"
 
@@ -10,9 +10,9 @@ PNG_SIGNATURE = b"\x89PNG\r\n\x1a\n"
 @pytest.mark.parametrize(
     ("platform", "file_name"),
     [
-        pytest.param("win32", "dawlogue.ico", id="windows"),
-        pytest.param("darwin", "dawlogue.png", id="macos"),
-        pytest.param("linux", "dawlogue.png", id="linux"),
+        pytest.param("win32", "redawnance.ico", id="windows"),
+        pytest.param("darwin", "redawnance.png", id="macos"),
+        pytest.param("linux", "redawnance.png", id="linux"),
     ],
 )
 def test_each_system_gets_an_icon_file_it_can_read(platform: str, file_name: str) -> None:

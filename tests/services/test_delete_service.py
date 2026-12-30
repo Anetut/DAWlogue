@@ -1,17 +1,17 @@
 import pytest
 
-from dawlogue.core.models.snapshot import Snapshot
-from dawlogue.core.models.snapshot_kind import SnapshotKind
-from dawlogue.errors import HistoryStoreError, SnapshotNotFoundError
-from dawlogue.services.delete_service import (
+from redawnance.core.models.snapshot import Snapshot
+from redawnance.core.models.snapshot_kind import SnapshotKind
+from redawnance.errors import HistoryStoreError, SnapshotNotFoundError
+from redawnance.services.delete_service import (
     delete_selection,
     delete_version,
     plan_deleting_selection,
     plan_deletion,
 )
-from dawlogue.services.project.project_repository import ProjectRepository
-from dawlogue.services.restore_service import restore_into_working_project
-from dawlogue.services.snapshot_service import create_save, create_snapshot
+from redawnance.services.project.project_repository import ProjectRepository
+from redawnance.services.restore_service import restore_into_working_project
+from redawnance.services.snapshot_service import create_save, create_snapshot
 from tests.builders.files import write_file
 from tests.builders.projects import SongProject
 

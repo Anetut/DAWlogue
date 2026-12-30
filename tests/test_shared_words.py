@@ -1,9 +1,9 @@
 """Words both sides show must read the same: Python names them in messages and folder names, the
-window everywhere else. Each side keeps its own texts (see dawlogue/texts/__init__.py)."""
+window everywhere else. Each side keeps its own texts (see redawnance/texts/__init__.py)."""
 
 from pathlib import Path
 
-from dawlogue.texts import texts
+from redawnance.texts import texts
 
 _FRONTEND_HISTORY_TEXTS = (
     Path(__file__).resolve().parent.parent

@@ -2,8 +2,8 @@ import xml.etree.ElementTree as ElementTree
 
 import pytest
 
-from dawlogue.core.models.project_summary import AutomationSummary
-from dawlogue.daws.ableton.als.parts.automation import summarize_track_automation
+from redawnance.core.models.project_summary import AutomationSummary
+from redawnance.daws.ableton.als.parts.automation import summarize_track_automation
 from tests.builders.als_files import (
     BEFORE_SONG_START_TIME,
     make_automation_envelope_xml,

@@ -4,16 +4,16 @@ from pathlib import Path
 
 import pytest
 
-from dawlogue.constants import SPACE_LEFT_FREE_BYTES
-from dawlogue.errors import NotEnoughSpaceError, PreviewError, SnapshotNotFoundError
-from dawlogue.services.preview_service import (
+from redawnance.constants import SPACE_LEFT_FREE_BYTES
+from redawnance.errors import NotEnoughSpaceError, PreviewError, SnapshotNotFoundError
+from redawnance.services.preview_service import (
     attach_preview,
     get_preview_file,
     remove_preview,
     save_preview_copy,
 )
-from dawlogue.services.project.project_repository import ProjectRepository
-from dawlogue.services.snapshot_service import create_snapshot
+from redawnance.services.project.project_repository import ProjectRepository
+from redawnance.services.snapshot_service import create_snapshot
 from tests.builders.failing_disk import FailingDisk
 from tests.builders.files import read_folder, write_file
 from tests.builders.projects import SongProject

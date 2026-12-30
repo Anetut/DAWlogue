@@ -1,4 +1,4 @@
-/** What a snapshot is. Mirrors SnapshotKind in dawlogue/core/models/snapshot_kind.py. */
+/** What a snapshot is. Mirrors SnapshotKind in redawnance/core/models/snapshot_kind.py. */
 export type SnapshotKind =
   | "version" // saved and named by the user ("Save snapshot")
   | "automatic" // changes not in a snapshot yet, kept before a restore (when saves are not kept)

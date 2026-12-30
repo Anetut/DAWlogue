@@ -1,7 +1,7 @@
-from dawlogue.core.change_summarizer import describe_initial_snapshot, summarize_changes
-from dawlogue.core.models.change_summary import ChangeGroup, ChangeGroupKind
-from dawlogue.core.models.file_manifest import FileChanges
-from dawlogue.core.models.project_summary import LocatorSummary, ProjectSummary
+from redawnance.core.change_summarizer import describe_initial_snapshot, summarize_changes
+from redawnance.core.models.change_summary import ChangeGroup, ChangeGroupKind
+from redawnance.core.models.file_manifest import FileChanges
+from redawnance.core.models.project_summary import LocatorSummary, ProjectSummary
 from tests.builders.summaries import make_project_summary, make_track
 
 NO_FILE_CHANGES = FileChanges()

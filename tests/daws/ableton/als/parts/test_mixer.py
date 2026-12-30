@@ -1,7 +1,7 @@
 import xml.etree.ElementTree as ElementTree
 
-from dawlogue.core.models.project_summary import MixerSummary
-from dawlogue.daws.ableton.als.parts.mixer import summarize_mixer
+from redawnance.core.models.project_summary import MixerSummary
+from redawnance.daws.ableton.als.parts.mixer import summarize_mixer
 from tests.builders.als_files import make_parameter_xml, make_send_parameters_xml, make_track_xml
 
 VOLUME_TARGET_ID = 100

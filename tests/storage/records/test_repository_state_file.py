@@ -4,9 +4,9 @@ from pathlib import Path
 
 import pytest
 
-from dawlogue.core.models.repository_state import RepositoryState
-from dawlogue.errors import HistoryFromNewerAppError, HistoryStoreError
-from dawlogue.storage.records.repository_state_file import RepositoryStateFile
+from redawnance.core.models.repository_state import RepositoryState
+from redawnance.errors import HistoryFromNewerAppError, HistoryStoreError
+from redawnance.storage.records.repository_state_file import RepositoryStateFile
 from tests.builders.files import write_file
 
 

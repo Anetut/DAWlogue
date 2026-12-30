@@ -12,7 +12,7 @@ import { FormatUtils } from "../../shared/utils/format.utils";
 import type { TidyUpDialogState } from "./models/tidy-up-dialog-state";
 
 /**
- * "Tidy up saves": Python picks the older saves to let go (dawlogue/services/save_thinning.py);
+ * "Tidy up saves": Python picks the older saves to let go (redawnance/services/save_thinning.py);
  * the dialog says how many stay, and deletes the rest, or ticks them in delete mode to review.
  */
 @Injectable({ providedIn: "root" })

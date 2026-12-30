@@ -5,10 +5,10 @@ from urllib.parse import parse_qs, urlsplit
 
 import pytest
 
-from dawlogue import __version__
-from dawlogue.constants import PROBLEM_REPORT_EMAIL, PROBLEM_REPORT_EMAIL_SIZE_LIMIT_BYTES
-from dawlogue.errors import DawlogueError
-from dawlogue.services.problem_report import (
+from redawnance import __version__
+from redawnance.constants import PROBLEM_REPORT_EMAIL, PROBLEM_REPORT_EMAIL_SIZE_LIMIT_BYTES
+from redawnance.errors import RedawnanceError
+from redawnance.services.problem_report import (
     EmailService,
     PreparedReport,
     compose_problem_email,
@@ -18,15 +18,15 @@ from dawlogue.services.problem_report import (
 from tests.builders.files import write_file
 
 NOW = datetime(2026, 12, 8, 14, 30, 5, tzinfo=UTC)
-SETUP = "DAWlogue 0.31.0\nSystem: Windows-11\nSet saved with: Ableton Live 12.4.16"
+SETUP = "ReDAWnance 0.31.0\nSystem: Windows-11\nSet saved with: Ableton Live 12.4.16"
 
 
 @pytest.fixture
 def log_folder(tmp_path: Path) -> Path:
     folder = tmp_path / "logs"
     folder.mkdir()
-    (folder / "dawlogue.log").write_text("today\n", encoding="utf-8")
-    (folder / "dawlogue.log.1").write_text("yesterday\n", encoding="utf-8")
+    (folder / "redawnance.log").write_text("today\n", encoding="utf-8")
+    (folder / "redawnance.log.1").write_text("yesterday\n", encoding="utf-8")
     (folder / "notes.txt").write_text("not a log\n", encoding="utf-8")
     return folder
 
@@ -44,7 +44,7 @@ def program_email(description: str, report_file_name: str | None) -> tuple[str, 
 
 
 def test_setup_names_the_version_and_the_set_when_known() -> None:
-    assert describe_setup("Ableton Live 12.4.16").splitlines()[0] == f"DAWlogue {__version__}"
+    assert describe_setup("Ableton Live 12.4.16").splitlines()[0] == f"ReDAWnance {__version__}"
     assert "Set saved with: Ableton Live 12.4.16" in describe_setup("Ableton Live 12.4.16")
     assert "Set saved with" not in describe_setup(None)
 
@@ -57,13 +57,13 @@ def test_report_holds_the_details_the_logs_and_the_screenshots(
     report = create_problem_report(
         tmp_path / "Downloads", log_folder, SETUP, "The tree is empty", [screenshot], NOW
     )
-    assert report.path.name == "DAWlogue-report-2026-12-08-143005.zip"
+    assert report.path.name == "ReDAWnance-report-2026-12-08-143005.zip"
     assert report.size_bytes == report.path.stat().st_size
     with zipfile.ZipFile(report.path) as archive:
         assert sorted(archive.namelist()) == [
             "details.txt",
-            "logs/dawlogue.log",
-            "logs/dawlogue.log.1",
+            "logs/redawnance.log",
+            "logs/redawnance.log.1",
             "screenshots/1-broken tree.png",
         ]
         details = archive.read("details.txt").decode("utf-8")
@@ -83,7 +83,7 @@ def test_a_screenshot_that_is_gone_is_reported_before_anything_is_written(
     tmp_path: Path, log_folder: Path
 ) -> None:
     destination = tmp_path / "Downloads"
-    with pytest.raises(DawlogueError, match=r"gone\.png"):
+    with pytest.raises(RedawnanceError, match=r"gone\.png"):
         create_problem_report(destination, log_folder, SETUP, "", [tmp_path / "gone.png"], NOW)
     assert not destination.exists()
 
@@ -102,14 +102,14 @@ def test_a_report_over_the_email_limit_is_too_big(size_bytes: int, is_too_big: b
 def test_email_goes_to_the_report_address_with_the_version_in_the_subject() -> None:
     address, subject, body = program_email("It crashed", None)
     assert address == PROBLEM_REPORT_EMAIL
-    assert subject == f"DAWlogue {__version__} problem report"
+    assert subject == f"ReDAWnance {__version__} problem report"
     assert body == "It crashed\r\n\r\n" + SETUP.replace("\n", "\r\n")
 
 
 def test_email_asks_for_the_report_file_to_be_attached() -> None:
-    _, _, body = program_email("", "DAWlogue-report.zip")
+    _, _, body = program_email("", "ReDAWnance-report.zip")
     assert body.startswith("What did you do, and what went wrong?")
-    assert "Please attach DAWlogue-report.zip" in body
+    assert "Please attach ReDAWnance-report.zip" in body
 
 
 def test_a_long_description_is_cut_short_in_the_email() -> None:
@@ -132,16 +132,18 @@ def test_email_websites_get_a_new_message_with_everything_filled_in(
     assert link.scheme == "https"
     assert link.netloc == site
     assert query[to_field] == [PROBLEM_REPORT_EMAIL]
-    assert query[subject_field] == [f"DAWlogue {__version__} problem report"]
+    assert query[subject_field] == [f"ReDAWnance {__version__} problem report"]
     assert query["body"][0].startswith("It & crashed\n\nPlease attach report.zip")
 
 
 def test_the_logs_in_a_report_show_the_home_folder_as_a_tilde(tmp_path: Path) -> None:
     home = tmp_path / "Users" / "ann"
     logs = tmp_path / "logs"
-    write_file(logs / "dawlogue.log", f"opened {home / 'Music' / 'Song Project'}\n")  # an old line
+    write_file(
+        logs / "redawnance.log", f"opened {home / 'Music' / 'Song Project'}\n"
+    )  # an old line
     report = create_problem_report(tmp_path / "Downloads", logs, SETUP, "", [], NOW, home)
     with zipfile.ZipFile(report.path) as archive:
-        log = archive.read("logs/dawlogue.log").decode("utf-8")
+        log = archive.read("logs/redawnance.log").decode("utf-8")
     assert str(home) not in log
     assert log.startswith("opened ~")

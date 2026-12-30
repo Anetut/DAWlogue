@@ -2,13 +2,13 @@ import sys
 
 import pytest
 
-from dawlogue.desktop.desktop_windows import SaveShortcut, create_desktop_windows
+from redawnance.desktop.desktop_windows import SaveShortcut, create_desktop_windows
 
 _NOT_A_WINDOW = 1  # no window the test runs in front of has this handle (checked below)
 
 
 @pytest.mark.parametrize("platform", ["darwin", "linux"])
-def test_only_windows_lets_dawlogue_see_other_programs_windows_for_now(platform: str) -> None:
+def test_only_windows_lets_redawnance_see_other_programs_windows_for_now(platform: str) -> None:
     assert create_desktop_windows(platform) is None
 
 

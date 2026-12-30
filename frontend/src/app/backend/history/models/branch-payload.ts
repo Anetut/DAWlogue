@@ -1,4 +1,4 @@
-/** A branch of the history tree. Mirrors BranchPayload in dawlogue/api/payloads.py. */
+/** A branch of the history tree. Mirrors BranchPayload in redawnance/api/payloads.py. */
 export interface BranchPayload {
   id: string;
   name: string;

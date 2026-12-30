@@ -1,8 +1,8 @@
 from pathlib import Path
 
-from dawlogue.services.change_description import describe_snapshot_changes
-from dawlogue.services.project.project_repository import ProjectRepository
-from dawlogue.services.snapshot_service import create_snapshot
+from redawnance.services.change_description import describe_snapshot_changes
+from redawnance.services.project.project_repository import ProjectRepository
+from redawnance.services.snapshot_service import create_snapshot
 from tests.builders.files import write_file
 from tests.builders.old_versions import INNER_HISTORY_FILE, add_version_with_inner_history
 

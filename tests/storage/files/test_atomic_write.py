@@ -4,8 +4,8 @@ from pathlib import Path
 
 import pytest
 
-from dawlogue.constants import REPLACED_FILE_SUFFIX
-from dawlogue.storage.files.atomic_write import (
+from redawnance.constants import REPLACED_FILE_SUFFIX
+from redawnance.storage.files.atomic_write import (
     copy_file_atomically,
     create_temporary_sibling,
     is_temporary_sibling_name,

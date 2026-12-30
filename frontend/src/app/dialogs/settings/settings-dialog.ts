@@ -101,7 +101,7 @@ export class SettingsDialog {
   });
 
   /** Reminders and saving for the user, each on or off; after how long, when either is on.
-   * Null where the system doesn't let DAWlogue see the DAW's window. */
+   * Null where the system doesn't let ReDAWnance see the DAW's window. */
   private unsavedChangesGroup(preferences: PreferencesPayload): SettingGroup | null {
     const reminds = preferences.remindsOfUnsavedChanges;
     const saves = preferences.savesUnsavedChanges;

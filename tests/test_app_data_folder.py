@@ -2,7 +2,7 @@ from pathlib import Path
 
 import pytest
 
-from dawlogue.app_data_folder import app_data_folder
+from redawnance.app_data_folder import app_data_folder
 
 HOME = Path("/home/aneta")
 
@@ -13,18 +13,18 @@ HOME = Path("/home/aneta")
         pytest.param(
             "win32",
             {"APPDATA": "C:/Users/aneta/AppData/Roaming"},
-            Path("C:/Users/aneta/AppData/Roaming/DAWlogue"),
+            Path("C:/Users/aneta/AppData/Roaming/ReDAWnance"),
             id="windows",
         ),
-        pytest.param("win32", {}, HOME / "DAWlogue", id="windows-without-appdata"),
+        pytest.param("win32", {}, HOME / "ReDAWnance", id="windows-without-appdata"),
         pytest.param(
-            "darwin", {}, HOME / "Library" / "Application Support" / "DAWlogue", id="macos"
+            "darwin", {}, HOME / "Library" / "Application Support" / "ReDAWnance", id="macos"
         ),
-        pytest.param("linux", {}, HOME / ".config" / "DAWlogue", id="linux"),
+        pytest.param("linux", {}, HOME / ".config" / "ReDAWnance", id="linux"),
         pytest.param(
             "linux",
             {"XDG_CONFIG_HOME": "/data/config"},
-            Path("/data/config/DAWlogue"),
+            Path("/data/config/ReDAWnance"),
             id="linux-with-xdg-config-home",
         ),
     ],

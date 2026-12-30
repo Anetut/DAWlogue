@@ -2,8 +2,8 @@ import sys
 
 import pytest
 
-from dawlogue.desktop.tray import TrayItem, create_tray
-from dawlogue.desktop.window_icon import window_icon_path
+from redawnance.desktop.tray import TrayItem, create_tray
+from redawnance.desktop.window_icon import window_icon_path
 
 ITEMS = [TrayItem("Open", lambda: None), TrayItem("Quit", lambda: None)]
 

@@ -1,6 +1,6 @@
 from pathlib import Path
 
-from dawlogue.services.search_folders import label_search_folders, suggest_search_folders
+from redawnance.services.search_folders import label_search_folders, suggest_search_folders
 
 
 def test_suggests_beside_the_known_projects_first_then_the_usual_places(tmp_path: Path) -> None:

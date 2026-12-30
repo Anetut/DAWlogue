@@ -7,7 +7,7 @@ import { HeaderBar } from "./header-bar";
 async function renderHeader(project: ProjectPayload | null): Promise<HTMLElement> {
   const fixture = TestBed.createComponent(HeaderBar);
   fixture.componentRef.setInput("appInfo", {
-    name: "DAWlogue",
+    name: "ReDAWnance",
     version: "1.0.0",
     fileManagerName: "Explorer",
   });
@@ -332,7 +332,7 @@ describe("HeaderBar", () => {
   it("shows the project folder from the top of the Project menu, named like the file manager", async () => {
     const fixture = TestBed.createComponent(HeaderBar);
     fixture.componentRef.setInput("appInfo", {
-      name: "DAWlogue",
+      name: "ReDAWnance",
       version: "1.0.0",
       fileManagerName: "Finder",
     });
@@ -441,7 +441,7 @@ describe("HeaderBar", () => {
   it("ends the Help menu with the app's version, which can't be chosen", async () => {
     const fixture = TestBed.createComponent(HeaderBar);
     fixture.componentRef.setInput("appInfo", {
-      name: "DAWlogue",
+      name: "ReDAWnance",
       version: "1.2.3",
       fileManagerName: "Explorer",
     });
@@ -450,7 +450,7 @@ describe("HeaderBar", () => {
     header.querySelector<HTMLElement>(".help-menu .trigger")?.click();
     await fixture.whenStable();
     const last = [...header.querySelectorAll<HTMLElement>(".help-menu .menu-item")].at(-1);
-    expect(last?.textContent.trim()).toBe("DAWlogue 1.2.3");
+    expect(last?.textContent.trim()).toBe("ReDAWnance 1.2.3");
     expect(last?.hasAttribute("disabled")).toBe(true);
   });
 
@@ -494,7 +494,7 @@ describe("HeaderBar", () => {
     await fixture.whenStable();
     const items = [...header.querySelectorAll<HTMLElement>(".help-menu .menu-item")];
     expect(items.map((item) => item.querySelector(".menu-item-label")?.textContent)).toEqual([
-      "How to use DAWlogue",
+      "How to use ReDAWnance",
       "License and privacy",
       "Open log folder",
       "Report a problem…",
@@ -511,7 +511,7 @@ describe("HeaderBar", () => {
 
   describe("when the status can't be checked", () => {
     const reason =
-      "DAWlogue can't read the folder 'Samples/Locked' in this project (Access is denied).";
+      "ReDAWnance can't read the folder 'Samples/Locked' in this project (Access is denied).";
 
     async function renderWithProblem(): Promise<{
       header: HTMLElement;

@@ -1,6 +1,6 @@
 import pytest
 
-from dawlogue.core.changes.wording import (
+from redawnance.core.changes.wording import (
     count_differences,
     format_bar,
     format_decibels,

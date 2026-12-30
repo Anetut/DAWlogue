@@ -8,7 +8,7 @@ import { ToastService } from "../shared/toasts/toast.service";
 
 /**
  * Following the project open in the DAW: Python reads the DAW's log and says when it opened a set
- * from another project folder (dawlogue/services/daw_follow.py). A project with a history is
+ * from another project folder (redawnance/services/daw_follow.py). A project with a history is
  * switched to right away. A song without one, or while a dialog or delete mode is open, gets a
  * bar that offers it instead: starting a history, or leaving what you are doing, is your call.
  */

@@ -3,8 +3,8 @@ from pathlib import Path
 
 import pytest
 
-from dawlogue.errors import HistoryStoreError
-from dawlogue.storage.blobs.blob_store import BlobStore
+from redawnance.errors import HistoryStoreError
+from redawnance.storage.blobs.blob_store import BlobStore
 from tests.builders.files import link_file_or_skip, link_folder, write_file
 
 

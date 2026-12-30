@@ -1,6 +1,6 @@
 from pathlib import Path
 
-from dawlogue.storage.files.folder_identity import folder_identity
+from redawnance.storage.files.folder_identity import folder_identity
 
 
 def test_a_folder_keeps_its_identity_when_moved_and_another_one_has_its_own(

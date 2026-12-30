@@ -2,8 +2,8 @@ from pathlib import Path
 
 import pytest
 
-from dawlogue.errors import HistoryStoreError
-from dawlogue.storage.files.json_files import read_json_file, write_json_atomically
+from redawnance.errors import HistoryStoreError
+from redawnance.storage.files.json_files import read_json_file, write_json_atomically
 from tests.builders.files import write_file
 
 

@@ -8,7 +8,7 @@ import type { AppTexts } from "./models/app-texts";
  * translation that misses a text does not build. Dynamic texts are small functions whose
  * arguments name the values they show; plurals go through TextUtils.plural. To translate the app,
  * add a folder like en/ and choose it here at startup (with TextUtils.useLocale for plurals).
- * Texts Python writes (error messages) live in dawlogue/texts/, built the same way.
+ * Texts Python writes (error messages) live in redawnance/texts/, built the same way.
  */
 export class Texts {
   static readonly current: AppTexts = APP_TEXTS_EN;

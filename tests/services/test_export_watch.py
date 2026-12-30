@@ -1,8 +1,8 @@
 import os
 from pathlib import Path
 
-from dawlogue.services.export_watch import ExportWatcher, FoundExport
-from dawlogue.services.project.project_repository import ProjectRepository
+from redawnance.services.export_watch import ExportWatcher, FoundExport
+from redawnance.services.project.project_repository import ProjectRepository
 from tests.builders.als_files import make_als_xml, make_sample_clip_xml, make_track_xml
 from tests.builders.files import write_file
 from tests.builders.held_files import HeldFiles

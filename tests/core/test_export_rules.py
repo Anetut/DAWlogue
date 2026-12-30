@@ -1,8 +1,8 @@
 import pytest
 
-from dawlogue.core.export_rules import decide_export
-from dawlogue.core.models.daw_window import DawWindow
-from dawlogue.core.models.export_decision import ExportDecision
+from redawnance.core.export_rules import decide_export
+from redawnance.core.models.daw_window import DawWindow
+from redawnance.core.models.export_decision import ExportDecision
 
 SAVED = DawWindow("Song", has_unsaved_changes=False)
 UNSAVED = DawWindow("Song", has_unsaved_changes=True)

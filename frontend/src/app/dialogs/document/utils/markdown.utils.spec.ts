@@ -97,8 +97,8 @@ describe("MarkdownUtils", () => {
       .markdownFiles.map((markdown) => MarkdownUtils.parse(markdown)[0])
       .map((block) => (block?.kind === "heading" ? block.text : null));
     expect(titles).toEqual([
-      "DAWlogue End-User License Agreement",
-      "DAWlogue privacy notice",
+      "ReDAWnance End-User License Agreement",
+      "ReDAWnance privacy notice",
       "Third-party notices",
     ]);
   });

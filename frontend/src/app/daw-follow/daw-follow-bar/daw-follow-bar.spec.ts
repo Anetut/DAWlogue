@@ -35,10 +35,10 @@ describe("DawFollowBar", () => {
     expect(dismissed).toHaveBeenCalledOnce();
   });
 
-  it("offers to start the history of a song DAWlogue doesn't keep yet", async () => {
+  it("offers to start the history of a song ReDAWnance doesn't keep yet", async () => {
     const { page } = await renderBar({ ...beat, hasHistory: false });
     expect(page.querySelector(".detail")?.textContent).toBe(
-      "DAWlogue doesn't keep versions of it yet.",
+      "ReDAWnance doesn't keep versions of it yet.",
     );
     expect(page.querySelector(".accept")?.textContent.trim()).toBe("Start its history");
   });

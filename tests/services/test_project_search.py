@@ -1,8 +1,8 @@
 from pathlib import Path
 
-from dawlogue.constants import HISTORY_STORE_FOLDER_NAME
-from dawlogue.daws.ableton.ableton_live import AbletonLive
-from dawlogue.services.project_search import ProjectSearch
+from redawnance.constants import HISTORY_STORE_FOLDER_NAME
+from redawnance.daws.ableton.ableton_live import AbletonLive
+from redawnance.services.project_search import ProjectSearch
 from tests.builders.files import write_file
 
 

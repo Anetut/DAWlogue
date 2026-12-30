@@ -1,8 +1,8 @@
 import pytest
 
-from dawlogue.services.auto_save import FULL_LOOK_INTERVAL_SECONDS, SaveWatcher
-from dawlogue.services.project.project_repository import ProjectRepository
-from dawlogue.services.snapshot_service import create_snapshot
+from redawnance.services.auto_save import FULL_LOOK_INTERVAL_SECONDS, SaveWatcher
+from redawnance.services.project.project_repository import ProjectRepository
+from redawnance.services.snapshot_service import create_snapshot
 from tests.builders.als_files import make_als_xml, write_als
 from tests.builders.files import write_file
 from tests.builders.held_files import HeldFiles

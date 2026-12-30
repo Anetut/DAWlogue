@@ -1,6 +1,6 @@
-from dawlogue.core.changes.tracks import describe_track_changes
-from dawlogue.core.models.change_summary import ChangeGroupKind
-from dawlogue.core.models.project_summary import MixerSummary, TrackKind, TrackSummary
+from redawnance.core.changes.tracks import describe_track_changes
+from redawnance.core.models.change_summary import ChangeGroupKind
+from redawnance.core.models.project_summary import MixerSummary, TrackKind, TrackSummary
 from tests.builders.summaries import make_project_summary, make_track
 
 

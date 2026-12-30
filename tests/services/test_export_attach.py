@@ -1,10 +1,10 @@
-from dawlogue.core.models.desktop_windows import DesktopWindows
-from dawlogue.core.models.export_decision import ExportDecision
-from dawlogue.services.export_attach import ExportOutcome, deal_with_export
-from dawlogue.services.export_watch import FoundExport
-from dawlogue.services.preview_service import attach_preview
-from dawlogue.services.project.project_repository import ProjectRepository
-from dawlogue.services.snapshot_service import create_snapshot
+from redawnance.core.models.desktop_windows import DesktopWindows
+from redawnance.core.models.export_decision import ExportDecision
+from redawnance.services.export_attach import ExportOutcome, deal_with_export
+from redawnance.services.export_watch import FoundExport
+from redawnance.services.preview_service import attach_preview
+from redawnance.services.project.project_repository import ProjectRepository
+from redawnance.services.snapshot_service import create_snapshot
 from tests.builders.files import write_file
 from tests.builders.projects import SongProject
 

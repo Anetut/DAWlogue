@@ -2,11 +2,11 @@ from pathlib import Path
 
 import pytest
 
-from dawlogue.errors import DawlogueError
-from dawlogue.services.discard_service import DiscardPlan, discard_changes, plan_discard
-from dawlogue.services.project.project_repository import ProjectRepository
-from dawlogue.services.snapshot_service import create_snapshot
-from dawlogue.services.working_status import get_working_status
+from redawnance.errors import RedawnanceError
+from redawnance.services.discard_service import DiscardPlan, discard_changes, plan_discard
+from redawnance.services.project.project_repository import ProjectRepository
+from redawnance.services.snapshot_service import create_snapshot
+from redawnance.services.working_status import get_working_status
 from tests.builders.files import link_folder, write_file
 from tests.builders.held_files import HeldFiles
 from tests.builders.old_versions import INNER_HISTORY_FILE, add_version_with_inner_history
@@ -22,7 +22,7 @@ class RecycleBin:
 
     def move(self, path: Path) -> None:
         if path in self._refuses:
-            raise DawlogueError("in use")
+            raise RedawnanceError("in use")
         self.kept[path] = path.read_bytes()
         path.unlink()
 
@@ -98,7 +98,7 @@ def test_nothing_changes_while_the_daw_holds_a_file_it_would_change(
     """Live holds a new recording open until the set closes."""
     export = changed.folder / "Exports" / "Song.wav"
     held_files.hold(export)
-    with pytest.raises(DawlogueError, match="Nothing was changed"):
+    with pytest.raises(RedawnanceError, match="Nothing was changed"):
         discard_changes(repository, RecycleBin().move, ["Exports/Song.wav"])
     assert not (changed.folder / "Samples" / "kick.wav").exists()
 
@@ -106,7 +106,7 @@ def test_nothing_changes_while_the_daw_holds_a_file_it_would_change(
 def test_without_a_version_there_is_nothing_to_go_back_to(tmp_path: Path) -> None:
     project = SongProject(tmp_path)
     repository = ProjectRepository.open(project.folder)
-    with pytest.raises(DawlogueError, match="no version"):
+    with pytest.raises(RedawnanceError, match="no version"):
         plan_discard(repository)
 
 
@@ -121,7 +121,7 @@ def test_a_linked_folder_leading_out_of_the_project_stops_discarding_before_writ
     (song_project.folder / "Samples").rmdir()
     link_folder(song_project.folder / "Samples", elsewhere)
 
-    with pytest.raises(DawlogueError, match="outside the project folder"):
+    with pytest.raises(RedawnanceError, match="outside the project folder"):
         discard_changes(repository, RecycleBin().move)
 
     assert list(elsewhere.iterdir()) == []

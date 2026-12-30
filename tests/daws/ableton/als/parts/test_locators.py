@@ -1,7 +1,7 @@
 import xml.etree.ElementTree as ElementTree
 
-from dawlogue.core.models.project_summary import LocatorSummary
-from dawlogue.daws.ableton.als.parts.locators import summarize_locators
+from redawnance.core.models.project_summary import LocatorSummary
+from redawnance.daws.ableton.als.parts.locators import summarize_locators
 from tests.builders.als_files import make_als_xml, make_locator_xml
 
 

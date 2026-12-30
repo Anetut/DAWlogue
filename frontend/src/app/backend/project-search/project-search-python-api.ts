@@ -3,7 +3,7 @@ import type { ProjectSearchPayload } from "./models/project-search-payload";
 import type { SearchFolderPayload } from "./models/search-folder-payload";
 
 /**
- * The Python calls of Find projects (dawlogue/api/project_search_calls.py), as pywebview exposes
+ * The Python calls of Find projects (redawnance/api/project_search_calls.py), as pywebview exposes
  * them.
  */
 export interface ProjectSearchPythonApi {

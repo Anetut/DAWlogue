@@ -61,7 +61,7 @@ describe("ProjectActions", () => {
 
   describe("start", () => {
     it("loads the app info and reopens the last project", async () => {
-      backend.getAppInfo.mockResolvedValue({ name: "DAWlogue", version: "1.0.0" });
+      backend.getAppInfo.mockResolvedValue({ name: "ReDAWnance", version: "1.0.0" });
       backend.reopenLastProject.mockResolvedValue(TestPayloads.project());
       backend.getRecentProjects.mockResolvedValue([TestPayloads.recentProject()]);
       await actions.start();
@@ -73,7 +73,7 @@ describe("ProjectActions", () => {
     });
 
     it("says which project it is opening while it loads", async () => {
-      backend.getAppInfo.mockResolvedValue({ name: "DAWlogue", version: "1.0.0" });
+      backend.getAppInfo.mockResolvedValue({ name: "ReDAWnance", version: "1.0.0" });
       backend.getRecentProjects.mockResolvedValue([TestPayloads.recentProject()]);
       let messageWhileLoading: string | null = null;
       backend.reopenLastProject.mockImplementation(() => {
@@ -85,7 +85,7 @@ describe("ProjectActions", () => {
     });
 
     it("goes straight to the welcome screen when there is no last project", async () => {
-      backend.getAppInfo.mockResolvedValue({ name: "DAWlogue", version: "1.0.0" });
+      backend.getAppInfo.mockResolvedValue({ name: "ReDAWnance", version: "1.0.0" });
       backend.getRecentProjects.mockResolvedValue([]);
       await actions.start();
       expect(backend.reopenLastProject).not.toHaveBeenCalled();
@@ -94,7 +94,7 @@ describe("ProjectActions", () => {
     });
 
     it("lists the recent projects even when the last one is not available", async () => {
-      backend.getAppInfo.mockResolvedValue({ name: "DAWlogue", version: "1.0.0" });
+      backend.getAppInfo.mockResolvedValue({ name: "ReDAWnance", version: "1.0.0" });
       backend.getRecentProjects.mockResolvedValue([
         TestPayloads.recentProject({ isAvailable: false }),
         TestPayloads.recentProject({ name: "Beat Project", folder: "C:/Music/Beat Project" }),
@@ -105,7 +105,7 @@ describe("ProjectActions", () => {
     });
 
     it("collapses the details panel when it was collapsed last time", async () => {
-      backend.getAppInfo.mockResolvedValue({ name: "DAWlogue", version: "1.0.0" });
+      backend.getAppInfo.mockResolvedValue({ name: "ReDAWnance", version: "1.0.0" });
       backend.getLayout.mockResolvedValue({ isDetailsPanelCollapsed: true });
       backend.getRecentProjects.mockResolvedValue([]);
       await actions.start();
@@ -252,7 +252,7 @@ describe("ProjectActions", () => {
 
     it("is asked about when the last project reopens on launch, and no means the welcome screen", async () => {
       store.clearProject();
-      backend.getAppInfo.mockResolvedValue({ name: "DAWlogue", version: "1.0.0" });
+      backend.getAppInfo.mockResolvedValue({ name: "ReDAWnance", version: "1.0.0" });
       backend.getRecentProjects.mockResolvedValue([
         TestPayloads.recentProject({ isAvailable: true }),
       ]);
@@ -332,7 +332,7 @@ describe("ProjectActions", () => {
     expect(store.project()?.name).toBe("Song Project");
     expect(shownToasts()).toEqual([
       "1 version of Song Project could not be read and is hidden: 20261205T150920-77e4e1.json. " +
-        "The files were left untouched in .dawlogue/snapshots.",
+        "The files were left untouched in .redawnance/snapshots.",
     ]);
   });
 
@@ -474,13 +474,13 @@ describe("ProjectActions", () => {
       store.setProject(TestPayloads.project());
       backend.getWorkingStatus.mockRejectedValue(
         new Error(
-          "DAWlogue can't read the folder 'Samples/Locked' in this project (Access is denied).",
+          "ReDAWnance can't read the folder 'Samples/Locked' in this project (Access is denied).",
         ),
       );
       await actions.refreshWorkingStatus();
       await actions.refreshWorkingStatus();
       expect(store.statusProblem()).toBe(
-        "DAWlogue can't read the folder 'Samples/Locked' in this project (Access is denied).",
+        "ReDAWnance can't read the folder 'Samples/Locked' in this project (Access is denied).",
       );
       backend.getWorkingStatus.mockResolvedValue(TestPayloads.status());
       await actions.refreshWorkingStatus();
@@ -496,7 +496,7 @@ describe("ProjectActions", () => {
       await actions.refreshWorkingStatus();
       expect(store.isProjectFolderGone()).toBe(true);
       backend.getWorkingStatus.mockRejectedValue(
-        new BackendError("DAWlogue can't read the folder 'Samples'.", "UnreadableFolderError"),
+        new BackendError("ReDAWnance can't read the folder 'Samples'.", "UnreadableFolderError"),
       );
       await actions.refreshWorkingStatus();
       expect(store.isProjectFolderGone()).toBe(false);
@@ -523,7 +523,7 @@ describe("ProjectActions", () => {
       store.setProject(TestPayloads.project({ folder: "C:/Music/Beat Project" }));
       fail(
         new Error(
-          "DAWlogue can't read the folder 'Samples/Locked' in this project (Access is denied).",
+          "ReDAWnance can't read the folder 'Samples/Locked' in this project (Access is denied).",
         ),
       );
       await check;

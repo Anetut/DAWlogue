@@ -2,9 +2,9 @@
 
     python -m tools.render_icons
 
-Writes dawlogue/desktop/icons/dawlogue.png (macOS and Linux) and dawlogue.ico (Windows, several
-sizes). Run it on Windows after changing icon.svg: it draws the SVG with Microsoft Edge, which
-every Windows machine has, so no image library is needed.
+Writes redawnance/desktop/icons/redawnance.png (macOS and Linux) and redawnance.ico (Windows,
+several sizes). Run it on Windows after changing icon.svg: it draws the SVG with Microsoft
+Edge, which every Windows machine has, so no image library is needed.
 """
 
 import struct
@@ -15,7 +15,7 @@ from pathlib import Path
 
 REPOSITORY_ROOT = Path(__file__).resolve().parent.parent
 SOURCE_SVG = REPOSITORY_ROOT / "frontend" / "public" / "icon.svg"
-ICONS_FOLDER = REPOSITORY_ROOT / "dawlogue" / "desktop" / "icons"
+ICONS_FOLDER = REPOSITORY_ROOT / "redawnance" / "desktop" / "icons"
 PNG_SIZE = 256
 ICO_SIZES = (16, 24, 32, 48, 64, 256)
 EDGE_PATHS = (
@@ -31,9 +31,9 @@ def main() -> None:
     ICONS_FOLDER.mkdir(parents=True, exist_ok=True)
     with tempfile.TemporaryDirectory() as temporary:
         pngs = {size: render_png(edge, size, Path(temporary)) for size in ICO_SIZES}
-    (ICONS_FOLDER / "dawlogue.png").write_bytes(pngs[PNG_SIZE])
-    (ICONS_FOLDER / "dawlogue.ico").write_bytes(pack_ico(pngs))
-    print(f"Wrote dawlogue.png and dawlogue.ico to {ICONS_FOLDER}")
+    (ICONS_FOLDER / "redawnance.png").write_bytes(pngs[PNG_SIZE])
+    (ICONS_FOLDER / "redawnance.ico").write_bytes(pack_ico(pngs))
+    print(f"Wrote redawnance.png and redawnance.ico to {ICONS_FOLDER}")
 
 
 def render_png(edge: Path, size: int, folder: Path) -> bytes:

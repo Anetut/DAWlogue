@@ -72,11 +72,11 @@ import { WelcomeScreen } from "./welcome-screen/welcome-screen";
     "[class.is-working]": "queue.activity() !== null",
     "(document:keydown)": "onKeydown($event)",
     // Python's background thread kept a save: the set was saved in the DAW.
-    "(window:dawlogue-save-kept)": "actions.showKeptSave()",
+    "(window:redawnance-save-kept)": "actions.showKeptSave()",
     // The DAW opened a set from another project folder (Python reads the DAW's log).
-    "(window:dawlogue-project-opened-in-daw)": "onProjectOpenedInDaw($event)",
+    "(window:redawnance-project-opened-in-daw)": "onProjectOpenedInDaw($event)",
     // A mix was exported from the DAW into the project folder: attached, or a question.
-    "(window:dawlogue-export-found)": "exportNotices.exportFound($event)",
+    "(window:redawnance-export-found)": "exportNotices.exportFound($event)",
   },
 })
 export class App {

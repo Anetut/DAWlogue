@@ -2,12 +2,12 @@ from pathlib import Path
 
 import pytest
 
-from dawlogue.errors import HistoryStoreError
-from dawlogue.services.cleanup_service import clean_up, plan_cleanup
-from dawlogue.services.preview_service import attach_preview, get_preview_file
-from dawlogue.services.project.project_repository import ProjectRepository
-from dawlogue.services.restore_service import restore_into_working_project
-from dawlogue.services.snapshot_service import create_snapshot
+from redawnance.errors import HistoryStoreError
+from redawnance.services.cleanup_service import clean_up, plan_cleanup
+from redawnance.services.preview_service import attach_preview, get_preview_file
+from redawnance.services.project.project_repository import ProjectRepository
+from redawnance.services.restore_service import restore_into_working_project
+from redawnance.services.snapshot_service import create_snapshot
 from tests.builders.files import write_file
 from tests.builders.projects import SongProject
 
@@ -43,7 +43,7 @@ def test_leftovers_of_an_interrupted_save_are_removed(
 ) -> None:
     create_snapshot(repository, "v1.0", "")
     leftover = write_file(
-        song_project.folder / ".dawlogue" / "objects" / "incoming" / "tmp1", b"half"
+        song_project.folder / ".redawnance" / "objects" / "incoming" / "tmp1", b"half"
     )
     assert clean_up(repository).freed_bytes == len(b"half")
     assert not leftover.exists()
@@ -55,7 +55,7 @@ def test_nothing_is_removed_while_a_version_cannot_be_read(
     snapshot = create_snapshot(repository, "v1.0", "").snapshot
     attach_preview(repository, snapshot.snapshot_id, write_file(song_project.root / "a.wav", b"1"))
     attach_preview(repository, snapshot.snapshot_id, write_file(song_project.root / "b.wav", b"2"))
-    records = song_project.folder / ".dawlogue" / "snapshots"
+    records = song_project.folder / ".redawnance" / "snapshots"
     write_file(records / "20990101T000000-bad.json", "{")
     reopened = ProjectRepository.open(song_project.folder)
     assert plan_cleanup(reopened).unreadable_version_count == 1

@@ -16,12 +16,12 @@ export const PROJECT_FILES_DIALOG_TEXTS_EN: ProjectFilesDialogTexts = {
   leftInUse: (fileNames) =>
     `Left where they are, because another program has them open: ${fileNames.join(", ")}.`,
   allSamplesInside: "Every sample is inside the project folder now.",
-  statusProblemTitle: "DAWlogue can't check this project right now",
+  statusProblemTitle: "ReDAWnance can't check this project right now",
   statusProblemConsequence: (dawShortName) =>
-    "Until it can, the header can't tell what changed. Once DAWlogue can read the project " +
+    "Until it can, the header can't tell what changed. Once ReDAWnance can read the project " +
     `again, it keeps the latest save you made in ${dawShortName}. It checks again by itself ` +
     "every few seconds: once the cause is fixed, this goes away with nothing more to do.",
-  statusProblemSolvedTitle: "DAWlogue can check this project again",
+  statusProblemSolvedTitle: "ReDAWnance can check this project again",
   statusProblemSolved:
     "The header shows where the project stands again, and a save made meanwhile is kept by itself.",
   showProjectFolderIn: (fileManagerName) => `Show the project in ${fileManagerName}`,

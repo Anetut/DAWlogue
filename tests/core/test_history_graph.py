@@ -1,8 +1,8 @@
 import pytest
 
-from dawlogue.core.history_graph import HistoryGraph
-from dawlogue.core.models.snapshot_kind import SnapshotKind
-from dawlogue.errors import SnapshotNotFoundError
+from redawnance.core.history_graph import HistoryGraph
+from redawnance.core.models.snapshot_kind import SnapshotKind
+from redawnance.errors import SnapshotNotFoundError
 from tests.builders.snapshots import make_snapshot
 
 

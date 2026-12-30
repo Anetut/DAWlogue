@@ -39,7 +39,7 @@ describe("WelcomeScreen", () => {
     expect(opened).toHaveBeenCalledWith("C:/Music/Song Project");
   });
 
-  it("explains DAWlogue in three steps under a picture", async () => {
+  it("explains ReDAWnance in three steps under a picture", async () => {
     const { page } = await renderWelcome();
     expect(page.querySelector("h1")?.textContent).toBe("Every version of your song, kept");
     expect(page.querySelector("svg.picture")?.getAttribute("aria-hidden")).toBe("true");

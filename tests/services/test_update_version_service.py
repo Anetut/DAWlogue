@@ -2,18 +2,18 @@ from pathlib import Path
 
 import pytest
 
-from dawlogue.errors import VersionUpdateError
-from dawlogue.services.cleanup_service import plan_cleanup
-from dawlogue.services.preview_service import attach_preview
-from dawlogue.services.project.project_repository import ProjectRepository
-from dawlogue.services.restore_service import restore_into_working_project
-from dawlogue.services.snapshot_service import create_save, create_snapshot
-from dawlogue.services.update_version_service import (
+from redawnance.errors import VersionUpdateError
+from redawnance.services.cleanup_service import plan_cleanup
+from redawnance.services.preview_service import attach_preview
+from redawnance.services.project.project_repository import ProjectRepository
+from redawnance.services.restore_service import restore_into_working_project
+from redawnance.services.snapshot_service import create_save, create_snapshot
+from redawnance.services.update_version_service import (
     undo_update,
     update_head,
     why_head_cannot_be_updated,
 )
-from dawlogue.services.working_status import get_working_status
+from redawnance.services.working_status import get_working_status
 from tests.builders.projects import SongProject
 
 

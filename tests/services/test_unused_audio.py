@@ -3,10 +3,10 @@ from pathlib import Path
 
 import pytest
 
-from dawlogue.errors import DawlogueError
-from dawlogue.services.project.project_repository import ProjectRepository
-from dawlogue.services.snapshot_service import create_snapshot
-from dawlogue.services.unused_audio import find_unused_audio, move_unused_audio_to_trash
+from redawnance.errors import RedawnanceError
+from redawnance.services.project.project_repository import ProjectRepository
+from redawnance.services.snapshot_service import create_snapshot
+from redawnance.services.unused_audio import find_unused_audio, move_unused_audio_to_trash
 from tests.builders.files import write_file
 from tests.builders.held_files import HeldFiles
 from tests.builders.live_12_project import Live12Project, save_path
@@ -38,7 +38,7 @@ class FakeTrash:
 
     def move(self, path: Path) -> None:
         if path.name in self.failing:
-            raise DawlogueError("in use")
+            raise RedawnanceError("in use")
         self.moved.append(path)
         path.unlink()
 
@@ -69,7 +69,7 @@ def test_waits_until_everything_is_in_a_snapshot(
     unused = find_unused_audio(repository)
     assert unused.blocked_reason is not None
     assert "Save a version first" in unused.blocked_reason
-    with pytest.raises(DawlogueError, match="Save a version first"):
+    with pytest.raises(RedawnanceError, match="Save a version first"):
         move_unused_audio_to_trash(repository, [LEFTOVER], FakeTrash().move)
 
 

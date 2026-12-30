@@ -1,15 +1,15 @@
-# <img src="frontend/public/icon.svg" alt="" width="36" align="absmiddle"> DAWlogue
+# <img src="frontend/public/icon.svg" alt="" width="36" align="absmiddle"> ReDAWnance
 
 **Version control for Ableton Live projects.** Every save in Live is kept by itself. Name the moments that matter as versions, browse your song's history as a tree, listen back, and return to any version. Everything stays on your computer.
 
-![DAWlogue with a song open: the history tree on the left, with a branch, and the selected version's changes in words on the right](docs/images/history.png)
+![ReDAWnance with a song open: the history tree on the left, with a branch, and the selected version's changes in words on the right](docs/images/history.png)
 
 ## What it does
 
 | Feature | What it means for you |
 |---|---|
 | **Keeps every save** | Save in Live as usual; each save appears in the history a few seconds later. |
-| **Reminds you to save** | Unsaved changes in Live for too long? A reminder, or, if you like, DAWlogue saves for you when you pause (Windows, experimental). |
+| **Reminds you to save** | Unsaved changes in Live for too long? A reminder, or, if you like, ReDAWnance saves for you when you pause (Windows, experimental). |
 | **Finds your projects** | Every project you opened is remembered, and a search of any folder finds the others: ones with a history, and Live projects that could start one. |
 | **Starts with your song's past** | The first time you open a project, the older sets Live kept in its Backup folder become the start of its history. |
 | **Names versions** | Click **Save version** to turn a moment into v1.0, v1.1… with a note. |
@@ -30,14 +30,14 @@ https://github.com/user-attachments/assets/88e07f41-9516-4fad-a4ac-6224b5b768f5
 ```mermaid
 flowchart LR
     live["Ableton Live"] -- "you save (Ctrl+S)" --> folder[("Project folder<br/>Song.als, Samples/")]
-    folder -- "DAWlogue notices<br/>and keeps the save" --> history[(".dawlogue/<br/>every save and version")]
+    folder -- "ReDAWnance notices<br/>and keeps the save" --> history[(".redawnance/<br/>every save and version")]
     history -- "Restore: the folder<br/>becomes that version" --> folder
     history -- "Open as copy" --> copy[("Song v1.0/")]
 ```
 
-DAWlogue watches your project folder while it runs, even with its window closed to the tray. When Live saves the set, DAWlogue stores what changed in a hidden `.dawlogue` folder inside the project, named by content, like Git. Restoring copies a version's files back.
+ReDAWnance watches your project folder while it runs, even with its window closed to the tray. When Live saves the set, ReDAWnance stores what changed in a hidden `.redawnance` folder inside the project, named by content, like Git. Restoring copies a version's files back.
 
-The guide for musicians: [docs/USER_GUIDE.md](docs/USER_GUIDE.md). The app shows the same guide under **? › How to use DAWlogue**.
+The guide for musicians: [docs/USER_GUIDE.md](docs/USER_GUIDE.md). The app shows the same guide under **? › How to use ReDAWnance**.
 
 ## Run it from source
 
@@ -55,7 +55,7 @@ python -m venv .venv
 .venv\Scripts\activate
 pip install -r requirements.txt -r requirements-dev.txt -c constraints.txt
 cd frontend && npm install && npm run build && cd ..
-python -m dawlogue
+python -m redawnance
 ```
 </details>
 
@@ -67,7 +67,7 @@ python3 -m venv .venv
 source .venv/bin/activate
 pip install -r requirements.txt -r requirements-dev.txt -c constraints.txt
 cd frontend && npm install && npm run build && cd ..
-python -m dawlogue
+python -m redawnance
 ```
 </details>
 
@@ -82,7 +82,7 @@ python3 -m venv --system-site-packages .venv
 source .venv/bin/activate
 pip install -r requirements.txt -r requirements-dev.txt -c constraints.txt
 cd frontend && npm install && npm run build && cd ..
-python -m dawlogue
+python -m redawnance
 ```
 
 Ableton Live has no Linux version, so there is no Linux build. The code runs and is tested there, ready for a DAW that runs on Linux; **Open in Ableton** works only if a program (Live under Wine, say) opens `.als` files.
@@ -92,7 +92,7 @@ Ableton Live has no Linux version, so there is no Linux build. The code runs and
 
 ```
 cd frontend && npm run dev          # terminal 1: the page, reloading on every change
-python -m dawlogue --dev            # terminal 2: the app, with the web inspector
+python -m redawnance --dev            # terminal 2: the app, with the web inspector
 ```
 
 | Check | Command |
@@ -103,11 +103,11 @@ python -m dawlogue --dev            # terminal 2: the app, with the web inspecto
 | Frontend: lint, format, tests, build | `npm run check` (inside `frontend/`) |
 | Frontend tests only | `npm test` |
 
-- Python tests live in `tests/`, mirroring the package: `tests/core/test_version_label.py` tests `dawlogue/core/version_label.py`. Builders for test data are in `tests/builders/`. `tests/fixtures/live_12_project/` holds four saves of a small project Ableton Live 12 really wrote, so the tests read, snapshot and restore real sets too. Any warning fails the tests.
+- Python tests live in `tests/`, mirroring the package: `tests/core/test_version_label.py` tests `redawnance/core/version_label.py`. Builders for test data are in `tests/builders/`. `tests/fixtures/live_12_project/` holds four saves of a small project Ableton Live 12 really wrote, so the tests read, snapshot and restore real sets too. Any warning fails the tests.
 - Frontend tests sit next to the code they test (`header-bar.spec.ts` next to `header-bar.ts`).
-- GitHub runs every check on each push (`.github/workflows/checks.yml`), the Python ones on Windows, macOS and Linux. It also checks the version: a `feat` commit must raise the minor version in `dawlogue/__init__.py`, a `fix` the patch version, anything else must leave it. Locally: `python -m tools.check_version_bump origin/main HEAD`.
+- GitHub runs every check on each push (`.github/workflows/checks.yml`), the Python ones on Windows, macOS and Linux. It also checks the version: a `feat` commit must raise the minor version in `redawnance/__init__.py`, a `fix` the patch version, anything else must leave it. Locally: `python -m tools.check_version_bump origin/main HEAD`.
 - `constraints.txt` holds the exact version of every Python package. The installs above, GitHub and the build all use it, so they run with the same versions the checks passed with. How to update them is at the top of the file.
-- The app icon is `frontend/public/icon.svg`. After changing it, run `python -m tools.render_icons` (on Windows) to redraw the icons in `dawlogue/desktop/icons/`.
+- The app icon is `frontend/public/icon.svg`. After changing it, run `python -m tools.render_icons` (on Windows) to redraw the icons in `redawnance/desktop/icons/`.
 - The user guide's pictures are in `docs/images/`; the frontend build copies them into the app, so the guide in the app shows them too.
 
 ## Build the app people install
@@ -127,17 +127,17 @@ python -m tools.build_app
 flowchart LR
     env["Clean build environment<br/>build/venv"] --> page["Build the page<br/>npm run build"]
     page --> notices["Regenerate<br/>THIRD_PARTY_NOTICES.md"]
-    notices --> pack["PyInstaller<br/>dist/DAWlogue/"]
-    pack --> setup["Inno Setup (Windows)<br/>dist/DAWlogue-x.y.z-Setup.exe"]
+    notices --> pack["PyInstaller<br/>dist/ReDAWnance/"]
+    pack --> setup["Inno Setup (Windows)<br/>dist/ReDAWnance-x.y.z-Setup.exe"]
 ```
 
 The installer shows the license agreement, installs for the current user without administrator rights, adds a Start-menu entry and an uninstaller (which asks whether to remove the app's settings and logs too, never a project's history), and installs Microsoft Edge WebView2 where it's missing.
 
-Then check the installer on a machine without DAWlogue installed: `python -m tools.check_installer` installs it into a temporary folder, starts the app once (with its settings and logs in that folder too) until its page has reached Python, and uninstalls it. It refuses to run where DAWlogue is installed, since uninstalling at the end would take that installation's entry in Windows' list of apps with it. GitHub does the same on a clean Windows machine after every push to main, and on demand from the Actions tab (`.github/workflows/installer.yml`).
+Then check the installer on a machine without ReDAWnance installed: `python -m tools.check_installer` installs it into a temporary folder, starts the app once (with its settings and logs in that folder too) until its page has reached Python, and uninstalls it. It refuses to run where ReDAWnance is installed, since uninstalling at the end would take that installation's entry in Windows' list of apps with it. GitHub does the same on a clean Windows machine after every push to main, and on demand from the Actions tab (`.github/workflows/installer.yml`).
 
 ### Signing
 
-Without a code-signing certificate, Windows warns before the first start ("Windows protected your PC" › **More info** › **Run anyway**). With one, set `DAWLOGUE_SIGN_COMMAND` to its signing command, with `$f` for the file (for example `signtool sign /fd SHA256 /a /tr http://timestamp.digicert.com /td SHA256 $f`), and the build signs the app and its installer. Signing happens on the machine that holds the certificate, never in GitHub's checks, so the certificate never leaves it.
+Without a code-signing certificate, Windows warns before the first start ("Windows protected your PC" › **More info** › **Run anyway**). With one, set `REDAWNANCE_SIGN_COMMAND` to its signing command, with `$f` for the file (for example `signtool sign /fd SHA256 /a /tr http://timestamp.digicert.com /td SHA256 $f`), and the build signs the app and its installer. Signing happens on the machine that holds the certificate, never in GitHub's checks, so the certificate never leaves it.
 
 macOS builds are not signed or notarized yet: that needs an Apple Developer ID. Until then a Mac build is for testing only (macOS blocks it until it is allowed under **System Settings › Privacy & Security**).
 
@@ -145,13 +145,13 @@ macOS builds are not signed or notarized yet: that needs an Apple Developer ID. 
 
 | Read | To learn |
 |---|---|
-| [User guide](docs/USER_GUIDE.md) | How to use DAWlogue, step by step, with pictures |
+| [User guide](docs/USER_GUIDE.md) | How to use ReDAWnance, step by step, with pictures |
 | [Architecture](docs/ARCHITECTURE.md) | How the code is built, with diagrams |
-| [What the change summary understands](docs/ABLETON_FEATURES.md) | Which Ableton changes DAWlogue can put into words |
+| [What the change summary understands](docs/ABLETON_FEATURES.md) | Which Ableton changes ReDAWnance can put into words |
 | [Testing by hand](docs/TESTING.md) | A checklist to try every feature |
 
 ## License
 
 All rights reserved. You may not use, copy, modify or distribute this code without written permission. See [LICENSE](LICENSE).
 
-The released app may be installed and used under the [End-User License Agreement](EULA.md). What it stores and where (it sends nothing anywhere): [privacy notice](PRIVACY.md). The app shows the license agreement, the privacy notice and the third-party notices under **? › License and privacy**. It includes open-source components under their own licenses: [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md) for the Python side (regenerate it with `python -m tools.third_party_notices` on each system before packaging), and `dawlogue/web/3rdpartylicenses.txt`, written by the frontend build, for the page.
+The released app may be installed and used under the [End-User License Agreement](EULA.md). What it stores and where (it sends nothing anywhere): [privacy notice](PRIVACY.md). The app shows the license agreement, the privacy notice and the third-party notices under **? › License and privacy**. It includes open-source components under their own licenses: [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md) for the Python side (regenerate it with `python -m tools.third_party_notices` on each system before packaging), and `redawnance/web/3rdpartylicenses.txt`, written by the frontend build, for the page.

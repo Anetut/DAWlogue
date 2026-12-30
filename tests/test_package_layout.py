@@ -6,7 +6,7 @@ from pathlib import Path
 
 import pytest
 
-PACKAGE_ROOT = Path(__file__).resolve().parent.parent / "dawlogue"
+PACKAGE_ROOT = Path(__file__).resolve().parent.parent / "redawnance"
 
 # Each layer may import only from the layers listed here (plus shared constants/errors/texts).
 ALLOWED_LAYER_IMPORTS = {
@@ -21,7 +21,7 @@ ALLOWED_LAYER_IMPORTS = {
     "desktop": {"api", "services", "core"},
 }
 
-# Any layer may use these, like dawlogue/constants.py and dawlogue/errors.py.
+# Any layer may use these, like redawnance/constants.py and redawnance/errors.py.
 SHARED_LAYERS = {"texts"}
 
 LAYERED_MODULES = [
@@ -44,7 +44,7 @@ def imported_layers(module_path: Path) -> set[str]:
     return {
         name.split(".")[1]
         for name in imported_modules
-        if name.startswith("dawlogue.") and name.split(".")[1] in ALLOWED_LAYER_IMPORTS
+        if name.startswith("redawnance.") and name.split(".")[1] in ALLOWED_LAYER_IMPORTS
     }
 
 
@@ -56,7 +56,7 @@ def test_module_only_imports_from_lower_layers(layer: str, module_path: Path) ->
 
 
 def test_entry_point_imports() -> None:
-    importlib.import_module("dawlogue.__main__")
+    importlib.import_module("redawnance.__main__")
 
 
 TRAY_FOLDER = PACKAGE_ROOT / "desktop" / "tray"
@@ -65,7 +65,7 @@ TRAY_FOLDER = PACKAGE_ROOT / "desktop" / "tray"
 @pytest.mark.parametrize(
     "module_path", sorted(TRAY_FOLDER.glob("*.py")), ids=lambda path: path.name
 )
-def test_the_tray_imports_nothing_else_of_dawlogue(module_path: Path) -> None:
+def test_the_tray_imports_nothing_else_of_redawnance(module_path: Path) -> None:
     """So it can become a package of its own (desktop/tray/__init__.py)."""
     tree = ast.parse(module_path.read_text(encoding="utf-8"))
     imported = [node.module or "" for node in ast.walk(tree) if isinstance(node, ast.ImportFrom)]
@@ -78,6 +78,6 @@ def test_the_tray_imports_nothing_else_of_dawlogue(module_path: Path) -> None:
     outside = [
         name
         for name in imported
-        if name.startswith("dawlogue") and not name.startswith("dawlogue.desktop.tray")
+        if name.startswith("redawnance") and not name.startswith("redawnance.desktop.tray")
     ]
-    assert not outside, f"imports other DAWlogue modules: {outside}"
+    assert not outside, f"imports other ReDAWnance modules: {outside}"

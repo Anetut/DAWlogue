@@ -1,7 +1,7 @@
 import inspect
 
-from dawlogue.texts import texts
-from dawlogue.texts.catalog import Texts
+from redawnance.texts import texts
+from redawnance.texts.catalog import Texts
 
 
 def test_every_text_area_is_in_the_catalog() -> None:

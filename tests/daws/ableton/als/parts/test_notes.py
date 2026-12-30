@@ -1,7 +1,7 @@
 import xml.etree.ElementTree as ElementTree
 
-from dawlogue.core.note_set_fingerprint import combine_note_set_fingerprints
-from dawlogue.daws.ableton.als.parts.notes import (
+from redawnance.core.note_set_fingerprint import combine_note_set_fingerprints
+from redawnance.daws.ableton.als.parts.notes import (
     fingerprint_played_notes,
     read_clip_notes,
     read_session_notes,

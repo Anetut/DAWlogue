@@ -2,12 +2,12 @@ from pathlib import Path
 
 import pytest
 
-from dawlogue.core.models.snapshot_kind import SnapshotKind
-from dawlogue.services.project.project_repository import ProjectRepository
-from dawlogue.services.restore_service import restore_as_named_copy
-from dawlogue.services.snapshot_service import create_snapshot, suggest_next_label
-from dawlogue.services.starting_point import describe_new_project, start_history
-from dawlogue.services.update_version_service import why_head_cannot_be_updated
+from redawnance.core.models.snapshot_kind import SnapshotKind
+from redawnance.services.project.project_repository import ProjectRepository
+from redawnance.services.restore_service import restore_as_named_copy
+from redawnance.services.snapshot_service import create_snapshot, suggest_next_label
+from redawnance.services.starting_point import describe_new_project, start_history
+from redawnance.services.update_version_service import why_head_cannot_be_updated
 from tests.builders.projects import SongProject
 
 
@@ -52,7 +52,7 @@ def test_a_project_still_opens_when_the_starting_point_cannot_be_stored(
     def disk_full(*_: object) -> None:
         raise OSError(28, "No space left on device")
 
-    monkeypatch.setattr("dawlogue.services.starting_point.create_starting_point", disk_full)
+    monkeypatch.setattr("redawnance.services.starting_point.create_starting_point", disk_full)
     assert start_history(repository) is None
     assert repository.history_graph().is_empty
 
@@ -72,8 +72,8 @@ def test_a_new_project_says_what_its_history_will_copy(
 def test_the_starting_point_is_never_updated(repository: ProjectRepository) -> None:
     start_history(repository)
     assert why_head_cannot_be_updated(repository) == (
-        "The starting point keeps the project as it was when DAWlogue first opened it: save a new "
-        "version."
+        "The starting point keeps the project as it was when ReDAWnance first opened it: save a "
+        "new version."
     )
 
 

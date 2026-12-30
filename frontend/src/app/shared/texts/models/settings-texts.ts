@@ -23,7 +23,7 @@ export interface SettingsTexts {
   startAtLogin: { label: string; description: string };
   remindUnsaved: {
     label: string;
-    /** `savesToo`: reminders come only when DAWlogue can't save for the user. */
+    /** `savesToo`: reminders come only when ReDAWnance can't save for the user. */
     description(dawShortName: string, savesToo: boolean): string;
   };
   saveUnsaved: { label: string; description(dawShortName: string): string };
@@ -38,7 +38,7 @@ export interface SettingsTexts {
     /** For screen readers, on the number field. */
     fieldLabel: string;
   };
-  /** Under the group when DAWlogue starts at login but closing quits: both hold, it says how. */
+  /** Under the group when ReDAWnance starts at login but closing quits: both hold, it says how. */
   startsButQuitsOnClose: string;
   /** Under the groups: where the settings are kept. */
   keptFor: string;

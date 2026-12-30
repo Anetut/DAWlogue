@@ -1,5 +1,5 @@
-from dawlogue.desktop.background_running import BackgroundRunning
-from dawlogue.desktop.tray import Tray, TrayItem
+from redawnance.desktop.background_running import BackgroundRunning
+from redawnance.desktop.tray import Tray, TrayItem
 
 
 class FakeTray:
@@ -74,7 +74,7 @@ def test_closing_the_window_hides_it_in_the_tray_and_says_so_once() -> None:
     assert background.stays_open_on_close() is False
     assert background.stays_open_on_close() is False
     assert window.calls == ["hide", "hide"]
-    assert [title for title, _ in tray.notices] == ["DAWlogue is still running"]
+    assert [title for title, _ in tray.notices] == ["ReDAWnance is still running"]
     assert notice.is_shown
 
 
@@ -88,7 +88,7 @@ def test_the_notice_counts_only_once_the_system_showed_it() -> None:
 def test_the_tray_menu_opens_the_window_or_quits() -> None:
     tray = FakeTray()
     background, window, _, _ = start(tray)
-    assert [item.label for item in tray.items] == ["Open DAWlogue", "Quit DAWlogue"]
+    assert [item.label for item in tray.items] == ["Open ReDAWnance", "Quit ReDAWnance"]
     tray.items[0].action()
     tray.items[1].action()
     assert window.calls == ["show", "restore", "destroy"]

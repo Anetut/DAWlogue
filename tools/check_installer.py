@@ -1,11 +1,11 @@
 """Install the Windows installer the build made, start the app once, then uninstall it: the check
 that what people download installs, opens its window and goes away cleanly.
 
-    python -m tools.check_installer [dist/DAWlogue-<version>-Setup.exe]
+    python -m tools.check_installer [dist/ReDAWnance-<version>-Setup.exe]
 
 Everything happens in a temporary folder: the app is installed there and APPDATA points there,
 so the app's settings and logs land there too. Because the installer registers itself by its
-AppId, a run where DAWlogue is already installed is refused: uninstalling at the end would take
+AppId, a run where ReDAWnance is already installed is refused: uninstalling at the end would take
 the real installation's uninstaller entry with it. GitHub runs this after every build of main
 (.github/workflows/installer.yml).
 
@@ -24,7 +24,7 @@ from pathlib import Path
 
 from tools.build_app import DIST_FOLDER, app_version
 
-APP_ID = "{19D8C73C-D946-44B9-8D9B-B4A14DFEB889}"  # packaging/dawlogue.iss; never changes
+APP_ID = "{19D8C73C-D946-44B9-8D9B-B4A14DFEB889}"  # packaging/redawnance.iss; never changes
 UNINSTALL_KEY = rf"Software\Microsoft\Windows\CurrentVersion\Uninstall\{APP_ID}_is1"
 SILENT = ["/VERYSILENT", "/SUPPRESSMSGBOXES", "/NORESTART"]
 INSTALL_TIMEOUT_SECONDS = 300  # WebView2 may be downloaded while installing
@@ -40,17 +40,19 @@ def main(platform: str = sys.platform) -> None:
     if platform != "win32":
         sys.exit("The installer is for Windows; run this there.")
     if is_installed():
-        sys.exit("DAWlogue is installed on this computer: uninstall it first (see the docstring).")
+        sys.exit(
+            "ReDAWnance is installed on this computer: uninstall it first (see the docstring)."
+        )
     installer = Path(sys.argv[1]) if len(sys.argv) > 1 else default_installer()
-    with tempfile.TemporaryDirectory(prefix="dawlogue-installer-check-") as temporary:
+    with tempfile.TemporaryDirectory(prefix="redawnance-installer-check-") as temporary:
         folder = Path(temporary)
         app = folder / "app"
         try:
             install(installer, app)
-            start_once(app / "DAWlogue.exe", folder / "appdata")
+            start_once(app / "ReDAWnance.exe", folder / "appdata")
         except BaseException:
             # Before the temporary folder goes: else Windows keeps an entry for an app that is
-            # gone, and the next run refuses, finding DAWlogue "installed".
+            # gone, and the next run refuses, finding ReDAWnance "installed".
             _uninstall_after_failure(app)
             raise
         uninstall(app)
@@ -58,7 +60,7 @@ def main(platform: str = sys.platform) -> None:
 
 
 def default_installer() -> Path:
-    return DIST_FOLDER / f"DAWlogue-{app_version()}-Setup.exe"
+    return DIST_FOLDER / f"ReDAWnance-{app_version()}-Setup.exe"
 
 
 def install(installer: Path, app_folder: Path) -> Path:
@@ -67,15 +69,15 @@ def install(installer: Path, app_folder: Path) -> Path:
     _step(f"Installing {installer.name} into {app_folder}")
     command = [str(installer), *SILENT, "/CURRENTUSER", f"/DIR={app_folder}"]
     subprocess.run(command, check=True, timeout=INSTALL_TIMEOUT_SECONDS)
-    if not (app_folder / "DAWlogue.exe").is_file():
-        sys.exit("The installer finished, but DAWlogue.exe is not where it installed to.")
+    if not (app_folder / "ReDAWnance.exe").is_file():
+        sys.exit("The installer finished, but ReDAWnance.exe is not where it installed to.")
     return app_folder
 
 
 def start_once(exe: Path, app_data: Path) -> None:
     """Start the app with its own APPDATA, wait until its page reached Python, then stop it."""
-    _step("Starting DAWlogue")
-    log_file = app_data / "DAWlogue" / "logs" / "dawlogue.log"
+    _step("Starting ReDAWnance")
+    log_file = app_data / "ReDAWnance" / "logs" / "redawnance.log"
     app = subprocess.Popen([str(exe)], env={**os.environ, "APPDATA": str(app_data)})
     try:
         _wait_until(
@@ -86,11 +88,11 @@ def start_once(exe: Path, app_data: Path) -> None:
         )
         time.sleep(STAYS_UP_SECONDS)
         if app.poll() is not None:
-            _fail(f"DAWlogue quit by itself (exit code {app.returncode})", log_file)
+            _fail(f"ReDAWnance quit by itself (exit code {app.returncode})", log_file)
         if failures := [
             line for line in _read(log_file).splitlines() if LOGGED_FAILURE.search(line)
         ]:
-            _fail("DAWlogue logged errors while starting:\n" + "\n".join(failures), log_file)
+            _fail("ReDAWnance logged errors while starting:\n" + "\n".join(failures), log_file)
     finally:
         # /T: the window's WebView2 processes too.
         subprocess.run(["taskkill", "/PID", str(app.pid), "/T", "/F"], capture_output=True)
@@ -105,9 +107,9 @@ def uninstall(app_folder: Path) -> None:
     subprocess.run([str(uninstallers[0]), *SILENT], check=True, timeout=UNINSTALL_TIMEOUT_SECONDS)
     # The uninstaller hands over to a copy of itself and returns at once: wait for the files.
     _wait_until(
-        lambda: not (app_folder / "DAWlogue.exe").exists(),
+        lambda: not (app_folder / "ReDAWnance.exe").exists(),
         UNINSTALL_TIMEOUT_SECONDS,
-        "the uninstaller to remove DAWlogue.exe",
+        "the uninstaller to remove ReDAWnance.exe",
     )
     _wait_until(
         lambda: not is_installed(),
@@ -137,7 +139,7 @@ def _wait_until(
         if condition():
             return
         if stopped():
-            sys.exit(f"DAWlogue quit while waiting for {what}.")
+            sys.exit(f"ReDAWnance quit while waiting for {what}.")
         time.sleep(0.5)
     sys.exit(f"Gave up after {seconds:.0f} s waiting for {what}.")
 

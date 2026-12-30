@@ -1,11 +1,11 @@
 import hashlib
 from pathlib import Path
 
-from dawlogue.services.pending_files import fill_in_pending_files
-from dawlogue.services.project.project_repository import ProjectRepository
-from dawlogue.services.restore_service import restore_as_copy, restore_into_working_project
-from dawlogue.services.snapshot_service import create_save, create_snapshot
-from dawlogue.services.working_status import get_working_status
+from redawnance.services.pending_files import fill_in_pending_files
+from redawnance.services.project.project_repository import ProjectRepository
+from redawnance.services.restore_service import restore_as_copy, restore_into_working_project
+from redawnance.services.snapshot_service import create_save, create_snapshot
+from redawnance.services.working_status import get_working_status
 from tests.builders.files import write_file
 from tests.builders.held_files import HeldFiles
 from tests.builders.old_versions import INNER_HISTORY_FILE, add_version_with_inner_history

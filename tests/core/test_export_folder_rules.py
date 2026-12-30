@@ -2,10 +2,14 @@ from pathlib import Path
 
 import pytest
 
-from dawlogue.core.export_folder_rules import is_inside_project, is_well_formed, kept_export_folder
+from redawnance.core.export_folder_rules import (
+    is_inside_project,
+    is_well_formed,
+    kept_export_folder,
+)
 
 PROJECT = Path("/music/Song Project").resolve()
-TAKEN = {"Samples", "Backup", ".dawlogue"}
+TAKEN = {"Samples", "Backup", ".redawnance"}
 
 
 @pytest.mark.parametrize(

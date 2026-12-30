@@ -11,7 +11,7 @@ import type { UnusedAudioPayload } from "./models/unused-audio-payload";
 
 /**
  * The Python calls about freeing space: deleting versions and saves, cleaning up, unused audio,
- * deleting a project's history (dawlogue/api/history_calls.py), as pywebview exposes them.
+ * deleting a project's history (redawnance/api/history_calls.py), as pywebview exposes them.
  */
 export interface CleanupPythonApi {
   get_deletion_plan(snapshot_id: string): Promise<DeletionPlanPayload>;

@@ -2,9 +2,9 @@ from pathlib import Path
 
 import pytest
 
-from dawlogue.constants import HISTORY_STORE_FOLDER_NAME
-from dawlogue.daws.ableton.ableton_live import AbletonLive
-from dawlogue.services.daw_follow import DawFollower
+from redawnance.constants import HISTORY_STORE_FOLDER_NAME
+from redawnance.daws.ableton.ableton_live import AbletonLive
+from redawnance.services.daw_follow import DawFollower
 
 
 class LiveLog:
@@ -33,7 +33,7 @@ def follower(tmp_path: Path) -> DawFollower:
 def test_only_sets_opened_after_the_first_look_count(
     tmp_path: Path, live_log: LiveLog, follower: DawFollower
 ) -> None:
-    live_log.opens(tmp_path / "Old Project" / "Old.als")  # before DAWlogue looked
+    live_log.opens(tmp_path / "Old Project" / "Old.als")  # before ReDAWnance looked
     assert follower.find_opened_project() is None
     song = tmp_path / "Song Project"
     (song / HISTORY_STORE_FOLDER_NAME).mkdir(parents=True)
