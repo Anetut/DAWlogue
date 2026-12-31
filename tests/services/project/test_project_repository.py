@@ -111,7 +111,7 @@ def test_a_history_for_a_daw_this_version_does_not_know_asks_for_an_update(
 
 
 def test_a_folder_without_a_set_or_a_history_is_not_a_project(tmp_path: Path) -> None:
-    with pytest.raises(NotADawProjectError, match=r"No Ableton Live set \(\.als\) found"):
+    with pytest.raises(NotADawProjectError, match=r"There's no Ableton Live set \(\.als\) in"):
         ProjectRepository.open(tmp_path)
 
 

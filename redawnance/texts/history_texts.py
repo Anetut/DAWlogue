@@ -1,9 +1,11 @@
 """Texts about versions: naming, branches, updating, deleting and cleaning up the history."""
 
+from redawnance.constants import APP_NAME
+
 
 class HistoryTexts:
     def snapshot_not_found(self, snapshot_id: str) -> str:
-        return f"Version {snapshot_id} does not exist."
+        return f"Version {snapshot_id} doesn't exist."
 
     # Branches without a name of their own.
     main_branch_name = "main"
@@ -25,31 +27,31 @@ class HistoryTexts:
         return f"save {kept_at}"
 
     # Version names.
-    version_name_missing = "Please enter a version name."
+    version_name_missing = "Give the version a name."
 
     def version_name_too_long(self, maximum_length: int) -> str:
-        return f"Version names can be at most {maximum_length} characters long."
+        return f"A version name can have at most {maximum_length} characters."
 
     def version_name_taken(self, label: str) -> str:
-        return f"A version named '{label}' already exists."
+        return f"There's already a version named '{label}'."
 
     # Update this version.
-    no_version_to_update_yet = "There is no version to update yet: save the first one."
-    no_version_to_update = "There is no version to update yet."
+    no_version_to_update_yet = "There's no version to update yet. Save the first one."
+    no_version_to_update = "There's no version to update yet."
 
     def versions_saved_after(self, name: str) -> str:
-        return f"Versions were saved after {name}, so its files can't change."
+        return f"{name} can't change: versions were saved after it."
 
     def update_blocked_by_later_versions(self, label: str) -> str:
-        return f"Versions were saved after {label}, so it can't change: save a new version."
+        return f"{label} can't change: versions were saved after it. Save a new version instead."
 
     def update_blocked_by_later_saves(self, label: str) -> str:
-        return f"Saves were kept after {label}, so it can't change: save a new version."
+        return f"{label} can't change: saves were kept after it. Save a new version instead."
 
-    only_a_save_can_be_named = "Only a save can be named as a version: this is a version already."
-    update_blocked_on_save = "The project is on a save, not a version: save it as a new version."
+    only_a_save_can_be_named = "This is already a version: only a save can be named as one."
+    update_blocked_on_save = "The project is on a save, not a version. Save it as a new version."
     update_blocked_on_starting_point = (
-        "The starting point keeps the project as it was when ReDAWnance first opened it: save a "
+        f"The starting point can't change: it's the project as {APP_NAME} first found it. Save a "
         "new version."
     )
 
@@ -57,23 +59,21 @@ class HistoryTexts:
         return f"Nothing changed on disk since {name}."
 
     def not_updated(self, label: str) -> str:
-        return f"{label} was not updated, so there is nothing to undo."
+        return f"{label} wasn't updated, so there's nothing to undo."
 
     # Deleting and cleaning up.
     current_version_cannot_be_deleted = (
-        "That is the version your project is on, so it can't be deleted. Restore another version "
-        "first."
+        "Your project is on this version, so it can't be deleted. Restore another version first."
     )
     current_version_among_them = (
-        "One of them is the version your project is on, so it can't be deleted. Restore another "
+        "Your project is on one of these versions, so they can't be deleted. Restore another "
         "version first."
     )
     cleanup_blocked = (
-        "Nothing was removed: some versions could not be read, and they may still need stored "
-        "files."
+        "Nothing was removed: some versions couldn't be read, and they may still need these files."
     )
 
     def kept_before_restoring_note(self, restored_name: str) -> str:
         """The note of the save (or automatic version) kept before restoring over changes not
         kept yet."""
-        return f"Kept before restoring {restored_name}: changes not kept yet"
+        return f"Kept before restoring {restored_name}"

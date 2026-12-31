@@ -450,7 +450,7 @@ def test_starting_at_login_is_offered_where_the_system_allows_it(
     assert login_start.enabled
     login_start.is_available = False
     assert api.get_preferences()["startsAtLogin"] is None
-    with pytest.raises(RedawnanceError, match="not available on this system"):
+    with pytest.raises(RedawnanceError, match="isn't available here"):
         api.update_preferences({"startsAtLogin": True})
 
 
@@ -748,7 +748,7 @@ def test_opens_a_copied_set_in_ableton(
 
 def test_only_existing_sets_are_opened(open_api: FrontendApi, tmp_path: Path) -> None:
     (tmp_path / "notes.txt").write_text("x")
-    with pytest.raises(RedawnanceError, match=r"not an existing set \(\.als\)"):
+    with pytest.raises(RedawnanceError, match=r"isn't an existing set \(\.als\)"):
         open_api.open_set_in_daw(str(tmp_path / "notes.txt"))
 
 
@@ -889,7 +889,7 @@ def test_a_moved_recent_project_is_marked_and_explained(
     shutil.rmtree(second_project)
     beat = next(p for p in open_api.get_recent_projects() if p["name"] == "Beat Project")
     assert not beat["isAvailable"]
-    with pytest.raises(RecentProjectGoneError, match="no longer in"):
+    with pytest.raises(RecentProjectGoneError, match=r"isn't in .* anymore"):
         open_api.open_recent_project(beat["folder"])
     assert open_api.get_project()["name"] == "Song Project"  # still open
 
@@ -1130,7 +1130,10 @@ def test_each_call_is_logged_and_failures_say_why(
         for m in messages
     )
     assert any(
-        m.startswith("create_snapshot(label='v1.0', note=<0 characters>) failed: A version named")
+        m.startswith(
+            "create_snapshot(label='v1.0', note=<0 characters>) failed: "
+            "There's already a version named"
+        )
         for m in messages
     )
     assert not any(m.startswith("get_working_status") for m in messages)  # too frequent
@@ -1275,7 +1278,7 @@ def test_an_unknown_email_service_is_refused(reporting_api: FrontendApi, shell: 
 
 
 def test_problem_reports_need_the_desktop_tools(api: FrontendApi) -> None:
-    with pytest.raises(RedawnanceError, match="not available"):
+    with pytest.raises(RedawnanceError, match="aren't available"):
         api.write_problem_email("gmail", "", None)
 
 
@@ -1316,7 +1319,7 @@ def test_only_existing_files_of_the_project_are_shown(
 ) -> None:
     (song_project.folder.parent / "outside.wav").write_bytes(b"x")
     reporting_api.open_project(str(song_project.folder))
-    with pytest.raises(RedawnanceError, match="not in the project folder"):
+    with pytest.raises(RedawnanceError, match="isn't in the project folder"):
         reporting_api.show_project_file(relative_path)
     assert shell.shown_files == []
 
@@ -1840,7 +1843,7 @@ def test_a_history_folder_removed_while_open_is_never_made_again(
     open_api._session.shut_down()
     shutil.rmtree(song_project.folder / ".redawnance")
     # Its own kind, a ProjectFolderGoneError still: the window can still show the project folder.
-    with pytest.raises(HistoryFolderGoneError, match="history folder"):
+    with pytest.raises(HistoryFolderGoneError, match="The history of"):
         open_api.create_snapshot("v1.0", "")
     assert not (song_project.folder / ".redawnance").exists()
 
@@ -1868,7 +1871,7 @@ def test_another_project_put_where_the_open_one_was_is_never_taken_for_it(
     before = sorted(path.name for path in records.glob("*.json"))
 
     for call in (open_api.get_working_status, lambda: open_api.create_snapshot("v1.1", "")):
-        with pytest.raises(ProjectFolderGoneError, match="isn't the one ReDAWnance opened"):
+        with pytest.raises(ProjectFolderGoneError, match="was replaced by another one"):
             call()
 
     assert sorted(path.name for path in records.glob("*.json")) == before  # its history as it was
@@ -1886,7 +1889,7 @@ def test_a_history_copied_into_an_open_copy_is_taken_on_once_the_copy_is_opened_
     shutil.rmtree(copy / ".redawnance")
     shutil.copytree(song_project.folder / ".redawnance", copy / ".redawnance")
 
-    with pytest.raises(ProjectFolderGoneError, match="isn't the one ReDAWnance opened"):
+    with pytest.raises(ProjectFolderGoneError, match="was replaced by another one"):
         api.get_working_status()  # never mixed with the history the window had
     api.open_project(str(copy))
     assert "v1.0" in [snapshot["label"] for snapshot in api.get_project()["snapshots"]]
@@ -1920,7 +1923,7 @@ def test_a_history_put_in_place_is_noticed_even_where_its_folder_gets_the_old_id
     shutil.rmtree(song_project.folder / ".redawnance")
     shutil.copytree(other.folder / ".redawnance", song_project.folder / ".redawnance")
 
-    with pytest.raises(ProjectFolderGoneError, match="isn't the one ReDAWnance opened"):
+    with pytest.raises(ProjectFolderGoneError, match="was replaced by another one"):
         open_api.get_working_status()
 
 

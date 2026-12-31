@@ -72,7 +72,7 @@ def test_a_new_project_says_what_its_history_will_copy(
 def test_the_starting_point_is_never_updated(repository: ProjectRepository) -> None:
     start_history(repository)
     assert why_head_cannot_be_updated(repository) == (
-        "The starting point keeps the project as it was when ReDAWnance first opened it: save a "
+        "The starting point can't change: it's the project as ReDAWnance first found it. Save a "
         "new version."
     )
 

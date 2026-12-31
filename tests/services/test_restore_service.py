@@ -107,7 +107,7 @@ def test_a_file_that_cannot_be_changed_stops_the_restore_before_anything_changes
     take.chmod(stat.S_IREAD)  # stands in for a recording the music program still holds open
     try:
         with pytest.raises(
-            RestoreError, match=r"Nothing was changed: 'Samples/Recorded/take\.wav'"
+            RestoreError, match=r"another program has 'Samples/Recorded/take\.wav' open"
         ):
             restore_into_working_project(repository, first.snapshot_id)
         assert song_project.read_file("Song.als") == set_before
@@ -182,7 +182,7 @@ def test_a_full_disk_while_copying_leaves_the_project_as_it_was(
     head_before = repository.state.head_snapshot_id
     failing_disk.fail_copies(lambda _source, target: target.name.startswith(".Song.als."))
 
-    with pytest.raises(RestoreError, match="Nothing in the project was changed"):
+    with pytest.raises(RestoreError, match=r"Nothing was changed\. Close the set"):
         restore_into_working_project(repository, two_versions)
 
     assert read_folder(song_project.folder, skip=HISTORY_STORE_FOLDER_NAME) == before
@@ -198,7 +198,7 @@ def test_a_rename_that_fails_halfway_puts_every_file_back(
     before = read_folder(song_project.folder, skip=HISTORY_STORE_FOLDER_NAME)
     failing_disk.fail_renames(swapping_in_to(song_project.folder / "Song.als"))
 
-    with pytest.raises(RestoreError, match="Nothing in the project was changed"):
+    with pytest.raises(RestoreError, match=r"Nothing was changed\. Close the set"):
         restore_into_working_project(repository, two_versions)
 
     assert read_folder(song_project.folder, skip=HISTORY_STORE_FOLDER_NAME) == before
@@ -219,7 +219,7 @@ def test_when_putting_back_fails_too_the_message_names_the_version_with_everythi
         )
     )
 
-    with pytest.raises(RestoreError, match=r"Everything the project held before is in v1\.1"):
+    with pytest.raises(RestoreError, match=r"Everything from before is in v1\.1"):
         restore_into_working_project(repository, two_versions)
 
     assert [path.read_bytes() for path in kick.parent.glob(".kick.wav.*.replaced")] == [

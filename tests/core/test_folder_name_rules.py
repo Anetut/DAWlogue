@@ -20,8 +20,8 @@ def test_a_usual_name_is_fine(name: str) -> None:
         ("tab\tname", "can't have any of these"),
         ("Night Drive.", "can't end with a dot or a space"),
         ("Night Drive ", "can't end with a dot or a space"),
-        ("CON", "a name Windows keeps for itself"),
-        ("nul.txt", "a name Windows keeps for itself"),
+        ("CON", "for itself. Choose another one."),
+        ("nul.txt", "for itself. Choose another one."),
         ("x" * 256, "at most 255 characters"),
     ],
 )

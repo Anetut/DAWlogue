@@ -1,48 +1,47 @@
 """Texts about opening a project folder and its sets."""
 
+from redawnance.constants import APP_NAME
+
 
 class ProjectTexts:
-    open_folder_first = "Open a project folder first."
-    no_saved_set_to_open = "There is no saved set to open yet."
+    open_folder_first = "Open a project first."
+    no_saved_set_to_open = "There's no saved set to open yet."
 
     def set_missing(self, set_path: str) -> str:
-        return f"'{set_path}' is missing from the project folder."
+        return f"'{set_path}' isn't in the project folder."
 
     def search_folder_gone(self, folder_name: str) -> str:
-        return f"'{folder_name}' can't be searched: it isn't there anymore."
+        return f"'{folder_name}' isn't there anymore."
 
     def project_folder_gone(self, name: str, folder: str) -> str:
         return (
-            f"The project folder '{name}' isn't at {folder} anymore: its drive may be "
-            "disconnected, or it was moved or renamed. Nothing was kept or changed. When it is "
-            "back there, ReDAWnance carries on by itself; if it moved, relink it to where it is "
-            "now."
+            f"'{name}' isn't at {folder} anymore. Its drive may be unplugged, or it was moved or "
+            "renamed. Nothing was changed. Plug the drive back in, or relink the project to where "
+            "it is now."
         )
 
     def project_folder_replaced(self, name: str) -> str:
         return (
-            f"The folder '{name}' isn't the one ReDAWnance opened anymore: another folder (a "
-            "copy, or one put back from a backup or a sync) is in its place. Nothing was kept "
-            "or changed. Relink the project to work with the folder that is there now."
+            f"The folder '{name}' was replaced by another one (a copy, a backup or a sync). "
+            "Nothing was changed. Relink the project to use the folder that's there now."
         )
 
     def history_folder_gone(self, name: str) -> str:
         return (
-            f"The history folder of '{name}' was removed while the project was open, so "
-            "ReDAWnance keeps and changes nothing in it. Start a new history to keep versions of "
-            "the project as it is now, or close the project."
+            f"The history of '{name}' was deleted while the project was open. Start a new "
+            "history, or close the project."
         )
 
     def not_the_same_project(self, chosen: str, project: str) -> str:
         return (
-            f"'{chosen}' isn't '{project}': it holds another project's history, or none. Choose "
-            f"the folder '{project}' is in now. Nothing was opened or changed."
+            f"'{chosen}' isn't '{project}': it holds another project, or none. Choose the folder "
+            f"'{project}' is in now."
         )
 
     def folder_unreadable(self, folder: str, reason: str | None) -> str:
         return (
-            f"ReDAWnance can't read the folder '{folder}' in this project ({reason}), so it can't "
-            "tell which files are in it, and keeps and changes nothing until it can."
+            f"{APP_NAME} can't read the folder '{folder}' ({reason}), so it can't keep anything "
+            "until it can."
             + _ways(
                 "Give your account access to the folder.",
                 "Move the folder out of the project.",
@@ -53,17 +52,13 @@ class ProjectTexts:
 
     def path_too_long(self, path: str, long_paths_turned_off: bool) -> str:
         return (
-            f"The path to '{path}' in this project is longer than this computer can read (on "
-            "Windows, 260 characters), so ReDAWnance can't tell what's in it, and keeps and "
-            "changes nothing until it can."
+            f"The path to '{path}' is too long for this computer (over 260 characters on "
+            f"Windows), so {APP_NAME} can't keep anything until it's shorter."
             + _ways(
                 "Shorten some folder or file names on the way to it.",
-                "Move the project folder closer to the top of the drive.",
+                "Move the project closer to the top of the drive.",
                 *(
-                    [
-                        'Turn on long paths in Windows (the setting "Enable Win32 long paths", '
-                        "which needs an administrator)."
-                    ]
+                    ['Turn on "Enable Win32 long paths" in Windows (needs an administrator).']
                     if long_paths_turned_off
                     else []
                 ),
@@ -71,15 +66,15 @@ class ProjectTexts:
         )
 
     def not_a_project_file(self, file_name: str) -> str:
-        return f"'{file_name}' is not in the project folder anymore."
+        return f"'{file_name}' isn't in the project folder anymore."
 
     def not_an_existing_set(self, file_name: str, set_file_extension: str) -> str:
-        return f"'{file_name}' is not an existing set ({set_file_extension})."
+        return f"'{file_name}' isn't an existing set ({set_file_extension})."
 
     def folder_gone(self, folder_name: str, parent_folder: str) -> str:
         return (
-            f"'{folder_name}' is no longer in {parent_folder}. It may have been moved, renamed or "
-            "deleted, or its drive is not connected."
+            f"'{folder_name}' isn't in {parent_folder} anymore. It may have been moved, renamed "
+            "or deleted, or its drive is unplugged."
         )
 
     def supported_set(self, daw_name: str, set_file_extension: str) -> str:
@@ -90,16 +85,16 @@ class ProjectTexts:
 
     def no_set_in_folder(self, supported_sets: str, folder_name: str) -> str:
         return (
-            f"No {supported_sets} found in '{folder_name}'. Choose the project folder that "
-            "contains your set."
+            f"There's no {supported_sets} in '{folder_name}'. Choose the folder that holds your "
+            "set."
         )
 
     def no_set_in_folder_or_history(self, supported_sets: str, folder_name: str) -> str:
-        return f"No {supported_sets} found in '{folder_name}' or its history."
+        return f"There's no {supported_sets} in '{folder_name}' or its history."
 
     def unsupported_daw(self, daw_id: str) -> str:
         return (
-            "This project is for a music program this version of ReDAWnance does not support "
+            f"This project is for a music program this version of {APP_NAME} doesn't support "
             f"({daw_id}). Update the app to open it."
         )
 
@@ -114,14 +109,14 @@ class ProjectTexts:
         return (
             f"The history in '{folder_name}' is for {daw_name}, but the folder holds "
             f"{other_daw_name} sets ({other_set_file_extension}). Open the {daw_name} project's "
-            f"own folder, or move the {history_folder_name} folder out of this one to start a new "
-            "history here."
+            f"own folder, or move the {history_folder_name} folder out to start a new history "
+            "here."
         )
 
     def open_in_another_window(self, project_name: str) -> str:
         return (
-            f"'{project_name}' is already open in another ReDAWnance window. Close it there, or "
-            "switch to that window."
+            f"'{project_name}' is already open in another {APP_NAME} window. Use that window, or "
+            "close the project there."
         )
 
 

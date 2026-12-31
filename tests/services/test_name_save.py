@@ -49,7 +49,7 @@ def test_the_suggested_name_follows_the_version_it_came_from(
 
 
 def test_a_version_cannot_be_named_again(repository: ProjectRepository, history: list[str]) -> None:
-    with pytest.raises(HistoryStoreError, match="Only a save can be named"):
+    with pytest.raises(HistoryStoreError, match="only a save can be named"):
         name_save_as_version(repository, history[1], "v9", "")
 
 

@@ -53,9 +53,9 @@ def test_a_version_something_was_saved_from_cannot_be_updated(
     song_project.save_set(tempo=90, track_names=["Drums"])
 
     assert why_head_cannot_be_updated(repository) == (
-        "Versions were saved after v1.0, so it can't change: save a new version."
+        "v1.0 can't change: versions were saved after it. Save a new version instead."
     )
-    with pytest.raises(VersionUpdateError, match=r"Versions were saved after v1.0"):
+    with pytest.raises(VersionUpdateError, match=r"versions were saved after it"):
         update_head(repository)
 
 
@@ -122,9 +122,9 @@ def test_a_save_is_named_as_a_new_version_instead_of_updated(
     song_project.save_set(tempo=124, track_names=["Drums"])
     create_save(repository)
     assert why_head_cannot_be_updated(repository) == (
-        "The project is on a save, not a version: save it as a new version."
+        "The project is on a save, not a version. Save it as a new version."
     )
     repository.set_head(repository.history_graph().snapshots_newest_first[1].snapshot_id)
     assert why_head_cannot_be_updated(repository) == (
-        "Saves were kept after v1.0, so it can't change: save a new version."
+        "v1.0 can't change: saves were kept after it. Save a new version instead."
     )

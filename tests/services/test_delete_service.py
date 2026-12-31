@@ -182,7 +182,7 @@ def test_not_with_later_versions_when_the_project_is_on_one(
 ) -> None:
     restore_into_working_project(repository, branched["v1.1.2"])
     assert plan_deletion(repository, branched["v1.1"]).later_include_current
-    with pytest.raises(HistoryStoreError, match="One of them is the version your project is on"):
+    with pytest.raises(HistoryStoreError, match="Your project is on one of these versions"):
         delete_version(repository, branched["v1.1"], with_later_versions=True)
     assert len(_labels(repository)) == 5
     delete_version(repository, branched["v1.1"])  # keeping them still works
@@ -263,7 +263,7 @@ def test_nothing_is_deleted_when_the_version_you_are_on_is_among_them(
     repository: ProjectRepository, three_versions: list[str]
 ) -> None:
     assert plan_deleting_selection(repository, three_versions[1:]).includes_current
-    with pytest.raises(HistoryStoreError, match="One of them is the version your project is on"):
+    with pytest.raises(HistoryStoreError, match="Your project is on one of these versions"):
         delete_selection(repository, three_versions[1:])
     assert _labels(repository)[:3] == ["v1.2", "v1.1", "v1.0"]
 

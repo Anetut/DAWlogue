@@ -31,7 +31,7 @@ def test_a_record_without_a_version_is_the_first_format() -> None:
 
 
 def test_a_record_from_a_newer_app_is_refused() -> None:
-    with pytest.raises(HistoryFromNewerAppError, match="newer version"):
+    with pytest.raises(HistoryFromNewerAppError, match="saved by a newer"):
         upgrade_to_current({"schema_version": 4}, UPGRADES, current_version=3)
 
 

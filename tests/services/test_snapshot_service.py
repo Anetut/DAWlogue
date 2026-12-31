@@ -41,7 +41,7 @@ def set_with_sample(sample_path: str, relative_path_type: int = 1) -> str:
 
 
 def test_folder_without_a_set_is_rejected(tmp_path: Path) -> None:
-    with pytest.raises(NotADawProjectError, match=r"No Ableton Live set \(\.als\) found"):
+    with pytest.raises(NotADawProjectError, match=r"There's no Ableton Live set \(\.als\) in"):
         ProjectRepository.open(tmp_path)
 
 
@@ -236,7 +236,7 @@ def test_no_version_is_made_while_a_folder_cannot_be_read(
     # Also the status panel's reason, where ReDAWnance checks again by itself: no "try again".
     with pytest.raises(UnreadableFolderError, match="Samples/Locked") as refused:
         create_snapshot(repository, "v1.0", "")
-    assert "keeps and changes nothing until it can" in str(refused.value)
+    assert "can't keep anything until it can" in str(refused.value)
     assert "try again" not in str(refused.value)
     assert str(refused.value).endswith(  # each way to fix it on a line of its own
         "until it can.\n\nTo fix it, do one of these:\n• Give your account access to the folder."
@@ -288,7 +288,7 @@ def test_a_file_deeper_than_the_system_reads_is_never_silently_left_out(
     else:  # it reads long paths: Windows with them turned on, or a short enough path elsewhere
         assert f"Samples/{deep}" in manifest
         return
-    assert "longer than this computer can read" in refusal
+    assert "is too long for this computer" in refusal
     # Where turning on Windows' setting would let it be read, the message says so.
     assert ("Enable Win32 long paths" in refusal) == long_paths_turned_off()
     assert repository.history_graph().snapshots_newest_first == []

@@ -1,10 +1,12 @@
 """Texts about the history files on disk: a newer format, or a damaged record."""
 
+from redawnance.constants import APP_NAME
+
 
 class HistoryFormatTexts:
     from_newer_app = (
-        "This project's history was saved by a newer version of ReDAWnance. Update the app to open "
-        "it; nothing in the project was changed."
+        f"This project's history was saved by a newer {APP_NAME}. Update the app to open it. "
+        "Nothing was changed."
     )
 
     def unknown_format_version(self, version: object) -> str:
@@ -22,9 +24,8 @@ class HistoryFormatTexts:
 
     def history_folder_is_a_link(self, folder: str) -> str:
         return (
-            f"This project's history folder {folder} is a link to another place, so ReDAWnance "
-            "didn't open it: it never reads or writes a history somewhere else. Nothing was "
-            "changed. Put the folder itself there instead of the link to open the project."
+            f"This project's history folder {folder} is a link to another place, so {APP_NAME} "
+            "didn't open it. Nothing was changed. Put the real folder there instead of the link."
         )
 
     def record_under_another_name(self, file_name: str) -> str:

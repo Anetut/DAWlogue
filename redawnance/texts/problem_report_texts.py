@@ -1,5 +1,7 @@
 """Texts of a problem report: the report file and the email that goes with it."""
 
+from redawnance.constants import APP_NAME
+
 
 class ProblemReportTexts:
     email_prompt = "What did you do, and what went wrong?"
@@ -9,8 +11,8 @@ class ProblemReportTexts:
 
     def attach_report(self, report_file_name: str) -> str:
         return (
-            f"Please attach {report_file_name}, the report ReDAWnance just saved (it is selected "
-            "in the folder that opened)."
+            f"Please attach {report_file_name}, the report {APP_NAME} just saved (it's selected in "
+            "the folder that opened)."
         )
 
     shortened_description_end = "… (the full text is in the report file)"
@@ -19,7 +21,7 @@ class ProblemReportTexts:
         return f"Unknown way to write an email: '{service}'."
 
     def screenshot_missing(self, file_name: str) -> str:
-        return f"Could not find the screenshot '{file_name}'. Add it again."
+        return f"Couldn't find the screenshot '{file_name}'. Add it again."
 
     # The setup described in the report and the email.
     def system(self, platform: str) -> str:

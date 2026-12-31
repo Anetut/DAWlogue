@@ -53,7 +53,7 @@ def test_a_reminder_names_the_set_and_says_every_save_is_kept(session: AppSessio
     assert notice.title == "Unsaved changes in Ableton Live"
     assert notice.message == (
         "“Song” has had unsaved changes for 15 minutes. "
-        "Save with Ctrl+S: ReDAWnance keeps every save, so you can always go back."
+        "Press Ctrl+S to save: ReDAWnance keeps every save, so you can always go back."
     )
 
 
@@ -65,7 +65,7 @@ def test_a_set_of_another_project_is_only_reminded_of(session: AppSession) -> No
     )
     assert notice is not None
     assert notice.nudge is UnsavedSetNudge.REMIND
-    assert notice.message.endswith("Save with Ctrl+S to keep them.")
+    assert notice.message.endswith("Press Ctrl+S to save them.")
 
 
 def test_a_set_never_saved_gets_its_own_reminder(session: AppSession) -> None:
@@ -74,8 +74,7 @@ def test_a_set_never_saved_gets_its_own_reminder(session: AppSession) -> None:
     )
     assert notice is not None
     assert notice.message == (
-        "Your new set has had changes for 15 minutes but was never saved. "
-        "Save it with ⌘S to keep it."
+        "Your new set has had changes for 15 minutes but was never saved. Press ⌘S to save it."
     )
 
 
