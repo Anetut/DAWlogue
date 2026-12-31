@@ -64,14 +64,29 @@ export class ProjectActions {
       await this.run(Texts.current.activity.gettingReady, async () => {
         const folder = await this.projectBackend.chooseProjectFolder();
         if (!folder) return; // the folder choice was cancelled
-        const plan = await this.announceOpening(folder, FormatUtils.folderName(folder));
-        if (!plan) return; // a big first copy, not wanted
-        await this.openAndShow(() => this.projectBackend.openProject(folder), plan.newProject);
-        this.store.setRecentProjects(await this.projectBackend.getRecentProjects());
+        await this.openAndAnnounce(folder);
       });
     } finally {
       this.store.setLoadingMessage(null);
     }
+  }
+
+  /** Open a folder known already, like a copy just saved: a new one starts its history. */
+  async openFolder(folder: string): Promise<void> {
+    try {
+      await this.run(Texts.current.activity.openingProject(FormatUtils.folderName(folder)), () =>
+        this.openAndAnnounce(folder),
+      );
+    } finally {
+      this.store.setLoadingMessage(null);
+    }
+  }
+
+  private async openAndAnnounce(folder: string): Promise<void> {
+    const plan = await this.announceOpening(folder, FormatUtils.folderName(folder));
+    if (!plan) return; // a big first copy, not wanted
+    await this.openAndShow(() => this.projectBackend.openProject(folder), plan.newProject);
+    this.store.setRecentProjects(await this.projectBackend.getRecentProjects());
   }
 
   /** The open project's folder is gone: pick where it is now, and it opens there (Python takes

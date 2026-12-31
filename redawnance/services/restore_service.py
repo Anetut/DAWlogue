@@ -8,6 +8,7 @@ import re
 from dataclasses import dataclass
 from pathlib import Path
 
+from redawnance.core.folder_name_rules import folder_name_problem
 from redawnance.core.history_record_rules import is_in_a_history_folder
 from redawnance.core.models.file_manifest import FileEntry, FileManifest
 from redawnance.core.models.snapshot import Snapshot
@@ -105,14 +106,37 @@ def restore_as_copy(
     )
 
 
-def restore_as_named_copy(
-    repository: ProjectRepository, snapshot_id: str, parent_folder: Path
-) -> RestoreResult:
-    """Like restore_as_copy, into a new '<project> <label>' folder ('… (2)' if taken). A save is
+def suggest_copy_name(repository: ProjectRepository, snapshot_id: str, parent_folder: Path) -> str:
+    """'<project> <label>', or '… (2)' when that folder is taken in `parent_folder`. A save is
     named by when it was kept, in local time: '<project> save 2026-12-24 14.32'."""
     snapshot = repository.get_snapshot(snapshot_id)
     folder_name = _safe_folder_name(f"{repository.project_folder.name} {_folder_name_of(snapshot)}")
-    return restore_as_copy(repository, snapshot_id, _free_folder(parent_folder, folder_name))
+    return _free_folder(parent_folder, folder_name).name
+
+
+def copy_name_problem(parent_folder: Path, name: str) -> str | None:
+    """Why a copy can't be saved as `parent_folder`/`name`, in words for the user; None when it
+    can. An empty folder of that name is fine: the copy goes into it."""
+    problem = folder_name_problem(name)
+    if problem is not None:
+        return problem
+    if not parent_folder.is_dir():
+        return texts().restore.copy_folder_gone(str(parent_folder))
+    folder = parent_folder / name
+    if folder.exists() and not (folder.is_dir() and not any(folder.iterdir())):
+        return texts().restore.copy_name_taken(name)
+    return None
+
+
+def restore_as_named_copy(
+    repository: ProjectRepository, snapshot_id: str, parent_folder: Path, name: str
+) -> RestoreResult:
+    """Like restore_as_copy, into the folder `name` the user chose in `parent_folder`."""
+    repository.get_snapshot(snapshot_id)  # an unknown version fails first
+    problem = copy_name_problem(parent_folder, name)
+    if problem is not None:
+        raise RestoreError(problem)
+    return restore_as_copy(repository, snapshot_id, parent_folder / name)
 
 
 def _snapshot_unsaved_work(

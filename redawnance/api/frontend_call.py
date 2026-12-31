@@ -29,6 +29,7 @@ _QUIET_METHODS = frozenset(
     {
         "get_working_status",
         "is_daw_running",
+        "has_unsaved_daw_set",
         "keep_new_save",
         "find_project_opened_in_daw",
         "keep_new_export",
@@ -58,6 +59,8 @@ LOGGED_ARGUMENTS = frozenset(
         "folder",
         "old_folder",
         "new_folder",
+        "parent_folder",
+        "start_in",
         "set_path",
         "export_path",
         "relative_path",

@@ -42,6 +42,10 @@ class UnsavedSetReminders:
         """Implements api.ports.UnsavedSetWatching: made only where the DAW's window is seen."""
         return True
 
+    def has_unsaved_set(self) -> bool:
+        """Implements api.ports.UnsavedSetWatching: one look now, whatever the preferences."""
+        return self._check.has_unsaved_set(self._desktop.read())
+
     def start(self) -> None:
         self._thread.start()
 

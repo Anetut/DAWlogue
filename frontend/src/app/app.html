@@ -135,7 +135,7 @@
           [project]="project"
           [snapshot]="store.selectedSnapshot()"
           (restore)="restoreDialog.open($event)"
-          (openAsCopy)="copyDialog.copy($event)"
+          (saveAsCopy)="copyDialog.copy($event)"
           (saveNote)="actions.saveNote($event)"
           (renameBranch)="renameBranchDialog.open($event)"
           (makeMainBranch)="actions.makeMainBranch($event)"

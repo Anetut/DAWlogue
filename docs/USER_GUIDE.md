@@ -144,7 +144,7 @@ Click **Rename** next to a branch to give it a name such as "half time" (an empt
 
 ## 5. Look at an old version without changing anything
 
-Click **Open as copy…** and pick where to put it. The version is written into a new folder (`Night Drive Project v1.0`), which you can open in Live straight away. Your project folder stays exactly as it is.
+Click **Save as copy…**. ReDAWnance suggests a name (`Night Drive Project v1.0`) and puts the copy next to your project folder; type another name, or click **Change…** to put it somewhere else. A name a folder can't have, or one already taken there, is pointed out as you type. Click **Save copy**: the version is written into that new folder, and your project folder stays exactly as it is. Then open the copy in Live straight away (if the set open in Live has unsaved changes, ReDAWnance reminds you to save it first: Live closes it to open the copy), or click **Open in ReDAWnance** to switch to it here: it gets a history of its own, starting with it as it is now.
 
 On the version you are on, **Open in Ableton** opens the set in your project folder itself, not a copy.
 

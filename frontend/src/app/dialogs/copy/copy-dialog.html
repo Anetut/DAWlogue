@@ -1,18 +1,72 @@
-<app-modal-dialog
-  [title]="'Copy of ' + state().label + ' created'"
-  [confirmLabel]="'Open in ' + state().dawShortName"
-  cancelLabel="Close"
-  [isBusy]="state().isBusy"
-  [errorMessage]="state().errorMessage"
-  (confirmed)="openInDaw.emit()"
-  (cancelled)="closed.emit()"
->
-  <p>{{ state().label }} was written to a new folder. Your project is unchanged.</p>
-  <p class="path">{{ state().folder }}</p>
-  @if (state().isDawRunning) {
-    <p class="hint">
-      {{ state().dawShortName }} will ask about the set that is open now: choose
-      <strong>Save</strong> if you want to keep its changes.
-    </p>
-  }
-</app-modal-dialog>
+@if (state().step === "name") {
+  <app-modal-dialog
+    [title]="saveTitle()"
+    [confirmLabel]="texts.saveCopy"
+    [cancelLabel]="cancelLabel"
+    [isBusy]="state().isBusy"
+    [isConfirmDisabled]="state().nameProblem !== null"
+    [errorMessage]="state().errorMessage"
+    (confirmed)="save.emit()"
+    (cancelled)="closed.emit()"
+  >
+    <label class="field">
+      <span class="field__label">{{ texts.nameLabel }}</span>
+      <input
+        class="input name-input"
+        type="text"
+        spellcheck="false"
+        [value]="state().name"
+        [attr.aria-invalid]="state().nameProblem !== null"
+        [attr.aria-describedby]="state().nameProblem !== null ? 'copy-name-problem' : null"
+        (input)="onNameInput($event)"
+      />
+      @if (state().nameProblem; as problem) {
+        <span id="copy-name-problem" class="field__problem" role="alert">{{ problem }}</span>
+      }
+    </label>
+    <div class="field">
+      <span class="field__label">{{ texts.folderLabel }}</span>
+      <div class="folder-row">
+        <span class="path parent-folder">{{ state().parentFolder }}</span>
+        <button
+          type="button"
+          class="button button--secondary change-folder"
+          [title]="texts.changeFolderHint"
+          [disabled]="state().isBusy"
+          (click)="changeFolder.emit()"
+        >
+          <app-icon name="folder-open" />
+          {{ texts.changeFolder }}
+        </button>
+      </div>
+    </div>
+    <p class="hint">{{ texts.untouched }}</p>
+  </app-modal-dialog>
+} @else {
+  <app-modal-dialog
+    [title]="savedTitle()"
+    [confirmLabel]="openInDawLabel()"
+    [cancelLabel]="closeLabel"
+    [secondaryLabel]="null"
+    [isBusy]="state().isBusy"
+    [errorMessage]="state().errorMessage"
+    (confirmed)="openInDaw.emit()"
+    (cancelled)="closed.emit()"
+  >
+    <p>{{ savedIntro() }}</p>
+    <p class="path copy-folder">{{ state().folder }}</p>
+    <button
+      type="button"
+      class="button button--secondary open-in-app"
+      [title]="openInAppHint()"
+      [disabled]="state().isBusy"
+      (click)="openInApp.emit()"
+    >
+      <app-icon name="history" />
+      {{ openInAppLabel() }}
+    </button>
+    @if (state().asksToSaveFirst) {
+      <p class="hint save-first">{{ saveFirst() }}</p>
+    }
+  </app-modal-dialog>
+}

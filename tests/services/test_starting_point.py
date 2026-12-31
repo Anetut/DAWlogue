@@ -4,7 +4,7 @@ import pytest
 
 from redawnance.core.models.snapshot_kind import SnapshotKind
 from redawnance.services.project.project_repository import ProjectRepository
-from redawnance.services.restore_service import restore_as_named_copy
+from redawnance.services.restore_service import suggest_copy_name
 from redawnance.services.snapshot_service import create_snapshot, suggest_next_label
 from redawnance.services.starting_point import describe_new_project, start_history
 from redawnance.services.update_version_service import why_head_cannot_be_updated
@@ -82,8 +82,9 @@ def test_a_copy_of_the_starting_point_is_named_after_it(
 ) -> None:
     start = start_history(repository)
     assert start is not None
-    copy = restore_as_named_copy(repository, start.snapshot_id, tmp_path)
-    assert copy.folder.name == "Song Project Starting point"
+    assert (
+        suggest_copy_name(repository, start.snapshot_id, tmp_path) == "Song Project Starting point"
+    )
 
 
 def test_a_branch_from_the_starting_point_is_named_after_it(

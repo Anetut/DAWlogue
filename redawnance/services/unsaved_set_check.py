@@ -68,6 +68,11 @@ class UnsavedSetCheck:
         is_kept = sighting.is_in_open_project and preferences.keeps_every_save
         return UnsavedSetNotice(nudge, *self._reminder(daw, window, is_kept, now))
 
+    def has_unsaved_set(self, windows: DesktopWindows) -> bool:
+        """Whether a DAW's window shows a set with unsaved changes, whichever project it is."""
+        found = self._find_daw_window(windows)
+        return found is not None and found[1].has_unsaved_changes
+
     def may_still_save(self, windows: DesktopWindows) -> bool:
         """Asked again just before the save shortcut goes out: the user may have switched to
         another window, or a dialog may have opened, since the check."""

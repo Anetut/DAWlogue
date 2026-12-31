@@ -1,11 +1,14 @@
 """Frontend calls about the history: snapshots, audio previews, restoring, and cleaning up."""
 
+from pathlib import Path
+
 from redawnance.api.frontend_api_base import FrontendApiBase
 from redawnance.api.frontend_call import exclusive_frontend_call
 from redawnance.api.payloads import (
     CleanupPlanPayload,
     CleanupResultPayload,
     CopiedPayload,
+    CopyPlanPayload,
     DeletedPayload,
     DeletionPlanPayload,
     ExternalSamplePayload,
@@ -57,8 +60,10 @@ from redawnance.services.preview_service import (
     save_preview_copy,
 )
 from redawnance.services.restore_service import (
+    copy_name_problem,
     restore_as_named_copy,
     restore_into_working_project,
+    suggest_copy_name,
 )
 from redawnance.services.save_thinning import plan_thinning
 from redawnance.services.snapshot_service import (
@@ -264,11 +269,34 @@ class HistoryCalls(FrontendApiBase):
         return serialize_restore(result, self._project_payload())
 
     @exclusive_frontend_call
-    def restore_snapshot_as_copy(self, snapshot_id: str) -> CopiedPayload | None:
-        """Ask where to put it, then write the version into a new '<project> <label>' folder."""
-        self._session.repository.get_snapshot(snapshot_id)  # fail before asking for a folder
-        parent_folder = self._dialogs.choose_folder()
-        if parent_folder is None:
-            return None
-        result = restore_as_named_copy(self._session.repository, snapshot_id, parent_folder)
+    def get_copy_plan(self, snapshot_id: str) -> CopyPlanPayload:
+        """Where "Save as copy" starts: next to the project folder, under a free name."""
+        repository = self._session.repository
+        parent_folder = repository.project_folder.parent
+        return {
+            "name": suggest_copy_name(repository, snapshot_id, parent_folder),
+            "parentFolder": str(parent_folder),
+        }
+
+    @exclusive_frontend_call
+    def choose_copy_folder(self, start_in: str) -> str | None:
+        """Another folder to save the copy in; None when the choice was cancelled."""
+        folder = self._dialogs.choose_folder(start_in=Path(start_in))
+        return str(folder) if folder is not None else None
+
+    @exclusive_frontend_call
+    def check_copy_name(self, parent_folder: str, name: str) -> str | None:
+        """Why the copy can't be saved under this name there, asked while it is typed; None
+        when it can."""
+        return copy_name_problem(Path(parent_folder), name)
+
+    @exclusive_frontend_call
+    def save_snapshot_as_copy(
+        self, snapshot_id: str, parent_folder: str, name: str
+    ) -> CopiedPayload:
+        """Write the version into a new folder `name` in `parent_folder`; the project stays as
+        it is."""
+        result = restore_as_named_copy(
+            self._session.repository, snapshot_id, Path(parent_folder), name
+        )
         return serialize_copy(result)

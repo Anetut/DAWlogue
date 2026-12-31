@@ -67,7 +67,12 @@
 @if (copyDialog.state(); as copyState) {
   <app-copy-dialog
     [state]="copyState"
+    [appName]="store.appInfo()?.name ?? ''"
+    (renamed)="copyDialog.rename($event)"
+    (changeFolder)="copyDialog.changeFolder()"
+    (save)="copyDialog.save()"
     (openInDaw)="copyDialog.openInDaw()"
+    (openInApp)="copyDialog.openInApp()"
     (closed)="copyDialog.close()"
   />
 }

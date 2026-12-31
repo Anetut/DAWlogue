@@ -2,6 +2,7 @@ import { Injectable, inject } from "@angular/core";
 
 import { PythonBridge } from "../python-bridge";
 import type { CopiedPayload } from "./models/copied-payload";
+import type { CopyPlanPayload } from "./models/copy-plan-payload";
 import type { ExportFolderPayload } from "./models/export-folder-payload";
 import type { DiscardPlanPayload } from "./models/discard-plan-payload";
 import type { DiscardedPayload } from "./models/discarded-payload";
@@ -58,9 +59,28 @@ export class HistoryBackendService {
     return this.python.call((api) => api.restore_snapshot(snapshotId));
   }
 
-  /** Ask for a folder, then write the version into a new folder there; null when cancelled. */
-  restoreSnapshotAsCopy(snapshotId: string): Promise<CopiedPayload | null> {
-    return this.python.call((api) => api.restore_snapshot_as_copy(snapshotId));
+  /** Where "Save as copy" starts: a free name, next to the project folder. */
+  getCopyPlan(snapshotId: string): Promise<CopyPlanPayload> {
+    return this.python.call((api) => api.get_copy_plan(snapshotId));
+  }
+
+  /** Another folder to save the copy in; null when the choice was cancelled. */
+  chooseCopyFolder(startIn: string): Promise<string | null> {
+    return this.python.call((api) => api.choose_copy_folder(startIn));
+  }
+
+  /** Why the copy can't be saved under this name there; null when it can. */
+  checkCopyName(parentFolder: string, name: string): Promise<string | null> {
+    return this.python.call((api) => api.check_copy_name(parentFolder, name));
+  }
+
+  /** Write the version into the new folder `name` in `parentFolder`; the project stays as is. */
+  saveSnapshotAsCopy(
+    snapshotId: string,
+    parentFolder: string,
+    name: string,
+  ): Promise<CopiedPayload> {
+    return this.python.call((api) => api.save_snapshot_as_copy(snapshotId, parentFolder, name));
   }
 
   updateNote(snapshotId: string, note: string): Promise<ProjectPayload> {

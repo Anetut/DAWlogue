@@ -27,6 +27,7 @@ from redawnance.errors import (
     ProjectNotOpenError,
     RecentProjectGoneError,
     RedawnanceError,
+    RestoreError,
     SnapshotNotFoundError,
     UnreadableFolderError,
 )
@@ -479,8 +480,34 @@ def test_keeping_running_when_closed_is_offered_only_with_a_tray(
 
 
 class FakeUnsavedSetWatching:
-    def __init__(self, is_available: bool) -> None:
+    def __init__(self, is_available: bool, has_unsaved: bool = False) -> None:
         self.is_available = is_available
+        self.has_unsaved = has_unsaved
+
+    def has_unsaved_set(self) -> bool:
+        return self.has_unsaved
+
+
+@pytest.mark.parametrize(
+    ("watching", "expected"),
+    [
+        (FakeUnsavedSetWatching(is_available=True, has_unsaved=True), True),
+        (FakeUnsavedSetWatching(is_available=True, has_unsaved=False), False),
+        (FakeUnsavedSetWatching(is_available=False), None),  # can't see the DAW's window
+        (None, None),
+    ],
+)
+def test_says_whether_the_daw_has_unsaved_changes_where_it_can_see(
+    dialogs: FakeDialogs,
+    daw_programs: FakeDawPrograms,
+    session: AppSession,
+    watching: FakeUnsavedSetWatching | None,
+    expected: bool | None,
+) -> None:
+    api = FrontendApi(
+        session, dialogs, daw_programs, FakePreviewServer(), unsaved_set_watching=watching
+    )
+    assert api.has_unsaved_daw_set() is expected
 
 
 def test_what_to_do_about_unsaved_changes_in_the_daw_can_be_chosen(
@@ -633,59 +660,87 @@ def test_opening_before_any_snapshot_is_a_readable_error(
         api.open_working_set()
 
 
-def test_open_as_copy_writes_the_version_into_a_new_named_folder(
-    open_api: FrontendApi, dialogs: FakeDialogs, song_project: SongProject, tmp_path: Path
+def test_save_as_copy_suggests_a_free_name_next_to_the_project(
+    open_api: FrontendApi, song_project: SongProject
+) -> None:
+    first = open_api.create_snapshot("v1.0", "")["snapshotId"]
+    plan = open_api.get_copy_plan(first)
+    assert plan == {
+        "name": "Song Project v1.0",
+        "parentFolder": str(song_project.folder.parent),
+    }
+    (song_project.folder.parent / "Song Project v1.0").mkdir()
+    (song_project.folder.parent / "Song Project v1.0" / "taken.txt").write_text("x")
+    assert open_api.get_copy_plan(first)["name"] == "Song Project v1.0 (2)"
+
+
+def test_labels_become_valid_suggested_names(open_api: FrontendApi) -> None:
+    first = open_api.create_snapshot("mix: final?", "")["snapshotId"]
+    assert open_api.get_copy_plan(first)["name"] == "Song Project mix- final-"
+
+
+def test_save_as_copy_writes_the_version_into_the_folder_named(
+    open_api: FrontendApi, song_project: SongProject, tmp_path: Path
 ) -> None:
     first = open_api.create_snapshot("v1.0", "")["snapshotId"]
     original_set = song_project.read_file("Song.als")
     song_project.save_set(tempo=124, track_names=["Drums"])
-    dialogs.next_folder = tmp_path / "copies"
-    copied = open_api.restore_snapshot_as_copy(first)
-    assert copied is not None
+    (tmp_path / "copies").mkdir()
+    copied = open_api.save_snapshot_as_copy(first, str(tmp_path / "copies"), "Night Drive alt")
     json.dumps(copied)
-    copy_folder = tmp_path / "copies" / "Song Project v1.0"
+    copy_folder = tmp_path / "copies" / "Night Drive alt"
     assert copied["folder"] == str(copy_folder)
     assert copied["mainSetPath"] == str(copy_folder / "Song.als")
     assert (copy_folder / "Song.als").read_bytes() == original_set
     assert open_api.get_working_status()["isModified"]  # the project itself is untouched
 
 
-def test_a_second_copy_gets_its_own_folder(
+def test_a_copy_name_is_checked_while_typed(open_api: FrontendApi, tmp_path: Path) -> None:
+    (tmp_path / "Taken").mkdir()
+    (tmp_path / "Taken" / "file.txt").write_text("x")
+    (tmp_path / "Empty").mkdir()
+    assert open_api.check_copy_name(str(tmp_path), "Night Drive alt") is None
+    assert open_api.check_copy_name(str(tmp_path), "Empty") is None  # the copy goes into it
+    assert "already a folder named 'Taken'" in (
+        open_api.check_copy_name(str(tmp_path), "Taken") or ""
+    )
+    assert "can't have" in (open_api.check_copy_name(str(tmp_path), "mix: final?") or "")
+    assert "isn't there anymore" in (
+        open_api.check_copy_name(str(tmp_path / "Gone"), "Night Drive alt") or ""
+    )
+
+
+@pytest.mark.parametrize(
+    ("name", "problem"),
+    [("Taken", "already a folder named"), ("mix: final?", "can't have"), ("", "Give the copy")],
+)
+def test_a_copy_under_a_name_it_cannot_have_writes_nothing(
+    open_api: FrontendApi, tmp_path: Path, name: str, problem: str
+) -> None:
+    first = open_api.create_snapshot("v1.0", "")["snapshotId"]
+    (tmp_path / "Taken").mkdir()
+    (tmp_path / "Taken" / "file.txt").write_text("x")
+    before = sorted(path.name for path in tmp_path.iterdir())
+    with pytest.raises(RestoreError, match=problem):
+        open_api.save_snapshot_as_copy(first, str(tmp_path), name)
+    assert sorted(path.name for path in tmp_path.iterdir()) == before
+
+
+def test_another_folder_for_the_copy_is_chosen_starting_where_it_was(
     open_api: FrontendApi, dialogs: FakeDialogs, tmp_path: Path
 ) -> None:
-    first = open_api.create_snapshot("v1.0", "")["snapshotId"]
-    dialogs.next_folder = tmp_path
-    open_api.restore_snapshot_as_copy(first)
-    second = open_api.restore_snapshot_as_copy(first)
-    assert second is not None
-    assert second["folder"] == str(tmp_path / "Song Project v1.0 (2)")
-
-
-def test_cancelling_the_folder_choice_copies_nothing(
-    open_api: FrontendApi, dialogs: FakeDialogs
-) -> None:
-    first = open_api.create_snapshot("v1.0", "")["snapshotId"]
+    dialogs.next_folder = tmp_path / "Elsewhere"
+    assert open_api.choose_copy_folder(str(tmp_path)) == str(tmp_path / "Elsewhere")
+    assert dialogs.folder_started_in == tmp_path
     dialogs.next_folder = None
-    assert open_api.restore_snapshot_as_copy(first) is None
-
-
-def test_labels_become_valid_folder_names(
-    open_api: FrontendApi, dialogs: FakeDialogs, tmp_path: Path
-) -> None:
-    first = open_api.create_snapshot("mix: final?", "")["snapshotId"]
-    dialogs.next_folder = tmp_path
-    copied = open_api.restore_snapshot_as_copy(first)
-    assert copied is not None
-    assert copied["folder"] == str(tmp_path / "Song Project mix- final-")
+    assert open_api.choose_copy_folder(str(tmp_path)) is None
 
 
 def test_opens_a_copied_set_in_ableton(
     open_api: FrontendApi, dialogs: FakeDialogs, daw_programs: FakeDawPrograms, tmp_path: Path
 ) -> None:
     first = open_api.create_snapshot("v1.0", "")["snapshotId"]
-    dialogs.next_folder = tmp_path
-    copied = open_api.restore_snapshot_as_copy(first)
-    assert copied is not None
+    copied = open_api.save_snapshot_as_copy(first, str(tmp_path), "Song v1.0")
     assert copied["mainSetPath"] is not None
     open_api.open_set_in_daw(copied["mainSetPath"])
     assert daw_programs.opened_sets == [Path(copied["mainSetPath"])]

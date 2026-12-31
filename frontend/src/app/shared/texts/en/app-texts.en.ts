@@ -2,6 +2,7 @@ import type { AppTexts } from "../models/app-texts";
 import { ACTIVITY_TEXTS_EN } from "./activity-texts.en";
 import { CLEANUP_DIALOG_TEXTS_EN } from "./cleanup-dialog-texts.en";
 import { COMMON_TEXTS_EN } from "./common-texts.en";
+import { COPY_DIALOG_TEXTS_EN } from "./copy-dialog-texts.en";
 import { DETAILS_TEXTS_EN } from "./details-texts.en";
 import { DISCARD_DIALOG_TEXTS_EN } from "./discard-dialog-texts.en";
 import { EXPORT_FOLDER_DIALOG_TEXTS_EN } from "./export-folder-dialog-texts.en";
@@ -27,6 +28,7 @@ export const APP_TEXTS_EN: AppTexts = {
   details: DETAILS_TEXTS_EN,
   snapshotDialog: SNAPSHOT_DIALOG_TEXTS_EN,
   restoreDialog: RESTORE_DIALOG_TEXTS_EN,
+  copyDialog: COPY_DIALOG_TEXTS_EN,
   cleanupDialog: CLEANUP_DIALOG_TEXTS_EN,
   projectFilesDialog: PROJECT_FILES_DIALOG_TEXTS_EN,
   problemReport: PROBLEM_REPORT_TEXTS_EN,

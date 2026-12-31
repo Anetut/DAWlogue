@@ -98,9 +98,9 @@ describe("SnapshotDetails", () => {
       project.snapshots.find((item) => item.id === "s3"),
     );
     const copied = vi.fn();
-    fixture.componentInstance.openAsCopy.subscribe(copied);
+    fixture.componentInstance.saveAsCopy.subscribe(copied);
     await fixture.whenStable();
-    (fixture.nativeElement as HTMLElement).querySelector<HTMLElement>(".open-as-copy")?.click();
+    (fixture.nativeElement as HTMLElement).querySelector<HTMLElement>(".save-as-copy")?.click();
     expect(copied).toHaveBeenCalledWith("s3");
   });
 

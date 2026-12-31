@@ -26,7 +26,7 @@ export class SnapshotDetails {
   readonly project = input.required<ProjectPayload>();
   readonly snapshot = input<SnapshotPayload | undefined>(undefined);
   readonly restore = output<string>();
-  readonly openAsCopy = output<string>();
+  readonly saveAsCopy = output<string>();
   readonly saveNote = output<NoteEdit>();
   readonly renameBranch = output<string>();
   readonly makeMainBranch = output<string>(); // the snapshot id: any version of the branch

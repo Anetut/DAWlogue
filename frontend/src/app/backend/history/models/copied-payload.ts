@@ -1,4 +1,4 @@
-/** A version written into a new folder by "Open as copy". Mirrors CopiedPayload in payloads.py. */
+/** A version written into a new folder by "Save as copy". Mirrors CopiedPayload in payloads.py. */
 export interface CopiedPayload {
   label: string;
   folder: string;

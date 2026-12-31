@@ -10,5 +10,6 @@ export interface CommonTexts {
   versions(count: number): string;
   ok: string; // the only button of a dialog that just informs
   close: string; // a dialog's close button (an X)
+  cancel: string; // a question's way out
   clickToClose: string; // over a toast
 }

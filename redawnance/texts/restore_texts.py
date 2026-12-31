@@ -1,4 +1,4 @@
-"""Texts about restoring a version and opening it as a copy."""
+"""Texts about restoring a version and saving it as a copy."""
 
 
 class RestoreTexts:
@@ -70,3 +70,23 @@ class RestoreTexts:
 
     def too_many_copies(self, name: str, parent_folder: str) -> str:
         return f"Too many copies named '{name}' in '{parent_folder}'."
+
+    # Why a name typed for a copy can't be its folder's name (core/folder_name_rules.py).
+    copy_name_empty = "Give the copy a name."
+
+    def copy_name_characters(self, characters: str) -> str:
+        return f"A folder name can't have any of these: {characters}"
+
+    copy_name_ending = "A folder name can't end with a dot or a space."
+
+    def copy_name_reserved(self, name: str) -> str:
+        return f"'{name}' is a name Windows keeps for itself. Choose another one."
+
+    def copy_name_too_long(self, maximum: int) -> str:
+        return f"A folder name can have at most {maximum} characters."
+
+    def copy_name_taken(self, name: str) -> str:
+        return f"There is already a folder named '{name}' there. Choose another name."
+
+    def copy_folder_gone(self, folder: str) -> str:
+        return f"'{folder}' isn't there anymore. Choose another folder for the copy."

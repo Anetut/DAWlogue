@@ -103,3 +103,7 @@ class UnsavedSetWatching(Protocol):
     def is_available(self) -> bool:
         """False where ReDAWnance can't see the DAW's window: the option is then not offered."""
         ...
+
+    def has_unsaved_set(self) -> bool:
+        """Whether the DAW's window shows a set with unsaved changes right now (its title)."""
+        ...

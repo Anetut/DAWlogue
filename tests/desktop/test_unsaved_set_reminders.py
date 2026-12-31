@@ -83,6 +83,24 @@ def reminders_after_interval(
     return reminders
 
 
+def test_says_whether_live_has_unsaved_changes_whatever_the_preferences(
+    session: AppSession,
+) -> None:
+    session.set_preferences(
+        replace(
+            session.preferences(), reminds_of_unsaved_changes=False, saves_unsaved_changes=False
+        )
+    )
+    desktop = FakeDesktop()
+    reminders = UnsavedSetReminders(UnsavedSetCheck(session), desktop, Notices())
+    assert reminders.has_unsaved_set()
+    saved = "Song - Ableton Live 12 Suite"
+    desktop.windows = DesktopWindows((saved,), saved, idle_seconds=10.0, front_window=LIVE_WINDOW)
+    assert not reminders.has_unsaved_set()
+    desktop.windows = DesktopWindows((), None, idle_seconds=10.0)  # Live not open
+    assert not reminders.has_unsaved_set()
+
+
 def test_a_reminder_shows_as_a_notification(session: AppSession) -> None:
     desktop, notices = FakeDesktop(), Notices()
     reminders_after_interval(session, desktop, notices, saves=False).check_once()

@@ -174,6 +174,19 @@ class ProjectCalls(FrontendApiBase):
         return self._daw_programs.is_running(self._session.repository.daw)
 
     @exclusive_frontend_call
+    def has_unsaved_daw_set(self) -> bool | None:
+        """Whether the DAW's window shows unsaved changes now; None where ReDAWnance can't see
+        its window (then the page says to save first anyway, as the DAW may ask)."""
+        watching = self._unsaved_set_watching
+        if watching is None or not watching.is_available:
+            return None
+        try:
+            return watching.has_unsaved_set()
+        except OSError:
+            _frontend_logger.exception("Could not look at the DAW's window")
+            return None
+
+    @exclusive_frontend_call
     def open_working_set(self) -> None:
         """Open the set of the version the project folder is on, in the project's DAW."""
         self._daw_programs.open_set(working_set_path(self._session.repository))

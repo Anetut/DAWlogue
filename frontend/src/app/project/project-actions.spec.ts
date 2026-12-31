@@ -161,6 +161,19 @@ describe("ProjectActions", () => {
     expect(store.loadingMessage()).toBeNull();
   });
 
+  it("opens a folder known already (a copy just saved) without asking for one", async () => {
+    backend.openProject.mockResolvedValue(
+      TestPayloads.project({ name: "Song Project v1.0", folder: "D:/Music/Song Project v1.0" }),
+    );
+    backend.getRecentProjects.mockResolvedValue([]);
+    await actions.openFolder("D:/Music/Song Project v1.0");
+    expect(backend.chooseProjectFolder).not.toHaveBeenCalled();
+    expect(backend.getNewProject).toHaveBeenCalledWith("D:/Music/Song Project v1.0");
+    expect(backend.openProject).toHaveBeenCalledWith("D:/Music/Song Project v1.0");
+    expect(store.project()?.name).toBe("Song Project v1.0");
+    expect(store.loadingMessage()).toBeNull();
+  });
+
   it("says that the first open sets up the history, and that it started", async () => {
     backend.chooseProjectFolder.mockResolvedValue("D:\\Music\\Beat Project");
     backend.getNewProject.mockResolvedValue({

@@ -37,7 +37,7 @@ What the app must do. Each flow below says which ones it checks.
 | R6 | Names are suggested: v1.0, v1.1 on a line; v1.0.1, then v1.0a for branches. |
 | R7 | Restore makes the project folder exactly that version. |
 | R8 | No work is lost: what isn't in the history yet is kept before a restore. |
-| R9 | Open as copy writes a version into a new folder and never touches the project. |
+| R9 | Save as copy writes a version into a new folder, under the name chosen, and never touches the project. |
 | R10 | Samples outside the project folder are pointed out, since versions can't keep them. |
 | R11 | A version can have an audio preview; the app keeps its own copy, and one plays at a time. |
 | R12 | Notes and branch names can be changed and are kept after a restart. |
@@ -106,7 +106,7 @@ Expect: 2. the set and the sample are back, the loop and the export stay, nothin
 
 ### 6. Open an old version as a copy (R9)
 
-1. Select an older version, **Open as copy…**, pick a folder, open it in Live.
+1. Select an older version, **Save as copy…**, change the name (try a taken one and one with `:`), **Save copy**, open it in Live; then save another copy and **Open in ReDAWnance**.
 
 Expect: a new folder `<project> v1.0` opens in Live; the project folder and the header are unchanged.
 

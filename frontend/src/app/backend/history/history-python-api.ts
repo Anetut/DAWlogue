@@ -1,4 +1,5 @@
 import type { CopiedPayload } from "./models/copied-payload";
+import type { CopyPlanPayload } from "./models/copy-plan-payload";
 import type { ExportFolderPayload } from "./models/export-folder-payload";
 import type { DiscardPlanPayload } from "./models/discard-plan-payload";
 import type { DiscardedPayload } from "./models/discarded-payload";
@@ -21,7 +22,14 @@ export interface HistoryPythonApi {
   name_save(snapshot_id: string, label: string, note: string): Promise<ProjectPayload>;
   undo_version_update(snapshot_id: string): Promise<ProjectPayload>;
   restore_snapshot(snapshot_id: string): Promise<RestoredPayload>;
-  restore_snapshot_as_copy(snapshot_id: string): Promise<CopiedPayload | null>;
+  get_copy_plan(snapshot_id: string): Promise<CopyPlanPayload>;
+  choose_copy_folder(start_in: string): Promise<string | null>;
+  check_copy_name(parent_folder: string, name: string): Promise<string | null>;
+  save_snapshot_as_copy(
+    snapshot_id: string,
+    parent_folder: string,
+    name: string,
+  ): Promise<CopiedPayload>;
   update_note(snapshot_id: string, note: string): Promise<ProjectPayload>;
   rename_branch(branch_id: string, name: string): Promise<ProjectPayload>;
   make_main_branch(snapshot_id: string): Promise<ProjectPayload>;

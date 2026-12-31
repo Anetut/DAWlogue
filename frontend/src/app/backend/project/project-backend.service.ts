@@ -87,6 +87,11 @@ export class ProjectBackendService {
     return this.python.call((api) => api.is_daw_running());
   }
 
+  /** Whether the DAW's window shows unsaved changes; null where Python can't see its window. */
+  hasUnsavedDawSet(): Promise<boolean | null> {
+    return this.python.call((api) => api.has_unsaved_daw_set());
+  }
+
   /** Open the set of the version the project folder is on, like a double-click in Explorer. */
   async openWorkingSet(): Promise<void> {
     await this.python.call((api) => api.open_working_set());

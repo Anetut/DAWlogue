@@ -25,6 +25,7 @@ export interface ProjectPythonApi {
   get_working_status(): Promise<WorkingStatusPayload>;
   get_external_samples(): Promise<ExternalSamplePayload[]>;
   is_daw_running(): Promise<boolean>;
+  has_unsaved_daw_set(): Promise<boolean | null>;
   open_working_set(): Promise<null>;
   open_set_in_daw(set_path: string): Promise<null>;
 }

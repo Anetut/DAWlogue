@@ -117,12 +117,12 @@
       }
       <button
         type="button"
-        class="button button--secondary open-as-copy"
+        class="button button--secondary save-as-copy"
         [title]="'Write ' + name() + ' into a new folder; your project stays as it is'"
-        (click)="openAsCopy.emit(snapshot.id)"
+        (click)="saveAsCopy.emit(snapshot.id)"
       >
         <app-icon name="copy" />
-        Open as copy…
+        Save as copy…
       </button>
     </div>
   </div>

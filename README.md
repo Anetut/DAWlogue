@@ -32,7 +32,7 @@ flowchart LR
     live["Ableton Live"] -- "you save (Ctrl+S)" --> folder[("Project folder<br/>Song.als, Samples/")]
     folder -- "ReDAWnance notices<br/>and keeps the save" --> history[(".redawnance/<br/>every save and version")]
     history -- "Restore: the folder<br/>becomes that version" --> folder
-    history -- "Open as copy" --> copy[("Song v1.0/")]
+    history -- "Save as copy" --> copy[("Song v1.0/")]
 ```
 
 ReDAWnance watches your project folder while it runs, even with its window closed to the tray. When Live saves the set, ReDAWnance stores what changed in a hidden `.redawnance` folder inside the project, named by content, like Git. Restoring copies a version's files back.

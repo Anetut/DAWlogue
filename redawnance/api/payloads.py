@@ -307,8 +307,15 @@ class RestoredPayload(TypedDict):
     project: ProjectPayload
 
 
+class CopyPlanPayload(TypedDict):
+    """What "Save as copy" suggests: a free folder name next to the project folder."""
+
+    name: str
+    parentFolder: str
+
+
 class CopiedPayload(TypedDict):
-    """A version written into a new folder by "Open as copy"."""
+    """A version written into a new folder by "Save as copy"."""
 
     label: str
     folder: str

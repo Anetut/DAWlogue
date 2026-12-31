@@ -17,6 +17,16 @@ export class DawService {
     }
   }
 
+  /** Whether the set open in the DAW has unsaved changes: its window title says so. Where that
+   * can't be seen (no DAW window reading on this system, or a failed look), it may have: true. */
+  async mayHaveUnsavedSet(): Promise<boolean> {
+    try {
+      return (await this.projectBackend.hasUnsavedDawSet()) ?? true;
+    } catch {
+      return true;
+    }
+  }
+
   /** The set of the version the project folder is on. */
   openWorkingSet(): Promise<void> {
     return this.projectBackend.openWorkingSet();

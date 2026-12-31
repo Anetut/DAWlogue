@@ -1,3 +1,7 @@
+p {
+  margin: 0;
+}
+
 .path {
   padding: var(--spacing-small);
   background: var(--color-background);
@@ -8,6 +12,36 @@
   user-select: text;
 }
 
+// The folder it goes in, with a way to choose another one beside it.
+.folder-row {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-small);
+
+  .path {
+    flex: 1;
+    min-width: 0;
+  }
+
+  .change-folder {
+    flex-shrink: 0;
+  }
+}
+
+.field__problem {
+  color: var(--color-danger);
+  font-size: var(--font-size-small);
+}
+
+.name-input[aria-invalid="true"] {
+  border-color: var(--color-danger);
+}
+
+.open-in-app {
+  align-self: flex-start;
+}
+
 .hint {
   color: var(--color-text-muted);
+  font-size: var(--font-size-small);
 }

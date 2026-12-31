@@ -12,5 +12,6 @@ export const COMMON_TEXTS_EN: CommonTexts = {
   versions: (count) => TextUtils.plural(count, { one: "# version", other: "# versions" }),
   ok: "OK",
   close: "Close",
+  cancel: "Cancel",
   clickToClose: "Click to close",
 };
