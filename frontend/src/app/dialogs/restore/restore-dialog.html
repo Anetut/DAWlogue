@@ -32,11 +32,11 @@
     <p>The project folder will be replaced with {{ state().label }}.</p>
     @if (state().isModified) {
       <p>
-        The project folder has changes that are not kept yet.
+        The project folder has changes not kept yet.
         {{
           state().keepsSaves
-            ? "They are kept as a save first, so they are not lost."
-            : "They are saved as an automatic version first, so they are not lost."
+            ? "They're kept as a save first, so nothing is lost."
+            : "They're saved as an automatic version first, so nothing is lost."
         }}
       </p>
     } @else {
@@ -48,7 +48,7 @@
         <ol>
           <li>
             Save your set in {{ state().dawShortName }} (<strong>{{ saveShortcut }}</strong
-            >) first. Changes not saved there are not on disk, so they would be lost.
+            >) first. Changes not saved there would be lost.
           </li>
           <li>
             Click <strong>Restore</strong>: what you saved goes into

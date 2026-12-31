@@ -9,12 +9,11 @@
   (cancelled)="cancelled.emit()"
 >
   <p class="what-goes">
-    They are removed from the history, with their notes and audio previews. Your project folder is
-    not touched.
+    They're removed from the history, with their notes and audio previews. Your project folder
+    doesn't change.
   </p>
   <p class="what-stays">
-    What came after them stays: it follows on from what is left before it, and what changed is
-    worked out again.
+    What came after them stays, and its changes are worked out again from what's left.
   </p>
   @if (freedSize(); as freedSize) {
     <p class="freed">This frees about {{ freedSize }}.</p>

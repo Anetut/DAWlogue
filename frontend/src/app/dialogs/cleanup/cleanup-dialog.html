@@ -11,14 +11,13 @@
   <p class="stored">The history of this project takes {{ storedSize() }}.</p>
   @if (state().plan.unreadableVersionCount > 0) {
     <p class="blocked">
-      {{ unreadableVersions() }} could not be read, and may still need some stored files, so nothing
-      can be removed now.
+      {{ unreadableVersions() }} couldn't be read and may still need some files, so nothing can be
+      removed now.
     </p>
   } @else if (canClean()) {
     <p class="unused">
-      {{ unusedFiles() }} ({{ unusedSize() }}) are no longer needed by any version: replaced or
-      removed audio previews, or leftovers of an interrupted save. Removing them does not change any
-      version.
+      {{ unusedFiles() }} ({{ unusedSize() }}) aren't needed by any version anymore: old audio
+      previews, or leftovers of an interrupted save. Removing them changes no version.
     </p>
   } @else {
     <p class="nothing">Nothing to clean up: every stored file is needed by a version.</p>

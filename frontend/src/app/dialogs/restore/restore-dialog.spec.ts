@@ -37,7 +37,7 @@ describe("RestoreDialog", () => {
 
   it("says changes that are not in a snapshot are saved first", async () => {
     const { page } = await renderDialog({ isModified: true });
-    expect(text(page)).toContain("changes that are not kept yet");
+    expect(text(page)).toContain("changes not kept yet");
   });
 
   it("warns about a running Ableton before and after restoring", async () => {

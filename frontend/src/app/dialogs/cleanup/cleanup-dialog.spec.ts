@@ -30,7 +30,7 @@ describe("CleanupDialog", () => {
       unusedBytes: 12 * 1024 * 1024,
     });
     expect(text).toContain("The history of this project takes 50 MB.");
-    expect(text).toContain("2 files (12 MB) are no longer needed by any version");
+    expect(text).toContain("2 files (12 MB) aren't needed by any version anymore");
     expect(confirm).toBe("Free 12 MB");
   });
 
@@ -46,7 +46,7 @@ describe("CleanupDialog", () => {
       unusedBytes: 1024,
       unreadableVersionCount: 1,
     });
-    expect(text).toContain("1 version could not be read");
+    expect(text).toContain("1 version couldn't be read");
     expect(confirm).toBe("OK");
   });
 });

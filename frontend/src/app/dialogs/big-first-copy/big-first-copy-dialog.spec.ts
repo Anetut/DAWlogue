@@ -17,7 +17,7 @@ describe("BigFirstCopyDialog", () => {
     expect(page.querySelector(".title")?.textContent.trim()).toBe("Copy 40 GB into a history?");
     expect(text).toContain("Opening Music for the first time copies all of it into its history");
     expect(text).toContain("40 GB, on the same drive, which has 120 GB free.");
-    expect(text).toContain("cancel: nothing is copied");
+    expect(text).toContain("Cancel, and nothing is copied");
     expect(page.querySelector("button[type=submit]")?.textContent.trim()).toBe(
       "Copy 40 GB and open",
     );

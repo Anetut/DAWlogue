@@ -11,8 +11,8 @@
   (cancelled)="cancelled.emit()"
 >
   <p class="hint">
-    Save your set in {{ state().dawShortName }} ({{ saveShortcut }}) first — the version copies what
-    is on disk.
+    Save your set in {{ state().dawShortName }} ({{ saveShortcut }}) first: the version copies
+    what's on disk.
   </p>
 
   @if (state().isModified || isOnSave()) {
@@ -20,7 +20,7 @@
       <app-matching-version-hint [match]="match" />
     }
     @if (isOnSave() && !state().isModified) {
-      <p class="hint names-save">The save you are on becomes this version.</p>
+      <p class="hint names-save">The save you're on becomes this version.</p>
     }
     <app-change-list [heading]="changesHeading()" [groups]="state().changeSummary" />
   } @else {

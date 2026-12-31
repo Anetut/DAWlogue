@@ -24,7 +24,7 @@ describe("DeleteHistoryDialog", () => {
     const text = (page.querySelector(".body")?.textContent ?? "").replace(/\s+/g, " ");
     expect(text).toContain("All 3 versions of Song Project");
     expect(text).toContain("(15 MB)");
-    expect(text).toContain("The project folder itself is not changed");
+    expect(text).toContain("Your project folder doesn't change");
   });
 
   it("asks for a short word, not the long project name", async () => {
