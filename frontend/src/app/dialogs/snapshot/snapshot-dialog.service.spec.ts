@@ -128,8 +128,8 @@ describe("SnapshotDialogService", () => {
     await dialog.save({ label: "v1.1", note: "" });
     expect(shownToasts()).toEqual([
       "success: Saved v1.1",
-      "info: 2 files are still open in Ableton and will be added by themselves once Ableton " +
-        "lets go of them (when you close or switch the set). Nothing to do now.",
+      "info: 2 files are still open in Ableton. They're added by themselves once Ableton lets " +
+        "go (when you close or switch the set).",
     ]);
   });
 
@@ -141,7 +141,7 @@ describe("SnapshotDialogService", () => {
     });
     await dialog.open();
     await dialog.save({ label: "v1.1", note: "" });
-    expect(shownToasts()[1]).toMatch(/^warning: 2 samples used by this set live outside/);
+    expect(shownToasts()[1]).toMatch(/^warning: 2 samples this set uses are outside/);
   });
 
   it("keeps the dialog open with Python's message when saving fails", async () => {

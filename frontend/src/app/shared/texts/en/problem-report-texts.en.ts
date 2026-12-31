@@ -8,7 +8,7 @@ export const PROBLEM_REPORT_TEXTS_EN: ProblemReportTexts = {
   },
   emailOpening: (serviceName) => `${serviceName} is opening with the email ready`,
   emailCouldNotOpen: (serviceName) =>
-    `${serviceName} could not be opened. Copy the address and write from wherever you send email.`,
+    `Couldn't open ${serviceName}. Copy the address and write from your usual email.`,
   copied: (address) => `Copied ${address}`,
-  copyFailed: (address) => `Could not copy. The address is ${address}`,
+  copyFailed: (address) => `Couldn't copy. The address is ${address}`,
 };

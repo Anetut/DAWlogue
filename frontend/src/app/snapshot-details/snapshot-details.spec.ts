@@ -250,7 +250,7 @@ describe("SnapshotDetails, Live's backups", () => {
     expect(details.querySelector(".live-backup")?.textContent.trim()).toBe("Live backup");
     expect(details.querySelector(".kept-save")).toBeNull();
     expect(details.querySelector(".live-backup-note")?.textContent).toContain(
-      "Only the set comes from then",
+      "Only the set is from then",
     );
   });
 });

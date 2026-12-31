@@ -10,6 +10,6 @@ export const EXPORT_FOLDER_DIALOG_TEXTS_EN: ExportFolderDialogTexts = {
   forOtherProjects: "Use the same for my other projects",
   useDefault: (defaultFolder) => `Use the default (${defaultFolder})`,
   howItWorks: (dawShortName) =>
-    `Export from ${dawShortName} into this folder: each new mix is attached to the version you ` +
-    "are on. The folder picker can create a new folder too.",
+    `Export from ${dawShortName} into this folder and each new mix is attached to the version ` +
+    "you're on.",
 };

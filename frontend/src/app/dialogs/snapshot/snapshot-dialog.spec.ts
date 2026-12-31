@@ -127,7 +127,7 @@ describe("SnapshotDialog", () => {
   it("mentions unused audio once it is a lot, and not before", async () => {
     const { page } = await renderDialog({ unusedAudioBytes: 177 * 1024 * 1024 });
     expect(page.querySelector(".unused-audio-hint")?.textContent).toBe(
-      "177 MB of audio in the project folder is not used by any set. Review it from Project › Unused audio…",
+      "177 MB of audio in the project isn't used by any set. See Project › Unused audio…",
     );
     const quiet = await renderDialog({ unusedAudioBytes: 4 * 1024 * 1024 });
     expect(quiet.page.querySelector(".unused-audio-hint")).toBeNull();
@@ -145,8 +145,8 @@ describe("SnapshotDialog", () => {
     });
     expect(page.querySelector("app-change-list")).toBeNull();
     expect(page.querySelector(".warning")?.textContent.trim()).toBe(
-      "Nothing changed on disk since v1.0. If you changed something in Ableton, save it there, " +
-        "then check again. Or save the project, unchanged, as a new version under another name.",
+      "Nothing changed on disk since v1.0. If you changed something in Ableton, save it there " +
+        "and check again. Or save the project as it is under a new name.",
     );
     const buttons = [...page.querySelectorAll(".actions button")].map((b) => b.textContent.trim());
     expect(buttons).toEqual(["Check again", "Cancel", "Save anyway"]);

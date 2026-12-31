@@ -76,7 +76,7 @@ describe("TaskQueue", () => {
     const running = queue.run("Restoring v1.0", held.task);
     const waiting = queue.run("Deleting v0.9", () => Promise.resolve());
     await vi.advanceTimersByTimeAsync(1100);
-    expect(shownToasts()).toEqual(["Waiting for: Restoring v1.0. Yours comes right after."]);
+    expect(shownToasts()).toEqual(["Waiting for: Restoring v1.0. Yours is next."]);
     held.finish();
     await running;
     await waiting;

@@ -4,8 +4,8 @@ import { TextUtils } from "../utils/text.utils";
 export const FIND_PROJECTS_TEXTS_EN: FindProjectsTexts = {
   title: "Find projects",
   intro: (appName) =>
-    `Projects with a ${appName} history, and project folders without one yet, in a folder you ` +
-    "choose. Only folder names are read; nothing leaves this computer.",
+    `Finds projects in a folder you choose, with or without a ${appName} history. Only folder ` +
+    "names are read, and nothing leaves this computer.",
   lookIn: "Look in",
   chooseFolder: "Choose a folder…",
   searching: (folder) => `Looking in ${folder}…`,

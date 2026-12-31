@@ -12,7 +12,7 @@ export const RECENT_PROBLEMS_TEXTS_EN: RecentProblemsTexts = {
   reportThisHint: "Email this problem, with the logs and screenshots",
   reportProblem: "Report a problem…",
   copied: "Copied the message",
-  copyFailed: "Could not copy. Select the message and copy it yourself.",
+  copyFailed: "Couldn't copy. Select the message and copy it yourself.",
   reportDescription: (time, message) =>
     `At ${time} this came up:\n${message}\n\nWhat I was doing: `,
 };

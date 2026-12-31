@@ -36,7 +36,7 @@ describe("HeaderBar", () => {
     expect(badge?.querySelector(".until-4")?.textContent).toBe("On v1.0 · nothing changed on disk");
     expect(badge?.querySelector(".from-4")?.textContent).toBe("On v1.0");
     expect(badge?.getAttribute("title")).toContain(
-      "not saved in Ableton (Ctrl+S) are not detected",
+      "haven't saved in Ableton (Ctrl+S) don't show here",
     );
   });
 
@@ -45,11 +45,11 @@ describe("HeaderBar", () => {
     const badge = (await renderHeader(TestPayloads.project({ status }))).querySelector(
       ".status-badge",
     );
-    expect(badge?.querySelector(".until-4")?.textContent).toBe("Modified on disk since v1.0");
-    expect(badge?.querySelector(".from-4")?.textContent).toBe("Modified · v1.0");
+    expect(badge?.querySelector(".until-4")?.textContent).toBe("Changed on disk since v1.0");
+    expect(badge?.querySelector(".from-4")?.textContent).toBe("Changed · v1.0");
     // The status itself first: in a narrow window the badge may end in "…".
     expect(badge?.getAttribute("title")).toMatch(
-      /^Modified on disk since v1\.0 · 2 files changed since v1\.0\. Only what is saved/,
+      /^Changed on disk since v1\.0 · 2 files changed since v1\.0\. Changes you haven't saved/,
     );
   });
 
@@ -83,7 +83,7 @@ describe("HeaderBar", () => {
     const header = await renderHeader(TestPayloads.project({ status }));
     const badge = header.querySelector(".status-badge");
     expect(badge?.querySelector(".until-4")?.textContent).toBe(
-      "On v1.0 · saved again, nothing tracked changed",
+      "On v1.0 · saved again, nothing changed",
     );
     expect(badge?.classList).toContain("status-badge--clean");
     expect(header.querySelector(".view-changes")).toBeNull();
@@ -502,7 +502,7 @@ describe("HeaderBar", () => {
     ]);
     // Each item is an icon and a short title; what it does shows only on hover.
     expect(items[4]?.querySelector("app-icon")?.getAttribute("data-icon")).toBe("report-problem");
-    expect(items[4]?.title).toBe("Email what went wrong, with the logs and screenshots");
+    expect(items[4]?.title).toBe("Email what went wrong, with the logs");
     expect(items[4]?.querySelector(".menu-item-detail")).toBeNull();
     items[3]?.click();
     expect(opened).toHaveBeenCalledOnce();
@@ -554,7 +554,7 @@ describe("HeaderBar", () => {
       expect(note?.querySelector(".until-4")?.textContent).toBe("Can't check for changes");
       expect(note?.querySelector(".from-4")?.textContent).toBe("Can't check");
       expect(note?.getAttribute("title")).toBe(
-        `Can't check for changes · ${reason} Click for what to do.`,
+        `Can't check for changes · ${reason} Click to see what to do.`,
       );
       expect(note?.closest("[role=status]")).not.toBeNull(); // read out once, not as an alarm
     });

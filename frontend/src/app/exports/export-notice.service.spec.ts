@@ -78,7 +78,7 @@ describe("ExportNoticeService", () => {
     });
     const toast = await shownToast();
     expect(toast.message).toBe(
-      "Song.wav attached to v1.0. Tip: export into Exports to keep mixes out of your versions (see Settings).",
+      "Song.wav attached to v1.0. Tip: export into Exports to keep mixes out of your versions.",
     );
   });
 

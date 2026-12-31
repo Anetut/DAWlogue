@@ -76,14 +76,14 @@ Expect: each save appears in the tree within seconds, with what changed; the run
 1. In Live, add a track and a device, draw a few notes, and save.
 2. Switch back to the app; press Ctrl+S in the app, add a note, save.
 
-Expect: the header says "Modified on disk since …" within a few seconds; **View changes** (the button beside it, "Changes" in a narrower window) and the dialog list the changes in words; the suggested name follows the last one; the new row shows the same lines.
+Expect: the header says "Changed on disk since …" within a few seconds; **View changes** (the button beside it, "Changes" in a narrower window) and the dialog list the changes in words; the suggested name follows the last one; the new row shows the same lines.
 
 ### 4. Changes the app should ignore (R4)
 
 1. In Live, only click around (select, scroll, solo, move the playhead) and save.
 2. In Live, undo back to the previous version and save.
 
-Expect: (1) the header says "saved again, nothing tracked changed". (2) the Save version dialog says "Matches v1.x again".
+Expect: (1) the header says "saved again, nothing changed". (2) the Save version dialog says "Matches v1.x again".
 
 ### 5. Restore and branch (R6, R7, R8)
 

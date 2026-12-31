@@ -6,23 +6,22 @@ export const DISCARD_DIALOG_TEXTS_EN: DiscardDialogTexts = {
   title: "Discard changes?",
   intro: (versionName) =>
     `The project folder goes back to ${versionName}, exactly as it was kept. What changed since ` +
-    "is not kept in the history.",
+    "then isn't kept.",
   putBack: (count) => `Put back as they were (${COMMON_TEXTS_EN.files(count)})`,
-  broughtBack: (count) => `Brought back after being deleted (${COMMON_TEXTS_EN.files(count)})`,
+  broughtBack: (count) => `Deleted since, brought back (${COMMON_TEXTS_EN.files(count)})`,
   newFiles: (versionName) => `New since ${versionName}`,
-  newFilesHint: "These stay unless you tick them: often an export or a recording you want to keep.",
+  newFilesHint: "These stay unless you tick them. Often they're an export or a recording.",
   recycleBin:
-    "Every file that is replaced or removed goes to the Recycle Bin first, so you can still get " +
-    "it back.",
+    "Files that are replaced or removed go to the Recycle Bin, so you can still get them back.",
   dawOpen: (dawShortName) =>
-    `${dawShortName} is open. If it has this set open, it still has what you changed: ` +
-    "afterwards, reopen the set and choose Don't Save.",
+    `${dawShortName} is open. If this set is open there, it still has your changes: ` +
+    "afterwards, reopen it and choose Don't Save.",
   confirm: "Discard changes",
   busy: "Discarding…",
   doneTitle: "Changes discarded",
   doneBody: (versionName) =>
-    `The project folder is back at ${versionName}. Reopen the set and choose Don't Save when ` +
-    "asked: saving would write the changes back.",
+    `The project folder is back at ${versionName}. Reopen the set and choose Don't Save, or ` +
+    "saving brings the changes back.",
   reopen: (dawShortName) => `Reopen in ${dawShortName}`,
   doneToast: (versionName) => `Changes discarded: back at ${versionName}`,
   notMoved: (files) =>

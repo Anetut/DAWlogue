@@ -102,7 +102,7 @@ describe("CopyDialog", () => {
       const { dialog, page } = await renderDialog(saved);
       const button = page.querySelector<HTMLElement>(".open-in-app");
       expect(button?.textContent.trim()).toBe("Open in ReDAWnance");
-      expect(button?.title).toContain("its own history starts");
+      expect(button?.title).toContain("Its own history starts now");
       const opened = vi.fn();
       dialog.openInApp.subscribe(opened);
       button?.click();

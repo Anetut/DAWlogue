@@ -28,9 +28,9 @@ describe("StatusProblemDialog", () => {
       "ReDAWnance can't read the folder 'Samples/Locked' in this project (Access is denied).",
     );
     expect(page.textContent).toContain(
-      "Once ReDAWnance can read the project again, it keeps the latest save you made in Ableton.",
+      "Once the cause is fixed, this goes away by itself and your latest save in Ableton is kept.",
     );
-    expect(page.textContent).toContain("once the cause is fixed, this goes away");
+    expect(page.textContent).toContain("It tries again every few seconds.");
     expect(page.textContent).not.toContain("try again");
     const button = page.querySelector<HTMLElement>(".show-project-folder");
     expect(button?.textContent.trim()).toBe("Show the project in Explorer");
@@ -44,8 +44,6 @@ describe("StatusProblemDialog", () => {
     expect(page.querySelector(".title")?.textContent).toBe(
       "ReDAWnance can check this project again",
     );
-    expect(page.querySelector(".solved")?.textContent).toContain(
-      "shows where the project stands again",
-    );
+    expect(page.querySelector(".solved")?.textContent).toContain("The header is up to date again");
   });
 });

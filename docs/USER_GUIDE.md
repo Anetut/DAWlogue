@@ -28,7 +28,7 @@ The history is a tree, newest at the top. The line on the left connects each ver
 | **Version** (big dot, a name like v1.0) | A moment you named, with a note if you like | **Save version**, or **Name it as a version…** on a save |
 | **Automatic version** (tagged ⚡ automatic) | Work not kept yet, saved just before you went back to an older version | By itself, only when **Keep every save** is off |
 
-**You are here** marks the version or save your project folder matches right now. The header next to the project name says whether anything changed since: **On v1.1 · nothing changed on disk**, or **Modified on disk since v1.1** with a button to see what. ReDAWnance checks when you come back to its window and every 15 seconds.
+**You are here** marks the version or save your project folder matches right now. The header next to the project name says whether anything changed since: **On v1.1 · nothing changed on disk**, or **Changed on disk since v1.1** with a button to see what. ReDAWnance checks when you come back to its window and every 15 seconds.
 
 Click any row to see its details on the right: everything that changed, in words. The song first (tempo, time signature, locators), then tracks added or removed, then each changed track under its name, then samples and files. The first version has nothing before it, so it describes the whole project instead. The small round arrow beside the version's name folds the panel away to give the tree more room; the arrow at the top of the thin strip brings it back.
 

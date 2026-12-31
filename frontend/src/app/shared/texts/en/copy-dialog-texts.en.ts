@@ -14,7 +14,7 @@ export const COPY_DIALOG_TEXTS_EN: CopyDialogTexts = {
   openInDaw: (dawShortName) => `Open in ${dawShortName}`,
   openInApp: (appName) => `Open in ${appName}`,
   openInAppHint: (appName) =>
-    `Switch to the copy here: its own history starts with it as it is now. ${appName} closes the project open now; nothing in it is lost.`,
+    `Switch to the copy in ${appName}. Its own history starts now, and the project open now just closes.`,
   saveFirst: (dawShortName) =>
     `Save your set in ${dawShortName} first: opening the copy there closes it.`,
 };

@@ -4,8 +4,8 @@ import { TextUtils } from "../utils/text.utils";
 export const SNAPSHOT_DIALOG_TEXTS_EN: SnapshotDialogTexts = {
   nothingNew: (versionLabel, dawShortName) =>
     `Nothing changed on disk since ${versionLabel}. If you changed something in ` +
-    `${dawShortName}, save it there, then check again. Or save the project, unchanged, as a new ` +
-    "version under another name.",
+    `${dawShortName}, save it there and check again. Or save the project as it is under a new ` +
+    "name.",
   checkAgain: "Check again",
   saveAnyway: "Save anyway",
   saveSnapshot: "Save version",
@@ -14,29 +14,23 @@ export const SNAPSHOT_DIALOG_TEXTS_EN: SnapshotDialogTexts = {
   whatWillBeSaved: "What will be saved",
   notSavedInAnySnapshot: "Not kept in the history yet",
   firstSnapshotTakesLong:
-    "The first version copies the whole project into the history. For a big project this can " +
-    "take a minute.",
+    "The first version copies the whole project. For a big project this can take a minute.",
   unusedAudioHint: (size) =>
-    `${size} of audio in the project folder is not used by any set. Review it from Project › ` +
-    "Unused audio…",
+    `${size} of audio in the project isn't used by any set. See Project › Unused audio…`,
   saved: (versionLabel) => `Saved ${versionLabel}`,
   namedSave: (versionLabel) => `The save is now ${versionLabel}`,
   updated: (versionLabel) => `Updated ${versionLabel}`,
   pendingFiles: (count, dawShortName) =>
     TextUtils.plural(count, {
-      one: `# file is still open in ${dawShortName}`,
-      other: `# files are still open in ${dawShortName}`,
-    }) +
-    ` and will be added by themselves once ${dawShortName} lets go of them (when you close or ` +
-    "switch the set). Nothing to do now.",
+      one: `# file is still open in ${dawShortName}. It's added by itself`,
+      other: `# files are still open in ${dawShortName}. They're added by themselves`,
+    }) + ` once ${dawShortName} lets go (when you close or switch the set).`,
   samplesNotSaved: (count) =>
     TextUtils.plural(count, {
-      one: "# sample used by this set lives",
-      other: "# samples used by this set live",
-    }) +
-    " outside the project folder and were not saved. Use File › Collect All and Save in " +
-    "Ableton to include them.",
+      one: "# sample this set uses is outside the project folder and wasn't saved",
+      other: "# samples this set uses are outside the project folder and weren't saved",
+    }) + ". Use File › Collect All and Save in Ableton to include them.",
   nothingChangedSince: (versionLabel) => `Nothing changed on disk since ${versionLabel}.`,
   lastSnapshotFallbackName: "the last version",
-  saveYouAreOn: "the save you are on",
+  saveYouAreOn: "the save you're on",
 };

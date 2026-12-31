@@ -134,8 +134,8 @@ describe("CopyDialogService", () => {
     await dialog.copy("s1");
     await dialog.save();
     expect(shownToasts()).toEqual([
-      "Not in the copy, because the music program still has them open: Samples/take.wav. " +
-        "They are in the project folder.",
+      "Not in the copy because the music program still has them open: Samples/take.wav. " +
+        "They're in the project folder.",
     ]);
   });
 

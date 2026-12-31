@@ -34,8 +34,7 @@ export const CLEANUP_DIALOG_TEXTS_EN: CleanupDialogTexts = {
     (freedSize ? `, freed ${freedSize}` : ""),
   historyConfirmWord: "delete",
   historyInRecycleBin: (projectName) =>
-    `The history of ${projectName} is in the Recycle Bin. The project folder itself was not ` +
-    "changed.",
+    `The history of ${projectName} is in the Recycle Bin. The project folder didn't change.`,
   ticked: (versionCount, saveCount) =>
     [
       ...(versionCount > 0 ? [COMMON_TEXTS_EN.versions(versionCount)] : []),

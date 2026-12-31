@@ -2,7 +2,7 @@ import type { ActivityTexts } from "../models/activity-texts";
 
 export const ACTIVITY_TEXTS_EN: ActivityTexts = {
   running: (activity) => `${activity}…`,
-  waitingFor: (activity) => `Waiting for: ${activity}. Yours comes right after.`,
+  waitingFor: (activity) => `Waiting for: ${activity}. Yours is next.`,
   startingUp: "Starting",
   openingProject: (projectName) => `Opening ${projectName}`,
   closingProject: "Closing the project",

@@ -1,11 +1,12 @@
 import type { ProjectTexts } from "../models/project-texts";
+import { APP_NAME } from "../app-name";
 import { TextUtils } from "../utils/text.utils";
 
 export const PROJECT_TEXTS_EN: ProjectTexts = {
   opening: (projectName) => `Opening ${projectName}…`,
   projectFallbackName: "project",
   settingUpHistory: (projectName, size, backupCount) =>
-    `Setting up the history of ${projectName} · copying ${size}` +
+    `Setting up ${projectName}'s history · copying ${size}` +
     (backupCount > 0
       ? TextUtils.plural(backupCount, {
           one: " and reading # older save from Live's Backup folder…",
@@ -15,35 +16,33 @@ export const PROJECT_TEXTS_EN: ProjectTexts = {
   bigFirstCopyTitle: (size) => `Copy ${size} into a history?`,
   copyAndOpen: (size) => `Copy ${size} and open`,
   historyStarted: (size, dawShortName, keepsEverySave, importedCount) =>
-    `History started with the project as it is now (${size})` +
+    `History started (${size})` +
     (importedCount > 0
       ? TextUtils.plural(importedCount, {
-          one: `, after # older save from ${dawShortName}'s Backup folder.`,
-          other: `, after # older saves from ${dawShortName}'s Backup folder.`,
+          one: `, with # older save from ${dawShortName}'s Backup folder.`,
+          other: `, with # older saves from ${dawShortName}'s Backup folder.`,
         })
       : ".") +
-    (keepsEverySave ? ` Every save in ${dawShortName} is kept from here on.` : ""),
+    (keepsEverySave ? ` Every save in ${dawShortName} is kept from now on.` : ""),
   unavailableTitle: (projectName) => `${projectName} isn't available`,
   historyGoneTitle: (projectName) => `${projectName} has no history anymore`,
   relink: "Relink…",
-  relinkHint: "Choose the folder the project is in now: it opens there, with its history",
+  relinkHint: "Choose where the project is now",
   startNewHistory: "Start a new history",
-  startNewHistoryHint: "Keep versions of the project as it is now, from a new starting point",
+  startNewHistoryHint: "Keep versions of the project as it is now",
   closeProjectLabel: "Close project",
   removeFromListLabel: "Remove from list",
-  removeFromListHint: "Close it and take it off the project list; nothing on disk changes",
+  removeFromListHint: "Close it and remove it from the list. Nothing on disk changes.",
   removedFromList: (projectName) =>
-    `${projectName} is off the project list. Nothing on disk was changed.`,
-  comesBackByItself:
-    "If its drive is only disconnected, plug it back in: the project carries on by itself.",
+    `${projectName} was removed from the list. Nothing on disk changed.`,
+  comesBackByItself: "If its drive is just unplugged, plug it back in and the project carries on.",
   missingTitle: (projectName) => `${projectName} isn't there anymore`,
   missingReason: (folder) =>
-    `It's no longer at ${folder}. It may have been moved, renamed or deleted, or its drive isn't connected.`,
-  missingRelinkHint:
-    "Moved it? Click Relink… and choose the folder it is in now: it opens there, with its history.",
-  missingHint: "If its drive is only disconnected, plug it back in and pick the project again.",
+    `It's no longer at ${folder}. It may have been moved, renamed or deleted, or its drive is unplugged.`,
+  missingRelinkHint: "Moved it? Click Relink… and choose where it is now.",
+  missingHint: "If its drive is just unplugged, plug it back in and try again.",
   followedDaw: (dawShortName, projectName) =>
-    `${dawShortName} opened ${projectName}: ReDAWnance is on it now.`,
+    `${dawShortName} opened ${projectName}, so ${APP_NAME} switched to it.`,
   notFound: (folder) => `Not found: ${folder}`,
   removeFromList: (projectName) => `Remove ${projectName} from this list`,
   openProjectFolder: "Open project folder…",
@@ -53,24 +52,23 @@ export const PROJECT_TEXTS_EN: ProjectTexts = {
     `"${branchName}" is now the main line. To undo, make the other line main.`,
   branchFallbackName: "The branch",
   updateUndone: (versionLabel) =>
-    `${versionLabel} has its files from before the update again. Your project folder was not ` +
-    "changed.",
+    `${versionLabel} is back to how it was before the update. Your project folder didn't change.`,
   versionFallbackName: "The version",
   noteSaved: "Note saved",
   previewAttached: (fileName) => `Preview attached: ${fileName}`,
   previewFileFallbackName: "audio",
   previewDownloaded: (path) => `Preview downloaded to ${path}`,
   previewRemoved: "Preview removed",
-  previewCouldNotPlay: (versionLabel) => `Could not play the preview of ${versionLabel}.`,
+  previewCouldNotPlay: (versionLabel) => `Couldn't play the preview of ${versionLabel}.`,
   versionsComplete: (versionLabels) => {
     const versions =
       versionLabels.length === 1 ? `${versionLabels[0]} is` : `${versionLabels.join(", ")} are`;
-    return `${versions} now complete: the files the music program had open are saved.`;
+    return `${versions} now complete: the files that were in use are saved.`;
   },
   versionsUnreadable: (count, projectName, fileNames) =>
     TextUtils.plural(count, {
-      one: `# version of ${projectName} could not be read and is hidden`,
-      other: `# versions of ${projectName} could not be read and are hidden`,
-    }) + `: ${fileNames.join(", ")}. The files were left untouched in .redawnance/snapshots.`,
+      one: `# version of ${projectName} couldn't be read and is hidden`,
+      other: `# versions of ${projectName} couldn't be read and are hidden`,
+    }) + `: ${fileNames.join(", ")}. They were left as they are in .redawnance/snapshots.`,
   branchRenamed: (branchName) => `Branch renamed to ${branchName}`,
 };

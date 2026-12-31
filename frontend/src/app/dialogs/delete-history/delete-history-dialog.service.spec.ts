@@ -53,8 +53,7 @@ describe("DeleteHistoryDialogService", () => {
     expect(store.project()).toBeNull();
     expect(store.recentProjects()).toEqual([otherProject]);
     expect(shownToasts()).toEqual([
-      "The history of Song Project is in the Recycle Bin. The project folder itself was not " +
-        "changed.",
+      "The history of Song Project is in the Recycle Bin. The project folder didn't change.",
     ]);
   });
 

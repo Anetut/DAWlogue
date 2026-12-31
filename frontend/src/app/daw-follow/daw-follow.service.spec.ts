@@ -49,7 +49,7 @@ describe("DawFollowService", () => {
     });
     expect(backend.openRecentProject).toHaveBeenCalledWith("D:/Music/Beat Project");
     expect(follow.offer()).toBeNull();
-    expect(shownToasts()).toContain("Ableton opened Beat Project: ReDAWnance is on it now.");
+    expect(shownToasts()).toContain("Ableton opened Beat Project, so ReDAWnance switched to it.");
   });
 
   it("offers a song without a history instead of starting one by itself", () => {

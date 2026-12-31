@@ -23,7 +23,7 @@ describe("FilesInUseDialog", () => {
       "Samples/Processed/Consolidate/bass.wav",
     ]);
     expect(page.querySelector(".title")?.textContent).toBe("2 files in use");
-    expect(page.textContent).toContain("Ableton holds these files open");
+    expect(page.textContent).toContain("Ableton has these files open");
     const rows = [...page.querySelectorAll(".files li")];
     expect(rows.map((row) => row.querySelector(".file-path")?.textContent)).toEqual([
       "Samples/Recorded/take 1.wav",
@@ -38,6 +38,6 @@ describe("FilesInUseDialog", () => {
   it("says every file can be read once the DAW let go of them all", async () => {
     const { page } = await renderDialog([]);
     expect(page.querySelector(".files")).toBeNull();
-    expect(page.querySelector(".all-free")?.textContent).toContain("Every file can be read now");
+    expect(page.querySelector(".all-free")?.textContent).toContain("All files can be read now");
   });
 });

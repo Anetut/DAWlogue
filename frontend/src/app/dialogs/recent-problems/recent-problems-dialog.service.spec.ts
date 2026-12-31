@@ -66,7 +66,7 @@ describe("RecentProblemsDialogService", () => {
     fakeClipboard(vi.fn().mockRejectedValue(new Error("denied")));
     const show = vi.spyOn(TestBed.inject(ToastService), "show");
     await dialog.copy(problem);
-    expect(show).toHaveBeenCalledWith(expect.stringContaining("Could not copy"), "warning");
+    expect(show).toHaveBeenCalledWith(expect.stringContaining("Couldn't copy"), "warning");
   });
 
   it("opens the log folder", async () => {

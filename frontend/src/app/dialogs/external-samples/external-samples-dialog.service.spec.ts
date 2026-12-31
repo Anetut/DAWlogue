@@ -28,7 +28,7 @@ describe("ExternalSamplesDialogService", () => {
     await dialog.open();
     expect(dialog.samples()).toBeNull();
     expect(TestBed.inject(ToastService).toasts()[0]?.message).toBe(
-      "Every sample is inside the project folder now.",
+      "All samples are inside the project folder now.",
     );
   });
 });

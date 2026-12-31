@@ -189,12 +189,9 @@ describe("ProjectActions", () => {
     });
     backend.getRecentProjects.mockResolvedValue([]);
     await actions.openProject();
-    expect(messagesWhileOpening).toEqual([
-      "Setting up the history of Beat Project · copying 3.0 MB…",
-    ]);
+    expect(messagesWhileOpening).toEqual(["Setting up Beat Project's history · copying 3.0 MB…"]);
     expect(shownToasts()).toEqual([
-      "History started with the project as it is now (3.0 MB). Every save in Ableton is kept " +
-        "from here on.",
+      "History started (3.0 MB). Every save in Ableton is kept from now on.",
     ]);
   });
 
@@ -218,12 +215,12 @@ describe("ProjectActions", () => {
     backend.getRecentProjects.mockResolvedValue([]);
     await actions.openProject();
     expect(messagesWhileOpening).toEqual([
-      "Setting up the history of Beat Project · copying 3.0 MB and reading 3 older saves from " +
+      "Setting up Beat Project's history · copying 3.0 MB and reading 3 older saves from " +
         "Live's Backup folder…",
     ]);
     expect(shownToasts()[0]).toBe(
-      "History started with the project as it is now (3.0 MB), after 2 older saves from " +
-        "Ableton's Backup folder. Every save in Ableton is kept from here on.",
+      "History started (3.0 MB), with 2 older saves from Ableton's Backup folder. Every save " +
+        "in Ableton is kept from now on.",
     );
   });
 
@@ -323,7 +320,7 @@ describe("ProjectActions", () => {
       expect(store.project()).toBeNull(); // the welcome screen
       expect(store.recentProjects()).toEqual([other]);
       expect(shownToasts()).toEqual([
-        "Song Project is off the project list. Nothing on disk was changed.",
+        "Song Project was removed from the list. Nothing on disk changed.",
       ]);
     });
 
@@ -348,8 +345,8 @@ describe("ProjectActions", () => {
     await actions.openProject();
     expect(store.project()?.name).toBe("Song Project");
     expect(shownToasts()).toEqual([
-      "1 version of Song Project could not be read and is hidden: 20261205T150920-77e4e1.json. " +
-        "The files were left untouched in .redawnance/snapshots.",
+      "1 version of Song Project couldn't be read and is hidden: 20261205T150920-77e4e1.json. " +
+        "They were left as they are in .redawnance/snapshots.",
     ]);
   });
 
@@ -383,7 +380,7 @@ describe("ProjectActions", () => {
     await actions.undoVersionUpdate("s3");
     expect(backend.undoVersionUpdate).toHaveBeenCalledWith("s3");
     expect(shownToasts()).toEqual([
-      "v1.0.1 has its files from before the update again. Your project folder was not changed.",
+      "v1.0.1 is back to how it was before the update. Your project folder didn't change.",
     ]);
   });
 
@@ -530,7 +527,7 @@ describe("ProjectActions", () => {
         await actions.openRecentProject("C:/Music/Beat Project", "Beat Project");
         expect(backend.removeRecentProject).toHaveBeenCalledWith("C:/Music/Beat Project");
         expect(shownToasts()).toEqual([
-          "Beat Project is off the project list. Nothing on disk was changed.",
+          "Beat Project was removed from the list. Nothing on disk changed.",
         ]);
       });
 
@@ -605,7 +602,7 @@ describe("ProjectActions", () => {
       await actions.refreshWorkingStatus();
       expect(store.project()?.name).toBe("Reloaded");
       expect(shownToasts()).toEqual([
-        "v1.0, v1.1 are now complete: the files the music program had open are saved.",
+        "v1.0, v1.1 are now complete: the files that were in use are saved.",
       ]);
     });
 

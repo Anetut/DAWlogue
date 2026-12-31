@@ -28,7 +28,7 @@ describe("DiscardChangesDialog", () => {
     const { page } = await render();
     const titles = [...page.querySelectorAll(".files-title")].map((title) => title.textContent);
     expect(titles).toEqual(["Put back as they were (1 file)", "New since v1.2"]);
-    expect(page.textContent).toContain("goes to the Recycle Bin first");
+    expect(page.textContent).toContain("go to the Recycle Bin, so you can still get them back");
   });
 
   it("gives each new file a tick, unticked: they stay unless chosen", async () => {

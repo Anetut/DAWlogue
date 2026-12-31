@@ -73,7 +73,7 @@ describe("UnusedAudioDialogService", () => {
     await dialog.open();
     await dialog.confirm();
     expect(shownToasts()[1]).toBe(
-      "Left where they are, because another program has them open: Samples/Processed/Consolidate/a.wav.",
+      "Left in place because another program has them open: Samples/Processed/Consolidate/a.wav.",
     );
   });
 });

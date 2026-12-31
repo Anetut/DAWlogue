@@ -114,6 +114,6 @@ describe("PreviewPlaybackService", () => {
     const messages = TestBed.inject(ToastService)
       .toasts()
       .map((toast) => toast.message);
-    expect(messages).toEqual(["Could not play the preview of v1.0."]);
+    expect(messages).toEqual(["Couldn't play the preview of v1.0."]);
   });
 });
