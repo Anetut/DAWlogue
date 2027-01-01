@@ -205,7 +205,21 @@
     (chooseFolder)="findProjectsDialog.chooseFolder()"
     (stop)="findProjectsDialog.stop()"
     (openProject)="findProjectsDialog.openProject($event.folder, $event.name)"
+    (startTicking)="findProjectsDialog.startTicking()"
+    (tick)="findProjectsDialog.tick($event)"
+    (stopTicking)="findProjectsDialog.stopTicking()"
+    (deleteTicked)="findProjectsDialog.deleteTicked($event)"
     (closed)="findProjectsDialog.close()"
+  />
+}
+
+<!-- After Find projects: it opens over it, for the projects ticked there. -->
+@if (deleteHistoriesDialog.state(); as deleteHistoriesState) {
+  <app-delete-histories-dialog
+    [state]="deleteHistoriesState"
+    (typedWord)="deleteHistoriesDialog.typeWord($event)"
+    (confirmed)="deleteHistoriesDialog.confirm()"
+    (cancelled)="deleteHistoriesDialog.cancel()"
   />
 }
 

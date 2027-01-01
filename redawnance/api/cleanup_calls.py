@@ -1,5 +1,8 @@
 """Frontend calls that delete or clean up: a version, a selection, old saves (tidy up), stored
-files no version needs, unused audio, and a project's whole history."""
+files no version needs, unused audio, and a project's whole history, or several projects'
+histories at once (ticked in Find projects)."""
+
+from pathlib import Path
 
 from redawnance.api.frontend_api_base import FrontendApiBase
 from redawnance.api.frontend_call import exclusive_frontend_call
@@ -8,7 +11,9 @@ from redawnance.api.payloads.cleanup import (
     CleanupResultPayload,
     DeletedPayload,
     DeletionPlanPayload,
+    HistoriesDeletedPayload,
     HistoryRemovalPlanPayload,
+    HistoryToRemovePayload,
     MovedAudioPayload,
     SelectionDeletionPlanPayload,
     ThinningPlanPayload,
@@ -22,6 +27,8 @@ from redawnance.api.serializers.cleanup import (
     serialize_cleanup_result,
     serialize_deletion,
     serialize_deletion_plan,
+    serialize_histories_removal,
+    serialize_histories_removal_plan,
     serialize_history_removal_plan,
     serialize_moved_audio,
     serialize_selection_deletion_plan,
@@ -37,7 +44,12 @@ from redawnance.services.history.delete import (
     plan_deleting_selection,
     plan_deletion,
 )
-from redawnance.services.history.history_removal import delete_project_history, plan_history_removal
+from redawnance.services.history.history_removal import (
+    delete_histories,
+    delete_project_history,
+    plan_histories_removal,
+    plan_history_removal,
+)
 from redawnance.services.history.save_thinning import plan_thinning
 from redawnance.services.project.unused_audio import find_unused_audio, move_unused_audio_to_trash
 from redawnance.texts import texts
@@ -108,3 +120,24 @@ class CleanupCalls(FrontendApiBase):
             raise RedawnanceError(texts().app.history_removal_unavailable)
         delete_project_history(self._session, self._shell.move_to_trash)
         return serialize_recent_projects(self._session.recent_projects())
+
+    @exclusive_frontend_call
+    def get_histories_removal_plan(self, folders: list[str]) -> list[HistoryToRemovePayload]:
+        """What deleting these projects' histories would throw away; nothing is removed yet."""
+        plans = plan_histories_removal(self._session, [Path(folder) for folder in folders])
+        return serialize_histories_removal_plan(plans)
+
+    @exclusive_frontend_call
+    def delete_histories(self, folders: list[str]) -> HistoriesDeletedPayload:
+        """Move these projects' histories to the Recycle Bin; one that can't go stays, and the
+        others go all the same."""
+        if self._shell is None:
+            raise RedawnanceError(texts().app.history_removal_unavailable)
+        removal = delete_histories(
+            self._session, [Path(folder) for folder in folders], self._shell.move_to_trash
+        )
+        return serialize_histories_removal(
+            removal,
+            serialize_recent_projects(self._session.known_projects()),
+            serialize_recent_projects(self._session.recent_projects()),
+        )

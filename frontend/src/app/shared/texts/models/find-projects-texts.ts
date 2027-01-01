@@ -16,6 +16,11 @@ export interface FindProjectsTexts {
   open: string;
   startHistory: string;
   notFound: string;
+  // Ticking projects to delete their histories in one go.
+  deleteHistories: string; // starts ticking
+  tickHint: string;
+  ticked(count: number): string;
+  deleteTicked(count: number): string;
   /** On the start screen and in the project switcher. */
   link: string;
 }

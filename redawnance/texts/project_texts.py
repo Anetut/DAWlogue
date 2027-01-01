@@ -119,6 +119,12 @@ class ProjectTexts:
             "close the project there."
         )
 
+    # Why a ticked history stays, in Find projects' "Delete histories": shown beside its name.
+    history_open_elsewhere = f"Open in another {APP_NAME} window"
+    no_history_any_more = "No history here any more"
+    history_is_a_link = "Its history folder is a link to another place"
+    history_unreachable = "Its history folder can't be changed"
+
 
 def _ways(*ways: str) -> str:
     """Ways to fix something, after an empty line, each on a line of its own (the window keeps

@@ -9,6 +9,7 @@ from typing import TypedDict
 
 from redawnance.api.payloads.project import (
     ProjectPayload,
+    RecentProjectPayload,
 )
 from redawnance.api.payloads.snapshots import (
     SnapshotNamePayload,
@@ -57,6 +58,28 @@ class HistoryRemovalPlanPayload(TypedDict):
     projectName: str  # typed by the user to confirm
     versionCount: int
     storedBytes: int
+
+
+class HistoryToRemovePayload(TypedDict):
+    folder: str
+    name: str
+    versionCount: int
+    storedBytes: int
+    whyKept: str | None  # it can't be deleted now; the others still are
+    isOpenHere: bool  # the project open in this window: it closes first
+
+
+class KeptHistoryPayload(TypedDict):
+    name: str
+    reason: str
+
+
+class HistoriesDeletedPayload(TypedDict):
+    deletedFolders: list[str]
+    kept: list[KeptHistoryPayload]  # could not be deleted; their projects didn't change
+    closedOpenProject: bool  # the project open in this window is closed now
+    known: list[RecentProjectPayload]  # Find projects' "Opened here before", without them
+    recent: list[RecentProjectPayload]
 
 
 class UnusedFilePayload(TypedDict):

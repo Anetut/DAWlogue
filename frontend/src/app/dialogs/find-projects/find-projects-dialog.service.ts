@@ -1,11 +1,13 @@
 import { Injectable, inject } from "@angular/core";
 
+import type { HistoriesDeletedPayload } from "../../backend/cleanup/models/histories-deleted-payload";
 import { ProjectBackendService } from "../../backend/project/project-backend.service";
 import { ProjectSearchBackendService } from "../../backend/project-search/project-search-backend.service";
 import { ProjectOpening } from "../../project/project-opening";
 import { DialogState } from "../../shared/dialog-state/dialog-state";
 import { ToastService } from "../../shared/toasts/toast.service";
 import { ErrorUtils } from "../../shared/utils/error.utils";
+import { DeleteHistoriesDialogService } from "../delete-histories/delete-histories-dialog.service";
 import type { FindProjectsDialogState } from "./models/find-projects-dialog-state";
 
 /**
@@ -18,6 +20,7 @@ export class FindProjectsDialogService {
   private readonly projectBackend = inject(ProjectBackendService);
   private readonly opening = inject(ProjectOpening);
   private readonly toasts = inject(ToastService);
+  private readonly deleteHistoriesDialog = inject(DeleteHistoriesDialogService);
   private readonly dialog = new DialogState<FindProjectsDialogState>();
   private static readonly FOLLOW_EVERY_MS = 300;
   private followTimer: ReturnType<typeof setTimeout> | null = null;
@@ -31,7 +34,16 @@ export class FindProjectsDialogService {
         this.searchBackend.getKnownProjects(),
         this.searchBackend.getSearchFolders(),
       ]);
-      this.dialog.open({ known, folders, search: null, errorMessage: null });
+      this.dialog.open({
+        known,
+        folders,
+        search: null,
+        errorMessage: null,
+        isTicking: false,
+        ticked: [],
+        deletedHistories: [],
+        outcome: null,
+      });
     } catch (error) {
       this.toasts.show(ErrorUtils.messageOf(error), "error");
     }
@@ -64,6 +76,44 @@ export class FindProjectsDialogService {
   async openProject(folder: string, name: string): Promise<void> {
     this.close();
     await this.opening.openRecentProject(folder, name);
+  }
+
+  /** Tick box beside each project with a history, to delete those histories in one go. */
+  startTicking(): void {
+    this.dialog.update({ isTicking: true, ticked: [], outcome: null });
+  }
+
+  tick(folder: string): void {
+    const ticked = this.state()?.ticked ?? [];
+    this.dialog.update({
+      ticked: ticked.includes(folder) ? ticked.filter((f) => f !== folder) : [...ticked, folder],
+    });
+  }
+
+  stopTicking(): void {
+    this.dialog.update({ isTicking: false, ticked: [] });
+  }
+
+  /** Ask about deleting the ticked histories (in a dialog over this one); then the lists follow,
+   * and this window says what was done. */
+  async deleteTicked(folders: string[]): Promise<void> {
+    let result: HistoriesDeletedPayload | null;
+    try {
+      result = await this.deleteHistoriesDialog.open(folders);
+    } catch (error) {
+      this.dialog.update({ errorMessage: ErrorUtils.messageOf(error) });
+      return;
+    }
+    const state = this.state();
+    if (!result || !state) return;
+    this.dialog.update({
+      known: result.known,
+      isTicking: false,
+      ticked: [],
+      deletedHistories: [...state.deletedHistories, ...result.deletedFolders],
+      outcome: DeleteHistoriesDialogService.outcome(result),
+      errorMessage: null,
+    });
   }
 
   close(): void {

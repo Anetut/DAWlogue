@@ -9,6 +9,8 @@ import { CopyDialogService } from "./copy/copy-dialog.service";
 import { DeleteModeService } from "../delete-mode/delete-mode.service";
 import { DiscardChangesDialog } from "./discard-changes/discard-changes-dialog";
 import { DiscardChangesDialogService } from "./discard-changes/discard-changes-dialog.service";
+import { DeleteHistoriesDialog } from "./delete-histories/delete-histories-dialog";
+import { DeleteHistoriesDialogService } from "./delete-histories/delete-histories-dialog.service";
 import { DeleteHistoryDialog } from "./delete-history/delete-history-dialog";
 import { DeleteHistoryDialogService } from "./delete-history/delete-history-dialog.service";
 import { DeleteSelectionDialog } from "./delete-selection/delete-selection-dialog";
@@ -64,6 +66,7 @@ import { Texts } from "../shared/texts/texts";
     BigFirstCopyDialog,
     CleanupDialog,
     CopyDialog,
+    DeleteHistoriesDialog,
     DeleteHistoryDialog,
     DeleteSelectionDialog,
     DeleteVersionDialog,
@@ -118,6 +121,7 @@ export class Dialogs {
   protected readonly filesInUseDialog = inject(FilesInUseDialogService);
   protected readonly statusProblemDialog = inject(StatusProblemDialogService);
   protected readonly findProjectsDialog = inject(FindProjectsDialogService);
+  protected readonly deleteHistoriesDialog = inject(DeleteHistoriesDialogService);
   protected readonly fileManagerFallbackName = Texts.current.header.fileManagerFallbackName;
   protected readonly store = inject(ProjectStore);
   /** Settings name the open project's DAW; without a project, a general name. */

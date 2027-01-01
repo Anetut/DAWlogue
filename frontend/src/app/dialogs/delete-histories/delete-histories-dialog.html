@@ -1,0 +1,58 @@
+<app-modal-dialog
+  [title]="texts.title"
+  [confirmLabel]="deletable().length > 0 ? texts.confirm(deletable().length) : null"
+  [busyLabel]="texts.deleting"
+  [isDangerous]="true"
+  [isBusy]="state().isDeleting"
+  [isConfirmDisabled]="!canConfirm()"
+  [errorMessage]="state().errorMessage"
+  (confirmed)="confirmed.emit()"
+  (cancelled)="cancelled.emit()"
+>
+  @if (deletable().length > 0) {
+    <p class="what-goes">{{ texts.whatGoes }}</p>
+  } @else {
+    <p class="none">{{ texts.noneCanGo }}</p>
+  }
+  <ul class="histories">
+    @for (item of deletable(); track item.folder) {
+      <li class="history">
+        <span class="history__text">
+          <span class="history__name">{{ item.name }}</span>
+          <span class="history__folder" [title]="item.folder">{{ item.folder }}</span>
+        </span>
+        @if (item.isOpenHere) {
+          <span class="tag tag--modified open-here">{{ texts.openHere }}</span>
+        }
+        <span class="history__size">{{ sizeOf(item) }}</span>
+      </li>
+    }
+    @for (item of kept(); track item.folder) {
+      <li class="history history--kept">
+        <span class="history__text">
+          <span class="history__name">{{ item.name }}</span>
+          <span class="history__folder" [title]="item.folder">{{ item.folder }}</span>
+        </span>
+        <span class="history__why">{{ item.whyKept }}</span>
+      </li>
+    }
+  </ul>
+  @if (deletable().length > 0) {
+    <p class="total">{{ texts.total(totalSize()) }}</p>
+    <p class="what-stays">{{ texts.whatStays }}</p>
+    <label class="field">
+      <span class="field__label"
+        >{{ texts.typeBefore }} <strong class="confirm-word">{{ state().confirmWord }}</strong>
+        {{ texts.typeAfter }}</span
+      >
+      <input
+        class="input confirm-input"
+        type="text"
+        autocomplete="off"
+        spellcheck="false"
+        [value]="state().typedWord"
+        (input)="onInput($event)"
+      />
+    </label>
+  }
+</app-modal-dialog>

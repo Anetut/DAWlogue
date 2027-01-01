@@ -79,7 +79,7 @@ def test_a_moved_project_folder_is_forgotten_in_both_lists(tmp_path: Path) -> No
     settings = AppSettingsFile(tmp_path / "settings.json")
     settings.remember_project_folder(Path("C:/Music/Song"))
     settings.remember_project_folder(Path("C:/Music/Beat"))
-    settings.forget_moved_project_folder(Path("C:/Music/Song"))
+    settings.forget_known_project_folder(Path("C:/Music/Song"))
     assert settings.load_recent_project_folders() == [Path("C:/Music/Beat")]
     assert settings.load_known_project_folders() == [Path("C:/Music/Beat")]
 
@@ -94,7 +94,7 @@ def test_remembers_the_history_id_of_each_known_project(tmp_path: Path) -> None:
     assert settings.load_history_id(Path("C:/Music/Song")) == "song-id"
     assert settings.load_history_id(Path("C:/Music/Beat")) == "beat-id"
     # A project no longer known keeps no history id.
-    settings.forget_moved_project_folder(Path("C:/Music/Song"))
+    settings.forget_known_project_folder(Path("C:/Music/Song"))
     settings.remember_history_id(Path("C:/Music/Beat"), "beat-id")
     assert settings.load_history_id(Path("C:/Music/Song")) is None
 

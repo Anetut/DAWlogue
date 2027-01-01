@@ -118,7 +118,7 @@ class AppSession:
             self._settings_file.load_outside_export_folder(old_folder, repository.history_id),
         )
         if not _is_same_path(old_folder, repository.project_folder):
-            self._settings_file.forget_moved_project_folder(old_folder)
+            self._settings_file.forget_known_project_folder(old_folder)
         return repository
 
     def relink_project(self, new_folder: Path) -> ProjectRepository:
@@ -138,7 +138,7 @@ class AppSession:
         repository = self.open_project(new_folder)
         self._carry_export_folder(repository, old.outside_export_folder)
         if not _is_same_path(old.project_folder, repository.project_folder):
-            self._settings_file.forget_moved_project_folder(old.project_folder)
+            self._settings_file.forget_known_project_folder(old.project_folder)
         return repository
 
     def _carry_export_folder(self, repository: ProjectRepository, outside: str | None) -> None:
@@ -219,14 +219,7 @@ class AppSession:
         self._settings_file.remember_background_notice_shown()
 
     def _is_open_here(self, repository: ProjectRepository) -> bool:
-        """Whether `repository` is the project this window has open, under its own path or
-        another one to the same folder (a drive letter from subst, a folder link, other case)."""
-        if self._repository is None:
-            return False
-        if self._repository.project_folder == repository.project_folder:
-            return True
-        opened = self._opened_as.history_folder  # the lock lives in the history folder
-        return opened is not None and opened == folder_identity(repository.store.root)
+        return self.has_open(repository.project_folder)
 
     def _release_lock(self) -> None:
         if self._lock:
@@ -244,6 +237,21 @@ class AppSession:
     def forget_recent_project(self, project_folder: Path) -> None:
         """Remove it from the recent list only: the project folder and its history stay."""
         self._settings_file.forget_project_folder(project_folder)
+
+    def forget_known_project(self, project_folder: Path) -> None:
+        """Off the recent list and Find projects' "Opened here before": its history is gone."""
+        self._settings_file.forget_known_project_folder(project_folder)
+
+    def has_open(self, project_folder: Path) -> bool:
+        """Whether this window has the project in `project_folder` open, under this path or
+        another one to the same folder (a drive letter from subst, a folder link, other case)."""
+        if self._repository is None:
+            return False
+        if self._repository.project_folder == project_folder:
+            return True
+        opened = self._opened_as.history_folder  # the lock lives in the history folder
+        history_folder = project_folder / HISTORY_STORE_FOLDER_NAME
+        return opened is not None and opened == folder_identity(history_folder)
 
     def recent_projects(self) -> list[RecentProject]:
         """Most recently opened first, the open project included."""

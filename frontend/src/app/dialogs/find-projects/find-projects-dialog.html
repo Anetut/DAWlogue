@@ -29,6 +29,33 @@
     </button>
   </div>
 
+  <!-- A project's name and folder. While ticking, the whole text is the tick box's label, and
+       only a project with a history can be ticked. -->
+  <ng-template #projectText let-project let-hasHistory="hasHistory">
+    @if (state().isTicking) {
+      <label class="project__text project__choice" [class.project__choice--off]="!hasHistory">
+        <input
+          type="checkbox"
+          class="tick"
+          [checked]="hasHistory && isTicked(project.folder)"
+          [disabled]="!hasHistory"
+          (change)="tick.emit(project.folder)"
+        />
+        <span class="project__words">
+          <span class="project__name">{{ project.name }}</span>
+          <span class="project__folder">{{ project.folder }}</span>
+        </span>
+      </label>
+    } @else {
+      <span class="project__text">
+        <span class="project__words">
+          <span class="project__name">{{ project.name }}</span>
+          <span class="project__folder">{{ project.folder }}</span>
+        </span>
+      </span>
+    }
+  </ng-template>
+
   @if (state().search; as search) {
     <div class="progress" role="status">
       @if (search.isRunning) {
@@ -55,10 +82,10 @@
       <ul class="projects found-list">
         @for (project of found(); track project.folder) {
           <li class="project">
-            <span class="project__text">
-              <span class="project__name">{{ project.name }}</span>
-              <span class="project__folder">{{ project.folder }}</span>
-            </span>
+            <ng-container
+              [ngTemplateOutlet]="projectText"
+              [ngTemplateOutletContext]="{ $implicit: project, hasHistory: project.hasHistory }"
+            />
             <span
               class="tag"
               [class.tag--history]="project.hasHistory"
@@ -66,9 +93,11 @@
             >
               {{ project.hasHistory ? texts.withHistory : texts.withoutHistory }}
             </span>
-            <button type="button" class="button button--secondary open" (click)="open(project)">
-              {{ project.hasHistory ? texts.open : texts.startHistory }}
-            </button>
+            @if (!state().isTicking) {
+              <button type="button" class="button button--secondary open" (click)="open(project)">
+                {{ project.hasHistory ? texts.open : texts.startHistory }}
+              </button>
+            }
           </li>
         }
       </ul>
@@ -78,19 +107,52 @@
     <ul class="projects known-list">
       @for (project of state().known; track project.folder) {
         <li class="project" [class.project--gone]="!project.isAvailable">
-          <span class="project__text">
-            <span class="project__name">{{ project.name }}</span>
-            <span class="project__folder">{{ project.folder }}</span>
-          </span>
-          @if (project.isAvailable) {
+          <ng-container
+            [ngTemplateOutlet]="projectText"
+            [ngTemplateOutletContext]="{ $implicit: project, hasHistory: project.isAvailable }"
+          />
+          @if (!project.isAvailable) {
+            <span class="tag tag--muted">{{ texts.notFound }}</span>
+          } @else if (!state().isTicking) {
             <button type="button" class="button button--secondary open" (click)="open(project)">
               {{ texts.open }}
             </button>
-          } @else {
-            <span class="tag tag--muted">{{ texts.notFound }}</span>
           }
         </li>
       }
     </ul>
+  }
+
+  @if (state().isTicking) {
+    <div class="ticking">
+      <span class="ticking__count">{{
+        ticked().length === 0 ? texts.tickHint : texts.ticked(ticked().length)
+      }}</span>
+      <button type="button" class="button button--ghost stop-ticking" (click)="stopTicking.emit()">
+        {{ cancelLabel }}
+      </button>
+      <button
+        type="button"
+        class="button button--danger delete-ticked"
+        [disabled]="ticked().length === 0"
+        (click)="deleteTicked.emit(ticked())"
+      >
+        {{ texts.deleteTicked(ticked().length) }}
+      </button>
+    </div>
+  } @else if (tickable().length > 0 || state().outcome) {
+    <div class="more">
+      @if (state().outcome; as outcome) {
+        <p class="outcome" role="status">
+          <app-icon name="check" />
+          {{ outcome }}
+        </p>
+      }
+      @if (tickable().length > 0) {
+        <button type="button" class="link-button start-ticking" (click)="startTicking.emit()">
+          {{ texts.deleteHistories }}
+        </button>
+      }
+    </div>
   }
 </app-modal-dialog>

@@ -36,5 +36,6 @@ export interface ActivityTexts {
   lookingForUnusedAudio: string;
   movingUnusedAudio: string;
   deletingHistory(projectName: string): string;
+  deletingHistories(count: number): string;
   gettingReady: string; // anything quick without a better name
 }

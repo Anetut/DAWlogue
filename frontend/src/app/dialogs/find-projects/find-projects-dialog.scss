@@ -131,8 +131,34 @@
   &__text {
     display: flex;
     flex: 1;
+    align-items: center;
+    gap: var(--spacing-small);
+    min-width: 0;
+  }
+
+  &__words {
+    display: flex;
+    flex: 1;
     flex-direction: column;
     min-width: 0;
+  }
+
+  // While ticking, the whole text ticks the project.
+  &__choice {
+    cursor: pointer;
+
+    &--off {
+      cursor: default;
+    }
+  }
+
+  .tick {
+    flex-shrink: 0;
+    width: 16px;
+    height: 16px;
+    margin: 0;
+    accent-color: var(--color-danger);
+    cursor: inherit;
   }
 
   &__name {
@@ -159,4 +185,46 @@
 .tag--history {
   background: color-mix(in srgb, var(--color-accent) 18%, transparent);
   color: var(--color-accent);
+}
+
+// Ticking projects to delete their histories: how many, a way out, and the button.
+.ticking {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--spacing-small);
+  padding-top: var(--spacing-small);
+  border-top: 1px solid var(--color-border);
+
+  &__count {
+    flex: 1;
+    min-width: 12em;
+    color: var(--color-text-muted);
+    font-size: var(--font-size-small);
+  }
+}
+
+// Under the list: what the last deleting did, and the way into ticking (quiet, on the right,
+// since it is not what the window is for).
+.more {
+  display: flex;
+  align-items: flex-start;
+  justify-content: flex-end;
+  gap: var(--spacing-medium);
+}
+
+.outcome {
+  display: flex;
+  flex: 1;
+  gap: 6px;
+  margin: 0;
+  color: var(--color-text-muted);
+  font-size: var(--font-size-small);
+  line-height: 1.5;
+
+  app-icon {
+    flex-shrink: 0;
+    margin-top: 0.2em;
+    color: var(--color-success);
+  }
 }

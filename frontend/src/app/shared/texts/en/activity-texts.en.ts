@@ -1,4 +1,5 @@
 import type { ActivityTexts } from "../models/activity-texts";
+import { TextUtils } from "../utils/text.utils";
 
 export const ACTIVITY_TEXTS_EN: ActivityTexts = {
   running: (activity) => `${activity}…`,
@@ -31,5 +32,7 @@ export const ACTIVITY_TEXTS_EN: ActivityTexts = {
   lookingForUnusedAudio: "Looking for unused audio",
   movingUnusedAudio: "Moving unused audio away",
   deletingHistory: (projectName) => `Deleting the history of ${projectName}`,
+  deletingHistories: (count) =>
+    TextUtils.plural(count, { one: "Deleting 1 history", other: "Deleting # histories" }),
   gettingReady: "Getting ready",
 };

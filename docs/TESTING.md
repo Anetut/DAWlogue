@@ -195,8 +195,10 @@ Expect: the first close shows a notice once ("ReDAWnance is still running"); the
 1. On the start screen, click **Find projects on this computer…**; then the same from the project list at the top left.
 2. Click a suggested folder under **Look in**, then **Choose a folder…** and pick a drive with many folders; click **Stop** while it runs.
 3. Open a project with a history from the results, then **Start history** on one without.
+4. On test copies, with one of them open here and another open in a second ReDAWnance window: **Delete histories…**, tick all three, then **Cancel** in the confirmation and in the list. Then tick them again and delete.
+5. Search a folder, tick a found project with a history, and delete it.
 
-Expect: before a search, every project opened before is listed, missing ones marked **Not found**; suggestions sharing a name show their parent ("Music (Public)"); the search shows the folder it is in and a growing count, and the window stays responsive meanwhile; results list projects with a history first; closing the dialog stops a running search; **Start history** asks before copying, as opening a new project does.
+Expect: before a search, every project opened before is listed, missing ones marked **Not found**; suggestions sharing a name show their parent ("Music (Public)"); the search shows the folder it is in and a growing count, and the window stays responsive meanwhile; results list projects with a history first; closing the dialog stops a running search; **Start history** asks before copying, as opening a new project does. While ticking, only projects with a history have a tick box and the **Open** buttons are gone; cancelling keeps everything as it was. The confirmation lists each project's versions and size, the total, the one open here ("it closes first"), and the one open in the other window as staying, with why; it asks for the word *delete*. After: Find projects says under the list how many went; the histories are in the Recycle Bin, the project folders unchanged, the open project closed, the deleted ones gone from **Opened here before** and the recent list, and a found one shows **No history yet**.
 
 ### 13. Follow the project open in Live
 

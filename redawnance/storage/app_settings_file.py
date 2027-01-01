@@ -88,8 +88,8 @@ class AppSettingsFile:
             {_RECENT_PROJECT_FOLDERS_KEY: _as_strings(self._recent_folders_except(folder))}
         )
 
-    def forget_moved_project_folder(self, folder: Path) -> None:
-        """The project is no longer there (it was found elsewhere): off both lists."""
+    def forget_known_project_folder(self, folder: Path) -> None:
+        """Off both lists: the project was found elsewhere, or its history was deleted."""
         self._update(
             {
                 _RECENT_PROJECT_FOLDERS_KEY: _as_strings(self._recent_folders_except(folder)),

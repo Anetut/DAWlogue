@@ -5,13 +5,15 @@ from redawnance.api.payloads.cleanup import (
     CleanupResultPayload,
     DeletedPayload,
     DeletionPlanPayload,
+    HistoriesDeletedPayload,
     HistoryRemovalPlanPayload,
+    HistoryToRemovePayload,
     MovedAudioPayload,
     SelectionDeletionPlanPayload,
     ThinningPlanPayload,
     UnusedAudioPayload,
 )
-from redawnance.api.payloads.project import ProjectPayload
+from redawnance.api.payloads.project import ProjectPayload, RecentProjectPayload
 from redawnance.api.serializers.snapshots import serialize_name
 from redawnance.services.history.cleanup import CleanupPlan, CleanupResult
 from redawnance.services.history.delete import (
@@ -19,7 +21,11 @@ from redawnance.services.history.delete import (
     DeletionResult,
     SelectionDeletionPlan,
 )
-from redawnance.services.history.history_removal import HistoryRemovalPlan
+from redawnance.services.history.history_removal import (
+    HistoriesRemoval,
+    HistoryRemovalPlan,
+    HistoryToRemove,
+)
 from redawnance.services.history.save_thinning import ThinningPlan
 from redawnance.services.project.unused_audio import MovedAudio, UnusedAudio
 
@@ -75,6 +81,34 @@ def serialize_history_removal_plan(plan: HistoryRemovalPlan) -> HistoryRemovalPl
         "projectName": plan.project_name,
         "versionCount": plan.version_count,
         "storedBytes": plan.stored_bytes,
+    }
+
+
+def serialize_histories_removal_plan(plans: list[HistoryToRemove]) -> list[HistoryToRemovePayload]:
+    return [
+        {
+            "folder": str(plan.project_folder),
+            "name": plan.project_name,
+            "versionCount": plan.version_count,
+            "storedBytes": plan.stored_bytes,
+            "whyKept": plan.why_kept,
+            "isOpenHere": plan.is_open_here,
+        }
+        for plan in plans
+    ]
+
+
+def serialize_histories_removal(
+    removal: HistoriesRemoval,
+    known: list[RecentProjectPayload],
+    recent: list[RecentProjectPayload],
+) -> HistoriesDeletedPayload:
+    return {
+        "deletedFolders": [str(folder) for folder in removal.deleted_folders],
+        "kept": [{"name": kept.project_name, "reason": kept.reason} for kept in removal.kept],
+        "closedOpenProject": removal.closed_open_project,
+        "known": known,
+        "recent": recent,
     }
 
 

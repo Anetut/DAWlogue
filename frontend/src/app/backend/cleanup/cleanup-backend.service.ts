@@ -5,7 +5,9 @@ import type { CleanupPlanPayload } from "./models/cleanup-plan-payload";
 import type { CleanupResultPayload } from "./models/cleanup-result-payload";
 import type { DeletedPayload } from "./models/deleted-payload";
 import type { DeletionPlanPayload } from "./models/deletion-plan-payload";
+import type { HistoriesDeletedPayload } from "./models/histories-deleted-payload";
 import type { HistoryRemovalPlanPayload } from "./models/history-removal-plan-payload";
+import type { HistoryToRemovePayload } from "./models/history-to-remove-payload";
 import type { MovedAudioPayload } from "./models/moved-audio-payload";
 import type { RecentProjectPayload } from "../project/models/recent-project-payload";
 import type { SelectionDeletionPlanPayload } from "./models/selection-deletion-plan-payload";
@@ -14,7 +16,7 @@ import type { UnusedAudioPayload } from "./models/unused-audio-payload";
 
 /**
  * Python calls about freeing space: deleting versions and saves, cleaning up, unused audio,
- * deleting a project's history.
+ * deleting a project's history, or several at once.
  */
 @Injectable({ providedIn: "root" })
 export class CleanupBackendService {
@@ -72,5 +74,15 @@ export class CleanupBackendService {
   /** Close the project and move its history to the Recycle Bin; the recent projects left. */
   deleteProjectHistory(): Promise<RecentProjectPayload[]> {
     return this.python.call((api) => api.delete_project_history());
+  }
+
+  /** What deleting these projects' histories would throw away; nothing is removed yet. */
+  getHistoriesRemovalPlan(folders: string[]): Promise<HistoryToRemovePayload[]> {
+    return this.python.call((api) => api.get_histories_removal_plan(folders));
+  }
+
+  /** Move these projects' histories to the Recycle Bin; one that can't go stays. */
+  deleteHistories(folders: string[]): Promise<HistoriesDeletedPayload> {
+    return this.python.call((api) => api.delete_histories(folders));
   }
 }

@@ -22,5 +22,13 @@ export const FIND_PROJECTS_TEXTS_EN: FindProjectsTexts = {
   open: "Open",
   startHistory: "Start history",
   notFound: "Not found",
+  deleteHistories: "Delete histories…",
+  tickHint: "Tick the projects whose history you want to delete.",
+  ticked: (count) =>
+    TextUtils.plural(count, { one: "1 project ticked", other: "# projects ticked" }),
+  deleteTicked: (count) =>
+    count === 0
+      ? "Delete histories…"
+      : TextUtils.plural(count, { one: "Delete # history…", other: "Delete # histories…" }),
   link: "Find projects on this computer…",
 };

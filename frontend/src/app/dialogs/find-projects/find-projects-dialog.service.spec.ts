@@ -4,6 +4,7 @@ import type { ProjectSearchPayload } from "../../backend/project-search/models/p
 import { ProjectOpening } from "../../project/project-opening";
 import { TestBackends } from "../../testing/test-backends";
 import { TestPayloads } from "../../testing/test-payloads";
+import { DeleteHistoriesDialogService } from "../delete-histories/delete-histories-dialog.service";
 import { FindProjectsDialogService } from "./find-projects-dialog.service";
 
 function search(overrides: Partial<ProjectSearchPayload> = {}): ProjectSearchPayload {
@@ -28,13 +29,18 @@ describe("FindProjectsDialogService", () => {
     chooseProjectFolder: vi.fn(),
   };
   const actions = { openRecentProject: vi.fn() };
+  const deleteHistories = { open: vi.fn() };
   let dialog: FindProjectsDialogService;
 
   beforeEach(() => {
     vi.resetAllMocks();
     vi.useFakeTimers();
     TestBed.configureTestingModule({
-      providers: [...TestBackends.provide(backend), { provide: ProjectOpening, useValue: actions }],
+      providers: [
+        ...TestBackends.provide(backend),
+        { provide: ProjectOpening, useValue: actions },
+        { provide: DeleteHistoriesDialogService, useValue: deleteHistories },
+      ],
     });
     dialog = TestBed.inject(FindProjectsDialogService);
     backend.getKnownProjects.mockResolvedValue([TestPayloads.recentProject()]);
@@ -89,5 +95,57 @@ describe("FindProjectsDialogService", () => {
     await dialog.open();
     await dialog.search("C:/Songs");
     expect(dialog.state()?.errorMessage).toBe("Songs can not be searched");
+  });
+
+  it("ticks and unticks projects, and starts over each time ticking starts", async () => {
+    await dialog.open();
+    dialog.startTicking();
+    dialog.tick("C:/A");
+    dialog.tick("C:/B");
+    dialog.tick("C:/A");
+    expect(dialog.state()?.ticked).toEqual(["C:/B"]);
+    dialog.stopTicking();
+    expect(dialog.state()).toMatchObject({ isTicking: false, ticked: [] });
+  });
+
+  it("after deleting the ticked histories, lists what is left and stops ticking", async () => {
+    const left = [TestPayloads.recentProject({ folder: "C:/B", name: "B" })];
+    deleteHistories.open.mockResolvedValue({
+      deletedFolders: ["C:/A"],
+      kept: [],
+      closedOpenProject: false,
+      known: left,
+      recent: [],
+    });
+    await dialog.open();
+    dialog.startTicking();
+    dialog.tick("C:/A");
+    await dialog.deleteTicked(["C:/A"]);
+    expect(deleteHistories.open).toHaveBeenCalledWith(["C:/A"]);
+    expect(dialog.state()).toMatchObject({
+      known: left,
+      isTicking: false,
+      ticked: [],
+      deletedHistories: ["C:/A"],
+      outcome: "Deleted 1 history. It's in the Recycle Bin; the project folder didn't change.",
+    });
+    dialog.startTicking();
+    expect(dialog.state()?.outcome).toBeNull();
+  });
+
+  it("shows in the dialog why deleting could not start", async () => {
+    deleteHistories.open.mockRejectedValue(new Error("The drive is gone"));
+    await dialog.open();
+    await dialog.deleteTicked(["C:/A"]);
+    expect(dialog.state()?.errorMessage).toBe("The drive is gone");
+  });
+
+  it("keeps the ticks when deleting is cancelled", async () => {
+    deleteHistories.open.mockResolvedValue(null);
+    await dialog.open();
+    dialog.startTicking();
+    dialog.tick("C:/A");
+    await dialog.deleteTicked(["C:/A"]);
+    expect(dialog.state()).toMatchObject({ isTicking: true, ticked: ["C:/A"] });
   });
 });

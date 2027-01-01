@@ -176,6 +176,8 @@ Lost track of where a song is, or moved projects from another computer? Click **
 
 Only folder names are read, and nothing leaves your computer.
 
+To delete several histories at once, click **Delete histories…** under the list, tick the projects, then click **Delete histories…** again. You see each project's versions and size, and the total it frees; type *delete* to confirm. The histories go to the Recycle Bin (the Trash on a Mac), and the project folders don't change. A project open in another ReDAWnance window is left alone, and the one open here closes first.
+
 ### Your song's past, from Live's backups
 
 Each time you save, Live keeps the set you saved over in the project's `Backup` folder, up to ten per set. On the first open, ReDAWnance turns them into saves before the Starting point, oldest first, dated when Live wrote them. So the history doesn't start empty: you can see how the song got here, restore an earlier state, or name one as a version. Sets you later saved under another name (Save As) come along too.
@@ -224,7 +226,7 @@ When it can't save, you get the reminder instead, if **Remind me** is on. While 
 
 Always kept: your versions, saves with a note or an audio preview, the save you're on, and the last save of each branch. **Review them first** shows what would go in Select mode, so you can untick any. Nothing is ever thinned by itself.
 
-The version your project is on can't be deleted, and your project folder is never touched. When you no longer want versions of a song at all, **Project › Delete project history…** moves its whole history to the Recycle Bin (the Trash on a Mac); you confirm by typing *delete*.
+The version your project is on can't be deleted, and your project folder is never touched. When you no longer want versions of a song at all, **Project › Delete project history…** moves its whole history to the Recycle Bin (the Trash on a Mac); you confirm by typing *delete*. For several songs at once, use **Delete histories…** in [Find your projects](#find-your-projects).
 
 ### Samples from outside the project
 
@@ -393,7 +395,7 @@ They stay. Each history lives in its project folder, and uninstalling never touc
 
 To remove the histories too, do it before you uninstall:
 
-- In ReDAWnance, open each project and choose **Project › Delete project history…**. Its history goes to the Recycle Bin; the project itself stays. [Find your projects](#find-your-projects) lists every project with a history.
+- In ReDAWnance, open **Find projects on this computer…**, click **Delete histories…**, tick the projects and confirm. Search your music folders first to find projects not listed there. The histories go to the Recycle Bin; the projects themselves stay. See [Find your projects](#find-your-projects).
 - Or delete the hidden `.redawnance` folder inside each project folder yourself. To see hidden folders: in Explorer, **View › Show › Hidden items**; in Finder, ⌘⇧. (Command, Shift and the period key).
 
 Then uninstall, and answer **Yes** when it asks whether to remove ReDAWnance's settings and logs.

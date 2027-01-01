@@ -2,6 +2,7 @@ import type { ActivityTexts } from "./activity-texts";
 import type { CleanupDialogTexts } from "./cleanup-dialog-texts";
 import type { CommonTexts } from "./common-texts";
 import type { CopyDialogTexts } from "./copy-dialog-texts";
+import type { DeleteHistoriesTexts } from "./delete-histories-texts";
 import type { DetailsTexts } from "./details-texts";
 import type { DiscardDialogTexts } from "./discard-dialog-texts";
 import type { ExportFolderDialogTexts } from "./export-folder-dialog-texts";
@@ -30,6 +31,7 @@ export interface AppTexts {
   restoreDialog: RestoreDialogTexts;
   copyDialog: CopyDialogTexts;
   cleanupDialog: CleanupDialogTexts;
+  deleteHistories: DeleteHistoriesTexts;
   projectFilesDialog: ProjectFilesDialogTexts;
   problemReport: ProblemReportTexts;
   recentProblems: RecentProblemsTexts;

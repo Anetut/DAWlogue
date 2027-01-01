@@ -72,7 +72,7 @@ export class DeleteHistoryDialogService {
 
   /** The word typed, in any case and with spaces around it: one short word asks for attention
    * without being a chore (a long project name was). */
-  static isConfirmed(state: DeleteHistoryDialogState): boolean {
+  static isConfirmed(state: Pick<DeleteHistoryDialogState, "typedWord" | "confirmWord">): boolean {
     return state.typedWord.trim().toLowerCase() === state.confirmWord.toLowerCase();
   }
 }

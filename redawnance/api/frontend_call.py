@@ -57,6 +57,7 @@ LOGGED_ARGUMENTS = frozenset(
         "label",
         "name",
         "folder",
+        "folders",
         "old_folder",
         "new_folder",
         "parent_folder",

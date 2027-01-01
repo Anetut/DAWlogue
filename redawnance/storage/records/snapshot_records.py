@@ -46,6 +46,12 @@ class SnapshotRecords:
                 unreadable_file_names.append(record_path.name)
         return LoadedSnapshotRecords(snapshots, unreadable_file_names)
 
+    def count(self) -> int:
+        """How many records there are, readable or not, without reading them."""
+        if not self._folder.is_dir():
+            return 0
+        return sum(1 for _ in self._folder.glob(f"*{_RECORD_SUFFIX}"))
+
     def _record_path(self, snapshot_id: str) -> Path:
         return self._folder / f"{snapshot_id}{_RECORD_SUFFIX}"
 

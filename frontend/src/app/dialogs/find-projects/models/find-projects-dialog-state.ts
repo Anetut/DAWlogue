@@ -8,4 +8,8 @@ export interface FindProjectsDialogState {
   folders: SearchFolderPayload[];
   search: ProjectSearchPayload | null; // null until a search starts
   errorMessage: string | null;
+  isTicking: boolean; // ticking projects to delete their histories in one go
+  ticked: string[]; // their folders, in the order ticked
+  deletedHistories: string[]; // folders whose history went since the search found them
+  outcome: string | null; // what the last "Delete histories" did
 }

@@ -1346,6 +1346,27 @@ def test_deletes_the_project_history_and_goes_back_to_the_start(
         reporting_api.get_project()
 
 
+def test_deletes_several_histories_ticked_in_find_projects(
+    reporting_api: FrontendApi, shell: FakeShell, song_project: SongProject, tmp_path: Path
+) -> None:
+    other = SongProject(tmp_path / "Other")
+    reporting_api.open_project(str(other.folder))
+    reporting_api.open_project(str(song_project.folder))
+    folders = [str(song_project.folder), str(other.folder)]
+    plan = reporting_api.get_histories_removal_plan(folders)
+    assert [(item["versionCount"], item["isOpenHere"], item["whyKept"]) for item in plan] == [
+        (1, True, None),
+        (1, False, None),
+    ]
+    deleted = reporting_api.delete_histories(folders)
+    assert deleted["deletedFolders"] == folders
+    assert (deleted["kept"], deleted["closedOpenProject"]) == ([], True)
+    assert (deleted["known"], deleted["recent"]) == ([], [])
+    assert shell.trashed == [song_project.folder / ".redawnance", other.folder / ".redawnance"]
+    with pytest.raises(ProjectNotOpenError):
+        reporting_api.get_project()
+
+
 def test_a_project_with_a_file_in_use_still_opens_and_says_which_file(
     api: FrontendApi, song_project: SongProject, monkeypatch: pytest.MonkeyPatch
 ) -> None:
