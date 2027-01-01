@@ -43,42 +43,42 @@ from redawnance.api.serializers import (
 )
 from redawnance.core.models.snapshot_kind import SnapshotKind
 from redawnance.errors import RedawnanceError
-from redawnance.services.cleanup_service import clean_up, plan_cleanup
-from redawnance.services.delete_service import (
-    delete_selection,
-    delete_version,
-    plan_deleting_selection,
-    plan_deletion,
-)
-from redawnance.services.external_samples import list_current_external_samples
-from redawnance.services.history_removal import delete_project_history, plan_history_removal
-from redawnance.services.main_branch_service import make_main_branch
-from redawnance.services.preview_service import (
+from redawnance.services.exports.previews import (
     attach_preview,
     get_preview_file,
     remove_preview,
     save_preview_copy,
 )
-from redawnance.services.restore_service import (
+from redawnance.services.history.cleanup import clean_up, plan_cleanup
+from redawnance.services.history.delete import (
+    delete_selection,
+    delete_version,
+    plan_deleting_selection,
+    plan_deletion,
+)
+from redawnance.services.history.history_removal import delete_project_history, plan_history_removal
+from redawnance.services.history.main_branch import make_main_branch
+from redawnance.services.history.restore import (
     copy_name_problem,
     restore_as_named_copy,
     restore_into_working_project,
     suggest_copy_name,
 )
-from redawnance.services.save_thinning import plan_thinning
-from redawnance.services.snapshot_service import (
+from redawnance.services.history.save_thinning import plan_thinning
+from redawnance.services.history.snapshots import (
     create_snapshot,
     name_save_as_version,
     suggest_label_for_save,
     suggest_next_label,
 )
-from redawnance.services.unsaved_changes import describe_unsaved_changes
-from redawnance.services.unused_audio import find_unused_audio, move_unused_audio_to_trash
-from redawnance.services.update_version_service import (
+from redawnance.services.history.unsaved_changes import describe_unsaved_changes
+from redawnance.services.history.update_version import (
     undo_update,
     update_head,
     why_head_cannot_be_updated,
 )
+from redawnance.services.project.external_samples import list_current_external_samples
+from redawnance.services.project.unused_audio import find_unused_audio, move_unused_audio_to_trash
 from redawnance.texts import texts
 
 

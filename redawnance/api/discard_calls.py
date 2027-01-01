@@ -1,11 +1,11 @@
 """Frontend calls for "Discard changes": the project folder back as the snapshot it is on, without
-keeping what changed (services/discard_service.py)."""
+keeping what changed (services/history/discard.py)."""
 
 from redawnance.api.frontend_api_base import FrontendApiBase
 from redawnance.api.frontend_call import exclusive_frontend_call
 from redawnance.api.payloads import DiscardedPayload, DiscardPlanPayload
 from redawnance.errors import RedawnanceError
-from redawnance.services.discard_service import discard_changes, plan_discard
+from redawnance.services.history.discard import discard_changes, plan_discard
 from redawnance.texts import texts
 
 

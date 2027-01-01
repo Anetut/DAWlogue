@@ -17,7 +17,7 @@ from redawnance.core.models.project_summary import ProjectSummary
 
 class DawFormat(Hashable, Protocol):
     """One DAW: Ableton Live today (redawnance/daws/ableton/). Hashable, so results can be cached
-    per DAW (services/set_summaries.py)."""
+    per DAW (services/daw/set_summaries.py)."""
 
     @property
     def daw_id(self) -> str:

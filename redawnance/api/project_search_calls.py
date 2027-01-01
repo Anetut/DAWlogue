@@ -2,7 +2,7 @@
 of a folder that runs in the background.
 
 The search calls don't take the API lock: the search only reads folder names, on its own thread
-(services/project_search.py), and the window keeps working while it runs.
+(services/project/project_search.py), and the window keeps working while it runs.
 """
 
 from pathlib import Path
@@ -12,7 +12,7 @@ from redawnance.api.frontend_call import exclusive_frontend_call
 from redawnance.api.payloads import ProjectSearchPayload, RecentProjectPayload, SearchFolderPayload
 from redawnance.api.serializers import serialize_project_search, serialize_recent_projects
 from redawnance.errors import RedawnanceError
-from redawnance.services.search_folders import label_search_folders, suggest_search_folders
+from redawnance.services.project.search_folders import label_search_folders, suggest_search_folders
 from redawnance.texts import texts
 
 

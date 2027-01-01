@@ -12,7 +12,7 @@ import type { DeleteSelectionDialogState } from "./models/delete-selection-dialo
 
 /**
  * Delete mode: the tree gets a tick box on each version, save and run of saves, and the ticked
- * ones are deleted in one go. What came after them stays (redawnance/services/delete_service.py).
+ * ones are deleted in one go. What came after them stays (redawnance/services/history/delete.py).
  * The snapshot the project is on can't be ticked. Delete mode ends by itself when another project
  * opens.
  */

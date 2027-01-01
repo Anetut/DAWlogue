@@ -8,8 +8,8 @@ import pytest
 from redawnance.core.models.desktop_windows import DesktopWindows
 from redawnance.desktop.desktop_windows import SaveShortcut
 from redawnance.desktop.unsaved_set_reminders import UnsavedSetReminders
-from redawnance.services.app_session import AppSession
-from redawnance.services.unsaved_set_check import UnsavedSetCheck
+from redawnance.services.daw.unsaved_set_check import UnsavedSetCheck
+from redawnance.services.project.app_session import AppSession
 from redawnance.storage.app_settings_file import AppSettingsFile
 from tests.builders.projects import SongProject
 

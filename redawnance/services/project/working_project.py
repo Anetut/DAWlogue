@@ -12,9 +12,9 @@ from pathlib import Path
 from redawnance.core.daw import DawFormat
 from redawnance.core.models.file_manifest import FileManifest
 from redawnance.core.models.project_summary import ProjectSummary
+from redawnance.services.daw.set_summaries import read_set_summary_by_content
 from redawnance.services.project.project_repository import ProjectRepository
 from redawnance.services.project.project_scanner import ScannedFile, find_main_set
-from redawnance.services.set_summaries import read_set_summary_by_content
 
 
 @dataclass(frozen=True)

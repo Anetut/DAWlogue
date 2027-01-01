@@ -17,9 +17,9 @@ from redawnance.errors import (
     ProjectFolderGoneError,
     UnreadableFolderError,
 )
+from redawnance.services.history.restore import restore_into_working_project
+from redawnance.services.history.snapshots import create_snapshot
 from redawnance.services.project.project_repository import ProjectRepository
-from redawnance.services.restore_service import restore_into_working_project
-from redawnance.services.snapshot_service import create_snapshot
 from tests.builders.failing_disk import FailingDisk
 from tests.builders.files import link_file_or_skip, link_folder, write_file
 from tests.builders.projects import SongProject

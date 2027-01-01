@@ -68,7 +68,8 @@ class RecentProjectGoneError(RedawnanceError):
 
 
 class NotEnoughSpaceError(RedawnanceError):
-    """A copy would leave the drive (almost) full: nothing was copied (services/disk_space.py)."""
+    """A copy would leave the drive (almost) full: nothing was copied
+    (services/project/disk_space.py)."""
 
 
 class UnreadableFolderError(RedawnanceError):

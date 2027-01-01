@@ -31,12 +31,12 @@ from redawnance.errors import (
     SnapshotNotFoundError,
     UnreadableFolderError,
 )
-from redawnance.services.app_session import AppSession
-from redawnance.services.daw_follow import DawFollower
+from redawnance.services.daw.follow import DawFollower
+from redawnance.services.daw.set_read_ahead import SetReadAhead
+from redawnance.services.history.snapshots import create_snapshot
+from redawnance.services.history.starting_point import start_history
+from redawnance.services.project.app_session import AppSession
 from redawnance.services.project.project_repository import ProjectRepository
-from redawnance.services.set_read_ahead import SetReadAhead
-from redawnance.services.snapshot_service import create_snapshot
-from redawnance.services.starting_point import start_history
 from redawnance.storage.app_settings_file import AppSettingsFile
 from redawnance.storage.files.project_lock import ProjectLock
 from tests.builders.als_files import make_als_xml, make_sample_clip_xml, make_track_xml, write_als
@@ -653,7 +653,9 @@ def test_opening_before_any_snapshot_is_a_readable_error(
     def disk_full(*_: object) -> None:
         raise OSError(28, "No space left on device")
 
-    monkeypatch.setattr("redawnance.services.starting_point.create_starting_point", disk_full)
+    monkeypatch.setattr(
+        "redawnance.services.history.starting_point.create_starting_point", disk_full
+    )
     project = api.open_project(str(song_project.folder))  # opens without a starting point
     assert project["snapshots"] == []
     with pytest.raises(RedawnanceError, match="no saved set"):
@@ -1899,7 +1901,9 @@ def test_where_the_drive_gives_folders_no_identity_a_moved_folder_is_still_notic
     api: FrontendApi, song_project: SongProject, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     """FAT, exFAT, some network drives: only whether the folder is there can be told."""
-    monkeypatch.setattr("redawnance.services.app_session.folder_identity", lambda _folder: None)
+    monkeypatch.setattr(
+        "redawnance.services.project.app_session.folder_identity", lambda _folder: None
+    )
     api.open_project(str(song_project.folder))
     move_away(song_project, api)
     with pytest.raises(ProjectFolderGoneError, match=r"isn't at .* anymore"):
@@ -1914,7 +1918,9 @@ def test_a_history_put_in_place_is_noticed_even_where_its_folder_gets_the_old_id
 ) -> None:
     """Linux gives a folder made right after one was deleted the deleted one's inode: then
     only the history's own name tells the two apart."""
-    monkeypatch.setattr("redawnance.services.app_session.folder_identity", lambda _folder: (1, 1))
+    monkeypatch.setattr(
+        "redawnance.services.project.app_session.folder_identity", lambda _folder: (1, 1)
+    )
     open_api.close_project()
     open_api.open_project(str(song_project.folder))  # opened as (1, 1), like every folder now
     other = SongProject(tmp_path / "Other")
@@ -2039,7 +2045,9 @@ def test_the_outside_export_folder_is_kept_on_drives_without_folder_identities_t
 ) -> None:
     """FAT, exFAT, some network drives: the choice is bound to the history's own name, which
     every drive keeps, not to the folder's identity."""
-    monkeypatch.setattr("redawnance.services.app_session.folder_identity", lambda _folder: None)
+    monkeypatch.setattr(
+        "redawnance.services.project.app_session.folder_identity", lambda _folder: None
+    )
     bounces = choose_outside_export_folder(api, dialogs, song_project, tmp_path)
     api.open_project(str(song_project.folder))
     assert api.get_export_folder()["folder"] == str(bounces.resolve())

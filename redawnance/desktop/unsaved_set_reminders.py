@@ -1,6 +1,6 @@
 """Every few seconds, on a background thread: look at the DAW's window and, when its set has had
 unsaved changes for too long, remind the user from the tray icon, or press its save shortcut for
-them (services/unsaved_set_check.py decides; the rules are in core/unsaved_set_rules.py).
+them (services/daw/unsaved_set_check.py decides; the rules are in core/unsaved_set_rules.py).
 
 The saved set then counts like any save in the DAW: the save checks keep it in the history.
 """
@@ -12,7 +12,7 @@ from collections.abc import Callable
 
 from redawnance.core.models.unsaved_set_watch import UnsavedSetNudge
 from redawnance.desktop.desktop_windows import DesktopWindowReader, SaveShortcut
-from redawnance.services.unsaved_set_check import UnsavedSetCheck, UnsavedSetNotice
+from redawnance.services.daw.unsaved_set_check import UnsavedSetCheck, UnsavedSetNotice
 
 CHECK_INTERVAL_SECONDS = 5.0
 _STOP_TIMEOUT_SECONDS = 5.0

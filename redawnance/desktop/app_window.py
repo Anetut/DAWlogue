@@ -29,9 +29,9 @@ from redawnance.desktop.single_instance import SingleInstance
 from redawnance.desktop.system_shell import DesktopShell
 from redawnance.desktop.unsaved_set_reminders import UnsavedSetReminders
 from redawnance.desktop.window_icon import use_own_taskbar_entry, window_icon_path
-from redawnance.services.app_session import AppSession
-from redawnance.services.preview_service import get_preview_file
-from redawnance.services.unsaved_set_check import UnsavedSetCheck
+from redawnance.services.daw.unsaved_set_check import UnsavedSetCheck
+from redawnance.services.exports.previews import get_preview_file
+from redawnance.services.project.app_session import AppSession
 
 INITIAL_WINDOW_WIDTH = 1200
 INITIAL_WINDOW_HEIGHT = 760

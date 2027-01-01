@@ -34,22 +34,22 @@ from redawnance.core.models.change_summary import ChangeSummary
 from redawnance.core.models.graph_node import GraphNode
 from redawnance.core.models.project_search_progress import ProjectSearchProgress
 from redawnance.core.models.snapshot import Snapshot
-from redawnance.services.app_session import RecentProject
-from redawnance.services.cleanup_service import CleanupPlan, CleanupResult
-from redawnance.services.delete_service import (
+from redawnance.services.history.cleanup import CleanupPlan, CleanupResult
+from redawnance.services.history.delete import (
     DeletionPlan,
     DeletionResult,
     SelectionDeletionPlan,
 )
-from redawnance.services.external_samples import ExternalSample, find_external_samples
-from redawnance.services.history_removal import HistoryRemovalPlan
+from redawnance.services.history.history_removal import HistoryRemovalPlan
+from redawnance.services.history.restore import RestoreResult
+from redawnance.services.history.save_thinning import ThinningPlan
+from redawnance.services.history.snapshots import SnapshotCreation
+from redawnance.services.history.unsaved_changes import UnsavedChanges
+from redawnance.services.project.app_session import RecentProject
+from redawnance.services.project.external_samples import ExternalSample, find_external_samples
 from redawnance.services.project.project_repository import ProjectRepository
-from redawnance.services.restore_service import RestoreResult
-from redawnance.services.save_thinning import ThinningPlan
-from redawnance.services.snapshot_service import SnapshotCreation
-from redawnance.services.unsaved_changes import UnsavedChanges
-from redawnance.services.unused_audio import MovedAudio, UnusedAudio
-from redawnance.services.working_status import WorkingStatus
+from redawnance.services.project.unused_audio import MovedAudio, UnusedAudio
+from redawnance.services.project.working_status import WorkingStatus
 
 
 def serialize_project(

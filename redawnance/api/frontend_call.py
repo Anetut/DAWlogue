@@ -3,7 +3,7 @@
 pywebview calls the API from worker threads, so every call runs under one lock: two operations
 never touch the history at once. An unexpected exception becomes a RedawnanceError, whose message
 rejects the JavaScript promise; the traceback goes to the log. Calls that need the set as it is
-on disk read it first, before the lock (services/set_read_ahead.py): a big set takes seconds to
+on disk read it first, before the lock (services/daw/set_read_ahead.py): a big set takes seconds to
 read, and the window's other calls shouldn't wait for that.
 
 The log goes into problem reports, so a call's arguments are logged only when they are names,

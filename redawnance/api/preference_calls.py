@@ -13,7 +13,7 @@ from redawnance.core.models.user_preferences import (
     UserPreferences,
 )
 from redawnance.errors import RedawnanceError
-from redawnance.services.export_folder import export_folder_of
+from redawnance.services.exports.folder import export_folder_of
 from redawnance.texts import texts
 
 

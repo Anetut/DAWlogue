@@ -14,7 +14,7 @@ import { FormatUtils } from "../shared/utils/format.utils";
 import { SnapshotNameUtils } from "../shared/utils/snapshot-name.utils";
 
 /**
- * A mix exported from the DAW into the project folder (redawnance/services/export_watch.py). When
+ * A mix exported from the DAW into the project folder (redawnance/services/exports/watch.py). When
  * the DAW had nothing unsaved, Python attached it to the version the project is on by itself:
  * a toast says so, with Undo. Otherwise a toast asks, and stays until answered: a question you
  * miss while away from the computer would be lost. Settings can turn all of it off.

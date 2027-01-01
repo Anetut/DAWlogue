@@ -17,13 +17,13 @@ from redawnance.api.ports import (
 )
 from redawnance.api.serializers import serialize_project
 from redawnance.errors import RedawnanceError
-from redawnance.services.app_session import AppSession
-from redawnance.services.auto_save import SaveWatcher
-from redawnance.services.daw_follow import DawFollower
-from redawnance.services.export_watch import ExportWatcher
-from redawnance.services.project_search import ProjectSearch
-from redawnance.services.set_read_ahead import SetReadAhead
-from redawnance.services.working_status import get_working_status
+from redawnance.services.daw.auto_save import SaveWatcher
+from redawnance.services.daw.follow import DawFollower
+from redawnance.services.daw.set_read_ahead import SetReadAhead
+from redawnance.services.exports.watch import ExportWatcher
+from redawnance.services.project.app_session import AppSession
+from redawnance.services.project.project_search import ProjectSearch
+from redawnance.services.project.working_status import get_working_status
 
 _logger = logging.getLogger(__name__)
 

@@ -1,6 +1,6 @@
 """Frontend calls for exports: a mix exported from the DAW is attached to the version it sounds
-like by itself, or the user is asked (services/export_attach.py); and where a project's mixes go,
-the folder that stays out of its history (services/export_folder.py)."""
+like by itself, or the user is asked (services/exports/attach.py); and where a project's mixes go,
+the folder that stays out of its history (services/exports/folder.py)."""
 
 from dataclasses import replace
 from pathlib import Path
@@ -12,15 +12,15 @@ from redawnance.api.serializers import shown_export_folder
 from redawnance.core.export_folder_rules import is_inside_project
 from redawnance.core.models.desktop_windows import DesktopWindows
 from redawnance.core.models.export_decision import ExportDecision
-from redawnance.services.daw_sets import existing_export_file
-from redawnance.services.export_attach import deal_with_export
-from redawnance.services.export_folder import (
+from redawnance.services.daw.sets import existing_export_file
+from redawnance.services.exports.attach import deal_with_export
+from redawnance.services.exports.folder import (
     export_folder_choice,
     export_folder_of,
     keep_chosen_folder,
     leave_out_export_folder,
 )
-from redawnance.services.preview_service import attach_preview
+from redawnance.services.exports.previews import attach_preview
 
 _NOTICE_KINDS = {
     ExportDecision.ATTACH: "attached",

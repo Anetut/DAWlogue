@@ -18,8 +18,8 @@ MAXIMUM_RECENT_PROJECTS = 10  # in the project switcher
 MAXIMUM_KNOWN_PROJECTS = 500  # every project ever opened, for Find projects
 
 HISTORY_SCHEMA_VERSION = 2
-# Never filled by a copy into the history (services/disk_space.py): the DAW must still be able to
-# save the set, and the system and other programs to write.
+# Never filled by a copy into the history (services/project/disk_space.py): the DAW must still
+# be able to save the set, and the system and other programs to write.
 SPACE_LEFT_FREE_BYTES = 1024**3  # 1 GB
 
 # Never copied into snapshots, whatever the DAW (each DAW adds its own: core.daw.DawFormat).
