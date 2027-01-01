@@ -2,7 +2,7 @@ import { Injectable, inject } from "@angular/core";
 
 import { ProjectBackendService } from "../../backend/project/project-backend.service";
 import { ProjectSearchBackendService } from "../../backend/project-search/project-search-backend.service";
-import { ProjectActions } from "../../project/project-actions";
+import { ProjectOpening } from "../../project/project-opening";
 import { DialogState } from "../../shared/dialog-state/dialog-state";
 import { ToastService } from "../../shared/toasts/toast.service";
 import { ErrorUtils } from "../../shared/utils/error.utils";
@@ -16,7 +16,7 @@ import type { FindProjectsDialogState } from "./models/find-projects-dialog-stat
 export class FindProjectsDialogService {
   private readonly searchBackend = inject(ProjectSearchBackendService);
   private readonly projectBackend = inject(ProjectBackendService);
-  private readonly actions = inject(ProjectActions);
+  private readonly opening = inject(ProjectOpening);
   private readonly toasts = inject(ToastService);
   private readonly dialog = new DialogState<FindProjectsDialogState>();
   private static readonly FOLLOW_EVERY_MS = 300;
@@ -63,7 +63,7 @@ export class FindProjectsDialogService {
   /** Open a found or known project (a folder without a history asks first, as usual). */
   async openProject(folder: string, name: string): Promise<void> {
     this.close();
-    await this.actions.openRecentProject(folder, name);
+    await this.opening.openRecentProject(folder, name);
   }
 
   close(): void {

@@ -8,7 +8,7 @@ import type { RecentProjectPayload } from "../backend/project/models/recent-proj
 import type { WorkingStatusPayload } from "../backend/project/models/working-status-payload";
 import { ProjectUtils } from "./utils/project.utils";
 
-/** The single source of UI state. Components read its signals; ProjectActions updates it. */
+/** The single source of UI state. Components read its signals; the action services in project/ update it. */
 @Injectable({ providedIn: "root" })
 export class ProjectStore {
   /** A failed check can be a hiccup (the DAW writing a file): only this many in a row warn. */

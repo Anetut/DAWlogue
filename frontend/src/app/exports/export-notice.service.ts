@@ -3,7 +3,7 @@ import { Injectable, inject } from "@angular/core";
 import type { ExportNoticePayload } from "../backend/history/models/export-notice-payload";
 import { ProjectBackendService } from "../backend/project/project-backend.service";
 import { SettingsDialogService } from "../dialogs/settings/settings-dialog.service";
-import { ProjectActions } from "../project/project-actions";
+import { PreviewActions } from "../project/preview-actions";
 import { ProjectStore } from "../project/project.store";
 import { ProjectUtils } from "../project/utils/project.utils";
 import { TaskQueue } from "../shared/task-queue/task-queue";
@@ -21,7 +21,7 @@ import { SnapshotNameUtils } from "../shared/utils/snapshot-name.utils";
  */
 @Injectable({ providedIn: "root" })
 export class ExportNoticeService {
-  private readonly actions = inject(ProjectActions);
+  private readonly previews = inject(PreviewActions);
   private readonly projectBackend = inject(ProjectBackendService);
   private readonly store = inject(ProjectStore);
   private readonly toasts = inject(ToastService);
@@ -46,7 +46,7 @@ export class ExportNoticeService {
     const texts = Texts.current.exports;
     const attach = (label: string): ToastAction => ({
       label,
-      run: () => void this.actions.attachExport(notice.snapshotId, notice.exportPath),
+      run: () => void this.previews.attachExport(notice.snapshotId, notice.exportPath),
     });
     const leave = (label: string): ToastAction => ({ label, run: () => undefined });
     // Once: exported outside the export folder, where the mix became part of the history.
@@ -56,7 +56,7 @@ export class ExportNoticeService {
         // A sentence of its own after "… attached to v1.2".
         this.toasts.show(texts.attached(fileName, versionName) + (tip && `.${tip}`), "success", {
           actions: [
-            { label: texts.undo, run: () => void this.actions.removePreview(notice.snapshotId) },
+            { label: texts.undo, run: () => void this.previews.removePreview(notice.snapshotId) },
           ],
         });
         break;

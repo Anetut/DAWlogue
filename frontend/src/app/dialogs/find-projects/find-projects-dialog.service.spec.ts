@@ -1,7 +1,7 @@
 import { TestBed } from "@angular/core/testing";
 
 import type { ProjectSearchPayload } from "../../backend/project-search/models/project-search-payload";
-import { ProjectActions } from "../../project/project-actions";
+import { ProjectOpening } from "../../project/project-opening";
 import { TestBackends } from "../../testing/test-backends";
 import { TestPayloads } from "../../testing/test-payloads";
 import { FindProjectsDialogService } from "./find-projects-dialog.service";
@@ -34,7 +34,7 @@ describe("FindProjectsDialogService", () => {
     vi.resetAllMocks();
     vi.useFakeTimers();
     TestBed.configureTestingModule({
-      providers: [...TestBackends.provide(backend), { provide: ProjectActions, useValue: actions }],
+      providers: [...TestBackends.provide(backend), { provide: ProjectOpening, useValue: actions }],
     });
     dialog = TestBed.inject(FindProjectsDialogService);
     backend.getKnownProjects.mockResolvedValue([TestPayloads.recentProject()]);

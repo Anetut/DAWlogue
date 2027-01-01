@@ -35,7 +35,10 @@ import { UnsavedChangesDialogService } from "./dialogs/unsaved-changes/unsaved-c
 import { HeaderBar } from "./header-bar/header-bar";
 import { HistoryTree } from "./history-tree/history-tree";
 import { PreviewPlaybackService } from "./preview-playback/preview-playback.service";
+import { PreviewActions } from "./project/preview-actions";
 import { ProjectActions } from "./project/project-actions";
+import { ProjectOpening } from "./project/project-opening";
+import { VersionActions } from "./project/version-actions";
 import { ProjectStore } from "./project/project.store";
 import { WorkingStatusWatcher } from "./project/working-status-watcher.service";
 import { Icon } from "./shared/icon/icon";
@@ -84,6 +87,9 @@ import { WelcomeScreen } from "./welcome-screen/welcome-screen";
 export class App {
   protected readonly store = inject(ProjectStore);
   protected readonly actions = inject(ProjectActions);
+  protected readonly opening = inject(ProjectOpening);
+  protected readonly versions = inject(VersionActions);
+  protected readonly previews = inject(PreviewActions);
   protected readonly snapshotDialog = inject(SnapshotDialogService);
   protected readonly restoreDialog = inject(RestoreDialogService);
   protected readonly copyDialog = inject(CopyDialogService);
@@ -125,7 +131,7 @@ export class App {
   });
 
   constructor() {
-    void this.actions.start();
+    void this.opening.start();
     inject(WorkingStatusWatcher).start(inject(DestroyRef));
   }
 

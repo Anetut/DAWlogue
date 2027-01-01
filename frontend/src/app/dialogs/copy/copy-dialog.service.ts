@@ -2,7 +2,7 @@ import { Injectable, inject } from "@angular/core";
 
 import { DawService } from "../../daw/daw.service";
 import { HistoryBackendService } from "../../backend/history/history-backend.service";
-import { ProjectActions } from "../../project/project-actions";
+import { ProjectOpening } from "../../project/project-opening";
 import { ProjectStore } from "../../project/project.store";
 import { TaskQueue } from "../../shared/task-queue/task-queue";
 import { DialogState } from "../../shared/dialog-state/dialog-state";
@@ -25,7 +25,7 @@ export class CopyDialogService {
   private readonly historyBackend = inject(HistoryBackendService);
   private readonly daw = inject(DawService);
   private readonly store = inject(ProjectStore);
-  private readonly actions = inject(ProjectActions);
+  private readonly opening = inject(ProjectOpening);
   private readonly queue = inject(TaskQueue);
   private readonly toasts = inject(ToastService);
   private readonly dialog = new DialogState<CopyDialogState>();
@@ -130,7 +130,7 @@ export class CopyDialogService {
     const folder = this.state()?.folder;
     if (!folder || this.state()?.isBusy) return;
     this.dialog.close();
-    await this.actions.openFolder(folder);
+    await this.opening.openFolder(folder);
   }
 
   close(): void {

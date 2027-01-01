@@ -1,7 +1,7 @@
 import { Injectable, inject, signal } from "@angular/core";
 
 import type { OpenedProjectPayload } from "../backend/project/models/opened-project-payload";
-import { ProjectActions } from "../project/project-actions";
+import { ProjectOpening } from "../project/project-opening";
 import { ProjectStore } from "../project/project.store";
 import { Texts } from "../shared/texts/texts";
 import { ToastService } from "../shared/toasts/toast.service";
@@ -14,7 +14,7 @@ import { ToastService } from "../shared/toasts/toast.service";
  */
 @Injectable({ providedIn: "root" })
 export class DawFollowService {
-  private readonly actions = inject(ProjectActions);
+  private readonly opening = inject(ProjectOpening);
   private readonly store = inject(ProjectStore);
   private readonly toasts = inject(ToastService);
   private readonly offerState = signal<OpenedProjectPayload | null>(null);
@@ -46,7 +46,7 @@ export class DawFollowService {
   }
 
   private async switchTo(opened: OpenedProjectPayload, isByItself: boolean): Promise<void> {
-    await this.actions.openRecentProject(opened.folder, opened.name);
+    await this.opening.openRecentProject(opened.folder, opened.name);
     const project = this.store.project();
     if (isByItself && project?.folder === opened.folder) {
       this.toasts.show(

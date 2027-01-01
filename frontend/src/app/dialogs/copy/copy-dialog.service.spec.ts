@@ -1,7 +1,7 @@
 import { TestBed } from "@angular/core/testing";
 
 import { TestBackends } from "../../testing/test-backends";
-import { ProjectActions } from "../../project/project-actions";
+import { ProjectOpening } from "../../project/project-opening";
 import { ProjectStore } from "../../project/project.store";
 import { TaskQueue } from "../../shared/task-queue/task-queue";
 import { ToastService } from "../../shared/toasts/toast.service";
@@ -168,7 +168,7 @@ describe("CopyDialogService", () => {
   });
 
   it("opens the copy here, in place of the dialog", async () => {
-    const openFolder = vi.spyOn(TestBed.inject(ProjectActions), "openFolder");
+    const openFolder = vi.spyOn(TestBed.inject(ProjectOpening), "openFolder");
     openFolder.mockResolvedValue(undefined);
     await dialog.copy("s1");
     await dialog.save();

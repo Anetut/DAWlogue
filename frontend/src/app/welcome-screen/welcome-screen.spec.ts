@@ -37,7 +37,7 @@ describe("WelcomeScreen", () => {
     );
     buttons[0]?.click();
     expect(opened).toHaveBeenCalledWith("C:/Music/Song Project");
-    buttons[1]?.click(); // asks what to do with it (ProjectActions.openRecentProject)
+    buttons[1]?.click(); // asks what to do with it (ProjectOpening.openRecentProject)
     expect(opened).toHaveBeenLastCalledWith("D:/Old");
   });
 
