@@ -9,19 +9,19 @@
 | Feature | What it means for you |
 |---|---|
 | **Keeps every save** | Save in Live as usual; each save appears in the history a few seconds later. |
-| **Reminds you to save** | Unsaved changes in Live for too long? A reminder, or, if you like, ReDAWnance saves for you when you pause (Windows, experimental). |
-| **Finds your projects** | Every project you opened is remembered, and a search of any folder finds the others: ones with a history, and Live projects that could start one. |
+| **Reminds you to save** | Unsaved changes in Live for too long? You get a reminder, or ReDAWnance saves for you when you pause (Windows, experimental). |
+| **Finds your projects** | Every project you've opened is remembered, and a search of any folder finds the others, with or without a history. |
 | **Starts with your song's past** | The first time you open a project, the older sets Live kept in its Backup folder become the start of its history. |
 | **Names versions** | Click **Save version** to turn a moment into v1.0, v1.1… with a note. |
 | **Says what changed** | Tempo, tracks, devices, notes, mixer, automation, samples: in words, for every save and version. |
-| **Goes back safely** | Restore any version; what you had is kept first, so nothing is lost. Or discard what changed since the version you're on (it goes to the Recycle Bin). A new idea after going back becomes its own branch. |
-| **Plays versions back** | Export a mix from Live into the project's Exports folder and it is attached to the version it belongs to, by itself, without cluttering your versions. Listen to any version later. |
+| **Goes back safely** | Restore any version: what you had is kept first. Or discard what changed since the version you're on (it goes to the Recycle Bin). A new idea after going back becomes its own branch. |
+| **Plays versions back** | Export a mix from Live into the project's Exports folder and it's attached to its version by itself, without becoming part of it. Listen to any version later. |
 | **Stays small** | Each file is stored once, so samples that don't change cost no extra space. |
 | **Stays private** | No account, no upload. The history lives in a hidden folder in your project. |
 
 ## See it in action
 
-A song grows from a drum groove to two piano ideas on their own branches. Each version can be listened to, restored or opened as a copy (2:40, with sound):
+A song grows from a drum groove to two piano ideas on their own branches. Each version can be listened to, restored or saved as a copy (2:40, with sound):
 
 https://github.com/user-attachments/assets/88e07f41-9516-4fad-a4ac-6224b5b768f5
 
@@ -35,7 +35,7 @@ flowchart LR
     history -- "Save as copy" --> copy[("Song v1.0/")]
 ```
 
-ReDAWnance watches your project folder while it runs, even with its window closed to the tray. When Live saves the set, ReDAWnance stores what changed in a hidden `.redawnance` folder inside the project, named by content, like Git. Restoring copies a version's files back.
+ReDAWnance watches your project folder while it runs, even with its window closed to the tray. When Live saves the set, it stores what changed in a hidden `.redawnance` folder inside the project, each file named by its content, like Git. Restoring copies a version's files back.
 
 The guide for musicians: [docs/USER_GUIDE.md](docs/USER_GUIDE.md). The app shows the same guide under **? › How to use ReDAWnance**.
 
@@ -103,6 +103,17 @@ python -m redawnance --dev            # terminal 2: the app, with the web inspec
 | Frontend: lint, format, tests, build | `npm run check` (inside `frontend/`) |
 | Frontend tests only | `npm test` |
 
+### Where things are
+
+| Folder | What's in it |
+|---|---|
+| `redawnance/` | The app, in Python: `core/` (rules, no files touched), `storage/` (the history on disk), `daws/` (everything about Ableton Live), `services/` (what the user can do, grouped by feature), `api/` (the calls the page makes), `desktop/` (the window, tray and system), `texts/` (every message) |
+| `frontend/` | The window's page, in Angular: `src/app/` has one folder per part of the window, `backend/` for the calls to Python, and `shared/texts/` for the page's wording |
+| `tests/` | Python tests, mirroring `redawnance/` |
+| `tools/` | Building the app, checking the installer and the version, redrawing icons |
+| `packaging/` | PyInstaller and Inno Setup files for the installer |
+| `docs/` | The user guide, the architecture, the manual test checklist |
+
 - Python tests live in `tests/`, mirroring the package: `tests/core/test_version_label.py` tests `redawnance/core/version_label.py`. Builders for test data are in `tests/builders/`. `tests/fixtures/live_12_project/` holds four saves of a small project Ableton Live 12 really wrote, so the tests read, snapshot and restore real sets too. Any warning fails the tests.
 - Frontend tests sit next to the code they test (`header-bar.spec.ts` next to `header-bar.ts`).
 - GitHub runs every check on each push (`.github/workflows/checks.yml`), the Python ones on Windows, macOS and Linux. It also checks the version: a `feat` commit must raise the minor version in `redawnance/__init__.py`, a `fix` the patch version, anything else must leave it. Locally: `python -m tools.check_version_bump origin/main HEAD`.
@@ -133,11 +144,11 @@ flowchart LR
 
 The installer shows the license agreement, installs for the current user without administrator rights, adds a Start-menu entry and an uninstaller (which asks whether to remove the app's settings and logs too, never a project's history), and installs Microsoft Edge WebView2 where it's missing.
 
-Then check the installer on a machine without ReDAWnance installed: `python -m tools.check_installer` installs it into a temporary folder, starts the app once (with its settings and logs in that folder too) until its page has reached Python, and uninstalls it. It refuses to run where ReDAWnance is installed, since uninstalling at the end would take that installation's entry in Windows' list of apps with it. GitHub does the same on a clean Windows machine after every push to main, and on demand from the Actions tab (`.github/workflows/installer.yml`).
+Then check the installer on a machine without ReDAWnance: `python -m tools.check_installer` installs it into a temporary folder, starts it once (its settings and logs go there too) and uninstalls it. It refuses to run where ReDAWnance is installed, because uninstalling would remove that installation's entry from Windows' list of apps. GitHub runs the same check on a clean Windows machine after every push to main, and on demand from the Actions tab (`.github/workflows/installer.yml`).
 
 ### Signing
 
-Without a code-signing certificate, Windows warns before the first start ("Windows protected your PC" › **More info** › **Run anyway**). With one, set `REDAWNANCE_SIGN_COMMAND` to its signing command, with `$f` for the file (for example `signtool sign /fd SHA256 /a /tr http://timestamp.digicert.com /td SHA256 $f`), and the build signs the app and its installer. Signing happens on the machine that holds the certificate, never in GitHub's checks, so the certificate never leaves it.
+Without a code-signing certificate, Windows warns before the first start ("Windows protected your PC" › **More info** › **Run anyway**). With one, set `REDAWNANCE_SIGN_COMMAND` to its signing command, with `$f` for the file (for example `signtool sign /fd SHA256 /a /tr http://timestamp.digicert.com /td SHA256 $f`), and the build signs the app and its installer. Signing happens only on the machine that holds the certificate, never on GitHub.
 
 macOS builds are not signed or notarized yet: that needs an Apple Developer ID. Until then a Mac build is for testing only (macOS blocks it until it is allowed under **System Settings › Privacy & Security**).
 
@@ -154,4 +165,6 @@ macOS builds are not signed or notarized yet: that needs an Apple Developer ID. 
 
 All rights reserved. You may not use, copy, modify or distribute this code without written permission. See [LICENSE](LICENSE).
 
-The released app may be installed and used under the [End-User License Agreement](EULA.md). What it stores and where (it sends nothing anywhere): [privacy notice](PRIVACY.md). The app shows the license agreement, the privacy notice and the third-party notices under **? › License and privacy**. It includes open-source components under their own licenses: [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md) for the Python side (regenerate it with `python -m tools.third_party_notices` on each system before packaging), and `redawnance/web/3rdpartylicenses.txt`, written by the frontend build, for the page.
+The released app is used under the [End-User License Agreement](EULA.md). What it stores and where (it sends nothing anywhere): the [privacy notice](PRIVACY.md). The app shows both, and the third-party notices, under **? › License and privacy**.
+
+It includes open-source components under their own licenses: [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md) for the Python side (regenerate it with `python -m tools.third_party_notices` on each system before packaging), and `redawnance/web/3rdpartylicenses.txt`, written by the frontend build, for the page.
