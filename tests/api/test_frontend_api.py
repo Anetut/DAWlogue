@@ -2109,6 +2109,33 @@ def test_an_open_that_fails_halfway_goes_back_to_the_project_open_before(
     ProjectLock.acquire(second_project / ".redawnance").release()
 
 
+def test_an_open_that_fails_halfway_and_cannot_go_back_either_leaves_none_open(
+    open_api: FrontendApi,
+    song_project: SongProject,
+    second_project: Path,
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """Both fail: watching the project switched to, then watching the one open before."""
+
+    def fail_both(repository: ProjectRepository) -> object:
+        if repository.project_folder in (second_project, song_project.folder):
+            raise OSError(errno.EIO, "Input/output error")
+        return start_history(repository)
+
+    monkeypatch.setattr("redawnance.api.project_calls.start_history", fail_both)
+    with pytest.raises(RedawnanceError, match="Input/output"):
+        open_api.open_recent_project(str(second_project))
+    with pytest.raises(ProjectNotOpenError):  # the welcome screen, as the window shows it
+        open_api.get_project()
+    # Neither project is held: another window could open either.
+    ProjectLock.acquire(song_project.folder / ".redawnance").release()
+    ProjectLock.acquire(second_project / ".redawnance").release()
+    # And this window can still open a project.
+    third = SongProject(tmp_path / "third")
+    assert open_api.open_project(str(third.folder))["name"] == "Song Project"
+
+
 def test_an_open_that_fails_halfway_with_nothing_to_go_back_to_leaves_none_open(
     api: FrontendApi, song_project: SongProject, monkeypatch: pytest.MonkeyPatch
 ) -> None:
