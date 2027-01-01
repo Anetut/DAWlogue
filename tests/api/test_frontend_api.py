@@ -11,7 +11,8 @@ import pytest
 
 from redawnance import __version__
 from redawnance.api.frontend_api import FrontendApi
-from redawnance.api.payloads import PreferencesChanges, ProjectPayload
+from redawnance.api.payloads.app import PreferencesChanges
+from redawnance.api.payloads.project import ProjectPayload
 from redawnance.constants import PROBLEM_REPORT_EMAIL, SPACE_LEFT_FREE_BYTES
 from redawnance.core.daw import DawFormat
 from redawnance.core.models.desktop_windows import DesktopWindows

@@ -1,7 +1,7 @@
 import type { ChangeGroupPayload } from "./change-group-payload";
 import type { SnapshotKind } from "./snapshot-kind";
 
-/** One version or save in the history, with its place in the tree. Mirrors SnapshotPayload in payloads.py. */
+/** One version or save in the history, with its place in the tree. Mirrors SnapshotPayload in redawnance/api/payloads/snapshots.py. */
 export interface SnapshotPayload {
   id: string;
   label: string;

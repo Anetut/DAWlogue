@@ -4,7 +4,7 @@ import logging
 import threading
 from pathlib import Path
 
-from redawnance.api.payloads import ProjectPayload
+from redawnance.api.payloads.project import ProjectPayload
 from redawnance.api.ports import (
     BackgroundRunning,
     DawPrograms,
@@ -15,7 +15,7 @@ from redawnance.api.ports import (
     SystemShell,
     UnsavedSetWatching,
 )
-from redawnance.api.serializers import serialize_project
+from redawnance.api.serializers.project import serialize_project
 from redawnance.errors import RedawnanceError
 from redawnance.services.daw.auto_save import SaveWatcher
 from redawnance.services.daw.follow import DawFollower

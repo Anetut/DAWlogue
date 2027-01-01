@@ -1,4 +1,4 @@
-/** A project folder a search found. Mirrors FoundProjectPayload in payloads.py. */
+/** A project folder a search found. Mirrors FoundProjectPayload in redawnance/api/payloads/project_search.py. */
 export interface FoundProjectPayload {
   folder: string;
   name: string;

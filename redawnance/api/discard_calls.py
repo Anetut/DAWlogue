@@ -3,7 +3,7 @@ keeping what changed (services/history/discard.py)."""
 
 from redawnance.api.frontend_api_base import FrontendApiBase
 from redawnance.api.frontend_call import exclusive_frontend_call
-from redawnance.api.payloads import DiscardedPayload, DiscardPlanPayload
+from redawnance.api.payloads.history import DiscardedPayload, DiscardPlanPayload
 from redawnance.errors import RedawnanceError
 from redawnance.services.history.discard import discard_changes, plan_discard
 from redawnance.texts import texts

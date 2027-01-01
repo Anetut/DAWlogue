@@ -1,23 +1,19 @@
-"""Frontend calls about the app and the open project: opening, switching, closing, its folder
-and its DAW."""
+"""Frontend calls about the open project: opening, switching, closing, its folder and its
+DAW."""
 
 import logging
 from pathlib import Path
 
-from redawnance import __version__
 from redawnance.api.frontend_api_base import FrontendApiBase
 from redawnance.api.frontend_call import exclusive_frontend_call
-from redawnance.api.payloads import (
-    AppInfo,
-    LayoutPayload,
+from redawnance.api.payloads.project import (
     NewProjectPayload,
     OpenedProjectPayload,
     ProjectPayload,
     RecentProjectPayload,
     WorkingStatusPayload,
 )
-from redawnance.api.serializers import serialize_recent_projects, serialize_working_status
-from redawnance.constants import APP_NAME
+from redawnance.api.serializers.project import serialize_recent_projects, serialize_working_status
 from redawnance.core.folder_names import display_name
 from redawnance.errors import RedawnanceError
 from redawnance.services.daw.sets import (
@@ -33,39 +29,9 @@ from redawnance.services.project.working_status import get_working_status
 from redawnance.texts import texts
 
 _frontend_logger = logging.getLogger("redawnance.frontend")
-_GENERIC_FILE_MANAGER_NAME = "file manager"  # without a shell, as in tests
 
 
 class ProjectCalls(FrontendApiBase):
-    def log_frontend_error(self, message: str, details: str = "") -> None:
-        """An error in the window's own code, so it ends up in the log file too."""
-        _frontend_logger.error("%s%s", message, f"\n{details}" if details else "")
-
-    @exclusive_frontend_call
-    def open_log_folder(self) -> None:
-        if self._log_folder is None:
-            raise RedawnanceError(texts().app.no_log_folder)
-        self._log_folder.open()
-
-    def get_app_info(self) -> AppInfo:
-        """Return the application name and version shown in the window header."""
-        return {
-            "name": APP_NAME,
-            "version": __version__,
-            "fileManagerName": (
-                self._shell.file_manager_name if self._shell else _GENERIC_FILE_MANAGER_NAME
-            ),
-        }
-
-    @exclusive_frontend_call
-    def get_layout(self) -> LayoutPayload:
-        """How the window was arranged last time (the details panel open or collapsed)."""
-        return {"isDetailsPanelCollapsed": self._session.is_details_panel_collapsed()}
-
-    @exclusive_frontend_call
-    def set_details_panel_collapsed(self, is_collapsed: bool) -> None:
-        self._session.set_details_panel_collapsed(is_collapsed)
-
     @exclusive_frontend_call
     def find_project_opened_in_daw(self) -> OpenedProjectPayload | None:
         """The project whose set the DAW just opened, when following is on and it is not the one

@@ -5,7 +5,7 @@ from pathlib import Path
 
 from redawnance.api.frontend_api_base import FrontendApiBase
 from redawnance.api.frontend_call import exclusive_frontend_call
-from redawnance.api.payloads import PreparedReportPayload, ProblemReportInfoPayload
+from redawnance.api.payloads.problem_report import PreparedReportPayload, ProblemReportInfoPayload
 from redawnance.api.ports import LogFolder, SystemShell
 from redawnance.constants import PROBLEM_REPORT_EMAIL
 from redawnance.errors import RedawnanceError

@@ -1,5 +1,5 @@
 /** What "Discard changes" would do, by project-relative path. Mirrors DiscardPlanPayload in
- * payloads.py. */
+ * redawnance/api/payloads/history.py. */
 export interface DiscardPlanPayload {
   putBack: string[]; // changed since the version: its content comes back
   broughtBack: string[]; // deleted since the version: it comes back

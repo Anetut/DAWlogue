@@ -9,8 +9,10 @@ from pathlib import Path
 
 from redawnance.api.frontend_api_base import FrontendApiBase
 from redawnance.api.frontend_call import exclusive_frontend_call
-from redawnance.api.payloads import ProjectSearchPayload, RecentProjectPayload, SearchFolderPayload
-from redawnance.api.serializers import serialize_project_search, serialize_recent_projects
+from redawnance.api.payloads.project import RecentProjectPayload
+from redawnance.api.payloads.project_search import ProjectSearchPayload, SearchFolderPayload
+from redawnance.api.serializers.project import serialize_recent_projects
+from redawnance.api.serializers.project_search import serialize_project_search
 from redawnance.errors import RedawnanceError
 from redawnance.services.project.search_folders import label_search_folders, suggest_search_folders
 from redawnance.texts import texts

@@ -4,59 +4,32 @@ from pathlib import Path
 
 from redawnance.api.frontend_api_base import FrontendApiBase
 from redawnance.api.frontend_call import exclusive_frontend_call
-from redawnance.api.payloads import (
-    CleanupPlanPayload,
-    CleanupResultPayload,
+from redawnance.api.payloads.history import (
     CopiedPayload,
     CopyPlanPayload,
-    DeletedPayload,
-    DeletionPlanPayload,
-    ExternalSamplePayload,
-    HistoryRemovalPlanPayload,
-    MovedAudioPayload,
     PendingSnapshotPayload,
-    ProjectPayload,
-    RecentProjectPayload,
     RestoredPayload,
-    SelectionDeletionPlanPayload,
     SnapshotCreatedPayload,
-    ThinningPlanPayload,
     UnsavedChangesPayload,
-    UnusedAudioPayload,
 )
-from redawnance.api.serializers import (
-    serialize_cleanup_plan,
-    serialize_cleanup_result,
+from redawnance.api.payloads.project import (
+    ExternalSamplePayload,
+    ProjectPayload,
+)
+from redawnance.api.serializers.history import (
     serialize_copy,
-    serialize_deletion,
-    serialize_deletion_plan,
-    serialize_external_samples,
-    serialize_history_removal_plan,
-    serialize_moved_audio,
-    serialize_recent_projects,
     serialize_restore,
-    serialize_selection_deletion_plan,
     serialize_snapshot_creation,
-    serialize_thinning_plan,
     serialize_unsaved_changes,
-    serialize_unused_audio,
 )
+from redawnance.api.serializers.project import serialize_external_samples
 from redawnance.core.models.snapshot_kind import SnapshotKind
-from redawnance.errors import RedawnanceError
 from redawnance.services.exports.previews import (
     attach_preview,
     get_preview_file,
     remove_preview,
     save_preview_copy,
 )
-from redawnance.services.history.cleanup import clean_up, plan_cleanup
-from redawnance.services.history.delete import (
-    delete_selection,
-    delete_version,
-    plan_deleting_selection,
-    plan_deletion,
-)
-from redawnance.services.history.history_removal import delete_project_history, plan_history_removal
 from redawnance.services.history.main_branch import make_main_branch
 from redawnance.services.history.restore import (
     copy_name_problem,
@@ -64,7 +37,6 @@ from redawnance.services.history.restore import (
     restore_into_working_project,
     suggest_copy_name,
 )
-from redawnance.services.history.save_thinning import plan_thinning
 from redawnance.services.history.snapshots import (
     create_snapshot,
     name_save_as_version,
@@ -78,8 +50,7 @@ from redawnance.services.history.update_version import (
     why_head_cannot_be_updated,
 )
 from redawnance.services.project.external_samples import list_current_external_samples
-from redawnance.services.project.unused_audio import find_unused_audio, move_unused_audio_to_trash
-from redawnance.texts import texts
+from redawnance.services.project.unused_audio import find_unused_audio
 
 
 class HistoryCalls(FrontendApiBase):
@@ -189,73 +160,6 @@ class HistoryCalls(FrontendApiBase):
             return None
         save_preview_copy(self._session.repository, snapshot_id, target)
         return str(target)
-
-    # Cleaning up
-
-    @exclusive_frontend_call
-    def get_deletion_plan(self, snapshot_id: str) -> DeletionPlanPayload:
-        """What deleting the version would do; nothing changes yet."""
-        return serialize_deletion_plan(plan_deletion(self._session.repository, snapshot_id))
-
-    @exclusive_frontend_call
-    def delete_version(self, snapshot_id: str, with_later_versions: bool = False) -> DeletedPayload:
-        """With `with_later_versions`, everything saved from it goes too."""
-        result = delete_version(self._session.repository, snapshot_id, with_later_versions)
-        return serialize_deletion(result, self._project_payload())
-
-    @exclusive_frontend_call
-    def get_selection_deletion_plan(self, snapshot_ids: list[str]) -> SelectionDeletionPlanPayload:
-        """What deleting the snapshots ticked in delete mode would free; nothing changes yet."""
-        plan = plan_deleting_selection(self._session.repository, snapshot_ids)
-        return serialize_selection_deletion_plan(plan)
-
-    @exclusive_frontend_call
-    def delete_selection(self, snapshot_ids: list[str]) -> DeletedPayload:
-        """Delete the ticked snapshots; what came after them stays."""
-        result = delete_selection(self._session.repository, snapshot_ids)
-        return serialize_deletion(result, self._project_payload())
-
-    @exclusive_frontend_call
-    def get_thinning_plan(self) -> ThinningPlanPayload:
-        """The older saves "Tidy up saves" would delete; deleting them is delete_selection."""
-        return serialize_thinning_plan(plan_thinning(self._session.repository))
-
-    @exclusive_frontend_call
-    def get_cleanup_plan(self) -> CleanupPlanPayload:
-        """How much space "Clean up history" would free; nothing is removed yet."""
-        return serialize_cleanup_plan(plan_cleanup(self._session.repository))
-
-    @exclusive_frontend_call
-    def clean_up_history(self) -> CleanupResultPayload:
-        return serialize_cleanup_result(clean_up(self._session.repository))
-
-    @exclusive_frontend_call
-    def get_unused_audio(self) -> UnusedAudioPayload:
-        """Audio files no set in the project folder uses; nothing is moved yet."""
-        return serialize_unused_audio(find_unused_audio(self._session.repository))
-
-    @exclusive_frontend_call
-    def move_unused_audio_to_trash(self, paths: list[str]) -> MovedAudioPayload:
-        """Move the chosen files (if still unused) to the Recycle Bin."""
-        if self._shell is None:
-            raise RedawnanceError(texts().app.recycle_bin_unavailable)
-        moved = move_unused_audio_to_trash(
-            self._session.repository, paths, self._shell.move_to_trash
-        )
-        return serialize_moved_audio(moved, self._project_payload())
-
-    @exclusive_frontend_call
-    def get_history_removal_plan(self) -> HistoryRemovalPlanPayload:
-        """What "Delete project history" would throw away; nothing is removed yet."""
-        return serialize_history_removal_plan(plan_history_removal(self._session.repository))
-
-    @exclusive_frontend_call
-    def delete_project_history(self) -> list[RecentProjectPayload]:
-        """Close the project and move its history to the Recycle Bin; the recent projects left."""
-        if self._shell is None:
-            raise RedawnanceError(texts().app.history_removal_unavailable)
-        delete_project_history(self._session, self._shell.move_to_trash)
-        return serialize_recent_projects(self._session.recent_projects())
 
     # Restore and copies
 

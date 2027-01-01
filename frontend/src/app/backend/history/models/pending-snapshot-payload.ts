@@ -1,6 +1,6 @@
 import type { UnsavedChangesPayload } from "./unsaved-changes-payload";
 
-/** What "Save snapshot" would record right now. Mirrors PendingSnapshotPayload in payloads.py. */
+/** What "Save snapshot" would record right now. Mirrors PendingSnapshotPayload in redawnance/api/payloads/history.py. */
 export interface PendingSnapshotPayload extends UnsavedChangesPayload {
   suggestedLabel: string;
   updateBlockedReason: string | null; // why "Update this version" is not possible; null: it is

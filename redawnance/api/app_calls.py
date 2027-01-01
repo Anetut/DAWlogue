@@ -1,11 +1,20 @@
-"""Frontend calls for the user's preferences (the Settings window), the same for every project."""
+"""Frontend calls about the app itself: its name and version, the log, the window layout, and
+the user's preferences (the Settings window), the same for every project."""
 
+import logging
 from dataclasses import replace
 
+from redawnance import __version__
 from redawnance.api.frontend_api_base import FrontendApiBase
 from redawnance.api.frontend_call import exclusive_frontend_call
-from redawnance.api.payloads import PreferencesChanges, PreferencesPayload
-from redawnance.api.serializers import shown_export_folder
+from redawnance.api.payloads.app import (
+    AppInfo,
+    LayoutPayload,
+    PreferencesChanges,
+    PreferencesPayload,
+)
+from redawnance.api.serializers.history import shown_export_folder
+from redawnance.constants import APP_NAME
 from redawnance.core.export_folder_rules import is_inside_project
 from redawnance.core.models.user_preferences import (
     UNSAVED_CHANGES_MINUTES_LEAST,
@@ -16,8 +25,40 @@ from redawnance.errors import RedawnanceError
 from redawnance.services.exports.folder import export_folder_of
 from redawnance.texts import texts
 
+_frontend_logger = logging.getLogger("redawnance.frontend")
+_GENERIC_FILE_MANAGER_NAME = "file manager"  # without a shell, as in tests
 
-class PreferenceCalls(FrontendApiBase):
+
+class AppCalls(FrontendApiBase):
+    def log_frontend_error(self, message: str, details: str = "") -> None:
+        """An error in the window's own code, so it ends up in the log file too."""
+        _frontend_logger.error("%s%s", message, f"\n{details}" if details else "")
+
+    @exclusive_frontend_call
+    def open_log_folder(self) -> None:
+        if self._log_folder is None:
+            raise RedawnanceError(texts().app.no_log_folder)
+        self._log_folder.open()
+
+    def get_app_info(self) -> AppInfo:
+        """Return the application name and version shown in the window header."""
+        return {
+            "name": APP_NAME,
+            "version": __version__,
+            "fileManagerName": (
+                self._shell.file_manager_name if self._shell else _GENERIC_FILE_MANAGER_NAME
+            ),
+        }
+
+    @exclusive_frontend_call
+    def get_layout(self) -> LayoutPayload:
+        """How the window was arranged last time (the details panel open or collapsed)."""
+        return {"isDetailsPanelCollapsed": self._session.is_details_panel_collapsed()}
+
+    @exclusive_frontend_call
+    def set_details_panel_collapsed(self, is_collapsed: bool) -> None:
+        self._session.set_details_panel_collapsed(is_collapsed)
+
     @exclusive_frontend_call
     def get_preferences(self) -> PreferencesPayload:
         return self._preferences()

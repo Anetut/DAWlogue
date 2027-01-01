@@ -2,7 +2,7 @@ import type { ExportNoticeKind } from "./export-notice-kind";
 
 /**
  * A mix just exported from the DAW into the project folder: what Python's background thread sends
- * with the `redawnance-export-found` event. Mirrors ExportNoticePayload in payloads.py.
+ * with the `redawnance-export-found` event. Mirrors ExportNoticePayload in redawnance/api/payloads/history.py.
  */
 export interface ExportNoticePayload {
   kind: ExportNoticeKind;
