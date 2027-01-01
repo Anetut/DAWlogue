@@ -119,7 +119,7 @@ python -m redawnance --dev            # terminal 2: the app, with the web inspec
 - GitHub runs every check on each push (`.github/workflows/checks.yml`), the Python ones on Windows, macOS and Linux. It also checks the version: a `feat` commit must raise the minor version in `redawnance/__init__.py`, a `fix` the patch version, anything else must leave it. Locally: `python -m tools.check_version_bump origin/main HEAD`.
 - `constraints.txt` holds the exact version of every Python package. The installs above, GitHub and the build all use it, so they run with the same versions the checks passed with. How to update them is at the top of the file.
 - The app icon is `frontend/public/icon.svg`. After changing it, run `python -m tools.render_icons` (on Windows) to redraw the icons in `redawnance/desktop/icons/`.
-- The user guide's pictures are in `docs/images/`; the frontend build copies them into the app, so the guide in the app shows them too.
+- The user guide's pictures are in `docs/images/`; the frontend build copies them into the app, so the guide in the app shows them too. In the guide, `##` headings are groups and `###` headings topics: the app lists them and shows one topic at a time, with search. Keep that shape when you add to it, and link to another topic with its heading's anchor (`[Settings](#settings)`).
 
 ## Build the app people install
 

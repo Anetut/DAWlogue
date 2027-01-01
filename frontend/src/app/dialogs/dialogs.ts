@@ -28,6 +28,8 @@ import { StatusProblemDialogService } from "./status-problem/status-problem-dial
 import { DocumentDialogService } from "./document/document-dialog.service";
 import { NameSaveDialog } from "./name-save/name-save-dialog";
 import { NameSaveDialogService } from "./name-save/name-save-dialog.service";
+import { GuideDialog } from "./guide/guide-dialog";
+import { GuideDialogService } from "./guide/guide-dialog.service";
 import { MissingProjectDialog } from "./missing-project/missing-project-dialog";
 import { MissingProjectDialogService } from "./missing-project/missing-project-dialog.service";
 import { ProblemReportDialog } from "./problem-report/problem-report-dialog";
@@ -71,6 +73,7 @@ import { Texts } from "../shared/texts/texts";
     FilesInUseDialog,
     StatusProblemDialog,
     FindProjectsDialog,
+    GuideDialog,
     MissingProjectDialog,
     NameSaveDialog,
     ExternalSamplesDialog,
@@ -90,6 +93,8 @@ import { Texts } from "../shared/texts/texts";
 export class Dialogs {
   protected readonly bigFirstCopyDialog = inject(BigFirstCopyDialogService);
   protected readonly missingProjectDialog = inject(MissingProjectDialogService);
+  protected readonly guideDialog = inject(GuideDialogService);
+  protected readonly guideTitle = Texts.current.header.userGuide.label;
   protected readonly snapshotDialog = inject(SnapshotDialogService);
   protected readonly documentDialog = inject(DocumentDialogService);
   protected readonly unsavedChangesDialog = inject(UnsavedChangesDialogService);

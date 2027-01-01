@@ -7,6 +7,7 @@ import type { DiscardDialogTexts } from "./discard-dialog-texts";
 import type { ExportFolderDialogTexts } from "./export-folder-dialog-texts";
 import type { ExportTexts } from "./export-texts";
 import type { FindProjectsTexts } from "./find-projects-texts";
+import type { GuideTexts } from "./guide-texts";
 import type { HeaderTexts } from "./header-texts";
 import type { HistoryTexts } from "./history-texts";
 import type { ProblemReportTexts } from "./problem-report-texts";
@@ -36,6 +37,7 @@ export interface AppTexts {
   activity: ActivityTexts;
   welcome: WelcomeTexts;
   findProjects: FindProjectsTexts;
+  guide: GuideTexts;
   exports: ExportTexts;
   discardDialog: DiscardDialogTexts;
   exportFolderDialog: ExportFolderDialogTexts;

@@ -1,15 +1,15 @@
-import { NgTemplateOutlet } from "@angular/common";
 import { ChangeDetectionStrategy, Component, input, output } from "@angular/core";
 
 import { ModalDialog } from "../../shared/modal-dialog/modal-dialog";
+import { DocumentContent } from "./document-content/document-content";
 import type { DocumentBlock } from "./models/document-block";
 
-/** A document to read inside the app, like the user guide or the license and privacy notice. */
+/** A document to read inside the app, like the license and privacy notice. (The user guide has a
+ * window of its own: dialogs/guide/.) */
 @Component({
   selector: "app-document-dialog",
-  imports: [ModalDialog, NgTemplateOutlet],
+  imports: [DocumentContent, ModalDialog],
   templateUrl: "./document-dialog.html",
-  styleUrl: "./document-dialog.scss",
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class DocumentDialog {

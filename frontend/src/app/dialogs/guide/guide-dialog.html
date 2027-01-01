@@ -1,0 +1,136 @@
+<app-modal-dialog
+  [title]="title()"
+  kind="panel"
+  [confirmLabel]="null"
+  [cancelLabel]="null"
+  [isWide]="true"
+  (confirmed)="closed.emit()"
+  (cancelled)="closed.emit()"
+>
+  <div class="guide">
+    <div class="finder">
+      <label class="search">
+        <app-icon class="search-icon" name="search" />
+        <span class="visually-hidden">{{ texts.searchLabel }}</span>
+        <input
+          class="input search-input"
+          type="search"
+          spellcheck="false"
+          [placeholder]="texts.searchPlaceholder"
+          [value]="query()"
+          (input)="onSearchInput($event)"
+        />
+        @if (query()) {
+          <button
+            type="button"
+            class="clear-search"
+            [attr.aria-label]="texts.clearSearch"
+            [title]="texts.clearSearch"
+            (click)="searchChanged.emit('')"
+          >
+            <app-icon name="close" />
+          </button>
+        }
+      </label>
+
+      @if (query().trim()) {
+        <div class="results" role="status">
+          @if (results().length === 0) {
+            <p class="no-results">{{ texts.noResults(query().trim()) }}</p>
+          } @else {
+            <p class="result-count">{{ texts.resultCount(results().length) }}</p>
+            <ul class="result-list">
+              @for (result of results(); track result.topic.slug) {
+                <li>
+                  <button
+                    type="button"
+                    class="result"
+                    [class.result--current]="result.topic.slug === topic()?.slug"
+                    (click)="showTopic.emit(result.topic.slug)"
+                  >
+                    <span class="result-title">{{ result.topic.title }}</span>
+                    <span class="result-group">{{ result.topic.group }}</span>
+                    @if (result.snippet; as snippet) {
+                      <span class="result-snippet">{{ snippet }}</span>
+                    }
+                  </button>
+                </li>
+              }
+            </ul>
+          }
+        </div>
+      } @else {
+        <nav class="topics" [attr.aria-label]="texts.topicsLabel">
+          @for (group of groups(); track group.title) {
+            <p class="group-title">{{ group.title }}</p>
+            <ul class="topic-list">
+              @for (each of group.topics; track each.slug) {
+                <li>
+                  <button
+                    type="button"
+                    class="topic-item"
+                    [class.topic-item--current]="each.slug === topic()?.slug"
+                    [attr.aria-current]="each.slug === topic()?.slug ? 'page' : null"
+                    (click)="showTopic.emit(each.slug)"
+                  >
+                    {{ each.title }}
+                  </button>
+                </li>
+              }
+            </ul>
+          }
+        </nav>
+        <label class="picker">
+          <span class="visually-hidden">{{ texts.chooseTopic }}</span>
+          <select class="input picker-select" (change)="onPick($event)">
+            @for (group of groups(); track group.title) {
+              <optgroup [label]="group.title">
+                @for (each of group.topics; track each.slug) {
+                  <option [value]="each.slug" [selected]="each.slug === topic()?.slug">
+                    {{ each.title }}
+                  </option>
+                }
+              </optgroup>
+            }
+          </select>
+        </label>
+      }
+    </div>
+
+    <article #reading class="reading">
+      @if (topic(); as current) {
+        <p class="eyebrow">{{ current.group }}</p>
+        <h3 class="topic-title">{{ current.title }}</h3>
+        <app-document-content [blocks]="current.blocks" (linkClicked)="showTopic.emit($event)" />
+        <nav class="turn">
+          @if (previous(); as before) {
+            <button
+              type="button"
+              class="button button--ghost turn-previous"
+              (click)="showTopic.emit(before.slug)"
+            >
+              <app-icon name="chevron-left" />
+              <span class="turn-label">
+                <span class="turn-hint">{{ texts.previous }}</span>
+                <span>{{ before.title }}</span>
+              </span>
+            </button>
+          }
+          @if (next(); as after) {
+            <button
+              type="button"
+              class="button button--ghost turn-next"
+              (click)="showTopic.emit(after.slug)"
+            >
+              <span class="turn-label">
+                <span class="turn-hint">{{ texts.next }}</span>
+                <span>{{ after.title }}</span>
+              </span>
+              <app-icon name="chevron-right" />
+            </button>
+          }
+        </nav>
+      }
+    </article>
+  </div>
+</app-modal-dialog>

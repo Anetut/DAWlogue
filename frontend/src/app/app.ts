@@ -25,6 +25,7 @@ import { StatusProblemDialogService } from "./dialogs/status-problem/status-prob
 import { FindProjectsDialogService } from "./dialogs/find-projects/find-projects-dialog.service";
 import { DocumentDialogService } from "./dialogs/document/document-dialog.service";
 import { AppDocumentsUtils } from "./dialogs/document/utils/app-documents.utils";
+import { GuideDialogService } from "./dialogs/guide/guide-dialog.service";
 import { ProblemReportDialogService } from "./dialogs/problem-report/problem-report-dialog.service";
 import { RecentProblemsDialogService } from "./dialogs/recent-problems/recent-problems-dialog.service";
 import { RecentProblemsService } from "./shared/recent-problems/recent-problems.service";
@@ -118,6 +119,7 @@ export class App {
   protected readonly nameSaveDialog = inject(NameSaveDialogService);
   protected readonly settingsDialog = inject(SettingsDialogService);
   protected readonly documents = AppDocumentsUtils;
+  protected readonly guideDialog = inject(GuideDialogService);
   private readonly document = inject(DOCUMENT);
   /** Something besides the snapshot the project is on, so "Select" has something to delete. */
   protected readonly canDeleteAny = computed(() => {

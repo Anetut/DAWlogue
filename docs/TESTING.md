@@ -58,7 +58,7 @@ What the app must do. Each flow below says which ones it checks.
 3. Open a second project from the project name at the top left › **Open project folder…**, then switch back through the list. Click **×** next to one.
 4. **Project › Close project**, then restart the app.
 5. Fold the details panel with the round arrow beside the version's name (also with a long list of changes, so the panel scrolls), restart, open it again from the arrow at the top of the strip.
-6. **? › How to use ReDAWnance**: scroll to the end, close with **Close** and with Esc. The same with **? › License and privacy**.
+6. **? › How to use ReDAWnance** opens on **In short**. Pick topics in the list, follow a link in the text (like **Settings**) and **Next** › to the end. Search "recycle bin": the matching topics show with a line of their text; open one. Narrow the window: the list becomes a picker. Close with the **×** and with Esc; it opens again on the topic read last. Then **? › License and privacy**: scroll to the end and close it.
 
 Expect: while opening, the window says how many older saves it reads from Live's Backup folder; they appear under the **Starting point** as a run of saves tagged **Live backup**, oldest at the bottom, with Live's dates, and each one's details say only its set comes from then; restoring one brings its set back; after the restart the same project opens; **×** only takes it off the list. After closing, the app starts on the welcome screen, the picture and steps on the left and the recent projects with **Open project folder…** on the right (recent projects first in a narrow window). The panel stays folded after the restart. The guide shows the same text and pictures as docs/USER_GUIDE.md, with its tables; diagrams are left out.
 

@@ -20,7 +20,7 @@ export class MarkdownUtils {
   private static readonly TABLE_SEPARATOR = /^\|[\s:|-]+\|$/;
   private static readonly FENCE = "```";
   private static readonly DIAGRAM_FENCE = "```mermaid";
-  private static readonly INLINE = /\*\*(.+?)\*\*|`([^`]+)`|\[([^\]]+)\]\([^)]*\)/g;
+  private static readonly INLINE = /\*\*(.+?)\*\*|`([^`]+)`|\[([^\]]+)\]\(([^)]*)\)/g;
 
   /** `imageFolder`: where the document's pictures are served from, such as "docs/". */
   static parse(markdown: string, imageFolder = ""): DocumentBlock[] {
@@ -42,7 +42,8 @@ export class MarkdownUtils {
     return blocks;
   }
 
-  /** Split a line into plain, bold and code pieces; a link keeps only its text. */
+  /** Split a line into plain, bold and code pieces. A link to a part of the same document
+   * ("#settings") stays a link; any other keeps only its text. */
   static segments(text: string): DocumentSegment[] {
     const segments: DocumentSegment[] = [];
     let position = 0;
@@ -50,9 +51,10 @@ export class MarkdownUtils {
       if (match.index > position) {
         segments.push({ text: text.slice(position, match.index), style: "plain" });
       }
-      const [, bold, code, linkText] = match;
+      const [, bold, code, linkText, href] = match;
       if (bold !== undefined) segments.push({ text: bold, style: "bold" });
       else if (code !== undefined) segments.push({ text: code, style: "code" });
+      else if (href?.startsWith("#")) segments.push({ text: linkText ?? "", style: "link", href });
       else segments.push({ text: linkText ?? "", style: "plain" });
       position = match.index + match[0].length;
     }

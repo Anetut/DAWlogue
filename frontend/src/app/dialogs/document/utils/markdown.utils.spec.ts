@@ -45,6 +45,14 @@ describe("MarkdownUtils", () => {
     ]);
   });
 
+  it("keeps a link to another part of the same document as a link", () => {
+    expect(MarkdownUtils.segments("See [Settings](#settings).")).toEqual([
+      { text: "See ", style: "plain" },
+      { text: "Settings", style: "link", href: "#settings" },
+      { text: ".", style: "plain" },
+    ]);
+  });
+
   it("reads a table: the first row is its header", () => {
     const [table] = MarkdownUtils.parse(
       "| Name | What |\n|---|---|\n| **Save** | kept by itself |",
@@ -81,15 +89,6 @@ describe("MarkdownUtils", () => {
       kind: "paragraph",
       segments: [{ text: "<script>alert(1)</script>", style: "plain" }],
     });
-  });
-
-  it("reads the real user guide into sections with steps", () => {
-    const [guide = ""] = AppDocumentsUtils.userGuide().markdownFiles;
-    const blocks = MarkdownUtils.parse(guide);
-    const headings = blocks.filter((block) => block.kind === "heading").map((b) => b.text);
-    expect(headings).toContain("Settings");
-    expect(blocks.some((block) => block.kind === "image")).toBe(true);
-    expect(blocks.some((block) => block.kind === "table")).toBe(true);
   });
 
   it("reads the license, privacy and third-party notices, each with its own title", () => {

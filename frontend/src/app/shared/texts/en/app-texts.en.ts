@@ -8,6 +8,7 @@ import { DISCARD_DIALOG_TEXTS_EN } from "./discard-dialog-texts.en";
 import { EXPORT_FOLDER_DIALOG_TEXTS_EN } from "./export-folder-dialog-texts.en";
 import { EXPORT_TEXTS_EN } from "./export-texts.en";
 import { FIND_PROJECTS_TEXTS_EN } from "./find-projects-texts.en";
+import { GUIDE_TEXTS_EN } from "./guide-texts.en";
 import { HEADER_TEXTS_EN } from "./header-texts.en";
 import { HISTORY_TEXTS_EN } from "./history-texts.en";
 import { PROBLEM_REPORT_TEXTS_EN } from "./problem-report-texts.en";
@@ -37,6 +38,7 @@ export const APP_TEXTS_EN: AppTexts = {
   activity: ACTIVITY_TEXTS_EN,
   welcome: WELCOME_TEXTS_EN,
   findProjects: FIND_PROJECTS_TEXTS_EN,
+  guide: GUIDE_TEXTS_EN,
   exports: EXPORT_TEXTS_EN,
   discardDialog: DISCARD_DIALOG_TEXTS_EN,
   exportFolderDialog: EXPORT_FOLDER_DIALOG_TEXTS_EN,

@@ -1,0 +1,252 @@
+// Topics on the left, the topic read on the right. In a narrow window the list becomes a picker
+// above the topic.
+.guide {
+  display: grid;
+  grid-template-columns: 240px minmax(0, 1fr);
+  gap: var(--spacing-large);
+  // Within what the dialog's body allows (modal-dialog.scss: 100vh - 220px, less its padding), so
+  // only the topic list and the topic scroll, never the dialog around them.
+  height: min(640px, calc(100vh - 250px));
+}
+
+.finder {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-small);
+  min-height: 0;
+  padding-right: var(--spacing-medium);
+  border-right: 1px solid var(--color-border);
+}
+
+.search {
+  position: relative;
+  display: block;
+
+  .search-icon {
+    position: absolute;
+    top: 50%;
+    left: 9px;
+    transform: translateY(-50%);
+    color: var(--color-text-muted);
+    pointer-events: none;
+  }
+
+  .search-input {
+    padding-left: 30px;
+
+    padding-right: 30px;
+
+    // The field's own × is replaced by the clear button below, which looks like the app's.
+    &::-webkit-search-cancel-button {
+      appearance: none;
+    }
+  }
+
+  .clear-search {
+    position: absolute;
+    top: 50%;
+    right: 6px;
+    display: grid;
+    place-items: center;
+    width: 22px;
+    height: 22px;
+    padding: 0;
+    border: none;
+    border-radius: 50%;
+    background: transparent;
+    color: var(--color-text-muted);
+    transform: translateY(-50%);
+    cursor: pointer;
+
+    &:hover,
+    &:focus-visible {
+      background: var(--color-surface-hover);
+      color: var(--color-text);
+    }
+  }
+}
+
+.topics,
+.results {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+}
+
+.group-title {
+  margin: var(--spacing-medium) 0 var(--spacing-tiny);
+  color: var(--color-text-muted);
+  font-size: var(--font-size-small);
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+
+  &:first-child {
+    margin-top: var(--spacing-tiny);
+  }
+}
+
+.topic-list,
+.result-list {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.topic-item,
+.result {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  padding: 5px var(--spacing-small);
+  border: none;
+  border-left: 2px solid transparent;
+  border-radius: var(--radius-small);
+  background: none;
+  color: var(--color-text);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+
+  &:hover {
+    background: var(--color-surface-hover);
+  }
+
+  &--current {
+    border-left-color: var(--color-accent);
+    background: var(--color-surface-hover);
+    color: var(--color-accent);
+  }
+}
+
+.result {
+  gap: 2px;
+  padding-block: var(--spacing-small);
+}
+
+.result-title {
+  font-weight: 600;
+}
+
+.result-group,
+.result-count {
+  color: var(--color-text-muted);
+  font-size: var(--font-size-small);
+}
+
+.result-snippet {
+  color: var(--color-text-muted);
+  font-size: var(--font-size-small);
+  line-height: 1.4;
+}
+
+.result-count,
+.no-results {
+  margin: var(--spacing-tiny) 0;
+}
+
+.no-results {
+  color: var(--color-text-muted);
+}
+
+.picker {
+  display: none;
+}
+
+.reading {
+  min-height: 0;
+  overflow-x: hidden;
+  overflow-y: auto;
+  padding-right: var(--spacing-small);
+}
+
+.eyebrow {
+  margin: 0;
+  color: var(--color-text-muted);
+  font-size: var(--font-size-small);
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.topic-title {
+  margin: 2px 0 var(--spacing-medium);
+  color: var(--color-accent);
+  font-size: 1.25rem;
+}
+
+// Previous and next: the way to read straight through.
+.turn {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--spacing-medium);
+  margin-top: var(--spacing-large);
+  padding-top: var(--spacing-medium);
+  border-top: 1px solid var(--color-border);
+
+  // Each at most half the width: a long title (a question, say) wraps instead of widening the page.
+  .turn-previous,
+  .turn-next {
+    flex: 0 1 50%;
+    min-width: 0;
+    justify-content: flex-start;
+    white-space: normal;
+    text-align: left;
+  }
+
+  .turn-next {
+    margin-left: auto;
+    justify-content: flex-end;
+    text-align: right;
+  }
+
+  .turn-label {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    overflow-wrap: anywhere;
+  }
+
+  .turn-hint {
+    color: var(--color-text-muted);
+    font-size: var(--font-size-small);
+  }
+}
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+@media (max-width: 760px) {
+  .guide {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto minmax(0, 1fr);
+    gap: var(--spacing-medium);
+    height: min(560px, calc(100vh - 250px));
+  }
+
+  .finder {
+    padding-right: 0;
+    border-right: none;
+  }
+
+  .topics {
+    display: none;
+  }
+
+  .picker {
+    display: block;
+  }
+
+  .results {
+    max-height: 30vh;
+  }
+}

@@ -77,6 +77,10 @@
     margin-top: var(--spacing-small);
   }
 
+  .topic-link {
+    font-size: inherit;
+  }
+
   code {
     padding: 0 4px;
     border-radius: var(--radius-small);
