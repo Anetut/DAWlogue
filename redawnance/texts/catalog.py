@@ -10,6 +10,7 @@ from redawnance.texts.preview_texts import PreviewTexts
 from redawnance.texts.problem_report_texts import ProblemReportTexts
 from redawnance.texts.project_texts import ProjectTexts
 from redawnance.texts.restore_texts import RestoreTexts
+from redawnance.texts.tour_texts import TourTexts
 
 
 @dataclass(frozen=True, slots=True)
@@ -22,3 +23,4 @@ class Texts:
     previews: PreviewTexts = field(default_factory=PreviewTexts)
     problem_report: ProblemReportTexts = field(default_factory=ProblemReportTexts)
     history_format: HistoryFormatTexts = field(default_factory=HistoryFormatTexts)
+    tour: TourTexts = field(default_factory=TourTexts)

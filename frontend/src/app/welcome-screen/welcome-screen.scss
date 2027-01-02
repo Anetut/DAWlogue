@@ -103,6 +103,50 @@
   min-width: 0;
 }
 
+// The tour, offered to someone new: a card lit in the accent colour, quiet enough to pass by.
+.tour-offer {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--spacing-small) var(--spacing-medium);
+  margin-bottom: var(--spacing-medium);
+  padding: var(--spacing-small) var(--spacing-medium);
+  border: 1px solid color-mix(in srgb, var(--color-accent) 40%, var(--color-border));
+  border-radius: var(--radius-medium);
+  background: linear-gradient(
+    100deg,
+    color-mix(in srgb, var(--color-accent) 14%, var(--color-surface)),
+    color-mix(in srgb, var(--color-accent-secondary) 8%, var(--color-surface))
+  );
+
+  &__icon {
+    flex-shrink: 0;
+    color: var(--color-accent);
+    font-size: 1.3em;
+  }
+
+  &__words {
+    flex: 1;
+    min-width: 14em;
+  }
+
+  &__title {
+    margin: 0;
+    font-size: 1rem;
+  }
+
+  &__text {
+    margin: 2px 0 0;
+    color: var(--color-text-muted);
+    font-size: var(--font-size-small);
+  }
+
+  &__actions {
+    display: flex;
+    gap: var(--spacing-small);
+  }
+}
+
 // The recent projects, and opening another, in a panel like the history's cards.
 .start {
   display: flex;

@@ -17,6 +17,7 @@ from redawnance.api.history_calls import HistoryCalls
 from redawnance.api.problem_report_calls import ProblemReportCalls
 from redawnance.api.project_calls import ProjectCalls
 from redawnance.api.project_search_calls import ProjectSearchCalls
+from redawnance.api.tour_calls import TourCalls
 
 
 class FrontendApi(
@@ -28,5 +29,6 @@ class FrontendApi(
     ProjectSearchCalls,
     ExportCalls,
     DiscardCalls,
+    TourCalls,
 ):
     """Facade exposing the application's use cases to the web frontend."""

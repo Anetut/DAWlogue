@@ -90,4 +90,21 @@ describe("WelcomeScreen", () => {
     remove?.click();
     expect(removed).toHaveBeenCalledWith("D:/Old");
   });
+
+  it("offers the tour to someone new, until it is taken or turned down", async () => {
+    const { page: plain } = await renderWelcome();
+    expect(plain.querySelector(".tour-offer")).toBeNull();
+    const fixture = TestBed.createComponent(WelcomeScreen);
+    fixture.componentRef.setInput("isTourOffered", true);
+    await fixture.whenStable();
+    const page = fixture.nativeElement as HTMLElement;
+    const started = vi.fn();
+    const turnedDown = vi.fn();
+    fixture.componentInstance.startTour.subscribe(started);
+    fixture.componentInstance.turnDownTour.subscribe(turnedDown);
+    expect(page.querySelector(".tour-offer__title")?.textContent).toBe("New here?");
+    page.querySelector<HTMLElement>(".take-tour")?.click();
+    page.querySelector<HTMLElement>(".not-now")?.click();
+    expect([started, turnedDown].map((spy) => spy.mock.calls.length)).toEqual([1, 1]);
+  });
 });

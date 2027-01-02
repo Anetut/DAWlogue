@@ -1,0 +1,86 @@
+<!-- The tour's one layer: moved into a dialog the tour opens (see TourOverlay). -->
+<div #layer class="layer">
+  <!-- Catches clicks meant for the window underneath: the tour shows, the user reads. -->
+  <div class="blocker" aria-hidden="true"></div>
+
+  <!-- The window dimmed, with a hole over each part that is lit, ringed in the accent colour. -->
+  <svg class="shade" aria-hidden="true">
+    <defs>
+      <mask id="tour-holes">
+        <rect class="shade__all" fill="white" />
+        @for (hole of holes(); track $index) {
+          <rect
+            class="hole"
+            fill="black"
+            rx="8"
+            [style.x.px]="hole.left"
+            [style.y.px]="hole.top"
+            [style.width.px]="hole.width"
+            [style.height.px]="hole.height"
+          />
+        }
+      </mask>
+    </defs>
+    <rect class="shade__all shade__dim" mask="url(#tour-holes)" />
+    <!-- The rings drawn twice as wide, their inner half hidden by the same mask: parts that touch
+         (a menu under its button) get one outline around both, no lines crossing inside. -->
+    <g mask="url(#tour-holes)">
+      @for (hole of holes(); track $index) {
+        <rect
+          class="hole ring"
+          rx="8"
+          [style.x.px]="hole.left"
+          [style.y.px]="hole.top"
+          [style.width.px]="hole.width"
+          [style.height.px]="hole.height"
+        />
+      }
+    </g>
+  </svg>
+
+  <!-- Modal, named by the step's own title and text: a screen reader leaves the window behind
+       alone, and says each step as the tour moves on (aria-live on the words). -->
+  <section
+    #bubble
+    class="bubble bubble--{{ position().side }}"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="tour-title"
+    aria-describedby="tour-text"
+    [style.left.px]="position().side === 'center' ? null : position().left"
+    [style.top.px]="position().top"
+    [style.bottom.px]="position().bottom"
+  >
+    <div class="bubble__top">
+      <span class="count">{{ texts.stepOf(index() + 1, total()) }}</span>
+      <span class="dots" aria-hidden="true">
+        @for (dot of dots(); track dot) {
+          <span
+            class="dot"
+            [class.dot--done]="dot < index()"
+            [class.dot--here]="dot === index()"
+          ></span>
+        }
+      </span>
+      <button type="button" class="link-button skip" (click)="skip.emit()">{{ texts.skip }}</button>
+    </div>
+    <div class="words" aria-live="polite">
+      <h2 id="tour-title" class="title">{{ stepTexts().title }}</h2>
+      <p id="tour-text" class="text">{{ stepTexts().text }}</p>
+    </div>
+    <div class="bubble__bottom">
+      @if (index() > 0) {
+        <button type="button" class="button button--ghost back" (click)="back.emit()">
+          <app-icon name="chevron-left" />
+          {{ texts.back }}
+        </button>
+      }
+      <button #nextButton type="button" class="button button--primary next" (click)="next.emit()">
+        {{ isLast() ? texts.finish : texts.next }}
+        @if (!isLast()) {
+          <app-icon name="chevron-right" />
+        }
+      </button>
+    </div>
+  </section>
+</div>

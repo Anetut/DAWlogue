@@ -6,6 +6,7 @@
   @if (project(); as project) {
     <app-menu-button
       class="project-switcher"
+      data-tour="project-switcher"
       label="Switch project"
       align="start"
       [hint]="project.folder + ' · click to switch project'"
@@ -51,6 +52,7 @@
   } @else if (statusBadge(); as badge) {
     <span
       class="status-badge"
+      data-tour="status"
       [class.status-badge--modified]="badge.isModified"
       [class.status-badge--clean]="!badge.isModified"
       [title]="badge.text + ' · ' + badge.details"
@@ -63,6 +65,7 @@
       <button
         type="button"
         class="button button--ghost view-changes"
+        data-tour="status"
         [title]="headerTexts.viewChangesHint"
         [attr.aria-label]="headerTexts.viewChanges"
         (click)="viewChanges.emit()"
@@ -113,6 +116,7 @@
       <button
         type="button"
         class="button button--secondary open-in-daw"
+        data-tour="open-in-daw"
         [title]="'Open the project\'s set in ' + project.daw.name"
         (click)="openInDaw.emit()"
       >
@@ -124,6 +128,7 @@
       <button
         type="button"
         class="button button--primary save-snapshot"
+        data-tour="save-version"
         [title]="'Save version (' + saveShortcut + ')'"
         [attr.aria-label]="isPreparingSnapshot() ? 'Checking changes…' : 'Save version'"
         [disabled]="isPreparingSnapshot()"
@@ -143,6 +148,7 @@
     }
     <app-menu-button
       class="project-menu"
+      data-tour="project-menu"
       label="Project actions"
       [items]="projectItems()"
       (selected)="onMenuItem($event)"
@@ -163,6 +169,7 @@
   <button
     type="button"
     class="settings"
+    data-tour="settings"
     [attr.aria-label]="settingsTexts.label"
     [title]="settingsTexts.label + ' · ' + settingsTexts.hint"
     (click)="openSettings.emit()"
@@ -171,6 +178,7 @@
   </button>
   <app-menu-button
     class="help-menu"
+    data-tour="help-menu"
     label="Help"
     [items]="helpItems()"
     (selected)="onMenuItem($event)"

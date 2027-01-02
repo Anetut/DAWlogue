@@ -65,9 +65,10 @@ class AppSession:
         """Where the open project was opened from, without checking it is still there."""
         return self._repository.project_folder if self._repository is not None else None
 
-    def open_project(self, project_folder: Path) -> ProjectRepository:
+    def open_project(self, project_folder: Path, remember: bool = True) -> ProjectRepository:
         """Raises ProjectInUseError when another ReDAWnance window has it open; the project open
-        until then stays open."""
+        until then stays open. Without `remember` (the tour's sample song), it joins neither list
+        and the next start doesn't reopen it."""
         new_project = describe_new_project(project_folder)  # None: it has a history already
         if new_project is not None:  # its first copy must fit before anything is made
             check_room(project_folder, new_project.size_bytes)
@@ -86,8 +87,9 @@ class AppSession:
             folder_identity(repository.store.root),
             repository.state.history_id,
         )
-        self._settings_file.remember_project_folder(project_folder)
-        self._settings_file.remember_history_id(project_folder, repository.history_id)
+        if remember:
+            self._settings_file.remember_project_folder(project_folder)
+            self._settings_file.remember_history_id(project_folder, repository.history_id)
         return repository
 
     def open_recent_project(self, project_folder: Path) -> ProjectRepository:
@@ -152,11 +154,13 @@ class AppSession:
         repository.outside_export_folder = outside
         leave_out_export_folder(repository, self.preferences())
 
-    def close_project(self) -> None:
-        """Back to no open project; the next start does not reopen it either."""
+    def close_project(self, remember: bool = True) -> None:
+        """Back to no open project; the next start does not reopen it either. Without `remember`
+        (the tour's sample song, never reopened anyway) that stays as it was."""
         self._release_lock()
         self._repository = None
-        self._settings_file.remember_project_closed()
+        if remember:
+            self._settings_file.remember_project_closed()
 
     def shut_down(self) -> None:
         """The app is quitting: let another window open the project. Settings stay as they are,
@@ -217,6 +221,13 @@ class AppSession:
 
     def remember_background_notice_shown(self) -> None:
         self._settings_file.remember_background_notice_shown()
+
+    def is_tour_offered(self) -> bool:
+        """Whether the start screen still offers the tour: until it is taken or turned down."""
+        return not self._settings_file.has_closed_tour_offer()
+
+    def close_tour_offer(self) -> None:
+        self._settings_file.remember_tour_offer_closed()
 
     def _is_open_here(self, repository: ProjectRepository) -> bool:
         return self.has_open(repository.project_folder)

@@ -13,6 +13,7 @@ export interface AppPythonApi {
   open_log_folder(): Promise<null>;
   get_layout(): Promise<LayoutPayload>;
   set_details_panel_collapsed(is_collapsed: boolean): Promise<null>;
+  close_tour_offer(): Promise<null>;
   get_preferences(): Promise<PreferencesPayload>;
   update_preferences(changes: PreferencesChanges): Promise<PreferencesPayload>;
 }

@@ -30,6 +30,7 @@
   (viewRecentProblems)="recentProblemsDialog.open()"
   (reportProblem)="problemReportDialog.open()"
   (openUserGuide)="guideDialog.open()"
+  (startTour)="tour.start()"
   (openLicenseAndPrivacy)="documentDialog.open(documents.licenseAndPrivacy())"
 />
 
@@ -57,7 +58,7 @@
   />
 } @else if (store.project(); as project) {
   <main class="workspace">
-    <section class="history">
+    <section class="history" data-tour="history">
       @if (canDeleteAny()) {
         <div class="history-toolbar">
           @if (deleteMode.isActive()) {
@@ -108,7 +109,7 @@
       }
     </section>
     @let isCollapsed = store.isDetailsPanelCollapsed();
-    <aside class="details" [class.details--collapsed]="isCollapsed">
+    <aside class="details" data-tour="details" [class.details--collapsed]="isCollapsed">
       @if (isCollapsed) {
         <button
           type="button"
@@ -157,6 +158,20 @@
     (openRecentProject)="opening.openRecentProject($event)"
     (removeRecentProject)="opening.removeRecentProject($event)"
     (findProjects)="findProjectsDialog.open()"
+    [isTourOffered]="tour.isOffered()"
+    (startTour)="tour.start()"
+    (turnDownTour)="tour.turnDownOffer()"
+  />
+}
+
+@if (tour.step(); as step) {
+  <app-tour-overlay
+    [step]="step"
+    [index]="tour.index() ?? 0"
+    [total]="tour.steps.length"
+    (next)="tour.next()"
+    (back)="tour.back()"
+    (skip)="tour.end()"
   />
 }
 

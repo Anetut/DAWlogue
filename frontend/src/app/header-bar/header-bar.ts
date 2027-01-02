@@ -77,6 +77,7 @@ export class HeaderBar {
   readonly viewRecentProblems = output();
   readonly openLogFolder = output();
   readonly openUserGuide = output();
+  readonly startTour = output();
   readonly openLicenseAndPrivacy = output();
   readonly reportProblem = output();
 
@@ -223,6 +224,7 @@ export class HeaderBar {
     else if (itemId === HeaderMenusUtils.RECENT_PROBLEMS_ITEM_ID) this.viewRecentProblems.emit();
     else if (itemId === HeaderMenusUtils.LOG_FOLDER_ITEM_ID) this.openLogFolder.emit();
     else if (itemId === HeaderMenusUtils.USER_GUIDE_ITEM_ID) this.openUserGuide.emit();
+    else if (itemId === HeaderMenusUtils.TOUR_ITEM_ID) this.startTour.emit();
     else if (itemId === HeaderMenusUtils.LICENSE_ITEM_ID) this.openLicenseAndPrivacy.emit();
     else if (itemId === HeaderMenusUtils.REPORT_PROBLEM_ITEM_ID) this.reportProblem.emit();
   }

@@ -53,11 +53,19 @@ class AppCalls(FrontendApiBase):
     @exclusive_frontend_call
     def get_layout(self) -> LayoutPayload:
         """How the window was arranged last time (the details panel open or collapsed)."""
-        return {"isDetailsPanelCollapsed": self._session.is_details_panel_collapsed()}
+        return {
+            "isDetailsPanelCollapsed": self._session.is_details_panel_collapsed(),
+            "isTourOffered": self._session.is_tour_offered(),
+        }
 
     @exclusive_frontend_call
     def set_details_panel_collapsed(self, is_collapsed: bool) -> None:
         self._session.set_details_panel_collapsed(is_collapsed)
+
+    @exclusive_frontend_call
+    def close_tour_offer(self) -> None:
+        """The start screen stops offering the tour; "Take the tour" in the Help menu stays."""
+        self._session.close_tour_offer()
 
     @exclusive_frontend_call
     def get_preferences(self) -> PreferencesPayload:

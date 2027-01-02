@@ -15,6 +15,11 @@
     background: rgb(0 0 0 / 55%);
   }
 
+  // Opened by the tour, which dims the window itself, leaving the button that opened it lit.
+  &--toured::backdrop {
+    background: transparent;
+  }
+
   &--wide {
     width: min(720px, calc(100vw - 32px));
 

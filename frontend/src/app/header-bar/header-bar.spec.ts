@@ -482,11 +482,13 @@ describe("HeaderBar", () => {
     expect(closed).toHaveBeenCalledOnce();
   });
 
-  it("offers the guide, the license, the logs and reporting, even without a project", async () => {
+  it("offers the guide, the tour, the license, the logs and reporting, even without a project", async () => {
     const fixture = TestBed.createComponent(HeaderBar);
     const opened = vi.fn();
     const reported = vi.fn();
+    const toured = vi.fn();
     fixture.componentInstance.openLogFolder.subscribe(opened);
+    fixture.componentInstance.startTour.subscribe(toured);
     fixture.componentInstance.reportProblem.subscribe(reported);
     await fixture.whenStable();
     const header = fixture.nativeElement as HTMLElement;
@@ -495,18 +497,21 @@ describe("HeaderBar", () => {
     const items = [...header.querySelectorAll<HTMLElement>(".help-menu .menu-item")];
     expect(items.map((item) => item.querySelector(".menu-item-label")?.textContent)).toEqual([
       "How to use ReDAWnance",
+      "Take the tour",
       "License and privacy",
       "Recent problems",
       "Open log folder",
       "Report a problem…",
     ]);
     // Each item is an icon and a short title; what it does shows only on hover.
-    expect(items[4]?.querySelector("app-icon")?.getAttribute("data-icon")).toBe("report-problem");
-    expect(items[4]?.title).toBe("Email what went wrong, with the logs");
-    expect(items[4]?.querySelector(".menu-item-detail")).toBeNull();
-    items[3]?.click();
-    expect(opened).toHaveBeenCalledOnce();
+    expect(items[5]?.querySelector("app-icon")?.getAttribute("data-icon")).toBe("report-problem");
+    expect(items[5]?.title).toBe("Email what went wrong, with the logs");
+    expect(items[5]?.querySelector(".menu-item-detail")).toBeNull();
     items[4]?.click();
+    expect(opened).toHaveBeenCalledOnce();
+    items[1]?.click();
+    expect(toured).toHaveBeenCalledOnce();
+    items[5]?.click();
     expect(reported).toHaveBeenCalledOnce();
   });
 

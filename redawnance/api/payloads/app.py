@@ -15,6 +15,7 @@ class AppInfo(TypedDict):
 
 class LayoutPayload(TypedDict):
     isDetailsPanelCollapsed: bool
+    isTourOffered: bool  # the start screen offers the tour, until it is taken or turned down
 
 
 class PreferencesPayload(TypedDict):

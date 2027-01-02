@@ -4,6 +4,29 @@
     <h1>{{ texts.title }}</h1>
     <p class="intro">{{ texts.intro }}</p>
 
+    @if (isTourOffered()) {
+      <!-- For someone new: a look around on a sample song, until taken or turned down. -->
+      <div class="tour-offer" role="region" [attr.aria-label]="tourTexts.offerTitle">
+        <app-icon class="tour-offer__icon" name="zap" />
+        <div class="tour-offer__words">
+          <h2 class="tour-offer__title">{{ tourTexts.offerTitle }}</h2>
+          <p class="tour-offer__text">{{ tourTexts.offerText }}</p>
+        </div>
+        <div class="tour-offer__actions">
+          <button type="button" class="button button--ghost not-now" (click)="turnDownTour.emit()">
+            {{ tourTexts.offerNotNow }}
+          </button>
+          <button
+            type="button"
+            class="button button--secondary take-tour"
+            (click)="startTour.emit()"
+          >
+            {{ tourTexts.offerStart }}
+          </button>
+        </div>
+      </div>
+    }
+
     <!-- A song's history, drawn like a DAW timeline: saves kept along the way, two named
          versions, and an idea tried on a branch. Decoration only: the steps say it in words. -->
     <svg class="picture" viewBox="0 0 520 132" aria-hidden="true" focusable="false">

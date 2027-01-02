@@ -24,8 +24,12 @@ export class WelcomeScreen {
   readonly openRecentProject = output<string>(); // the project folder
   readonly removeRecentProject = output<string>(); // the project folder
   readonly findProjects = output();
+  readonly isTourOffered = input(false);
+  readonly startTour = output();
+  readonly turnDownTour = output();
 
   protected readonly texts = Texts.current.welcome;
+  protected readonly tourTexts = Texts.current.tour;
   protected readonly findLabel = Texts.current.findProjects.link;
   protected readonly hasRecentProjects = computed(() => this.recentProjects().length > 0);
 

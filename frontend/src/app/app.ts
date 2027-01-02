@@ -50,6 +50,8 @@ import { Toasts } from "./shared/toasts/toasts";
 import { KeyboardUtils } from "./shared/utils/keyboard.utils";
 import { SnapshotNameUtils } from "./shared/utils/snapshot-name.utils";
 import { SnapshotDetails } from "./snapshot-details/snapshot-details";
+import { TourOverlay } from "./tour/tour-overlay/tour-overlay";
+import { TourService } from "./tour/tour.service";
 import { WelcomeScreen } from "./welcome-screen/welcome-screen";
 
 /**
@@ -69,6 +71,7 @@ import { WelcomeScreen } from "./welcome-screen/welcome-screen";
     ProjectUnavailable,
     SnapshotDetails,
     Toasts,
+    TourOverlay,
     WelcomeScreen,
   ],
   templateUrl: "./app.html",
@@ -113,6 +116,7 @@ export class App {
   protected readonly queue = inject(TaskQueue);
   protected readonly fileManagerFallbackName = Texts.current.header.fileManagerFallbackName;
   protected readonly dawFollow = inject(DawFollowService);
+  protected readonly tour = inject(TourService);
   protected readonly exportNotices = inject(ExportNoticeService);
   protected readonly exportFolderDialog = inject(ExportFolderDialogService);
   protected readonly tidyUpDialog = inject(TidyUpDialogService);
@@ -147,6 +151,7 @@ export class App {
   /** Ctrl+S (⌘S on a Mac) saves a snapshot, like saving the set in Ableton. Escape leaves delete
    * mode, unless a dialog is open: then Escape is the dialog's. */
   protected onKeydown(event: KeyboardEvent): void {
+    if (this.tour.isRunning()) return; // the tour has its own keys, and nothing to save
     if (event.key === "Escape" && this.deleteMode.isActive()) {
       if (!this.document.querySelector("dialog[open]")) this.deleteMode.stop();
       return;

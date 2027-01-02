@@ -2,6 +2,7 @@ import errno
 import json
 import logging
 import shutil
+import tempfile
 import threading
 from pathlib import Path
 from typing import Any
@@ -1180,10 +1181,10 @@ def test_the_details_panel_stays_collapsed_across_starts(
     daw_programs: FakeDawPrograms,
     settings_file: AppSettingsFile,
 ) -> None:
-    assert api.get_layout() == {"isDetailsPanelCollapsed": False}
+    assert api.get_layout()["isDetailsPanelCollapsed"] is False
     api.set_details_panel_collapsed(True)
     fresh_api = FrontendApi(AppSession(settings_file), dialogs, daw_programs, FakePreviewServer())
-    assert fresh_api.get_layout() == {"isDetailsPanelCollapsed": True}
+    assert fresh_api.get_layout()["isDetailsPanelCollapsed"] is True
 
 
 @pytest.fixture
@@ -2124,7 +2125,7 @@ def fail_watching(monkeypatch: pytest.MonkeyPatch, folder: Path) -> None:
             raise OSError(errno.EIO, "Input/output error")
         return start_history(repository)
 
-    monkeypatch.setattr("redawnance.api.project_calls.start_history", start_or_fail)
+    monkeypatch.setattr("redawnance.api.frontend_api_base.start_history", start_or_fail)
 
 
 def test_an_open_that_fails_halfway_goes_back_to_the_project_open_before(
@@ -2153,7 +2154,7 @@ def test_an_open_that_fails_halfway_and_cannot_go_back_either_leaves_none_open(
             raise OSError(errno.EIO, "Input/output error")
         return start_history(repository)
 
-    monkeypatch.setattr("redawnance.api.project_calls.start_history", fail_both)
+    monkeypatch.setattr("redawnance.api.frontend_api_base.start_history", fail_both)
     with pytest.raises(RedawnanceError, match="Input/output"):
         open_api.open_recent_project(str(second_project))
     with pytest.raises(ProjectNotOpenError):  # the welcome screen, as the window shows it
@@ -2174,3 +2175,61 @@ def test_an_open_that_fails_halfway_with_nothing_to_go_back_to_leaves_none_open(
         api.open_project(str(song_project.folder))
     with pytest.raises(ProjectNotOpenError):  # the welcome screen, as the window shows it
         api.get_project()
+
+
+@pytest.fixture
+def temp_folder(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Path:
+    """The system's temporary folder, where the tour makes its sample song."""
+    folder = tmp_path / "Temp"
+    folder.mkdir()
+    monkeypatch.setattr(tempfile, "tempdir", str(folder))
+    return folder
+
+
+def test_the_tour_runs_on_a_sample_song_then_reopens_the_project(
+    open_api: FrontendApi,
+    song_project: SongProject,
+    settings_file: AppSettingsFile,
+    temp_folder: Path,
+) -> None:
+    assert open_api.get_layout()["isTourOffered"] is True
+    recent_before = [project["folder"] for project in open_api.get_recent_projects()]
+    tour = open_api.start_tour()
+    assert tour["name"] == "Night Drive"
+    assert {"v1.0", "v1.1", "v1.0.1"} <= {snapshot["label"] for snapshot in tour["snapshots"]}
+    # The sample song joins no list.
+    assert [project["folder"] for project in open_api.get_recent_projects()] == recent_before
+    assert open_api.get_layout()["isTourOffered"] is False
+    back = open_api.end_tour()
+    assert back is not None
+    assert back["folder"] == str(song_project.folder)
+    assert not (temp_folder / "ReDAWnance tour").exists()
+    assert settings_file.should_reopen_last_project()
+
+
+def test_a_tour_from_the_start_screen_ends_there(
+    api: FrontendApi, settings_file: AppSettingsFile, temp_folder: Path
+) -> None:
+    settings_file.remember_project_closed()
+    api.start_tour()
+    assert api.end_tour() is None
+    with pytest.raises(ProjectNotOpenError):
+        api.get_project()
+    assert not settings_file.should_reopen_last_project()  # as it was before the tour
+
+
+def test_a_tour_started_again_starts_over_and_still_goes_back(
+    open_api: FrontendApi, song_project: SongProject, temp_folder: Path
+) -> None:
+    open_api.start_tour()
+    again = open_api.start_tour()
+    assert again["name"] == "Night Drive"
+    back = open_api.end_tour()
+    assert back is not None
+    assert back["folder"] == str(song_project.folder)
+    assert open_api.end_tour() is not None  # not in a tour: just the project open
+
+
+def test_the_tour_offer_can_be_turned_down(api: FrontendApi) -> None:
+    api.close_tour_offer()
+    assert api.get_layout()["isTourOffered"] is False

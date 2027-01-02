@@ -34,5 +34,7 @@ export const ACTIVITY_TEXTS_EN: ActivityTexts = {
   deletingHistory: (projectName) => `Deleting the history of ${projectName}`,
   deletingHistories: (count) =>
     TextUtils.plural(count, { one: "Deleting 1 history", other: "Deleting # histories" }),
+  startingTour: "Getting the sample song ready",
+  endingTour: "Putting your project back",
   gettingReady: "Getting ready",
 };

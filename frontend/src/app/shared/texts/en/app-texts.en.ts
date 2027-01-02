@@ -19,6 +19,7 @@ import { RECENT_PROBLEMS_TEXTS_EN } from "./recent-problems-texts.en";
 import { RESTORE_DIALOG_TEXTS_EN } from "./restore-dialog-texts.en";
 import { SETTINGS_TEXTS_EN } from "./settings-texts.en";
 import { SNAPSHOT_DIALOG_TEXTS_EN } from "./snapshot-dialog-texts.en";
+import { TOUR_TEXTS_EN } from "./tour-texts.en";
 import { WELCOME_TEXTS_EN } from "./welcome-texts.en";
 
 /** The English texts: the app's wording. Change a text here and nowhere else. */
@@ -41,6 +42,7 @@ export const APP_TEXTS_EN: AppTexts = {
   welcome: WELCOME_TEXTS_EN,
   findProjects: FIND_PROJECTS_TEXTS_EN,
   guide: GUIDE_TEXTS_EN,
+  tour: TOUR_TEXTS_EN,
   exports: EXPORT_TEXTS_EN,
   discardDialog: DISCARD_DIALOG_TEXTS_EN,
   exportFolderDialog: EXPORT_FOLDER_DIALOG_TEXTS_EN,

@@ -34,6 +34,11 @@ export class AppBackendService {
     await this.python.call((api) => api.set_details_panel_collapsed(isCollapsed));
   }
 
+  /** The start screen stops offering the tour; "Take the tour" in the Help menu stays. */
+  async closeTourOffer(): Promise<void> {
+    await this.python.call((api) => api.close_tour_offer());
+  }
+
   getPreferences(): Promise<PreferencesPayload> {
     return this.python.call((api) => api.get_preferences());
   }

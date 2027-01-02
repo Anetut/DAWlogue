@@ -7,10 +7,13 @@ from pathlib import Path
 
 REPOSITORY_ROOT = Path(SPECPATH).parent  # noqa: F821 (SPECPATH is set by PyInstaller)
 
-# (source, folder inside the app): the built window (redawnance/web) and the window icons.
+# (source, folder inside the app): the built window (redawnance/web), the window icons and the
+# tour's sample song.
+TOUR_SONG_FILES = "redawnance/services/project/tour_song_files"
 APP_DATA = [
     (str(REPOSITORY_ROOT / "redawnance" / "web"), "redawnance/web"),
     (str(REPOSITORY_ROOT / "redawnance" / "desktop" / "icons"), "redawnance/desktop/icons"),
+    (str(REPOSITORY_ROOT / TOUR_SONG_FILES), TOUR_SONG_FILES),
 ]
 APP_ICON = str(REPOSITORY_ROOT / "redawnance" / "desktop" / "icons" / "redawnance.ico")
 

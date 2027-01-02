@@ -5,6 +5,7 @@ import { ProjectStore } from "../project/project.store";
 import { ToastService } from "../shared/toasts/toast.service";
 import { TestBackends } from "../testing/test-backends";
 import { TestPayloads } from "../testing/test-payloads";
+import { TourService } from "../tour/tour.service";
 import { DawFollowService } from "./daw-follow.service";
 
 describe("DawFollowService", () => {
@@ -13,6 +14,7 @@ describe("DawFollowService", () => {
     getNewProject: vi.fn(),
     openRecentProject: vi.fn(),
     getRecentProjects: vi.fn(),
+    startTour: vi.fn(),
   };
   let store: ProjectStore;
   let follow: DawFollowService;
@@ -50,6 +52,14 @@ describe("DawFollowService", () => {
     expect(backend.openRecentProject).toHaveBeenCalledWith("D:/Music/Beat Project");
     expect(follow.offer()).toBeNull();
     expect(shownToasts()).toContain("Ableton opened Beat Project, so ReDAWnance switched to it.");
+  });
+
+  it("stays on the tour's sample song while the tour runs", async () => {
+    backend.startTour.mockResolvedValue(TestPayloads.project());
+    await TestBed.inject(TourService).start();
+    follow.projectOpened(opened(), true);
+    expect(backend.openRecentProject).not.toHaveBeenCalled();
+    expect(follow.offer()).toBeNull();
   });
 
   it("offers a song without a history instead of starting one by itself", () => {

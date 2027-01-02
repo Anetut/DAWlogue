@@ -30,6 +30,7 @@ _PREFERENCES_KEY = "preferences"  # UserPreferences, its field names as keys
 _BACKGROUND_NOTICE_SHOWN_KEY = "background_notice_shown"  # "still running in the tray", once
 # "Export into the export folder to keep mixes out of your versions", once
 _EXPORT_FOLDER_TIP_SHOWN_KEY = "export_folder_tip_shown"
+_TOUR_OFFER_CLOSED_KEY = "tour_offer_closed"  # the start screen's "Take the tour", taken or not
 # A project's export folder outside it, by project folder: a place on this computer, so kept here,
 # not in the project's history (which travels with it, and could name any folder).
 _OUTSIDE_EXPORT_FOLDERS_KEY = "outside_export_folders"
@@ -121,6 +122,12 @@ class AppSettingsFile:
 
     def should_reopen_last_project(self) -> bool:
         return self._load().get(_REOPEN_LAST_PROJECT_KEY) is not False
+
+    def has_closed_tour_offer(self) -> bool:
+        return self._load().get(_TOUR_OFFER_CLOSED_KEY) is True
+
+    def remember_tour_offer_closed(self) -> None:
+        self._update({_TOUR_OFFER_CLOSED_KEY: True})
 
     def is_details_panel_collapsed(self) -> bool:
         return self._load().get(_DETAILS_PANEL_COLLAPSED_KEY) is True

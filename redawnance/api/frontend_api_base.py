@@ -20,8 +20,11 @@ from redawnance.errors import RedawnanceError
 from redawnance.services.daw.auto_save import SaveWatcher
 from redawnance.services.daw.follow import DawFollower
 from redawnance.services.daw.set_read_ahead import SetReadAhead
+from redawnance.services.exports.folder import export_folder_of
 from redawnance.services.exports.watch import ExportWatcher
+from redawnance.services.history.starting_point import start_history
 from redawnance.services.project.app_session import AppSession
+from redawnance.services.project.project_repository import ProjectRepository
 from redawnance.services.project.project_search import ProjectSearch
 from redawnance.services.project.working_status import get_working_status
 
@@ -84,3 +87,12 @@ class FrontendApiBase:
     def _project_payload(self) -> ProjectPayload:
         repository = self._session.repository
         return serialize_project(repository, get_working_status(repository), self._previews)
+
+    def _start_watching(self, repository: ProjectRepository) -> None:
+        """A project just opened: its history starts if it has none, and from now on each save in
+        the DAW counts (auto_save.py), and so does each mix exported into it (watch.py)."""
+        start_history(repository)
+        self._save_watcher.watch(repository)
+        self._export_watcher.watch(
+            repository, export_folder_of(repository, self._session.preferences())
+        )

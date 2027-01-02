@@ -13,6 +13,7 @@ import type { OpeningPlan } from "./models/opening-plan";
 import { ProjectStore } from "./project.store";
 import { TaskQueue } from "../shared/task-queue/task-queue";
 import { Texts } from "../shared/texts/texts";
+import { TourService } from "../tour/tour.service";
 
 /**
  * Opening projects: at start-up, from a folder or the recent list, relinking one that
@@ -29,15 +30,16 @@ export class ProjectOpening {
   private readonly queue = inject(TaskQueue);
   private readonly bigFirstCopy = inject(BigFirstCopyDialogService);
   private readonly missingProject = inject(MissingProjectDialogService);
+  private readonly tour = inject(TourService);
 
   /** On launch: show the app version and reopen the project from last time. */
   async start(): Promise<void> {
     try {
       await this.run(Texts.current.activity.startingUp, async () => {
         this.store.setAppInfo(await this.appBackend.getAppInfo());
-        this.store.setDetailsPanelCollapsed(
-          (await this.appBackend.getLayout()).isDetailsPanelCollapsed,
-        );
+        const layout = await this.appBackend.getLayout();
+        this.store.setDetailsPanelCollapsed(layout.isDetailsPanelCollapsed);
+        this.tour.setOffered(layout.isTourOffered);
         this.store.setPreferences(await this.appBackend.getPreferences());
         const recentProjects = await this.projectBackend.getRecentProjects();
         this.store.setRecentProjects(recentProjects);

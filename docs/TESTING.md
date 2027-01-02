@@ -208,6 +208,15 @@ Expect: before a search, every project opened before is listed, missing ones mar
 
 Expect: (1) ReDAWnance switches by itself; (2) and (3) a bar under the header offers **Switch to it** or **Start its history**, and **×** stays.
 
+### 13b. The tour
+
+1. On a fresh start (no settings), the start screen shows **New here?**: click **Take the tour** and go through every step, with → and with **Next**; go back once with ←.
+2. Start it again from **? › Take the tour** and press Esc at step 3. Restart ReDAWnance: the offer is gone.
+3. Open a project, start the tour, press Esc on a step with a menu open. Start it once more and close the window during the tour, then start ReDAWnance again.
+4. During a tour, resize the window narrow and wide, and open another song in Live (with **Follow the project open in Ableton** on).
+
+Expect: each step lights one part (the history, a version's details, note, preview, Restore and Save as copy, Save version, the status, Open in Ableton, the project list, the Project menu, Settings, the Help menu), the menus and Settings open by themselves and close again (Settings lit together with the faders button that opens it), the parts beside a lit one (like Save version) stay dim, and the bubble never covers what it talks about or leaves the window. Nothing under the tour can be clicked, and Tab and Shift+Tab only go round the bubble's buttons (Skip tour, Back, Next), on the Settings step too; a screen reader reads each step's title and text. After the tour: the project open before comes back (or the start screen), no menu stays open, no "Night Drive" in the recent list, and the `ReDAWnance tour` folder in the system's temporary folder is gone. Closed during the tour, the next start opens your own project, not the sample song. Live opening another song during the tour doesn't switch away from it; the spotlight follows the window's size.
+
 ### 14. Unsaved changes in Live (R19, Windows)
 
 1. In Settings, with **Remind me** on, set **After** to 5 min: drag the fader (the field follows), then type 75 and press Enter, then type 5. Reopen Settings. In Live, change something and don't save; work in another program.

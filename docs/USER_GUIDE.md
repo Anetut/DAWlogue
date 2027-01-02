@@ -20,6 +20,16 @@ Start with **Getting started**: it covers everyday use. The other groups are the
 
 One rule to remember: ReDAWnance sees only what Live has saved to disk. Save your set in Live (Ctrl+S, ⌘S on a Mac) before you save a version or go back to one.
 
+### Take the tour
+
+A one-minute look around, on a sample song called Night Drive: it points at each part of the window, opens the menus and Settings, and says in a line what each does. Your own songs aren't touched, and the sample song is deleted when the tour ends.
+
+- The start screen offers it the first time: **Take the tour**, or **Not now**.
+- Start it again any time from **? › Take the tour**.
+- Go on with **Next** or →, back with **Back** or ←. **Skip tour** or Esc ends it at any step.
+
+When it ends, the project you had open comes back.
+
 ### What you see in the history
 
 The history is a tree, newest at the top. The line on the left connects each version to the one it came from; a branch gets its own line, in its own colour.

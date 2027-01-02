@@ -18,6 +18,7 @@ export class HeaderMenusUtils {
   static readonly RECENT_PROBLEMS_ITEM_ID = "recent-problems";
   static readonly LOG_FOLDER_ITEM_ID = "log-folder";
   static readonly USER_GUIDE_ITEM_ID = "user-guide";
+  static readonly TOUR_ITEM_ID = "tour";
   static readonly LICENSE_ITEM_ID = "license";
   static readonly REPORT_PROBLEM_ITEM_ID = "report-problem";
   private static readonly VERSION_ITEM_ID = "version";
@@ -69,6 +70,11 @@ export class HeaderMenusUtils {
       id: HeaderMenusUtils.USER_GUIDE_ITEM_ID,
       ...Texts.current.header.userGuide,
       icon: "user-guide",
+    },
+    {
+      id: HeaderMenusUtils.TOUR_ITEM_ID,
+      ...Texts.current.tour.menuItem,
+      icon: "zap",
     },
     {
       id: HeaderMenusUtils.LICENSE_ITEM_ID,

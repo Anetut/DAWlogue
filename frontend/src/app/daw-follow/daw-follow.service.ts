@@ -5,6 +5,7 @@ import { ProjectOpening } from "../project/project-opening";
 import { ProjectStore } from "../project/project.store";
 import { Texts } from "../shared/texts/texts";
 import { ToastService } from "../shared/toasts/toast.service";
+import { TourService } from "../tour/tour.service";
 
 /**
  * Following the project open in the DAW: Python reads the DAW's log and says when it opened a set
@@ -17,6 +18,7 @@ export class DawFollowService {
   private readonly opening = inject(ProjectOpening);
   private readonly store = inject(ProjectStore);
   private readonly toasts = inject(ToastService);
+  private readonly tour = inject(TourService);
   private readonly offerState = signal<OpenedProjectPayload | null>(null);
 
   /** The project offered in the bar; null when there is none. */
@@ -24,6 +26,7 @@ export class DawFollowService {
 
   /** `canSwitchNow`: no dialog or delete mode open, so switching interrupts nothing. */
   projectOpened(opened: OpenedProjectPayload, canSwitchNow: boolean): void {
+    if (this.tour.isRunning()) return; // the tour's sample song stays until the tour ends
     if (this.store.project()?.folder === opened.folder) return;
     if (opened.hasHistory && canSwitchNow) {
       this.offerState.set(null);
