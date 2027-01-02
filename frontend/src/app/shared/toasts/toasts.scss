@@ -1,4 +1,9 @@
+// The host only holds the stack; the stack may move into an open dialog.
 :host {
+  display: contents;
+}
+
+.stack {
   position: fixed;
   right: var(--spacing-medium);
   bottom: var(--spacing-medium);

@@ -39,4 +39,29 @@ describe("Toasts", () => {
     expect(attach).toHaveBeenCalledOnce();
     expect(toasts.toasts()).toEqual([]);
   });
+
+  it("moves into the dialog opened last while dialogs are open, and back after", async () => {
+    const { page, toasts } = await render();
+    toasts.show("Couldn't save the note", "error");
+    TestBed.tick();
+    const stack = page.querySelector(".stack");
+    const settle = () => new Promise((resolve) => setTimeout(resolve, 0)); // the watcher's turn
+    const find = document.createElement("dialog");
+    const confirm = document.createElement("dialog");
+    document.body.append(find, confirm);
+    find.setAttribute("open", "");
+    await settle();
+    expect(stack?.parentElement).toBe(find);
+    confirm.setAttribute("open", ""); // opened over Find projects
+    await settle();
+    expect(stack?.parentElement).toBe(confirm);
+    confirm.remove(); // closed, taking the stack with it
+    await settle();
+    expect(stack?.parentElement).toBe(find);
+    find.removeAttribute("open");
+    await settle();
+    expect(stack?.parentElement).toBe(page);
+    expect(page.querySelector(".toast")?.textContent).toContain("Couldn't save the note");
+    find.remove();
+  });
 });

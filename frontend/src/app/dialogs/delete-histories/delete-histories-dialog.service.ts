@@ -13,8 +13,8 @@ import type { DeleteHistoriesDialogState } from "./models/delete-histories-dialo
 /**
  * "Delete histories", for the projects ticked in Find projects: show what goes and what can't,
  * let the user type a short word, then move the histories to the Recycle Bin. It opens over Find
- * projects and hands back what was deleted, so that list can follow and say what was done (a
- * toast would be hidden under the open dialogs).
+ * projects and hands back what was deleted, so that list can follow and say what was done, next
+ * to the list it changed.
  */
 @Injectable({ providedIn: "root" })
 export class DeleteHistoriesDialogService {
