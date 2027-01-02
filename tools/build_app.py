@@ -6,7 +6,8 @@
    own packages and PyInstaller: the app then ships nothing from the development environment.
 2. Builds the frontend and regenerates THIRD_PARTY_NOTICES.md from that build environment.
 3. Packages everything with PyInstaller (packaging/redawnance.spec) into dist/ReDAWnance/ and adds
-   the license, privacy and notice files.
+   the license, privacy and notice files. On Linux the notices then also name the system's GTK
+   libraries PyInstaller bundled (tools/linux_library_notices.py).
 4. On Windows, makes the installer dist/ReDAWnance-<version>-Setup.exe with Inno Setup
    (packaging/redawnance.iss), which also installs Microsoft Edge WebView2 where it is missing.
 
@@ -120,6 +121,8 @@ def package_app(build_python: Path) -> None:
     )
     for name in DOCUMENTS_SHIPPED_WITH_APP:
         shutil.copy2(REPOSITORY_ROOT / name, APP_FOLDER / name)
+    if sys.platform.startswith("linux"):  # the system's GTK libraries went in: name them too
+        _run([str(build_python), "-m", "tools.linux_library_notices", str(APP_FOLDER)])
     sign_command = os.environ.get("REDAWNANCE_SIGN_COMMAND")
     if sign_command:
         _run_shell(sign_command.replace("$f", f'"{APP_FOLDER / "ReDAWnance.exe"}"'))

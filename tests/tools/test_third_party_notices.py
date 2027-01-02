@@ -18,12 +18,15 @@ def test_each_package_is_listed_with_its_license_text() -> None:
             PackageNotice("proxy_tools", "0.1.0", "MIT", ()),
         ],
         "win32",
+        "ISC License\n\nCopyright (c) Lucide Icons and Contributors",
     )
     assert "## bottle 0.13.5" in text
     assert "Copyright (c) Marcel Hellkamp" in text
     assert "ships no license text" in text
     assert "Python Software Foundation License" in text
     assert "on win32" in text
+    assert "## Lucide icons" in text
+    assert "Copyright (c) Lucide Icons and Contributors" in text
 
 
 @pytest.mark.skipif(sys.platform != "win32", reason="clr_loader is only installed on Windows")

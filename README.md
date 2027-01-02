@@ -144,6 +144,8 @@ flowchart LR
     pack --> setup["Inno Setup (Windows)<br/>dist/ReDAWnance-x.y.z-Setup.exe"]
 ```
 
+On Linux, the build then adds the system libraries PyInstaller took along (GTK, WebKitGTK, PyGObject, mostly LGPL) to the app's `THIRD_PARTY_NOTICES.md`, each with its Debian package's copyright file (`tools/linux_library_notices.py`).
+
 The installer shows the license agreement, installs for the current user without administrator rights, adds a Start-menu entry and an uninstaller (which asks whether to remove the app's settings and logs too, never a project's history), and installs Microsoft Edge WebView2 where it's missing.
 
 Then check the installer on a machine without ReDAWnance: `python -m tools.check_installer` installs it into a temporary folder, starts it once (its settings and logs go there too) and uninstalls it. It refuses to run where ReDAWnance is installed, because uninstalling would remove that installation's entry from Windows' list of apps. GitHub runs the same check on a clean Windows machine after every push to main, and on demand from the Actions tab (`.github/workflows/installer.yml`).
