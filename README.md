@@ -114,6 +114,8 @@ python -m redawnance --dev            # terminal 2: the app, with the web inspec
 | `packaging/` | PyInstaller and Inno Setup files for the installer |
 | `docs/` | The user guide, the architecture, the manual test checklist |
 
+To find the file for a change ("the wording of a message", "what a change summary says", "a tour step"), see [Where to change what](docs/ARCHITECTURE.md#where-to-change-what) in the architecture, and [How to extend](docs/ARCHITECTURE.md#how-to-extend) for a new call, preference, language or DAW.
+
 - Python tests live in `tests/`, mirroring the package: `tests/core/test_version_label.py` tests `redawnance/core/version_label.py`. Builders for test data are in `tests/builders/`. `tests/fixtures/live_12_project/` holds four saves of a small project Ableton Live 12 really wrote, so the tests read, snapshot and restore real sets too. Any warning fails the tests.
 - Frontend tests sit next to the code they test (`header-bar.spec.ts` next to `header-bar.ts`).
 - GitHub runs every check on each push (`.github/workflows/checks.yml`), the Python ones on Windows, macOS and Linux. It also checks the version: a `feat` commit must raise the minor version in `redawnance/__init__.py`, a `fix` the patch version, anything else must leave it. Locally: `python -m tools.check_version_bump origin/main HEAD`.
@@ -157,7 +159,7 @@ macOS builds are not signed or notarized yet: that needs an Apple Developer ID. 
 | Read | To learn |
 |---|---|
 | [User guide](docs/USER_GUIDE.md) | How to use ReDAWnance, step by step, with pictures |
-| [Architecture](docs/ARCHITECTURE.md) | How the code is built, with diagrams |
+| [Architecture](docs/ARCHITECTURE.md) | How the code is built, with diagrams, a glossary and where to change what |
 | [What the change summary understands](docs/ABLETON_FEATURES.md) | Which Ableton changes ReDAWnance can put into words |
 | [Testing by hand](docs/TESTING.md) | A checklist to try every feature |
 
